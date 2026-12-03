@@ -381,3 +381,9 @@ button { font: inherit; color: inherit; }
 .ibox small { font-size: 10px; color: var(--muted); }
 .ibox .ipos { color: var(--teal); }
 .ibox.hl { background: #4a3112; border-color: var(--orange); }
+
+/* Código sem ligaduras: ">=" aparece como dois caracteres (o jeito que o jogador digita), nunca como "≥". */
+.cm-editor, .cm-content, pre, code, .code-sample, .btn.choice, .map-sheet, .vars table, .index-boxes, .vocab i, .node-id {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}

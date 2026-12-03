@@ -63,7 +63,7 @@
   ],
   "create": {
     "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
-    "task_pt": "Atravesse o corredor até o fim (casa 6, 1) sem cair. Os vãos mudam de lugar em cada teste! Repita 6 vezes o bloco: se a frente for \"gap\", pule; senão, se for \"floor\", ande 1. (Sim, vai ficar comprido. Guarde essa sensação.)",
+    "task_pt": "Atravesse o corredor até o fim (casa 6, 0) sem cair. Os vãos mudam de lugar em cada teste! Repita 6 vezes o bloco: se a frente for \"gap\", pule; senão, se for \"floor\", ande 1. (Sim, vai ficar comprido. Guarde essa sensação.)",
     "ritual": {
       "mode": "comments",
       "restriction_keywords": [
@@ -81,7 +81,7 @@
         "args": [
           6,
           0,
-          1
+          0
         ],
         "visible": true,
         "label_pt": "corredor de hoje"
@@ -92,7 +92,7 @@
         "args": [
           6,
           0,
-          1
+          0
         ],
         "visible": false,
         "label_pt": "vãos em outros lugares",
@@ -105,7 +105,7 @@
         "args": [
           6,
           0,
-          1
+          0
         ],
         "visible": false,
         "label_pt": "outro dia, outros vãos",
@@ -118,14 +118,14 @@
         "args": [
           6,
           0,
-          1
+          0
         ],
         "visible": false,
         "label_pt": "dia sem vãos",
         "variant": 2
       }
     ],
-    "reference_solution": "# ENTRADA: o corredor, com vãos em lugares que mudam\n# FAZER: atravessar sem cair\n# RESTRIÇÕES: os vãos mudam de lugar; no fim do corredor não há chão (não andar)\n# RESULTADO: o entregador chega ao fim, na casa (6, 1)\n# PASSOS: 6 vezes: olhar; vão pula, chão anda\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\n"
+    "reference_solution": "# ENTRADA: o corredor, com vãos em lugares que mudam\n# FAZER: atravessar sem cair\n# RESTRIÇÕES: os vãos mudam de lugar; no fim do corredor não há chão (não andar)\n# RESULTADO: o entregador chega ao fim, na casa (6, 0)\n# PASSOS: 6 vezes: olhar; vão pula, chão anda\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\n"
   },
   "hints": [
     "Cada bloco faz UM movimento: pulo (2 casas) ou passo (1 casa). Quando acabar o corredor, a frente não é chão nem vão, e nada acontece.",

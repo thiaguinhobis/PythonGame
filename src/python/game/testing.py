@@ -119,6 +119,9 @@ def _check_world(test, res):
     if check == "machine_on":
         m = test["args"][0]
         return (w.machines.get(m, False), f"A máquina {m!r} não foi ligada.")
+    if check == "machine_off":
+        m = test["args"][0]
+        return (not w.machines.get(m, False), f"A máquina {m!r} foi ligada, mas nesse caso não devia.")
     return False, f"Verificação de mundo desconhecida: {check}"
 
 

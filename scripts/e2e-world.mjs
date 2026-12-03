@@ -169,6 +169,21 @@ async function journey(label, contextOpts, mobile) {
           ok(`[${label}] ${m.id}: crachá 3D mostra o nome (${tag.trim()})`, tag.includes("Thiago") && await page.isVisible(".name-tag"));
           await shot(`${m.id}-cracha`);
         }
+        // prints das cenas com máquinas (só quando pediu prints): roda respondendo os input() do 1º teste
+        if (SHOTS && s === "create" && ["W2-04", "W2-09", "W2-10"].includes(m.id)) {
+          const answers = [...(stage.tests.find((x) => x.inputs)?.inputs ?? [])];
+          await page.click('.tools-main .btn:has-text("Rodar")');
+          for (const a of answers) {
+            await page.waitForSelector(".input-row input");
+            await page.fill(".input-row input", a);
+            await page.press(".input-row input", "Enter");
+          }
+          await page.waitForFunction(() => !document.querySelector(".tools-main .btn.primary").disabled);
+          await tab("scene");
+          await page.waitForTimeout(2500);
+          await shot(`${m.id}-cena`);
+          await tab("code");
+        }
         await page.click('.tools-main .btn:has-text("Testar")');
         await page.waitForSelector(".tests-continue", { timeout: 30000 }).catch(() => {});
         const tests = await page.textContent(".tests");
