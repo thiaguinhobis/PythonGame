@@ -100,7 +100,7 @@
 - Concluído em: ____
 
 **Semana 15 · 15/03 → 21/03**
-- Construção: ☐ **F6: Mundos 7 e 8** (Orun + Terra)
+- Construção: ☑ **F6: Mundos 7 e 8** (Orun + Terra) (concluída em 03/12/2026)
 - Estudo: ☐ **Mundo 6, Castelo das Portas** (W6-01 a W6-09) + boss **Porteiro Desmemoriado**
 - Concluído em: ____
 
@@ -180,3 +180,4 @@
 | 03/12/2026 | F3 (Mundos 1 e 2 + Desafio do Dia + revisão espaçada + Painel) feita em 03/12, antes da Semana 5. `in` ficou no Selo Etiqueta; W2-08 com comandos curtos/longos; W2-10 sem teste de lâmina negativa (com as regras do Seu Tião ela nunca fica abaixo de 2, o `max(0, …)` fica como boa prática) | Construção adiantada: o Thiago pode jogar até o Mundo 2 quando quiser, no ritmo do estudo |
 | 03/12/2026 | F4 (Mundo 3 + portal da Terra) feita em 03/12, antes da Semana 7. W3-06 sem listas (sum/max/min foram para W3-10); comparações com None via `is None`; gravidade invertida só na fase 1 do W3-B1; W3-11 usa " - " no lugar de "–"; T-01/T-02 viraram missões extras opcionais com código conferido pelo jogo | Mundo 3 jogável inteiro; a ordem dos conceitos respeita o que já foi ensinado |
 | 03/12/2026 | F5 (Mundos 4 a 6 + Exame de Licença) feita em 03/12, antes da Semana 10. Enunciados bilíngues (`task_en`) a partir do Mundo 5; console de valores devolvidos para as missões silenciosas de Nym; exame só com os blocos 1 a 4 do PCEP (arquivos/imports ficam para o Mundo 7, a prova real também tem só 4 blocos); W5-09 é um quiz de leitura com 4 partes, sem resposta em texto livre; `pass` e `LookupError` ganharam cartões de aula no Mundo 6; o exame, não o chefe, reconecta o Mundo 7 | O exame não pode cobrar nada que não foi ensinado e segue o formato da prova real |
+| 03/12/2026 | F6 (Mundos 7 e 8) feita em 03/12, antes da Semana 15. Pedidos só em inglês a partir do Mundo 7; módulos do jogador com marcadores `# ===== arquivo =====`; a Terra confere o PC com um script que só mostra o selo quando tudo está certo; Mundo 8 sem chefe (W8-08 reconecta o Mundo 9); quem manda o pedido da W7-12 é a MATRIZ; conjuntos de dados menores para caber no celular | O Mundo 8 acontece no PC de verdade, então o jogo só confere o resultado |

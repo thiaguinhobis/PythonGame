@@ -80,7 +80,17 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ e2e: Mundos 4, 5 e 6 jogados no desktop e no celular (com o console de valores devolvidos e o simulado inteiro: tempo esgotado, aprovação, crachá, Mundo 7, recomendação), console sem erros; prints do oceano, da tempestade, do castelo e do exame conferidos
 - Evidência: `npm run check` (typecheck, 130 testes do runtime, 39 da revisão, validador 100%) e `npm run test:e2e` (Mundos 0 a 6)
 
-## F6 a F8
+## F6: Mundos 7 e 8, Orun + Terra (Semanas 15 a 21 do roadmap) ☑ concluída 03/12/2026
+- ☑ Motor de Orun: aba Arquivos (sistema de arquivos virtual por missão, criar/ler/escrever, download), `import` de módulos do próprio jogador (marcadores `# ===== arquivo: x.py =====`), pandas carregado sob demanda, pedidos só em inglês a partir do Mundo 7 (EN-first), mensagem de erro com o original em inglês primeiro
+- ☑ Mundo 7 Orun: W7-01 a W7-12 (arquivos, with, CSV, JSON, os/pathlib, módulos, regex, datas, pandas, relatório para cliente, pedido em inglês da MATRIZ) + chefe Arquivista Corrompido (Selo Arquivo)
+- ☑ Motor da Terra: script de verificação que confere o PC do Thiago e só então mostra o selo (sem vazar o selo no código), aula antes da Terra, download de arquivo, missão comum que reconecta o próximo mundo
+- ☑ Mundo 8 Terra: W8-01 a W8-08 (terminal, venv/pip, matplotlib, Ruff/PEP 8, Git, GitHub, pytest, depurador); sem chefe, W8-08 reconecta o Mundo 9
+- ☑ Manual: Mundo 7 (13 páginas) e Mundo 8 (8 páginas); botão Rodar exemplo usa todos os selos do jogador; Desafio do Dia: 16 templates do Mundo 7 (o Mundo 8 é no PC, sem desafio de celular)
+- ☑ Validador 100%: 107 missões, 161 templates (1610 execuções), exame conferido (202 execuções)
+- ☑ e2e: Mundos 0 a 8 jogados no desktop e no celular (791 checagens ✅, 0 ❌, console sem erros), com aba Arquivos, pandas, download do CSV e selos da Terra
+- Evidência: `npm run check` (typecheck, 143 testes do runtime, 39 da revisão, validador 100%) e `npm run test:e2e` (Mundos 0 a 8)
+
+## F7 e F8
 Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram aqui quando a fase começar.
 
 ---
