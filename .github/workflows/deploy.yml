@@ -1,10 +1,11 @@
-# Publica o jogo no GitHub Pages a cada push na main (ou pelo botão "Run workflow").
+# Publica o jogo no GitHub Pages a cada push na main ou no branch de desenvolvimento (que hoje é o branch padrão do repositório),
+# ou pelo botão "Run workflow".
 # Para ligar: Settings → Pages → Source: GitHub Actions.
 name: Publicar no GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/fervent-lamport-dtbwal]
   workflow_dispatch:
 
 permissions:
