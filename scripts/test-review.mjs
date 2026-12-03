@@ -5,6 +5,7 @@ import { buildDaily, fill } from "../src/game/daily.ts";
 import { crc32, makeZip } from "../src/game/zip.ts";
 import { adaptability, chosenMode, computeEnding, parseRoute, projectFiles } from "../src/game/project.ts";
 import { defaultSave } from "../src/state/save.ts";
+import { mergeSaves } from "../src/state/merge.ts";
 import { execFileSync } from "node:child_process";
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -118,6 +119,41 @@ eq("modo do final", [chosenMode('x = 1\nMODE = "federated"\n'), chosenMode("MODE
   const readme = files[`${p1.export.repo}/README.md`];
   eq("README do projeto preenchido", [readme.includes("Thiago"), readme.includes("2026-12-03"), readme.includes(p1.improvements[1].title), readme.includes("{")], [true, true, true, false]);
   eq("pasta tem código, testes, requirements e .gitignore", [`${p1.export.repo}/${p1.export.main_file}`, `${p1.export.repo}/${p1.export.tests_file}`, `${p1.export.repo}/requirements.txt`, `${p1.export.repo}/.gitignore`].every((k) => k in files), true);
+}
+
+// ☁️ juntar o save do celular com o do PC sem perder nada
+{
+  const pc = defaultSave(), cel = defaultSave();
+  pc.updatedAt = 1000; cel.updatedAt = 2000;
+  pc.stars = { "W0-01": 3, "W0-02": 1 }; cel.stars = { "W0-02": 2, "W1-01": 3 };
+  pc.seals = ["badge", "func"]; cel.seals = ["badge", "loop"];
+  pc.unlockedWorlds = [0, 1, 2]; cel.unlockedWorlds = [0, 1];
+  pc.codes = { "W0-01": "print('pc')", "W0-02": "pc" }; cel.codes = { "W0-02": "cel" };
+  pc.tips = 80; cel.tips = 30;
+  pc.xp = 500; pc.rank = "Entregador"; cel.xp = 200; cel.rank = "Novato";
+  pc.mastery = { print: { score: 70, box: 2, due: "2026-12-10", seen: 2, last: "2026-12-01" } };
+  cel.mastery = { print: { score: 50, box: 1, due: "2026-12-04", seen: 3, last: "2026-12-03" }, if: { score: 70, box: 1, due: "2026-12-04", seen: 1, last: "2026-12-03" } };
+  pc.progress = { "W0-B": { step: "deliver", visited: [], mapDone: true, mapSkipped: false, revealed: [], hints: 0, phaseStars: [3, 0] } };
+  cel.progress = { "W0-B": { step: "create", visited: [], mapDone: false, mapSkipped: false, revealed: [], hints: 0, phaseStars: [1, 2] } };
+  pc.daily = { last: "2026-12-01", streak: 4, best: 4, offWeeks: [], history: { "2026-12-01": { right: 3, total: 4 } } };
+  cel.daily = { last: "2026-12-03", streak: 1, best: 2, offWeeks: ["2026-S49"], history: { "2026-12-03": { right: 4, total: 4 } } };
+  pc.exam = { history: [{ date: "2026-11-30", right: 20, total: 35, pct: 57, seconds: 900, blocks: {} }], licensed: false };
+  cel.exam = { history: [{ date: "2026-12-02", right: 30, total: 35, pct: 86, seconds: 1200, blocks: {} }], licensed: true };
+  const m = mergeSaves(pc, cel);
+  eq("nuvem: estrelas ficam com a melhor de cada missão", m.stars, { "W0-02": 2, "W1-01": 3, "W0-01": 3 });
+  eq("nuvem: selos somados", m.seals.sort(), ["badge", "func", "loop"]);
+  eq("nuvem: mundos ligados somados", m.unlockedWorlds, [0, 1, 2]);
+  eq("nuvem: código do save mais recente vence; o que só o outro tem entra", m.codes, { "W0-01": "print('pc')", "W0-02": "cel" });
+  eq("nuvem: gorjetas do save mais recente (gastos na loja contam)", m.tips, 30);
+  eq("nuvem: XP e cargo do maior", [m.xp, m.rank], [500, "Entregador"]);
+  eq("nuvem: domínio pela prática mais recente", [m.mastery.print.last, Object.keys(m.mastery).sort()], ["2026-12-03", ["if", "print"]]);
+  eq("nuvem: fases do chefe ficam com a melhor nota", [m.progress["W0-B"].phaseStars, m.progress["W0-B"].mapDone], [[3, 2], true]);
+  eq("nuvem: Desafio do Dia com histórico somado e recorde mantido", [m.daily.last, m.daily.streak, m.daily.best, Object.keys(m.daily.history).length], ["2026-12-03", 1, 4, 2]);
+  eq("nuvem: exames dos dois aparelhos, licença mantida", [m.exam.history.length, m.exam.licensed], [2, true]);
+  eq("nuvem: juntar não estraga os originais", [Object.keys(pc.stars).length, Object.keys(cel.stars).length], [2, 2]);
+  const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
+  eq("nuvem: juntar de novo não muda nada", canon(mergeSaves(m, cel)), canon(m));
+  eq("nuvem: a ordem não muda as estrelas", mergeSaves(cel, pc).stars, m.stars);
 }
 
 console.log(`${pass} ok, ${fail} falharam`);

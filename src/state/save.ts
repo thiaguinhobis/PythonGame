@@ -22,6 +22,7 @@ export interface SaveData {
   stats: Stats;                       // Painel da Licença
   exam: ExamState;                    // Exame de Licença (W6-EX)
   projects: ProjectsState;            // Mundo 9+: melhorias, exportações e o final
+  updatedAt?: number;                 // quando foi salvo pela última vez (para juntar com o save da nuvem)
 }
 
 /** Mundo 9+: desafios de melhoria feitos, projetos exportados e o final escolhido. */
@@ -120,9 +121,15 @@ export function loadSave(): SaveData {
 }
 
 let timer: number | undefined;
+const listeners: ((s: SaveData) => void)[] = [];
+/** Avisa quem quiser (a nuvem ☁️) toda vez que o save for gravado. */
+export function onSaved(fn: (s: SaveData) => void) { listeners.push(fn); }
+
 export function storeSave(s: SaveData, immediate = false) {
   const write = () => {
+    s.updatedAt = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* modo privado ou cota cheia: segue sem salvar */ }
+    for (const fn of listeners) fn(s);
   };
   clearTimeout(timer);
   if (immediate) write();
