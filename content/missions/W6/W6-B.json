@@ -4,6 +4,7 @@
   "type": "boss",
   "icon": "💂",
   "title": "Porteiro Desmemoriado",
+  "reconnects": false,
   "concepts": [
     "nested-data",
     "try-except",
@@ -209,7 +210,7 @@
       },
       {
         "npc": "vespera",
-        "pt": "O castelo está reconectado, entregador. Só falta uma coisa antes de você ganhar a licença de verdade: o Exame."
+        "pt": "O castelo está em ordem, entregador. Só falta uma coisa para o Mundo 7 se reconectar e você ganhar a licença de verdade: o Exame de Licença."
       }
     ]
   },

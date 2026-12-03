@@ -1,12 +1,14 @@
 // Ponto de entrada do jogo: Mapa da Trama → (viagem) → Mapa do Mundo → Missão.
 // Também: Desafio do Dia / Treino livre e o Painel da Licença.
-// Atalhos para testes: ?m=ID abre uma missão direto; ?w=N abre o mapa do mundo N; ?d=1 abre o Desafio do Dia.
+// Atalhos para testes: ?m=ID abre uma missão direto (?m=W6-EX abre o Exame de Licença); ?w=N abre o mapa do mundo N; ?d=1 abre o Desafio do Dia.
 import "./styles.css";
 import type { Mission } from "./game/mission";
 import { backfillMastery, missionLock, missionStars } from "./game/progress";
 import type { DailyTemplate } from "./game/daily.ts";
 import { dueConcepts, today } from "./state/review.ts";
 import { DailyScreen } from "./ui/daily-screen";
+import { ExamScreen } from "./ui/exam-screen";
+import type { ExamQuestion } from "./game/exam";
 import { openPanel, type PanelConcept } from "./ui/panel";
 import { PythonBridge } from "./python/bridge";
 import type { Scene } from "./python/types";
@@ -22,6 +24,7 @@ import conceptsData from "../content/concepts.json";
 const scenes = import.meta.glob("../content/scenes/*.json", { eager: true, import: "default" }) as Record<string, Scene>;
 const missionFiles = import.meta.glob("../content/missions/**/*.json", { eager: true, import: "default" }) as Record<string, Mission>;
 const manualFiles = import.meta.glob("../content/manual/*.json", { eager: true, import: "default" }) as Record<string, { pages: ManualPage[] }>;
+const examFiles = import.meta.glob("../content/exam/*.json", { eager: true, import: "default" }) as Record<string, { questions: ExamQuestion[] }>;
 const dailyFiles = import.meta.glob("../content/daily/*.json", { eager: true, import: "default" }) as Record<string, { templates: DailyTemplate[] }>;
 
 const byId = <T extends { id: string }>(items: T[]) => Object.fromEntries(items.map((f) => [f.id, f]));
@@ -30,6 +33,7 @@ const MISSIONS = byId(Object.values(missionFiles));
 const WORLDS = worldsData.worlds as World[];
 const SHOP = shopData.items as ShopItem[];
 const MANUAL = Object.values(manualFiles).flatMap((f) => f.pages);
+const EXAM_BANK = Object.values(examFiles).flatMap((f) => f.questions);
 const DAILY = Object.values(dailyFiles).flatMap((f) => f.templates);
 const CONCEPTS = conceptsData.concepts as PanelConcept[];
 const CONCEPT_BY_ID = byId(CONCEPTS);
@@ -113,6 +117,7 @@ function openMission(id: string) {
   current?.dispose();
   app.className = "app-mission";
   const mission = MISSIONS[id] ?? MISSIONS["F1-SANDBOX"];
+  if (mission.exam) return openExam(mission);
   const sceneId = mission.scene ?? WORLDS[mission.world]?.scene;
   const screen = new MissionScreen(app, bridge, mission, sceneId ? SCENES[sceneId] ?? null : null, save, {
     back: () => openWorld(mission.world),
@@ -125,6 +130,14 @@ function openMission(id: string) {
   });
   current = screen;
   game.__game = { screen: "mission", ...screen.testHooks() };
+  fadeIn();
+}
+
+function openExam(mission: Mission) {
+  app.className = "app-exam";
+  const screen = new ExamScreen(app, EXAM_BANK, mission, save, { back: () => openWorld(mission.world), backLabel: "🗺️ Mundo", panel });
+  current = screen;
+  game.__game = { screen: "exam", ...screen.testHooks() };
   fadeIn();
 }
 

@@ -6,6 +6,7 @@ import type { SaveData } from "../state/save";
 import type { ConceptInfo } from "./daily-screen";
 import type { World } from "./star-map";
 import { modal } from "./overlays";
+import { EXAM, passed, recommendReal } from "../game/exam";
 import { h } from "./dom";
 
 export interface PanelConcept extends ConceptInfo { pcep: string | null }
@@ -55,8 +56,18 @@ export function openPanel(save: SaveData, data: PanelData) {
   const pcepBox = h("section", { class: "panel-box pcep" },
     h("h3", {}, "🎯 Prontidão para o PCEP-30-03"),
     h("div", { class: "pcep-big" }, `${pcep.total}%`),
-    h("p", { class: "muted" }, pcep.total >= 85 ? "Pronto para marcar a prova de verdade!" : "Meta: 85% (o Exame de Licença do Mundo 6 confirma)."),
+    h("p", { class: "muted" }, pcep.total >= 85 ? "Domínio alto! Confirme no Exame de Licença do Mundo 6." : "Meta: 85% (o Exame de Licença do Mundo 6 confirma)."),
     ...pcep.areas.map((a) => bar(a.score, `${AREA_PT[a.area]} (${a.weight}%)`, "%")));
+  const ex = save.exam;
+  const last = ex.history.slice(-5);
+  const examBox = h("section", { class: "panel-box exam-panel" },
+    h("h3", {}, ex.licensed ? "🎓 Exame de Licença: Licenciado" : "🎓 Exame de Licença"),
+    last.length
+      ? h("p", {}, `Últimos simulados: ${last.map((a) => `${a.pct}%${passed(a) ? "✅" : "❌"}`).join(" · ")}`)
+      : h("p", { class: "muted" }, `Nenhum simulado ainda (${EXAM.questions} questões, ${EXAM.minutes} min, ${EXAM.pass}% para passar).`),
+    recommendReal(ex.history)
+      ? h("p", { class: "recommend-line" }, `🏅 Recomendado: marque a PCEP-30-03 de verdade! (${EXAM.recommend}%+ em 2 simulados seguidos)`)
+      : h("p", { class: "muted" }, `A prova real é recomendada com ${EXAM.recommend}% ou mais em 2 simulados seguidos.`));
 
   const streakBox = h("section", { class: "panel-box" },
     h("h3", {}, "🔥 Sequência de dias"),
@@ -96,5 +107,5 @@ export function openPanel(save: SaveData, data: PanelData) {
       ...cs.map((c) => save.mastery[c.id] ? bar(save.mastery[c.id].score, c.name_pt) : h("div", { class: "bar-row locked" }, h("span", { class: "bar-label" }, c.name_pt), h("span", { class: "muted" }, "🔒 ainda não praticado"))));
   }
 
-  modal("🪪 Painel da Licença", () => {}, h("div", { class: "panel-grid" }, pcepBox, streakBox, degrausBox, statsBox, masteryBox));
+  modal("🪪 Painel da Licença", () => {}, h("div", { class: "panel-grid" }, pcepBox, examBox, streakBox, degrausBox, statsBox, masteryBox));
 }

@@ -80,6 +80,7 @@ async function journey(label, contextOpts, mobile) {
       ok(`[${label}] página do Manual abre`, await page.isVisible(".manual-page h3"));
       await page.click(".modal-close");
     }
+    if (m.exam) { await examJourney(page, label, shot); continue; }
     await page.click(`[data-mission="${m.id}"] .node-btn`);
     await page.waitForSelector(".py-status.ok", { timeout: 60000 });
     await page.evaluate(() => window.__game.setSpeed(8));
@@ -250,6 +251,67 @@ async function journey(label, contextOpts, mobile) {
   ok(`[${label}] Mundo ${WORLD + 1} liberado no Mapa da Trama`, (await page.locator(`.planet-label[data-world="${WORLD + 1}"].locked`).count()) === 0);
   ok(`[${label}] console do navegador sem erros`, errors.length === 0, errors.join("\n"));
   await browser.close();
+}
+
+// Exame de Licença (seção 7.5): 35 questões na proporção do PCEP, 50 min, 70%; passar dá o crachá e reconecta o próximo mundo
+async function examJourney(page, label, shot) {
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("correio-da-trama/save")));
+  const hook = (fn, arg) => page.evaluate(([f, a]) => window.__game[f](a), [fn, arg]);
+  await page.click(`[data-mission="W6-EX"] .node-btn`);
+  await page.waitForSelector(".exam-start");
+  const rules = await page.textContent(".exam-rules");
+  ok(`[${label}] exame: regras com 35 questões, 50 minutos e 70%`, rules.includes("35 questões") && rules.includes("50 minutos") && rules.includes("70%"), rules);
+  await shot("exame-regras");
+  // tentativa 1: o tempo acaba
+  await page.click(".exam-start");
+  await page.waitForSelector(".exam-q");
+  const st = await hook("state");
+  ok(`[${label}] exame: 35 questões sorteadas na proporção dos blocos (${JSON.stringify(st.blocks)})`,
+    st.count === 35 && st.blocks.fund === 6 && st.blocks.flow === 10 && st.blocks.coll === 9 && st.blocks.func === 10);
+  const clock = await page.textContent(".exam-clock");
+  ok(`[${label}] exame: cronômetro começa em 50 minutos (${clock})`, /^(50:00|49:5\d)$/.test(clock.trim()), clock);
+  await page.click(".exam-opt >> nth=0");
+  ok(`[${label}] exame: clicar numa alternativa marca a resposta`, (await page.locator(".exam-opt.on").count()) === 1 && (await page.textContent(".exam-answered")).startsWith("1/35"));
+  await page.click(".exam-flag");
+  await page.click(".exam-next");
+  ok(`[${label}] exame: 🚩 marca a questão e "Próxima" avança`, (await page.locator(".exam-dot.flag").count()) === 1 && (await page.textContent(".exam-num")) === "Questão 2 de 35");
+  await shot("exame-questao");
+  await page.click('.exam-dot >> text="35"');
+  ok(`[${label}] exame: a grade pula para a última questão, que tem "Entregar prova"`, await page.isVisible(".exam-finish"));
+  await hook("expire");
+  await page.waitForSelector(".exam-result.fail");
+  const r1 = await page.textContent(".exam-result");
+  let s = await saved();
+  ok(`[${label}] exame: tempo esgotado entrega a prova sozinha e reprova`, r1.includes("O tempo acabou") && r1.includes("Ainda não"), r1);
+  ok(`[${label}] exame: reprovar não libera o Mundo 7 nem dá estrela`, !s.unlockedWorlds.includes(7) && !s.stars["W6-EX"] && !s.exam.licensed);
+  ok(`[${label}] exame: revisão mostra os erros com explicação em PT e EN`, (await page.locator(".exam-wrong").count()) >= 34 && (await page.textContent(".exam-review")).includes("🇬🇧"));
+  // tentativa 2: 32/35 = 91%
+  await page.click(".exam-again");
+  await page.waitForSelector(".exam-q");
+  await hook("answer", 32);
+  await page.click(".exam-finish-early");
+  await page.waitForSelector(".exam-result.pass");
+  const r2 = await page.textContent(".exam-result");
+  s = await saved();
+  ok(`[${label}] exame: 32/35 aprova com 91% e 3 estrelas`, r2.includes("91%") && r2.includes("Aprovado") && r2.includes("⭐⭐⭐"), r2);
+  ok(`[${label}] exame: crachá Licenciado e o Mundo 7 se reconecta`, r2.includes("Licenciado") && r2.includes("Mundo 7") && s.exam.licensed && s.unlockedWorlds.includes(7) && s.stars["W6-EX"] === 3, r2);
+  ok(`[${label}] exame: revisão lista só os 3 erros`, (await page.locator(".exam-wrong").count()) === 3);
+  ok(`[${label}] exame: ainda não recomenda a prova real (só 1 simulado com 85%+)`, (await page.locator(".exam-result .recommend-line").count()) === 0);
+  await shot("exame-resultado");
+  // tentativa 3: 100% → 2 seguidos com 85%+
+  await page.click(".exam-again");
+  await page.waitForSelector(".exam-q");
+  await hook("answer", 35);
+  await page.click(".exam-finish-early");
+  await page.waitForSelector(".exam-result.pass");
+  ok(`[${label}] exame: 2 simulados seguidos com 85%+ recomendam a PCEP real`, await page.isVisible(".exam-result .recommend-line"));
+  await page.click('.exam-actions .btn:has-text("Painel")');
+  const panelTxt = await page.textContent(".exam-panel");
+  ok(`[${label}] painel: Exame de Licença mostra Licenciado, histórico e a recomendação`, panelTxt.includes("Licenciado") && panelTxt.includes("100%") && panelTxt.includes("Recomendado"), panelTxt);
+  await page.click(".modal-close");
+  await page.click('.exam-actions .btn:has-text("Mundo")');
+  await page.waitForSelector(".mission-path .node");
+  ok(`[${label}] exame: W6-EX aparece concluído no mapa do mundo`, (await page.locator('[data-mission="W6-EX"].done').count()) === 1);
 }
 
 // seção 2.5: o boss só abre com domínio médio >= 60 nos conceitos do mundo

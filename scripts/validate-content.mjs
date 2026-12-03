@@ -10,6 +10,7 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { createRuntime, loadScene } from "./lib/pyrun.mjs";
 import { allValues, dailyTests, fill } from "../src/game/daily.ts";
+import { EXAM } from "../src/game/exam.ts";
 
 const MISSION_DIR = "content/missions";
 const TEST_KINDS = new Set(["same_as", "stdout", "call", "world", "variables", "no_print", "ast", "file", "steps"]);
@@ -309,7 +310,7 @@ function checkDaily(entries) {
 
 // 8. (F5) Banco do Exame de Licença: tamanho, blocos do PCEP, formato, conceitos já ensinados antes do exame,
 // e as questões de prever/completar rodam no runner do jogo com as respostas conferidas.
-export const EXAM_RULES = { questions: 35, minutes: 50, pass: 70, perBlock: { fund: 6, flow: 10, coll: 9, func: 10 } };
+const EXAM_RULES = EXAM;
 const examOption = (r) => (r.error ? `Erro (${r.error.type})` : r.stdout.trimEnd() || "(nada)");
 function checkExam(entries) {
   const exams = entries.filter(({ m }) => m.exam);

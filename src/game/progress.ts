@@ -34,7 +34,8 @@ export function awardMission(save: SaveData, m: Mission, prog: MissionProgress):
     if (m.unlocks_seals?.length) lines.push("🛍️ A Tia Nanda abriu um selo novo na lojinha!");
     if (r.cosmetic) lines.push(`🎁 Cosmético: ${r.cosmetic}`);
     if (r.rank) { save.rank = r.rank; lines.push(`🎖️ Novo cargo: ${r.rank}`); }
-    if (m.type === "boss" && m.reconnects !== false && !save.unlockedWorlds.includes(m.world + 1)) {
+    // o boss reconecta o próximo mundo; no Mundo 6 quem reconecta é o Exame de Licença
+    if (((m.type === "boss" && m.reconnects !== false) || m.type === "exam") && !save.unlockedWorlds.includes(m.world + 1)) {
       save.unlockedWorlds.push(m.world + 1);
       lines.push(`🌌 O Mundo ${m.world + 1} se reconectou à Trama! O Pardal pode voar até lá.`);
     }
@@ -55,7 +56,7 @@ export function awardMission(save: SaveData, m: Mission, prog: MissionProgress):
 export function missionLock(save: SaveData, m: Mission, worldMissions: Mission[]): string | null {
   const done = (id: string) => (save.stars[id] ?? 0) > 0;
   if (m.type === "boss") {
-    const pending = worldMissions.filter((x) => x.type !== "boss" && !x.extra && !done(x.id));
+    const pending = worldMissions.filter((x) => x.type !== "boss" && x.type !== "exam" && !x.extra && !done(x.id));
     if (pending.length) return `Termine todas as missões do mundo com pelo menos ⭐ (faltam ${pending.length}).`;
     // seção 2.5: domínio médio ≥ 60 nos conceitos do mundo
     const avg = averageMastery(save.mastery, worldConcepts(worldMissions));

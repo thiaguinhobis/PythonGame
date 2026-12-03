@@ -20,7 +20,18 @@ export interface SaveData {
   mastery: MasteryMap;                // domínio e revisão espaçada por conceito
   daily: DailyState;                  // Desafio do Dia: sequência 🔥 e histórico
   stats: Stats;                       // Painel da Licença
+  exam: ExamState;                    // Exame de Licença (W6-EX)
 }
+
+export interface ExamAttempt {
+  date: string;
+  right: number;
+  total: number;
+  pct: number;
+  seconds: number;
+  blocks: Record<string, { right: number; total: number }>;
+}
+export interface ExamState { history: ExamAttempt[]; licensed: boolean }
 
 export interface Stats {
   seconds: number;                    // tempo jogado
@@ -64,6 +75,7 @@ export function defaultSave(): SaveData {
     mastery: {},
     daily: newDaily(),
     stats: { seconds: 0, runs: 0, defeated: {} },
+    exam: { history: [], licensed: false },
   };
 }
 
@@ -85,7 +97,7 @@ export function migrate(raw: any): SaveData {
   }
   const d = defaultSave();
   return { ...d, ...s, settings: { ...d.settings, ...s.settings }, streak: { ...d.streak, ...s.streak },
-    daily: { ...d.daily, ...s.daily }, stats: { ...d.stats, ...s.stats } };
+    daily: { ...d.daily, ...s.daily }, stats: { ...d.stats, ...s.stats }, exam: { ...d.exam, ...s.exam } };
 }
 
 export function loadSave(): SaveData {
