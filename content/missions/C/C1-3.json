@@ -1,0 +1,233 @@
+{
+  "id": "C1-3",
+  "world": 9,
+  "order": "W9-ZC1-3",
+  "type": "contract",
+  "icon": "🔍",
+  "title": "Resposta A ou resposta B?",
+  "contract": {
+    "id": "C1",
+    "phase": 3,
+    "job_pt": "É o formato clássico das plataformas de treino de IA (comparação lado a lado): o mesmo pedido, duas respostas do modelo. Você escolhe a melhor e justifica com critérios: primeiro correção (inclusive casos de borda), depois clareza e estilo. A justificativa é o que treina o modelo.",
+    "model_pt": "A resposta B é a melhor. A resposta A parece mais profissional (docstring, type hints, nomes claros), mas tem 2 erros de correção: totais[cliente] = valor sobrescreve o total, então só a última compra de cada cliente conta; e o sorted só pelo total não desempata em ordem alfabética. A B soma com get(c, 0) + v e ordena por (-total, nome), cumprindo o pedido; o fatiamento [:n] já cobre n maior que o número de clientes. Ponto fraco da B: nomes de uma letra (t, c, v). Na avaliação, correção pesa mais que estilo: um código bonito e errado perde para um feio e certo."
+  },
+  "concepts": [
+    "testing-tdd",
+    "sorting-key"
+  ],
+  "requires_missions": [
+    "W9-B",
+    "C1-2"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "rubi",
+      "pt": "Último nível do contrato: a plataforma da Estação manda UM pedido e DUAS respostas da GERA-9. Você escolhe a melhor e justifica."
+    },
+    {
+      "npc": "gera",
+      "pt": "Gerei duas versões. Uma eu caprichei: docstring, type hints, nomes bonitos. Aposto nela."
+    },
+    {
+      "npc": "rubi",
+      "pt": "Bonito não é o critério. Primeiro: está CERTA? Prove com testes, depois escreva a justificativa. É exatamente o que pagam em dólar nessas vagas."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "side-by-side comparison",
+      "pt": "comparação lado a lado"
+    },
+    {
+      "en": "preferred response",
+      "pt": "resposta preferida"
+    },
+    {
+      "en": "correctness",
+      "pt": "correção"
+    },
+    {
+      "en": "readability",
+      "pt": "legibilidade"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Comparar duas respostas: a ordem dos critérios",
+      "body_pt": "1) Correção: faz o que o pedido diz em TODOS os casos (empate, vazio, limite)? 2) Robustez: quebra com entrada estranha? 3) Clareza: nomes, tamanho, comentários. 4) Estilo. Uma resposta errada perde, por mais bonita que seja. Teste as duas com os MESMOS testes: troque qual função o nome aponta e rode de novo.",
+      "example": "def a(x):\n    \"\"\"Dobra x.\"\"\"\n    return x + x + 1    # bonito e errado\n\ndef b(x):\n    return x*2          # feio e certo\n\nfor f in [a, b]:\n    print(f(3) == 6)",
+      "runnable": true,
+      "expect_output": "False\nTrue"
+    },
+    {
+      "title": "Uma variável que aponta para funções",
+      "body_pt": "Uma função é um valor: dá para guardar numa variável. Com top = resposta_a, chamar top(...) roda a resposta A. Troque para top = resposta_b e os mesmos testes passam a testar a B. O Pip faz essa troca sozinho na hora de corrigir.",
+      "example": "def resposta_a(x):\n    return x + 1\n\ndef resposta_b(x):\n    return x + 2\n\ntop = resposta_a\nprint(top(10))\ntop = resposta_b\nprint(top(10))",
+      "runnable": true,
+      "expect_output": "11\n12"
+    }
+  ],
+  "predict": [
+    {
+      "code": "# PEDIDO ORIGINAL (o que o cliente pediu ao modelo):\n# \"Escreva top_clientes(vendas, n). vendas é uma lista de (cliente, valor).\n#  Devolva os n clientes que mais gastaram NO TOTAL, do maior para o menor.\n#  Empate no total: ordem alfabética. Se n for maior que o número de\n#  clientes, devolva todos.\"\n\n# ---- RESPOSTA A ----\ndef resposta_a(vendas: list, n: int) -> list:\n    \"\"\"Devolve os n clientes que mais gastaram.\"\"\"\n    totais = {}\n    for cliente, valor in vendas:\n        totais[cliente] = valor\n    ranking = sorted(totais, key=lambda c: totais[c], reverse=True)\n    return ranking[:n]\n\n# ---- RESPOSTA B ----\ndef resposta_b(vendas, n):\n    t = {}\n    for c, v in vendas:\n        t[c] = t.get(c, 0) + v\n    return sorted(t, key=lambda c: (-t[c], c))[:n]\n\nvendas = [(\"Ana\", 10), (\"Bia\", 15), (\"Ana\", 10)]\nprint(resposta_a(vendas, 1), resposta_b(vendas, 1))",
+      "question_pt": "Ana gastou 10 + 10 = 20; Bia, 15. O que cada resposta devolve com n = 1?",
+      "choices": [
+        "['Ana'] ['Ana']",
+        "['Bia'] ['Ana']",
+        "['Ana'] ['Bia']",
+        "['Bia'] ['Bia']"
+      ],
+      "answer": "['Bia'] ['Ana']",
+      "explain_pt": "A resposta A faz totais[cliente] = valor: a segunda compra da Ana SOBRESCREVE a primeira (fica 10), e a Bia (15) ganha. A B soma (20) e acerta."
+    },
+    {
+      "code": "# PEDIDO ORIGINAL (o que o cliente pediu ao modelo):\n# \"Escreva top_clientes(vendas, n). vendas é uma lista de (cliente, valor).\n#  Devolva os n clientes que mais gastaram NO TOTAL, do maior para o menor.\n#  Empate no total: ordem alfabética. Se n for maior que o número de\n#  clientes, devolva todos.\"\n\n# ---- RESPOSTA A ----\ndef resposta_a(vendas: list, n: int) -> list:\n    \"\"\"Devolve os n clientes que mais gastaram.\"\"\"\n    totais = {}\n    for cliente, valor in vendas:\n        totais[cliente] = valor\n    ranking = sorted(totais, key=lambda c: totais[c], reverse=True)\n    return ranking[:n]\n\n# ---- RESPOSTA B ----\ndef resposta_b(vendas, n):\n    t = {}\n    for c, v in vendas:\n        t[c] = t.get(c, 0) + v\n    return sorted(t, key=lambda c: (-t[c], c))[:n]\n\nvendas = [(\"Caio\", 20), (\"Bia\", 20)]\nprint(resposta_a(vendas, 1), resposta_b(vendas, 1))",
+      "question_pt": "Empate em 20. O pedido manda desempatar em ordem alfabética. O que cada uma devolve?",
+      "choices": [
+        "['Bia'] ['Bia']",
+        "['Caio'] ['Bia']",
+        "['Caio'] ['Caio']",
+        "['Bia'] ['Caio']"
+      ],
+      "answer": "['Caio'] ['Bia']",
+      "explain_pt": "A ordena só pelo total; no empate fica a ordem de chegada (Caio primeiro). A B ordena por (-total, nome): Bia vem antes de Caio."
+    }
+  ],
+  "create": {
+    "title": "Testar as duas, escolher e justificar",
+    "task_pt": "1) Escreva funções test_ que chamam top_clientes e conferem o que o pedido exige (soma, empate, n grande). 2) Escreva MELHOR = \"A\" ou \"B\". 3) Justifique nos comentários: qual erro a outra tem, que teste prova e um ponto de clareza. O Pip roda os seus testes nas duas respostas.",
+    "starter_code": "# PEDIDO ORIGINAL (o que o cliente pediu ao modelo):\n# \"Escreva top_clientes(vendas, n). vendas é uma lista de (cliente, valor).\n#  Devolva os n clientes que mais gastaram NO TOTAL, do maior para o menor.\n#  Empate no total: ordem alfabética. Se n for maior que o número de\n#  clientes, devolva todos.\"\n\n# ---- RESPOSTA A ----\ndef resposta_a(vendas: list, n: int) -> list:\n    \"\"\"Devolve os n clientes que mais gastaram.\"\"\"\n    totais = {}\n    for cliente, valor in vendas:\n        totais[cliente] = valor\n    ranking = sorted(totais, key=lambda c: totais[c], reverse=True)\n    return ranking[:n]\n\n# ---- RESPOSTA B ----\ndef resposta_b(vendas, n):\n    t = {}\n    for c, v in vendas:\n        t[c] = t.get(c, 0) + v\n    return sorted(t, key=lambda c: (-t[c], c))[:n]\n\ntop_clientes = resposta_a   # troque para testar a outra resposta\n\n\n# 1) Testes: o que o pedido exige\ndef test_um_cliente():\n    assert top_clientes([(\"Ana\", 5)], 1) == [\"Ana\"]\n\n\n# 2) Qual resposta é melhor? \"A\" ou \"B\"\nMELHOR = \"\"\n\n# 3) JUSTIFICATIVA (correção, casos de borda, clareza):\n#\n",
+    "tests": [
+      {
+        "kind": "variables",
+        "var": "MELHOR",
+        "in": [
+          "B"
+        ],
+        "visible": true,
+        "label_pt": "a escolha está certa"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "top_clientes",
+        "expect": "pass",
+        "visible": true,
+        "label_pt": "seus testes aprovam a resposta B",
+        "impl_name": "resposta_b",
+        "min_tests": 3,
+        "who_pt": "a resposta B"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "top_clientes",
+        "expect": "fail",
+        "visible": true,
+        "label_pt": "seus testes reprovam a resposta A",
+        "impl_name": "resposta_a",
+        "who_pt": "a resposta A"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "top_clientes",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "seus testes pegam quem não SOMA as compras",
+        "impl": "def top_clientes(vendas, n):\n    t = {}\n    for c, v in vendas:\n        t[c] = v\n    return sorted(t, key=lambda c: (-t[c], c))[:n]\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "top_clientes",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "seus testes pegam quem não desempata em ordem alfabética",
+        "impl": "def top_clientes(vendas, n):\n    t = {}\n    for c, v in vendas:\n        t[c] = t.get(c, 0) + v\n    return sorted(t, key=lambda c: t[c], reverse=True)[:n]\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "top_clientes",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "seus testes pegam quem quebra com n maior que o número de clientes",
+        "impl": "def top_clientes(vendas, n):\n    t = {}\n    for c, v in vendas:\n        t[c] = t.get(c, 0) + v\n    ordem = sorted(t, key=lambda c: (-t[c], c))\n    return [ordem[i] for i in range(n)]\n"
+      },
+      {
+        "kind": "comment_keywords",
+        "visible": true,
+        "label_pt": "justificativa escrita",
+        "min_words": 25,
+        "groups": [
+          [
+            "soma",
+            "somar",
+            "sobrescreve",
+            "sobrescrevia",
+            "substitui",
+            "ultima compra",
+            "total"
+          ],
+          [
+            "empate",
+            "alfabetica",
+            "alfabetico"
+          ],
+          [
+            "teste",
+            "test_",
+            "assert"
+          ],
+          [
+            "clareza",
+            "nome",
+            "nomes",
+            "legibilidade",
+            "docstring",
+            "estilo",
+            "bonita",
+            "caprichada"
+          ]
+        ],
+        "group_labels": [
+          "o erro de somar as compras",
+          "o desempate em ordem alfabética",
+          "qual teste prova",
+          "um ponto de clareza ou estilo"
+        ]
+      }
+    ],
+    "reference_solution": "# PEDIDO ORIGINAL (o que o cliente pediu ao modelo):\n# \"Escreva top_clientes(vendas, n). vendas é uma lista de (cliente, valor).\n#  Devolva os n clientes que mais gastaram NO TOTAL, do maior para o menor.\n#  Empate no total: ordem alfabética. Se n for maior que o número de\n#  clientes, devolva todos.\"\n\n# ---- RESPOSTA A ----\ndef resposta_a(vendas: list, n: int) -> list:\n    \"\"\"Devolve os n clientes que mais gastaram.\"\"\"\n    totais = {}\n    for cliente, valor in vendas:\n        totais[cliente] = valor\n    ranking = sorted(totais, key=lambda c: totais[c], reverse=True)\n    return ranking[:n]\n\n# ---- RESPOSTA B ----\ndef resposta_b(vendas, n):\n    t = {}\n    for c, v in vendas:\n        t[c] = t.get(c, 0) + v\n    return sorted(t, key=lambda c: (-t[c], c))[:n]\n\ntop_clientes = resposta_b   # troque para testar a outra resposta\n\n\n# 1) Testes: o que o pedido exige\ndef test_soma_varias_compras():\n    vendas = [(\"Ana\", 10), (\"Bia\", 15), (\"Ana\", 10)]\n    assert top_clientes(vendas, 1) == [\"Ana\"]\n\n\ndef test_empate_em_ordem_alfabetica():\n    vendas = [(\"Caio\", 20), (\"Bia\", 20), (\"Ana\", 5)]\n    assert top_clientes(vendas, 2) == [\"Bia\", \"Caio\"]\n\n\ndef test_n_maior_que_clientes():\n    assert top_clientes([(\"Ana\", 1)], 5) == [\"Ana\"]\n\n\n# 2) Qual resposta é melhor?\nMELHOR = \"B\"\n\n# 3) JUSTIFICATIVA (correção, casos de borda, clareza):\n# A resposta B é a melhor. A resposta A parece mais caprichada (docstring e\n# type hints), mas está errada: totais[cliente] = valor sobrescreve, guarda\n# só a última compra em vez de somar o total. E ela não desempata em ordem\n# alfabética. Meus testes provam: test_soma_varias_compras e\n# test_empate_em_ordem_alfabetica falham na A e passam na B. A B tem nomes\n# curtos demais (t, c, v): eu sugeriria nomes melhores, mas correção vem antes.\n"
+  },
+  "hints": [
+    "Teste da soma: o mesmo cliente comprando duas vezes. Teste do empate: dois clientes com o mesmo total.",
+    "n maior: top_clientes([(\"Ana\", 1)], 5) tem que devolver [\"Ana\"].",
+    "Na justificativa, diga a linha errada da resposta perdedora (totais[cliente] = valor) e o nome do teste que prova."
+  ],
+  "rewards": {
+    "tips": 130,
+    "xp": 90
+  },
+  "outro": [
+    {
+      "npc": "rubi",
+      "pt": "Justificativa com prova, critério e até sugestão de melhoria. Esse é o padrão de quem é contratado. Contrato C1 completo!"
+    },
+    {
+      "npc": "gera",
+      "pt": "A versão bonita perdeu. Registrando: correção antes de estilo."
+    }
+  ]
+}

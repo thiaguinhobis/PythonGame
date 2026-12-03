@@ -1,0 +1,213 @@
+{
+  "id": "C1-1",
+  "world": 4,
+  "order": "W4-ZC1-1",
+  "type": "contract",
+  "icon": "🔍",
+  "title": "A média que a GERA-9 errou",
+  "contract": {
+    "id": "C1",
+    "phase": 1,
+    "job_pt": "Tarefa típica de avaliação de código (code evaluation): você recebe o pedido e a resposta de uma IA, diz se está correta, aponta cada bug, corrige e escreve a justificativa. Quem contrata paga pela clareza: O QUE estava errado, POR QUE e COMO você corrigiu.",
+    "model_pt": "A função tinha 3 bugs. (1) for i in range(1, len(leituras)) começa no índice 1, então a primeira leitura nunca entrava na conta: troquei por for leitura in leituras. (2) if leituras[i] > 0 descartava a leitura 0, que é válida (cano fechado): o certo é >= 0, porque só a negativa é erro do sensor. (3) Quando nenhuma leitura é válida, validas fica 0 e total / validas dá ZeroDivisionError: agora a função devolve 0 antes de dividir."
+  },
+  "concepts": [
+    "for-range",
+    "return"
+  ],
+  "requires_missions": [
+    "W4-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary"
+  ],
+  "briefing": [
+    {
+      "npc": "rubi",
+      "pt": "Novato! Sou a Rubi, cuido do Quadro de Contratos. Aqui o serviço é igualzinho ao das vagas remotas de verdade, e paga melhor."
+    },
+    {
+      "npc": "gera",
+      "pt": "Olá. Sou a GERA-9. Escrevo código para os planetas em 0,3 segundo. Taxa de acerto: alta. Quase sempre."
+    },
+    {
+      "npc": "tiao",
+      "pt": "Pedi pra ela a média de consumo da caixa d'água. Leitura negativa é sensor com defeito e tem que ser ignorada. Leitura 0 vale: é o cano fechado. Mas a média tá saindo esquisita..."
+    },
+    {
+      "npc": "rubi",
+      "pt": "Seu contrato: revisar a função da GERA-9, corrigir e explicar por escrito o que estava errado. Sem explicação, o cliente não paga."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "code review",
+      "pt": "revisão de código"
+    },
+    {
+      "en": "edge case",
+      "pt": "caso de borda"
+    },
+    {
+      "en": "rationale",
+      "pt": "justificativa"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Revisar código de IA: 4 perguntas",
+      "body_pt": "Código de IA lê bem e parece certo. Antes de aprovar, pergunte: 1) Faz o que o pedido diz, palavra por palavra? 2) Passa pelos casos de borda: lista vazia, valor 0, o primeiro e o último item? 3) Roda sem erro em todos eles? 4) Eu consigo explicar cada linha? Teste de cabeça com um exemplo pequeno, linha por linha.",
+      "example": "def soma(xs):\n    total = 0\n    for i in range(1, len(xs)):   # começa no 1: pula xs[0]!\n        total += xs[i]\n    return total\n\nprint(soma([5, 3]))   # devia ser 8",
+      "runnable": true,
+      "expect_output": "3"
+    },
+    {
+      "title": "Explicar por escrito: o que, por que, como",
+      "body_pt": "Nas vagas de avaliação de IA, a correção vale pouco sem a explicação. Escreva nos comentários (#), um bug por linha: O QUE estava errado, POR QUE estava errado (que caso quebra) e COMO você corrigiu. Frases curtas, sem enrolar.",
+      "example": "# 1. O laço começava no índice 1 e pulava o primeiro número.\n#    Com [5, 3] dava 3 em vez de 8. Troquei por \"for x in xs\".\ndef soma(xs):\n    total = 0\n    for x in xs:\n        total += x\n    return total\n\nprint(soma([5, 3]))",
+      "runnable": true,
+      "expect_output": "8"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def media_consumo(leituras):\n    total = 0\n    validas = 0\n    for i in range(1, len(leituras)):\n        if leituras[i] > 0:\n            total += leituras[i]\n            validas += 1\n    return round(total / validas, 1)\n\nprint(media_consumo([5, 3]))",
+      "question_pt": "A função da GERA-9 com as leituras [5, 3]. O que aparece? (O certo seria 4.0.)",
+      "choices": [
+        "4.0",
+        "3.0",
+        "5.0",
+        "Erro"
+      ],
+      "answer": "3.0",
+      "explain_pt": "range(1, 2) só passa pelo índice 1: a leitura 5 nunca entra. Fica 3 / 1 = 3.0. Primeiro bug achado: a primeira leitura é pulada."
+    },
+    {
+      "code": "def media_consumo(leituras):\n    total = 0\n    validas = 0\n    for i in range(1, len(leituras)):\n        if leituras[i] > 0:\n            total += leituras[i]\n            validas += 1\n    return round(total / validas, 1)\n\nprint(media_consumo([4, 0, 2]))",
+      "question_pt": "E com [4, 0, 2]? O 0 é cano fechado e vale. (O certo seria 2.0.)",
+      "choices": [
+        "2.0",
+        "1.0",
+        "3.0",
+        "Erro"
+      ],
+      "answer": "2.0",
+      "explain_pt": "Pula o 4 (índice 0), descarta o 0 (porque 0 > 0 é False) e sobra só o 2: 2 / 1 = 2.0. Deu o número certo por acaso, com dois bugs juntos. Por isso um teste só não basta."
+    }
+  ],
+  "investigate": {
+    "code": "def media_consumo(leituras):\n    total = 0\n    validas = 0\n    for i in range(1, len(leituras)):\n        if leituras[i] > 0:\n            total += leituras[i]\n            validas += 1\n    return round(total / validas, 1)\n\nprint(media_consumo([10, 20, 30]))   # devia ser 20.0\nprint(media_consumo([12, -1, 8]))    # devia ser 10.0\nprint(media_consumo([-1, -1]))       # nenhuma válida: devia ser 0",
+    "note_pt": "Rode a função da GERA-9 com três casos. Repare no último: o que acontece quando nenhuma leitura é válida? Leia a mensagem de erro de baixo para cima."
+  },
+  "create": {
+    "title": "Corrigir e explicar",
+    "task_pt": "Corrija media_consumo: média das leituras válidas (0 ou mais), ignorando as negativas, com 1 casa decimal; sem nenhuma leitura válida, devolve 0. Depois, nos comentários do topo, explique cada bug: o que, por que e como corrigiu.",
+    "starter_code": "# EXPLICAÇÃO (o que estava errado, por que, como corrigi):\n# 1.\n\ndef media_consumo(leituras):\n    total = 0\n    validas = 0\n    for i in range(1, len(leituras)):\n        if leituras[i] > 0:\n            total += leituras[i]\n            validas += 1\n    return round(total / validas, 1)\n",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "media_consumo([10, 20, 30])",
+        "expect": 20.0,
+        "visible": true,
+        "label_pt": "média simples (20.0)"
+      },
+      {
+        "kind": "call",
+        "call": "media_consumo([12, -1, 8])",
+        "expect": 10.0,
+        "visible": true,
+        "label_pt": "ignora o -1 do sensor (10.0)"
+      },
+      {
+        "kind": "call",
+        "call": "media_consumo([0, 0, 6])",
+        "expect": 2.0,
+        "visible": false,
+        "label_pt": "leitura 0 é válida"
+      },
+      {
+        "kind": "call",
+        "call": "media_consumo([-1, -1])",
+        "expect": 0,
+        "visible": false,
+        "label_pt": "nenhuma leitura válida"
+      },
+      {
+        "kind": "call",
+        "call": "media_consumo([])",
+        "expect": 0,
+        "visible": false,
+        "label_pt": "lista vazia"
+      },
+      {
+        "kind": "comment_keywords",
+        "visible": true,
+        "label_pt": "explicação escrita: os 3 bugs",
+        "min_words": 15,
+        "groups": [
+          [
+            "primeira",
+            "range(1",
+            "indice 0",
+            "indice 1",
+            "posicao 0",
+            "pulava",
+            "pula"
+          ],
+          [
+            ">= 0",
+            ">=",
+            "leitura 0",
+            "leitura zero",
+            "0 e valida",
+            "zero e valida",
+            "consumo zero",
+            "cano fechado"
+          ],
+          [
+            "vazia",
+            "nenhuma",
+            "divisao por zero",
+            "zerodivision",
+            "dividir por zero",
+            "dividia por zero",
+            "sem leitura"
+          ]
+        ],
+        "group_labels": [
+          "a primeira leitura que era pulada",
+          "a leitura 0 (cano fechado) que era jogada fora",
+          "o caso sem nenhuma leitura válida (divisão por zero)"
+        ]
+      }
+    ],
+    "reference_solution": "# EXPLICAÇÃO (o que estava errado, por que, como corrigi):\n# 1. O range(1, ...) começava no índice 1 e pulava a primeira leitura.\n#    Troquei por \"for leitura in leituras\", que passa por todas.\n# 2. O teste \"> 0\" jogava fora a leitura 0, que é válida (cano fechado).\n#    Troquei por \">= 0\": só a leitura negativa é erro do sensor.\n# 3. Sem nenhuma leitura válida, dividia por zero (ZeroDivisionError).\n#    Agora devolve 0 antes de dividir.\ndef media_consumo(leituras):\n    total = 0\n    validas = 0\n    for leitura in leituras:\n        if leitura >= 0:\n            total += leitura\n            validas += 1\n    if validas == 0:\n        return 0\n    return round(total / validas, 1)\n"
+  },
+  "hints": [
+    "Comece pelo laço: troque o range por \"for leitura in leituras\" e use leitura no lugar de leituras[i].",
+    "Leitura 0 é válida: a comparação certa é >= 0.",
+    "Antes do return, pergunte: validas é 0? Então devolva 0. Na explicação, um bug por linha, começando com #."
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 40
+  },
+  "outro": [
+    {
+      "npc": "tiao",
+      "pt": "Agora sim, a média bate com o caderno! E a explicação eu entendi até sem saber programar."
+    },
+    {
+      "npc": "gera",
+      "pt": "Anotado: range(1, ...) pula o primeiro. Atualizando meus pesos. Obrigada, revisor."
+    }
+  ]
+}

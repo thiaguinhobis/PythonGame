@@ -1,0 +1,218 @@
+{
+  "id": "C2-1",
+  "world": 5,
+  "order": "W5-ZC2-1",
+  "type": "contract",
+  "icon": "✍️",
+  "title": "Solução de referência e testes",
+  "contract": {
+    "id": "C2",
+    "phase": 1,
+    "job_pt": "Nas plataformas de treino de IA, uma tarefa comum é: dado um enunciado, escreva a solução de referência e os testes que vão corrigir as respostas do modelo. Se os testes forem fracos, resposta errada passa como certa, e a sua tarefa é recusada.",
+    "model_pt": "Os testes que pegam soluções erradas moram nas BORDAS do enunciado: exatamente 2 kg (deve ser 10, não 25), exatamente 10 kg (25, não 40), um peso acima de 10 que mostre o \"por kg ACIMA de 10\" (12 kg = 48, não 88) e o peso 0 (None). Um teste com 5 kg, no meio da faixa, passa até em soluções erradas."
+  },
+  "concepts": [
+    "elif",
+    "debugging"
+  ],
+  "requires_missions": [
+    "W5-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield"
+  ],
+  "briefing": [
+    {
+      "npc": "rubi",
+      "pt": "Contrato novo: a Escola de Pilotos quer exercícios para treinar os alunos. E também uma IA corretora."
+    },
+    {
+      "npc": "rubi",
+      "pt": "O enunciado já está pronto. Você escreve a solução certa e os TESTES. Depois eu jogo os seus testes contra soluções erradas de alunos de verdade."
+    },
+    {
+      "npc": "pip",
+      "pt": "Eu guardo 4 soluções erradas escondidas. Os seus testes precisam reprovar todas. Boa sorte, colega testador!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "reference solution",
+      "pt": "solução de referência"
+    },
+    {
+      "en": "test case",
+      "pt": "caso de teste"
+    },
+    {
+      "en": "boundary",
+      "pt": "borda / limite"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Funções de teste: test_ com assert",
+      "body_pt": "Um teste é uma função que começa com test_ e confere UM caso com assert. Se o assert é falso, o teste falha (vermelho). O Pip roda todas as suas funções test_ sozinho. Dê nomes que dizem o caso: test_peso_zero, test_exatamente_2kg.",
+      "example": "def dobro(x):\n    return x * 2\n\ndef test_dobro_de_3():\n    assert dobro(3) == 6\n\ndef test_dobro_de_zero():\n    assert dobro(0) == 0\n\ntest_dobro_de_3()\ntest_dobro_de_zero()\nprint(\"verde: os dois passaram\")",
+      "runnable": true,
+      "expect_output": "verde: os dois passaram"
+    },
+    {
+      "title": "Bons testes moram nas bordas",
+      "body_pt": "Erro de aluno (e de IA) aparece onde o enunciado muda de regra: o \"até 2 kg INCLUSIVE\" vira < em vez de <=, o \"por kg ACIMA de 10\" vira por kg total, o peso 0 é esquecido. Para cada regra do enunciado, escreva um teste exatamente na borda.",
+      "example": "def entrada(idade):\n    return \"meia\" if idade < 12 else \"inteira\"   # enunciado: \"até 12 anos é meia\"\n\nprint(entrada(5))    # meio da faixa: parece certo\nprint(entrada(12))   # na borda: o bug aparece",
+      "runnable": true,
+      "expect_output": "meia\ninteira"
+    }
+  ],
+  "predict": [
+    {
+      "code": "# ENUNCIADO (Escola de Pilotos, exercício 14):\n# Escreva frete_estelar(peso), com o peso em kg.\n#   - até 2 kg (inclusive): custa 10\n#   - acima de 2 até 10 kg (inclusive): custa 25\n#   - acima de 10 kg: 40 + 4 por kg acima de 10\n#   - peso 0 ou negativo: pacote inválido, devolve None\n\n# solução de um aluno\ndef frete_estelar(peso):\n    if peso <= 0:\n        return None\n    if peso < 2:\n        return 10\n    if peso <= 10:\n        return 25\n    return 40 + 4 * (peso - 10)\n\nprint(frete_estelar(2))",
+      "question_pt": "A solução de um aluno. Pelo enunciado, 2 kg custa 10. O que ela mostra?",
+      "choices": [
+        "10",
+        "25",
+        "None",
+        "Erro"
+      ],
+      "answer": "25",
+      "explain_pt": "O aluno escreveu peso < 2. Com 2 kg, 2 < 2 é False e o pacote cai na faixa de 25. Só um teste EXATAMENTE em 2 kg pega esse erro."
+    }
+  ],
+  "create": {
+    "title": "Solução e testes",
+    "task_pt": "Escreva a solução de referência de frete_estelar seguindo o enunciado e pelo menos 3 funções test_. Seus testes precisam passar na sua solução e reprovar as soluções erradas escondidas do Pip.",
+    "starter_code": "# ENUNCIADO (Escola de Pilotos, exercício 14):\n# Escreva frete_estelar(peso), com o peso em kg.\n#   - até 2 kg (inclusive): custa 10\n#   - acima de 2 até 10 kg (inclusive): custa 25\n#   - acima de 10 kg: 40 + 4 por kg acima de 10\n#   - peso 0 ou negativo: pacote inválido, devolve None\n\ndef frete_estelar(peso):\n    pass\n\n\n# Testes: um caso por teste\ndef test_leve():\n    assert frete_estelar(1) == 10\n",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "frete_estelar(1)",
+        "expect": 10,
+        "visible": true,
+        "label_pt": "1 kg custa 10"
+      },
+      {
+        "kind": "call",
+        "call": "frete_estelar(5)",
+        "expect": 25,
+        "visible": true,
+        "label_pt": "5 kg custa 25"
+      },
+      {
+        "kind": "call",
+        "call": "frete_estelar(12)",
+        "expect": 48,
+        "visible": true,
+        "label_pt": "12 kg custa 48"
+      },
+      {
+        "kind": "call",
+        "call": "frete_estelar(2)",
+        "expect": 10,
+        "visible": false,
+        "label_pt": "exatamente 2 kg"
+      },
+      {
+        "kind": "call",
+        "call": "frete_estelar(10)",
+        "expect": 25,
+        "visible": false,
+        "label_pt": "exatamente 10 kg"
+      },
+      {
+        "kind": "call",
+        "call": "frete_estelar(0)",
+        "expect": null,
+        "visible": false,
+        "label_pt": "peso 0 é inválido"
+      },
+      {
+        "kind": "call",
+        "call": "frete_estelar(-3)",
+        "expect": null,
+        "visible": false,
+        "label_pt": "peso negativo é inválido"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "frete_estelar",
+        "expect": "pass",
+        "visible": true,
+        "label_pt": "seus testes passam na sua solução",
+        "min_tests": 3
+      },
+      {
+        "kind": "tests_vs",
+        "func": "frete_estelar",
+        "expect": "pass",
+        "visible": true,
+        "label_pt": "seus testes aprovam a solução certa da Rubi",
+        "impl": "def frete_estelar(peso):\n    if peso <= 0:\n        return None\n    if peso <= 2:\n        return 10\n    if peso <= 10:\n        return 25\n    return 40 + 4 * (peso - 10)\n",
+        "who_pt": "a solução certa",
+        "hint_pt": "Confira o valor esperado no assert com o enunciado."
+      },
+      {
+        "kind": "tests_vs",
+        "func": "frete_estelar",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega o aluno que usou < 2 em vez de <= 2",
+        "impl": "def frete_estelar(peso):\n    if peso <= 0:\n        return None\n    if peso < 2:\n        return 10\n    if peso <= 10:\n        return 25\n    return 40 + 4 * (peso - 10)\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "frete_estelar",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega o aluno que usou < 10 em vez de <= 10",
+        "impl": "def frete_estelar(peso):\n    if peso <= 0:\n        return None\n    if peso <= 2:\n        return 10\n    if peso < 10:\n        return 25\n    return 40 + 4 * (peso - 10)\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "frete_estelar",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega o aluno que esqueceu o peso 0",
+        "impl": "def frete_estelar(peso):\n    if peso <= 2:\n        return 10\n    if peso <= 10:\n        return 25\n    return 40 + 4 * (peso - 10)\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "frete_estelar",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega o aluno que cobrou 4 por kg do peso TODO",
+        "impl": "def frete_estelar(peso):\n    if peso <= 0:\n        return None\n    if peso <= 2:\n        return 10\n    if peso <= 10:\n        return 25\n    return 40 + 4 * peso\n"
+      }
+    ],
+    "reference_solution": "# ENUNCIADO (Escola de Pilotos, exercício 14):\n# Escreva frete_estelar(peso), com o peso em kg.\n#   - até 2 kg (inclusive): custa 10\n#   - acima de 2 até 10 kg (inclusive): custa 25\n#   - acima de 10 kg: 40 + 4 por kg acima de 10\n#   - peso 0 ou negativo: pacote inválido, devolve None\n\ndef frete_estelar(peso):\n    if peso <= 0:\n        return None\n    if peso <= 2:\n        return 10\n    if peso <= 10:\n        return 25\n    return 40 + 4 * (peso - 10)\n\n\n# Testes: um caso por teste, de preferência nas bordas\ndef test_exatamente_2kg():\n    assert frete_estelar(2) == 10\n\n\ndef test_exatamente_10kg():\n    assert frete_estelar(10) == 25\n\n\ndef test_acima_de_10kg():\n    assert frete_estelar(12) == 48\n\n\ndef test_peso_zero_invalido():\n    assert frete_estelar(0) == None\n"
+  },
+  "hints": [
+    "Uma regra por if, na ordem do enunciado: primeiro o peso inválido, depois até 2, depois até 10.",
+    "Para cada regra, um teste na borda: 2 kg, 10 kg, 0 kg.",
+    "Acima de 10, o teste precisa mostrar o \"por kg ACIMA de 10\": 12 kg = 40 + 4 × 2 = 48."
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 50
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Quatro soluções erradas, quatro reprovadas. Seus testes são melhores que os meus do Mundo 0!"
+    },
+    {
+      "npc": "rubi",
+      "pt": "A Escola aprovou o exercício 14. Próximo nível: você escreve o enunciado também."
+    }
+  ]
+}

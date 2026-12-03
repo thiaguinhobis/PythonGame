@@ -1,0 +1,245 @@
+{
+  "id": "C2-2",
+  "world": 6,
+  "order": "W6-ZC2-2",
+  "type": "contract",
+  "icon": "✍️",
+  "title": "Escreva o enunciado também",
+  "contract": {
+    "id": "C2",
+    "phase": 2,
+    "job_pt": "Em muitas tarefas de treino de IA você recebe só uma ideia vaga e precisa escrever o enunciado completo: entrada, saída, regras e casos de borda, sem ambiguidade. Enunciado ambíguo gera respostas \"certas\" que não servem. O Mapa 5Qs é exatamente esse esqueleto.",
+    "model_pt": "Enunciado-modelo. ENTRADA: total em centavos (int) e n parcelas (int). FAZER: dividir em n parcelas inteiras que somam exatamente o total. RESTRIÇÕES: o resto da divisão vai 1 centavo a mais nas PRIMEIRAS parcelas; n menor que 1 dá ValueError; total negativo dá ValueError. RESULTADO: lista de n inteiros, ex.: parcelas(1000, 3) -> [334, 333, 333]. Repare que o exemplo já responde \"onde vai a sobra?\", a pergunta que um enunciado ambíguo deixaria aberta."
+  },
+  "concepts": [
+    "5qs",
+    "raise"
+  ],
+  "requires_missions": [
+    "W6-B",
+    "C2-1"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield"
+  ],
+  "briefing": [
+    {
+      "npc": "vespera",
+      "pt": "Querido, o Castelo parcela tudo. Eu quero um exercício sobre isso: dividir uma conta em parcelas. Em centavos, nada de vírgula. Se sobrar centavo, vai nas primeiras. E nada de dividir por zero ou conta negativa: isso é erro, ValueError."
+    },
+    {
+      "npc": "rubi",
+      "pt": "Ela só disse a ideia. Você escreve o enunciado completo no Mapa 5Qs, a solução e os testes. As RESTRIÇÕES que você escrever mostram os testes escondidos, como sempre."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "problem statement",
+      "pt": "enunciado"
+    },
+    {
+      "en": "ambiguity",
+      "pt": "ambiguidade"
+    },
+    {
+      "en": "remainder",
+      "pt": "resto (da divisão)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "O Mapa 5Qs vira enunciado",
+      "body_pt": "Um enunciado bom responde as 5 perguntas: ENTRADA (tipos!), FAZER, RESTRIÇÕES (bordas e erros), RESULTADO (formato exato, com um exemplo) e PASSOS. Releia procurando ambiguidade: \"se sobrar centavo, vai onde?\" O exemplo do RESULTADO deve responder.",
+      "example": "# ENTRADA: lista de notas (int de 0 a 10)\n# FAZER: calcular a média\n# RESTRIÇÕES: lista vazia devolve 0\n# RESULTADO: float com 1 casa. Ex.: media([7, 8]) -> 7.5\n# PASSOS: 1. lista vazia? 0  2. soma / quantidade  3. round\ndef media(notas):\n    if not notas:\n        return 0\n    return round(sum(notas) / len(notas), 1)\n\nprint(media([7, 8]), media([]))",
+      "runnable": true,
+      "expect_output": "7.5 0"
+    },
+    {
+      "title": "Divisão inteira e resto",
+      "body_pt": "total // n dá a parte inteira e total % n dá o resto. 1000 // 3 = 333 e 1000 % 3 = 1: sobra 1 centavo, que vai na primeira parcela. Confira sempre: a soma das parcelas tem que dar o total.",
+      "example": "total, n = 1000, 3\nprint(total // n, total % n)\nprint(333 * 3 + 1 == total)",
+      "runnable": true,
+      "expect_output": "333 1\nTrue"
+    },
+    {
+      "title": "Testar que um erro acontece",
+      "body_pt": "Quando o enunciado diz \"tem que dar ValueError\", o teste chama a função dentro de try. Se ela NÃO der erro, a linha seguinte é assert False: o teste falha. Se der ValueError, o except pega e o teste passa.",
+      "example": "def raiz(x):\n    if x < 0:\n        raise ValueError(\"negativo\")\n    return x ** 0.5\n\ndef test_negativo_da_erro():\n    try:\n        raiz(-4)\n        assert False, \"devia dar ValueError\"\n    except ValueError:\n        pass\n\ntest_negativo_da_erro()\nprint(\"verde\")",
+      "runnable": true,
+      "expect_output": "verde"
+    }
+  ],
+  "create": {
+    "title": "Enunciado, solução e testes",
+    "task_pt": "1) Escreva o enunciado no Mapa 5Qs (comentários do topo). 2) Escreva parcelas(total, n). 3) Escreva pelo menos 4 funções test_, incluindo os casos de erro. Os testes precisam reprovar as soluções erradas escondidas.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "primeiras",
+          "sobra",
+          "resto",
+          "centavo a mais"
+        ],
+        [
+          "n menor que 1",
+          "n < 1",
+          "n = 0",
+          "n igual a 0",
+          "zero parcelas",
+          "n zero"
+        ],
+        [
+          "negativo"
+        ]
+      ]
+    },
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n\ndef parcelas(total, n):\n    pass\n\n\n# Testes\n",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "parcelas(900, 3)",
+        "expect": [
+          300,
+          300,
+          300
+        ],
+        "visible": true,
+        "label_pt": "divide exato"
+      },
+      {
+        "kind": "call",
+        "call": "parcelas(0, 2)",
+        "expect": [
+          0,
+          0
+        ],
+        "visible": true,
+        "label_pt": "total zero"
+      },
+      {
+        "kind": "call",
+        "call": "parcelas(1000, 3)",
+        "expect": [
+          334,
+          333,
+          333
+        ],
+        "visible": false,
+        "label_pt": "a sobra vai nas primeiras",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "parcelas(10, 4)",
+        "expect": [
+          3,
+          3,
+          2,
+          2
+        ],
+        "visible": false,
+        "label_pt": "duas parcelas com centavo a mais",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "parcelas(500, 0)",
+        "expect": null,
+        "expect_error": "ValueError",
+        "visible": false,
+        "label_pt": "n = 0 dá ValueError",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "parcelas(-1, 2)",
+        "expect": null,
+        "expect_error": "ValueError",
+        "visible": false,
+        "label_pt": "total negativo dá ValueError",
+        "revealed_by": 2
+      },
+      {
+        "kind": "tests_vs",
+        "func": "parcelas",
+        "expect": "pass",
+        "visible": true,
+        "label_pt": "seus testes passam na sua solução",
+        "min_tests": 4
+      },
+      {
+        "kind": "tests_vs",
+        "func": "parcelas",
+        "expect": "pass",
+        "visible": true,
+        "label_pt": "seus testes aprovam a solução certa da Rubi",
+        "impl": "def parcelas(total, n):\n    if n < 1:\n        raise ValueError(\"n precisa ser 1 ou mais\")\n    if total < 0:\n        raise ValueError(\"total negativo\")\n    base = total // n\n    sobra = total % n\n    resultado = []\n    for i in range(n):\n        if i < sobra:\n            resultado.append(base + 1)\n        else:\n            resultado.append(base)\n    return resultado\n",
+        "who_pt": "a solução certa",
+        "hint_pt": "Confira o valor esperado no assert: a soma das parcelas dá o total?"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "parcelas",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega quem põe a sobra nas ÚLTIMAS parcelas",
+        "impl": "def parcelas(total, n):\n    if n < 1:\n        raise ValueError(\"n precisa ser 1 ou mais\")\n    if total < 0:\n        raise ValueError(\"total negativo\")\n    base = total // n\n    sobra = total % n\n    resultado = []\n    for i in range(n):\n        if i >= n - sobra:\n            resultado.append(base + 1)\n        else:\n            resultado.append(base)\n    return resultado\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "parcelas",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega quem perde a sobra",
+        "impl": "def parcelas(total, n):\n    if n < 1:\n        raise ValueError(\"n precisa ser 1 ou mais\")\n    if total < 0:\n        raise ValueError(\"total negativo\")\n    base = total // n\n    sobra = total % n\n    resultado = []\n    for i in range(n):\n        resultado.append(base)\n    return resultado\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "parcelas",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega quem não dá ValueError com n = 0",
+        "impl": "def parcelas(total, n):\n    if total < 0:\n        raise ValueError(\"total negativo\")\n    base = total // n\n    sobra = total % n\n    resultado = []\n    for i in range(n):\n        if i < sobra:\n            resultado.append(base + 1)\n        else:\n            resultado.append(base)\n    return resultado\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "parcelas",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega quem aceita total negativo",
+        "impl": "def parcelas(total, n):\n    if n < 1:\n        raise ValueError(\"n precisa ser 1 ou mais\")\n    base = total // n\n    sobra = total % n\n    resultado = []\n    for i in range(n):\n        if i < sobra:\n            resultado.append(base + 1)\n        else:\n            resultado.append(base)\n    return resultado\n"
+      }
+    ],
+    "reference_solution": "# ENTRADA: total em centavos (int) e n, o número de parcelas (int)\n# FAZER: dividir o total em n parcelas inteiras que somam exatamente o total\n# RESTRIÇÕES: a sobra (o resto da divisão) vai 1 centavo a mais nas primeiras\n#   parcelas; n menor que 1 dá ValueError; total negativo dá ValueError\n# RESULTADO: lista com n inteiros. Exemplo: parcelas(1000, 3) -> [334, 333, 333]\n# PASSOS: 1. conferir n e total  2. base = total // n e sobra = total % n\n#   3. montar a lista: as primeiras \"sobra\" parcelas ganham +1\n\ndef parcelas(total, n):\n    if n < 1:\n        raise ValueError(\"n precisa ser 1 ou mais\")\n    if total < 0:\n        raise ValueError(\"total negativo\")\n    base = total // n\n    sobra = total % n\n    resultado = []\n    for i in range(n):\n        if i < sobra:\n            resultado.append(base + 1)\n        else:\n            resultado.append(base)\n    return resultado\n\n\ndef test_divide_exato():\n    assert parcelas(900, 3) == [300, 300, 300]\n\n\ndef test_sobra_vai_nas_primeiras():\n    assert parcelas(1000, 3) == [334, 333, 333]\n\n\ndef test_n_zero_da_erro():\n    try:\n        parcelas(500, 0)\n        assert False, \"n = 0 devia dar ValueError\"\n    except ValueError:\n        pass\n\n\ndef test_total_negativo_da_erro():\n    try:\n        parcelas(-1, 2)\n        assert False, \"total negativo devia dar ValueError\"\n    except ValueError:\n        pass\n"
+  },
+  "hints": [
+    "Nas RESTRIÇÕES, escreva onde vai a sobra e quais casos dão ValueError: isso mostra os testes escondidos.",
+    "base = total // n e sobra = total % n. No for, as primeiras \"sobra\" parcelas recebem base + 1 (i < sobra).",
+    "Testes de erro: copie o modelo do cartão (try, chamada, assert False; except ValueError: pass)."
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 70
+  },
+  "outro": [
+    {
+      "npc": "vespera",
+      "pt": "Que enunciado elegante! Até o exemplo responde a pergunta que eu nem fiz. Encomendo mais dez."
+    },
+    {
+      "npc": "rubi",
+      "pt": "Enunciado sem ambiguidade, solução e testes que reprovam quatro soluções erradas. Isso é um pacote de treino completo."
+    }
+  ]
+}

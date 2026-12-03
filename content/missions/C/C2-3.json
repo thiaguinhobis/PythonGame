@@ -1,0 +1,248 @@
+{
+  "id": "C2-3",
+  "world": 9,
+  "order": "W9-ZC2-3",
+  "type": "contract",
+  "icon": "✍️",
+  "title": "Pacote completo para a plataforma",
+  "contract": {
+    "id": "C2",
+    "phase": 3,
+    "job_pt": "Nível profissional das vagas de treino de IA: um pacote completo com enunciado sem ambiguidade, solução de referência e uma bateria de testes no estilo pytest que reprova as respostas erradas mais comuns de um modelo. É o que diferencia um \"anotador\" de um especialista em código, que ganha mais por hora.",
+    "model_pt": "Um pacote forte cobre cada regra com um teste próprio: o caso feliz (médias e ordem decrescente), o empate (ordem alfabética), as notas inválidas (0, 6, nome vazio), o mínimo de 2 avaliações e a lista vazia. Cada um desses testes reprova uma resposta errada típica: sem desempate, sem filtro de nota, aceitando 1 avaliação, ordem crescente. Uma função auxiliar como av(nome, nota) deixa os testes curtos e legíveis."
+  },
+  "concepts": [
+    "testing-tdd",
+    "dict-methods"
+  ],
+  "requires_missions": [
+    "W9-B",
+    "C2-2"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "rubi",
+      "pt": "A plataforma da Estação quer um pacote de treino completo para ensinar a GERA-9 a montar rankings."
+    },
+    {
+      "npc": "lia",
+      "pt": "Eu cuido dos entregadores. Cada cliente dá uma nota de 1 a 5. Quero o ranking pela média. Mas tem nota zoada no sistema, nota 0, nota 9, avaliação sem nome... e quem tem uma avaliação só não conta."
+    },
+    {
+      "npc": "rubi",
+      "pt": "Empate na média, ordem alfabética. Enunciado no Mapa 5Qs, solução e pelo menos 4 testes. O Pip vai testar o seu pacote contra as respostas erradas mais comuns da GERA-9."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "test suite",
+      "pt": "bateria de testes"
+    },
+    {
+      "en": "helper function",
+      "pt": "função auxiliar"
+    },
+    {
+      "en": "ranking",
+      "pt": "classificação"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Uma bateria de testes: uma regra, um teste",
+      "body_pt": "Liste as regras do seu enunciado e escreva um teste para cada uma, com nome que diz a regra. Uma função auxiliar (como av(nome, nota)) evita repetir dicionários enormes. Termine com o caso vazio: [] costuma derrubar respostas de IA.",
+      "example": "def av(nome, nota):\n    return {\"nome\": nome, \"nota\": nota}\n\ndados = [av(\"Lia\", 5), av(\"Lia\", 4)]\nprint(dados[0])\nprint(len(dados))",
+      "runnable": true,
+      "expect_output": "{'nome': 'Lia', 'nota': 5}\n2"
+    },
+    {
+      "title": "Ordenar por duas chaves",
+      "body_pt": "sort(key=lambda par: (-par[1], par[0])) ordena pela média do maior para o menor (o sinal de menos inverte) e, no empate, pelo nome em ordem alfabética. As tuplas são comparadas item por item.",
+      "example": "ranking = [(\"Zeca\", 4.0), (\"Lia\", 4.5), (\"Ana\", 4.0)]\nranking.sort(key=lambda par: (-par[1], par[0]))\nprint(ranking)",
+      "runnable": true,
+      "expect_output": "[('Lia', 4.5), ('Ana', 4.0), ('Zeca', 4.0)]"
+    }
+  ],
+  "create": {
+    "title": "Enunciado, solução e bateria de testes",
+    "task_pt": "1) Enunciado no Mapa 5Qs. 2) ranking_entregadores(avaliacoes) devolve a lista de (nome, média com 1 casa), da maior média para a menor. 3) Pelo menos 4 funções test_ que reprovam as respostas erradas escondidas.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "empate",
+          "alfabetica",
+          "alfabetico"
+        ],
+        [
+          "1 a 5",
+          "entre 1 e 5",
+          "fora de",
+          "invalida",
+          "sem nome"
+        ],
+        [
+          "pelo menos 2",
+          "2 avaliacoes",
+          "duas avaliacoes",
+          "menos de 2",
+          "mais de uma"
+        ]
+      ]
+    },
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n\ndef ranking_entregadores(avaliacoes):\n    pass\n\n\ndef av(nome, nota):\n    return {\"nome\": nome, \"nota\": nota}\n\n\n# Testes\n",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "ranking_entregadores([{\"nome\": \"Lia\", \"nota\": 5}, {\"nome\": \"Lia\", \"nota\": 4}, {\"nome\": \"Dudu\", \"nota\": 3}, {\"nome\": \"Dudu\", \"nota\": 3}])",
+        "expect": [
+          [
+            "Lia",
+            4.5
+          ],
+          [
+            "Dudu",
+            3.0
+          ]
+        ],
+        "visible": true,
+        "label_pt": "ranking simples"
+      },
+      {
+        "kind": "call",
+        "call": "ranking_entregadores([])",
+        "expect": [],
+        "visible": true,
+        "label_pt": "lista vazia"
+      },
+      {
+        "kind": "call",
+        "call": "ranking_entregadores([{\"nome\": \"Zeca\", \"nota\": 4}, {\"nome\": \"Zeca\", \"nota\": 4}, {\"nome\": \"Ana\", \"nota\": 4}, {\"nome\": \"Ana\", \"nota\": 4}])",
+        "expect": [
+          [
+            "Ana",
+            4.0
+          ],
+          [
+            "Zeca",
+            4.0
+          ]
+        ],
+        "visible": false,
+        "label_pt": "empate: ordem alfabética",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "ranking_entregadores([{\"nome\": \"Lia\", \"nota\": 5}, {\"nome\": \"Lia\", \"nota\": 5}, {\"nome\": \"Lia\", \"nota\": 6}, {\"nome\": \"\", \"nota\": 1}, {\"nome\": \"\", \"nota\": 1}])",
+        "expect": [
+          [
+            "Lia",
+            5.0
+          ]
+        ],
+        "visible": false,
+        "label_pt": "ignora nota 6 e avaliação sem nome",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "ranking_entregadores([{\"nome\": \"Lia\", \"nota\": 5}, {\"nome\": \"Dudu\", \"nota\": 2}, {\"nome\": \"Dudu\", \"nota\": 4}])",
+        "expect": [
+          [
+            "Dudu",
+            3.0
+          ]
+        ],
+        "visible": false,
+        "label_pt": "quem tem 1 avaliação fica de fora",
+        "revealed_by": 2
+      },
+      {
+        "kind": "tests_vs",
+        "func": "ranking_entregadores",
+        "expect": "pass",
+        "visible": true,
+        "label_pt": "seus testes passam na sua solução",
+        "min_tests": 4
+      },
+      {
+        "kind": "tests_vs",
+        "func": "ranking_entregadores",
+        "expect": "pass",
+        "visible": true,
+        "label_pt": "seus testes aprovam a solução certa da Rubi",
+        "impl": "def ranking_entregadores(avaliacoes):\n    notas = {}\n    for a in avaliacoes:\n        nome = a.get(\"nome\", \"\").strip()\n        nota = a.get(\"nota\")\n        if not nome or not isinstance(nota, int) or not 1 <= nota <= 5:\n            continue\n        notas.setdefault(nome, []).append(nota)\n    ranking = []\n    for nome, lista in notas.items():\n        if len(lista) >= 2:\n            ranking.append((nome, round(sum(lista) / len(lista), 1)))\n    ranking.sort(key=lambda par: (-par[1], par[0]))\n    return ranking\n",
+        "who_pt": "a solução certa",
+        "hint_pt": "Confira o valor esperado: média com 1 casa (round) e tuplas (nome, média)."
+      },
+      {
+        "kind": "tests_vs",
+        "func": "ranking_entregadores",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega a resposta sem desempate alfabético",
+        "impl": "def ranking_entregadores(avaliacoes):\n    notas = {}\n    for a in avaliacoes:\n        nome = a.get(\"nome\", \"\").strip()\n        nota = a.get(\"nota\")\n        if not nome or not isinstance(nota, int) or not 1 <= nota <= 5:\n            continue\n        notas.setdefault(nome, []).append(nota)\n    ranking = []\n    for nome, lista in notas.items():\n        if len(lista) >= 2:\n            ranking.append((nome, round(sum(lista) / len(lista), 1)))\n    ranking.sort(key=lambda par: -par[1])\n    return ranking\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "ranking_entregadores",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega a resposta que aceita nota fora de 1 a 5",
+        "impl": "def ranking_entregadores(avaliacoes):\n    notas = {}\n    for a in avaliacoes:\n        nome = a.get(\"nome\", \"\").strip()\n        nota = a.get(\"nota\")\n        if not nome or not isinstance(nota, int):\n            continue\n        notas.setdefault(nome, []).append(nota)\n    ranking = []\n    for nome, lista in notas.items():\n        if len(lista) >= 2:\n            ranking.append((nome, round(sum(lista) / len(lista), 1)))\n    ranking.sort(key=lambda par: (-par[1], par[0]))\n    return ranking\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "ranking_entregadores",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega a resposta que aceita 1 avaliação só",
+        "impl": "def ranking_entregadores(avaliacoes):\n    notas = {}\n    for a in avaliacoes:\n        nome = a.get(\"nome\", \"\").strip()\n        nota = a.get(\"nota\")\n        if not nome or not isinstance(nota, int) or not 1 <= nota <= 5:\n            continue\n        notas.setdefault(nome, []).append(nota)\n    ranking = []\n    for nome, lista in notas.items():\n        if len(lista) >= 1:\n            ranking.append((nome, round(sum(lista) / len(lista), 1)))\n    ranking.sort(key=lambda par: (-par[1], par[0]))\n    return ranking\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "ranking_entregadores",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "pega a resposta em ordem crescente",
+        "impl": "def ranking_entregadores(avaliacoes):\n    notas = {}\n    for a in avaliacoes:\n        nome = a.get(\"nome\", \"\").strip()\n        nota = a.get(\"nota\")\n        if not nome or not isinstance(nota, int) or not 1 <= nota <= 5:\n            continue\n        notas.setdefault(nome, []).append(nota)\n    ranking = []\n    for nome, lista in notas.items():\n        if len(lista) >= 2:\n            ranking.append((nome, round(sum(lista) / len(lista), 1)))\n    ranking.sort(key=lambda par: (par[1], par[0]))\n    return ranking\n"
+      }
+    ],
+    "reference_solution": "# ENTRADA: lista de avaliações; cada uma é um dicionário {\"nome\": str, \"nota\": int}\n# FAZER: calcular a média de cada entregador e montar o ranking\n# RESTRIÇÕES: ignorar avaliação sem nome ou com nota fora de 1 a 5;\n#   só entra no ranking quem tem pelo menos 2 avaliações válidas;\n#   empate na média: ordem alfabética\n# RESULTADO: lista de tuplas (nome, média com 1 casa), da maior média para a menor.\n#   Ex.: [(\"Lia\", 4.5), (\"Dudu\", 3.0)]\n# PASSOS: 1. agrupar as notas válidas por nome  2. média de quem tem 2 ou mais\n#   3. ordenar por (-média, nome)\n\ndef ranking_entregadores(avaliacoes):\n    notas = {}\n    for a in avaliacoes:\n        nome = a.get(\"nome\", \"\").strip()\n        nota = a.get(\"nota\")\n        if not nome or not isinstance(nota, int) or not 1 <= nota <= 5:\n            continue\n        notas.setdefault(nome, []).append(nota)\n    ranking = []\n    for nome, lista in notas.items():\n        if len(lista) >= 2:\n            ranking.append((nome, round(sum(lista) / len(lista), 1)))\n    ranking.sort(key=lambda par: (-par[1], par[0]))\n    return ranking\n\n\ndef av(nome, nota):\n    return {\"nome\": nome, \"nota\": nota}\n\n\ndef test_ranking_simples():\n    dados = [av(\"Lia\", 5), av(\"Lia\", 4), av(\"Dudu\", 3), av(\"Dudu\", 3)]\n    assert ranking_entregadores(dados) == [(\"Lia\", 4.5), (\"Dudu\", 3.0)]\n\n\ndef test_empate_em_ordem_alfabetica():\n    dados = [av(\"Zeca\", 4), av(\"Zeca\", 4), av(\"Ana\", 4), av(\"Ana\", 4)]\n    assert ranking_entregadores(dados) == [(\"Ana\", 4.0), (\"Zeca\", 4.0)]\n\n\ndef test_ignora_nota_fora_de_1_a_5():\n    dados = [av(\"Lia\", 5), av(\"Lia\", 5), av(\"Lia\", 0), av(\"Lia\", 9)]\n    assert ranking_entregadores(dados) == [(\"Lia\", 5.0)]\n\n\ndef test_precisa_de_2_avaliacoes():\n    assert ranking_entregadores([av(\"Lia\", 5)]) == []\n\n\ndef test_vazio():\n    assert ranking_entregadores([]) == []\n"
+  },
+  "hints": [
+    "Agrupe as notas válidas num dicionário: notas.setdefault(nome, []).append(nota).",
+    "Nota válida: inteira e 1 <= nota <= 5; nome não vazio. Depois, só quem tem len(lista) >= 2.",
+    "Um teste por regra: simples, empate, nota inválida, 1 avaliação só, vazio."
+  ],
+  "rewards": {
+    "tips": 130,
+    "xp": 90
+  },
+  "outro": [
+    {
+      "npc": "lia",
+      "pt": "O ranking finalmente faz sentido! E a GERA-9 aprendeu com o seu pacote."
+    },
+    {
+      "npc": "rubi",
+      "pt": "Contrato C2 completo. Você escreve exercício, solução e teste como gente grande. Guarde esse pacote: ele vale como amostra de trabalho."
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "id": "C1-2",
+  "world": 6,
+  "order": "W6-ZC1-2",
+  "type": "contract",
+  "icon": "🔍",
+  "title": "Prove o bug com um teste",
+  "contract": {
+    "id": "C1",
+    "phase": 2,
+    "job_pt": "Em revisão de código, \"acho que tem bug\" não vale: você PROVA com um teste que falha na versão errada e passa na corrigida. É assim nas vagas de avaliação de IA e em qualquer time de software: o teste vira a evidência do seu parecer.",
+    "model_pt": "Três bugs na versão da GERA-9. (1) if peso < 0 deixava passar peso 0, que não existe como pacote: o certo é peso <= 0. Prova: test_peso_zero_da_erro espera ValueError e a versão dela devolvia um preço. (2) if peso >= 30 cobrava a taxa em 30 kg exatos, mas o pedido diz \"acima de 30\": o certo é > 30. Prova: cobrar_frete(30, 0) devia ser 65 e dava 85. (3) Distância negativa não era conferida: faltava if distancia < 0: raise ValueError. Prova: test_distancia_negativa_da_erro."
+  },
+  "concepts": [
+    "raise",
+    "debugging"
+  ],
+  "requires_missions": [
+    "W6-B",
+    "C1-1"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield"
+  ],
+  "briefing": [
+    {
+      "npc": "ostra",
+      "pt": "Marujo! A GERA-9 fez o cálculo do frete do porto: 5 de base, 2 por quilo, meio por quilômetro. Acima de 30 kg, mais 20 de taxa. Peso que não é positivo ou distância negativa: erro, ValueError."
+    },
+    {
+      "npc": "ostra",
+      "pt": "Os clientes estão reclamando. Mas a GERA-9 jura que está certo. Eu quero PROVA."
+    },
+    {
+      "npc": "rubi",
+      "pt": "Seu contrato: escreva testes que reprovam a versão da GERA-9, corrija a função e explique cada bug. O teste é a sua prova."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "failing test",
+      "pt": "teste que falha (vermelho)"
+    },
+    {
+      "en": "bug report",
+      "pt": "relato de bug"
+    },
+    {
+      "en": "evidence",
+      "pt": "evidência"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Funções de teste: test_ com assert",
+      "body_pt": "Um teste é uma função que começa com test_ e confere um resultado com assert. Se o assert é falso, o teste falha (vermelho). O Pip roda todas as suas funções test_ sozinho: você só escreve. Um teste bom tem UM caso e um nome que diz qual.",
+      "example": "def dobro(x):\n    return x * 2\n\ndef test_dobro_de_3():\n    assert dobro(3) == 6\n\ndef test_dobro_de_zero():\n    assert dobro(0) == 0\n\ntest_dobro_de_3()\ntest_dobro_de_zero()\nprint(\"verde: os dois passaram\")",
+      "runnable": true,
+      "expect_output": "verde: os dois passaram"
+    },
+    {
+      "title": "Testar que um erro acontece",
+      "body_pt": "Quando o pedido diz \"tem que dar ValueError\", o teste chama a função dentro de try. Se ela NÃO der erro, a linha seguinte é assert False: o teste falha. Se der ValueError, o except pega e o teste passa.",
+      "example": "def raiz(x):\n    if x < 0:\n        raise ValueError(\"negativo\")\n    return x ** 0.5\n\ndef test_negativo_da_erro():\n    try:\n        raiz(-4)\n        assert False, \"devia dar ValueError\"\n    except ValueError:\n        pass\n\ntest_negativo_da_erro()\nprint(\"verde\")",
+      "runnable": true,
+      "expect_output": "verde"
+    },
+    {
+      "title": "Teste que prova bug: vermelho antes, verde depois",
+      "body_pt": "Para provar um bug: escreva o teste do jeito que o PEDIDO manda. Rode na versão errada: ele tem que falhar. Corrija a função: ele tem que passar. Teste que passa nas duas versões não prova nada.",
+      "example": "def tem_desconto(valor):\n    return valor > 100      # pedido: \"100 ou mais\"\n\ndef test_100_tem_desconto():\n    assert tem_desconto(100) == True\n\ntry:\n    test_100_tem_desconto()\n    print(\"verde\")\nexcept AssertionError:\n    print(\"vermelho: bug provado\")",
+      "runnable": true,
+      "expect_output": "vermelho: bug provado"
+    }
+  ],
+  "create": {
+    "title": "Provar, corrigir e explicar",
+    "task_pt": "1) Escreva funções test_ que seguem o pedido do Capitão Ostra: elas têm que REPROVAR a versão da GERA-9. 2) Corrija cobrar_frete para os seus testes passarem. 3) Explique nos comentários do topo cada bug: o que, por que e como corrigiu. Pedido: 5 + 2 por kg + 0,5 por km; acima de 30 kg, +20; peso que não é positivo ou distância negativa: ValueError.",
+    "starter_code": "# EXPLICAÇÃO (o que estava errado, por que, como corrigi):\n# 1.\n\ndef cobrar_frete(peso, distancia):\n    if peso < 0:\n        raise ValueError(\"peso inválido\")\n    preco = 5 + 2 * peso + 0.5 * distancia\n    if peso >= 30:\n        preco += 20\n    return preco\n\n\n# Testes: cada um começa com test_ e usa assert\ndef test_frete_simples():\n    assert cobrar_frete(10, 20) == 35.0\n",
+    "tests": [
+      {
+        "kind": "tests_vs",
+        "func": "cobrar_frete",
+        "expect": "pass",
+        "visible": true,
+        "label_pt": "seus testes passam na sua versão corrigida",
+        "min_tests": 3
+      },
+      {
+        "kind": "tests_vs",
+        "func": "cobrar_frete",
+        "expect": "fail",
+        "visible": true,
+        "label_pt": "seus testes reprovam a versão da GERA-9 (provam o bug)",
+        "impl": "def cobrar_frete(peso, distancia):\n    if peso < 0:\n        raise ValueError(\"peso inválido\")\n    preco = 5 + 2 * peso + 0.5 * distancia\n    if peso >= 30:\n        preco += 20\n    return preco\n",
+        "who_pt": "a versão da GERA-9"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "cobrar_frete",
+        "expect": "pass",
+        "visible": true,
+        "label_pt": "seus testes aprovam a solução certa da Rubi",
+        "impl": "def cobrar_frete(peso, distancia):\n    if peso <= 0:\n        raise ValueError(\"peso inválido\")\n    if distancia < 0:\n        raise ValueError(\"distância inválida\")\n    preco = 5 + 2 * peso + 0.5 * distancia\n    if peso > 30:\n        preco += 20\n    return preco\n",
+        "who_pt": "a solução certa",
+        "hint_pt": "Confira o valor esperado no assert: faça a conta do pedido na mão."
+      },
+      {
+        "kind": "call",
+        "call": "cobrar_frete(10, 20)",
+        "expect": 35.0,
+        "visible": true,
+        "label_pt": "frete simples (35.0)"
+      },
+      {
+        "kind": "call",
+        "call": "cobrar_frete(30, 0)",
+        "expect": 65.0,
+        "visible": false,
+        "label_pt": "30 kg exatos: sem taxa"
+      },
+      {
+        "kind": "call",
+        "call": "cobrar_frete(31, 0)",
+        "expect": 87.0,
+        "visible": false,
+        "label_pt": "31 kg: com taxa"
+      },
+      {
+        "kind": "call",
+        "call": "cobrar_frete(0, 10)",
+        "expect": null,
+        "expect_error": "ValueError",
+        "visible": false,
+        "label_pt": "peso 0: ValueError"
+      },
+      {
+        "kind": "call",
+        "call": "cobrar_frete(5, -1)",
+        "expect": null,
+        "expect_error": "ValueError",
+        "visible": false,
+        "label_pt": "distância negativa: ValueError"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "cobrar_frete",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "seus testes pegam o bug do peso 0",
+        "impl": "def cobrar_frete(peso, distancia):\n    if peso < 0:\n        raise ValueError(\"peso inválido\")\n    if distancia < 0:\n        raise ValueError(\"distância inválida\")\n    preco = 5 + 2 * peso + 0.5 * distancia\n    if peso > 30:\n        preco += 20\n    return preco\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "cobrar_frete",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "seus testes pegam o bug dos 30 kg exatos",
+        "impl": "def cobrar_frete(peso, distancia):\n    if peso <= 0:\n        raise ValueError(\"peso inválido\")\n    if distancia < 0:\n        raise ValueError(\"distância inválida\")\n    preco = 5 + 2 * peso + 0.5 * distancia\n    if peso >= 30:\n        preco += 20\n    return preco\n"
+      },
+      {
+        "kind": "tests_vs",
+        "func": "cobrar_frete",
+        "expect": "fail",
+        "visible": false,
+        "label_pt": "seus testes pegam o bug da distância negativa",
+        "impl": "def cobrar_frete(peso, distancia):\n    if peso <= 0:\n        raise ValueError(\"peso inválido\")\n    preco = 5 + 2 * peso + 0.5 * distancia\n    if peso > 30:\n        preco += 20\n    return preco\n"
+      },
+      {
+        "kind": "comment_keywords",
+        "visible": true,
+        "label_pt": "explicação escrita: os 3 bugs",
+        "min_words": 15,
+        "groups": [
+          [
+            "peso 0",
+            "peso zero",
+            "<= 0",
+            "nao positivo",
+            "não positivo"
+          ],
+          [
+            "30 kg",
+            "> 30",
+            "exato",
+            "acima de 30"
+          ],
+          [
+            "distancia"
+          ]
+        ],
+        "group_labels": [
+          "o peso 0",
+          "os 30 kg exatos",
+          "a distância negativa"
+        ]
+      }
+    ],
+    "reference_solution": "# EXPLICAÇÃO (o que estava errado, por que, como corrigi):\n# 1. Peso 0 passava sem erro, porque o teste era peso < 0. Pacote de peso 0\n#    não existe: troquei para peso <= 0.\n# 2. A taxa extra pegava 30 kg exatos (>= 30), mas o pedido diz \"acima de 30\".\n#    Troquei para > 30.\n# 3. Distância negativa não dava erro nenhum. Coloquei um raise ValueError.\ndef cobrar_frete(peso, distancia):\n    if peso <= 0:\n        raise ValueError(\"peso inválido\")\n    if distancia < 0:\n        raise ValueError(\"distância inválida\")\n    preco = 5 + 2 * peso + 0.5 * distancia\n    if peso > 30:\n        preco += 20\n    return preco\n\n\n# Testes: cada um prova um bug da versão da GERA-9\ndef test_frete_simples():\n    assert cobrar_frete(10, 20) == 35.0\n\n\ndef test_30kg_exatos_sem_taxa():\n    assert cobrar_frete(30, 0) == 65\n\n\ndef test_peso_zero_da_erro():\n    try:\n        cobrar_frete(0, 10)\n        assert False, \"peso 0 devia dar ValueError\"\n    except ValueError:\n        pass\n\n\ndef test_distancia_negativa_da_erro():\n    try:\n        cobrar_frete(5, -1)\n        assert False, \"distância negativa devia dar ValueError\"\n    except ValueError:\n        pass\n"
+  },
+  "hints": [
+    "Faça a conta de 30 kg na mão: 5 + 2*30 + 0 = 65. A versão da GERA-9 dá quanto? Escreva um teste com esse caso.",
+    "Para o peso 0, copie o modelo do cartão: try, chama a função, assert False; except ValueError: pass.",
+    "Corrija três linhas: peso <= 0, um if novo para distancia < 0 e peso > 30."
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 60
+  },
+  "outro": [
+    {
+      "npc": "ostra",
+      "pt": "Teste vermelho na versão dela, verde na sua. Contra prova não tem argumento! Paguei com gosto."
+    },
+    {
+      "npc": "gera",
+      "pt": "Recebi os seus testes. Vou rodar todos antes de entregar. ... Isso devia ter sido ideia minha."
+    }
+  ]
+}
