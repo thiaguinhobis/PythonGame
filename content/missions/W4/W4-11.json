@@ -1,0 +1,184 @@
+{
+  "id": "W4-11",
+  "world": 4,
+  "type": "expedition",
+  "icon": "🧭",
+  "title": "Tradutor de emergência",
+  "concepts": [
+    "dicts",
+    "split-join",
+    "decomposition"
+  ],
+  "requires_missions": [
+    "W4-10"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary"
+  ],
+  "silent": true,
+  "briefing": [
+    {
+      "npc": "mare",
+      "pt": "(Vermelho, vermelho, vermelho.) Três comunidades, três dialetos: Coral, Abissal e Superfície. Quando alguém pede socorro, os outros não entendem!"
+    },
+    {
+      "npc": "ostra",
+      "pt": "Quero um tradutor de verdade. E um detector: se a palavra SOCORRO aparecer em QUALQUER dialeto, prioridade ALTA. Sem print, que aqui é Nym."
+    },
+    {
+      "npc": "pip",
+      "pt": "Expedição! Tudo do mundo junto: funções pequenas, dicionários, split e join. Faça o Mapa 5Qs com calma."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "dialect",
+      "pt": "dialeto"
+    },
+    {
+      "en": "priority",
+      "pt": "prioridade"
+    },
+    {
+      "en": "help",
+      "pt": "socorro"
+    },
+    {
+      "en": "meaning",
+      "pt": "significado"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Dicionário de dicionários",
+      "body_pt": "O valor de um dicionário pode ser outro dicionário. DIALECTS[\"coral\"][\"blub\"] primeiro pega o dialeto coral, depois a palavra blub.",
+      "example": "DIALECTS = {\n    \"coral\": {\"blub\": \"socorro\", \"plim\": \"água\", \"zuu\": \"perigo\", \"pop\": \"casa\"},\n    \"abissal\": {\"grom\": \"socorro\", \"vash\": \"água\", \"kru\": \"perigo\", \"dum\": \"casa\"},\n    \"superficie\": {\"help\": \"socorro\", \"water\": \"água\", \"danger\": \"perigo\", \"home\": \"casa\"},\n}\nprint(DIALECTS[\"coral\"][\"blub\"])\nprint(DIALECTS[\"superficie\"][\"water\"])",
+      "runnable": true,
+      "expect_output": "socorro\nágua"
+    },
+    {
+      "title": "Busca ao contrário",
+      "body_pt": "Achar a CHAVE a partir do valor exige percorrer os pares: para cada (palavra, significado), compare o significado.",
+      "example": "coral = {\"blub\": \"socorro\", \"plim\": \"água\"}\nfor palavra, sentido in coral.items():\n    if sentido == \"água\":\n        print(palavra)",
+      "runnable": true,
+      "expect_output": "plim"
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nDIALECTS = {\n    \"coral\": {\"blub\": \"socorro\", \"plim\": \"água\", \"zuu\": \"perigo\", \"pop\": \"casa\"},\n    \"abissal\": {\"grom\": \"socorro\", \"vash\": \"água\", \"kru\": \"perigo\", \"dum\": \"casa\"},\n    \"superficie\": {\"help\": \"socorro\", \"water\": \"água\", \"danger\": \"perigo\", \"home\": \"casa\"},\n}\n",
+    "task_pt": "Crie meaning(word) (o significado em qualquer dialeto, ou None), translate(text, target) (cada palavra vira a palavra do dialeto target com o mesmo significado; desconhecida fica [palavra]) e priority(text): \"ALTA\" se alguma palavra significa socorro, \"vazia\" se não há palavras, senão \"normal\".",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "mista",
+          "misturad",
+          "dialetos diferentes",
+          "mais de um dialeto"
+        ],
+        [
+          "vazia",
+          "vazio",
+          "sem palavras"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "translate(\"blub vash\", \"superficie\")",
+        "expect": "help water",
+        "visible": true,
+        "label_pt": "coral+abissal → superfície"
+      },
+      {
+        "kind": "call",
+        "call": "translate(\"help home\", \"coral\")",
+        "expect": "blub pop",
+        "visible": true,
+        "label_pt": "superfície → coral"
+      },
+      {
+        "kind": "call",
+        "call": "priority(\"plim kru help\")",
+        "expect": "ALTA",
+        "visible": true,
+        "label_pt": "socorro no meio"
+      },
+      {
+        "kind": "call",
+        "call": "priority(\"pop dum\")",
+        "expect": "normal",
+        "visible": true,
+        "label_pt": "sem socorro"
+      },
+      {
+        "kind": "call",
+        "call": "translate(\"zuu peixe\", \"abissal\")",
+        "expect": "kru [peixe]",
+        "visible": false,
+        "label_pt": "palavra desconhecida",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "translate(\"GROM Plim\", \"superficie\")",
+        "expect": "help water",
+        "visible": false,
+        "label_pt": "mista e com maiúsculas",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "priority(\"\")",
+        "expect": "vazia",
+        "visible": false,
+        "label_pt": "mensagem vazia",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "translate(\"\", \"coral\")",
+        "expect": "",
+        "visible": false,
+        "label_pt": "tradução vazia",
+        "revealed_by": 1
+      }
+    ],
+    "probes": [
+      "translate(\"blub vash\", \"superficie\")",
+      "priority(\"plim kru help\")",
+      "meaning(\"grom\")"
+    ],
+    "two_star": {
+      "max_lines": 36
+    },
+    "reference_solution": "# ENTRADA: mensagens em 3 dialetos (coral, abissal, superficie) e o dicionário DIALECTS\n# FAZER: traduzir para um dialeto escolhido e detectar SOCORRO em qualquer dialeto\n# RESTRIÇÕES: mensagem mista de dialetos; palavra desconhecida fica [assim]; mensagem vazia\n# RESULTADO: translate devolve o texto traduzido; priority devolve ALTA, normal ou vazia\n# PASSOS: meaning acha o significado em qualquer dialeto; word_in acha a palavra no dialeto alvo; juntar\nDIALECTS = {\n    \"coral\": {\"blub\": \"socorro\", \"plim\": \"água\", \"zuu\": \"perigo\", \"pop\": \"casa\"},\n    \"abissal\": {\"grom\": \"socorro\", \"vash\": \"água\", \"kru\": \"perigo\", \"dum\": \"casa\"},\n    \"superficie\": {\"help\": \"socorro\", \"water\": \"água\", \"danger\": \"perigo\", \"home\": \"casa\"},\n}\n\ndef meaning(word):\n    for dialect in DIALECTS.values():\n        if word in dialect:\n            return dialect[word]\n    return None\n\ndef word_in(wanted, target):\n    for word, m in DIALECTS[target].items():\n        if m == wanted:\n            return word\n    return None\n\ndef translate(text, target):\n    out = []\n    for w in text.lower().split():\n        m = meaning(w)\n        if m is None:\n            out.append(f\"[{w}]\")\n        else:\n            out.append(word_in(m, target))\n    return \" \".join(out)\n\ndef priority(text):\n    words = text.lower().split()\n    if not words:\n        return \"vazia\"\n    for w in words:\n        if meaning(w) == \"socorro\":\n            return \"ALTA\"\n    return \"normal\"\n"
+  },
+  "hints": [
+    "Comece por meaning: percorra DIALECTS.values() procurando a palavra.",
+    "Para o alvo, percorra DIALECTS[target].items() procurando o significado.",
+    "priority: se text.split() estiver vazio, \"vazia\"; se meaning(w) == \"socorro\" para alguma palavra, \"ALTA\"."
+  ],
+  "rewards": {
+    "tips": 120,
+    "xp": 140,
+    "manual_pages": [
+      "nested-dicts"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "mare",
+      "pt": "(Pela primeira vez em anos, as três comunidades piscam a mesma cor ao mesmo tempo.)"
+    }
+  ]
+}

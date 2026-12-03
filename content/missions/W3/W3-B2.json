@@ -252,5 +252,8 @@
     "manual_pages": [
       "oneplus"
     ]
-  }
+  },
+  "unlocks_seals": [
+    "silence"
+  ]
 }

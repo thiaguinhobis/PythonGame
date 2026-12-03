@@ -1,0 +1,238 @@
+{
+  "id": "W4-03",
+  "world": 4,
+  "type": "concept",
+  "icon": "🚨",
+  "title": "A regra do silêncio",
+  "concepts": [
+    "return",
+    "none"
+  ],
+  "requires_missions": [
+    "W4-02"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence"
+  ],
+  "silent": true,
+  "briefing": [
+    {
+      "npc": "mare",
+      "pt": "(A Maré pisca rápido, vermelho e amarelo.) Os alarmes de Nym são luzes! Preciso de uma função que receba o nível de perigo e DEVOLVA a cor."
+    },
+    {
+      "npc": "pip",
+      "pt": "Atenção: em Nym ninguém fala. A função não mostra a cor, ela DEVOLVE com return. Quem chamou recebe o valor e decide o que fazer."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "return",
+      "pt": "devolver"
+    },
+    {
+      "en": "value",
+      "pt": "valor"
+    },
+    {
+      "en": "level",
+      "pt": "nível"
+    },
+    {
+      "en": "None",
+      "pt": "nada (valor vazio)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "return: a função devolve um valor",
+      "body_pt": "return x encerra a função e entrega x para quem chamou. A chamada vira o valor: resultado = dobro(5) guarda 10.",
+      "example": "def dobro(n):\n    return n * 2\n\nresultado = dobro(5)\nprint(resultado + 1)",
+      "runnable": true,
+      "expect_output": "11"
+    },
+    {
+      "title": "print × return",
+      "body_pt": "print MOSTRA na tela e o valor some. return DEVOLVE o valor para o programa continuar usando. É a confusão número 1 de quem está começando.",
+      "example": "def mostra(n):\n    print(n * 2)\n\ndef devolve(n):\n    return n * 2\n\nx = mostra(3)\ny = devolve(3)\nprint(x, y)",
+      "runnable": true,
+      "expect_output": "6\nNone 6"
+    },
+    {
+      "title": "return encerra; sem return = None",
+      "body_pt": "Quando o return roda, a função acaba na hora (o resto não roda). Se a função termina sem return, ela devolve None: o valor vazio do Python.",
+      "example": "def teste(n):\n    if n > 0:\n        return \"positivo\"\n    return \"não positivo\"\n    print(\"isto nunca roda\")\n\ndef esqueci():\n    x = 1\n\nprint(teste(5), teste(-1))\nprint(esqueci())",
+      "runnable": true,
+      "expect_output": "positivo não positivo\nNone"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def f():\n    x = 5\n\nprint(f())",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "None",
+        "5",
+        "(nada)"
+      ],
+      "answer": "None",
+      "explain_pt": "f() não tem return: devolve None, e o print mostra None."
+    },
+    {
+      "code": "def f(n):\n    return n + 1\n    return n + 2\n\nprint(f(1))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "2",
+        "3",
+        "2\n3"
+      ],
+      "answer": "2",
+      "explain_pt": "O primeiro return encerra a função: o segundo nunca roda."
+    }
+  ],
+  "investigate": {
+    "code": "def dobro(n):\n    return n * 2\n\nresultado = dobro(5)\n",
+    "probes": [
+      "dobro(5)",
+      "dobro(dobro(2))",
+      "dobro(\"ab\")"
+    ],
+    "note_pt": "Clique em Rodar: o console de Nym mostra o que cada chamada DEVOLVE. No passo a passo, veja resultado receber 10."
+  },
+  "modify": {
+    "starter_code": "def half(n):\n    n / 2\n",
+    "task_pt": "A função calcula, mas não devolve nada (devolve None). Conserte com return para half(10) devolver 5.0.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "half(10)",
+        "expect": 5.0,
+        "visible": true,
+        "label_pt": "half(10)"
+      },
+      {
+        "kind": "call",
+        "call": "half(3)",
+        "expect": 1.5,
+        "visible": true,
+        "label_pt": "half(3)"
+      }
+    ],
+    "probes": [
+      "half(10)",
+      "half(3)"
+    ],
+    "reference_solution": "def half(n):\n    return n / 2\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Complete light_code(level): devolva \"verde\" para 0 a 3, \"amarelo\" para 4 a 6, \"vermelho\" para 7 a 10 e \"desconhecido\" para qualquer outro nível. Só return, nada de print.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "fora da faixa",
+          "desconhecido",
+          "negativo",
+          "maior que 10"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "light_code(2)",
+        "expect": "verde",
+        "visible": true,
+        "label_pt": "nível 2"
+      },
+      {
+        "kind": "call",
+        "call": "light_code(5)",
+        "expect": "amarelo",
+        "visible": true,
+        "label_pt": "nível 5"
+      },
+      {
+        "kind": "call",
+        "call": "light_code(9)",
+        "expect": "vermelho",
+        "visible": true,
+        "label_pt": "nível 9"
+      },
+      {
+        "kind": "no_print",
+        "label_pt": "silêncio: nenhum print",
+        "visible": true
+      },
+      {
+        "kind": "call",
+        "call": "light_code(0)",
+        "expect": "verde",
+        "visible": false,
+        "label_pt": "borda: nível 0",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "light_code(10)",
+        "expect": "vermelho",
+        "visible": false,
+        "label_pt": "borda: nível 10",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "light_code(11)",
+        "expect": "desconhecido",
+        "visible": false,
+        "label_pt": "nível 11 (fora)",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "light_code(-1)",
+        "expect": "desconhecido",
+        "visible": false,
+        "label_pt": "nível -1 (fora)",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "light_code(2)",
+      "light_code(5)",
+      "light_code(9)",
+      "light_code(42)"
+    ],
+    "two_star": {
+      "max_lines": 8
+    },
+    "reference_solution": "# ENTRADA: o nível de perigo (um número, parâmetro level)\n# FAZER: devolver a cor do alerta: verde (0 a 3), amarelo (4 a 6), vermelho (7 a 10)\n# RESTRIÇÕES: nível fora da faixa (negativo ou maior que 10) devolve desconhecido; nada de print\n# RESULTADO: a função DEVOLVE a cor com return\n# PASSOS: se fora da faixa, desconhecido; senão, comparar com 3 e com 6\ndef light_code(level):\n    if level < 0 or level > 10:\n        return \"desconhecido\"\n    if level <= 3:\n        return \"verde\"\n    if level <= 6:\n        return \"amarelo\"\n    return \"vermelho\"\n"
+  },
+  "hints": [
+    "Comece pelo caso estranho: fora da faixa devolve desconhecido logo de cara.",
+    "Manual: return e None.",
+    "if level < 0 or level > 10: return \"desconhecido\" / if level <= 3: return \"verde\" ..."
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70,
+    "manual_pages": [
+      "return",
+      "none"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "mare",
+      "pt": "(Verde, amarelo, vermelho... a Maré acende as três cores de uma vez. É um abraço.)"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "id": "W4-04",
+  "world": 4,
+  "type": "concept",
+  "icon": "🏷️",
+  "title": "Padrões e nomes",
+  "concepts": [
+    "default-args"
+  ],
+  "requires_missions": [
+    "W4-03"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence"
+  ],
+  "silent": true,
+  "briefing": [
+    {
+      "npc": "ostra",
+      "pt": "Etiquetas! Quase todo pacote é daqui de Nym e quase nenhum é urgente. Não quero escrever isso toda vez."
+    },
+    {
+      "npc": "pip",
+      "pt": "Valores PADRÃO: o parâmetro já vem preenchido. Quem chama só manda o que for diferente."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "default",
+      "pt": "padrão"
+    },
+    {
+      "en": "keyword argument",
+      "pt": "argumento nomeado"
+    },
+    {
+      "en": "label",
+      "pt": "etiqueta"
+    },
+    {
+      "en": "urgent",
+      "pt": "urgente"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Parâmetro com valor padrão",
+      "body_pt": "def f(nome, mundo=\"Nym\"): se a chamada não mandar o mundo, ele vale \"Nym\". Se mandar, o valor mandado ganha.",
+      "example": "def etiqueta(nome, mundo=\"Nym\"):\n    return nome + \" de \" + mundo\n\nprint(etiqueta(\"Ana\"))\nprint(etiqueta(\"Ana\", \"Vela\"))",
+      "runnable": true,
+      "expect_output": "Ana de Nym\nAna de Vela"
+    },
+    {
+      "title": "Argumentos nomeados",
+      "body_pt": "Na chamada, dá para dizer o nome do parâmetro: f(mundo=\"Orun\", nome=\"Zé\"). Aí a ordem não importa, e o código fica mais claro.",
+      "example": "def etiqueta(nome, mundo=\"Nym\", urgente=False):\n    return nome + \" | \" + mundo + \" | \" + str(urgente)\n\nprint(etiqueta(\"Zé\", urgente=True))\nprint(etiqueta(mundo=\"Orun\", nome=\"Lu\"))",
+      "runnable": true,
+      "expect_output": "Zé | Nym | True\nLu | Orun | False"
+    },
+    {
+      "title": "A regra de ordem",
+      "body_pt": "Na definição, os parâmetros com padrão vêm DEPOIS dos sem padrão. Na chamada, os posicionais vêm antes dos nomeados. Fora dessa ordem é SyntaxError.",
+      "example": "def ok(nome, mundo=\"Nym\"):\n    return nome + mundo\n\nprint(ok(\"Ana\", mundo=\"Tarsis\"))",
+      "runnable": true,
+      "expect_output": "AnaTarsis"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def f(a, b=10):\n    return a + b\n\nprint(f(1), f(1, 2))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "11 3",
+        "11 12",
+        "Erro"
+      ],
+      "answer": "11 3",
+      "explain_pt": "f(1) usa b = 10; f(1, 2) troca b por 2."
+    },
+    {
+      "code": "def f(a, b=10):\n    return a - b\n\nprint(f(b=1, a=5))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "4",
+        "-4",
+        "Erro"
+      ],
+      "answer": "4",
+      "explain_pt": "Com nomes, a ordem não importa: a = 5 e b = 1."
+    }
+  ],
+  "investigate": {
+    "code": "def make_tag(name, world=\"Nym\"):\n    return name + \" de \" + world\n\ntag = make_tag(\"Maré\")\n",
+    "probes": [
+      "make_tag(\"Maré\")",
+      "make_tag(\"Ostra\", \"Vela\")",
+      "make_tag(world=\"Orun\", name=\"Lu\")"
+    ],
+    "note_pt": "Rodar: veja o que cada forma de chamar devolve. Repare que o padrão só entra quando o argumento não vem."
+  },
+  "modify": {
+    "starter_code": "def greet(name):\n    return \"Olá, \" + name\n",
+    "task_pt": "Acrescente o parâmetro greeting com padrão \"Olá\". greet(\"Ana\") continua \"Olá, Ana\" e greet(\"Ana\", \"Oi\") devolve \"Oi, Ana\".",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "greet(\"Ana\")",
+        "expect": "Olá, Ana",
+        "visible": true,
+        "label_pt": "só o nome"
+      },
+      {
+        "kind": "call",
+        "call": "greet(\"Ana\", \"Oi\")",
+        "expect": "Oi, Ana",
+        "visible": true,
+        "label_pt": "com saudação"
+      }
+    ],
+    "probes": [
+      "greet(\"Ana\")",
+      "greet(\"Ana\", \"Oi\")"
+    ],
+    "reference_solution": "def greet(name, greeting=\"Olá\"):\n    return greeting + \", \" + name\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie make_label(name, world=\"Nym\", urgent=False) que devolve \"Nome (Mundo)\". Se urgent for True, coloque \"URGENTE: \" na frente.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nomeado",
+          "fora de ordem",
+          "so com o nome",
+          "padrao"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "make_label(\"Ostra\")",
+        "expect": "Ostra (Nym)",
+        "visible": true,
+        "label_pt": "só o nome"
+      },
+      {
+        "kind": "call",
+        "call": "make_label(\"Maré\", \"Caligo\")",
+        "expect": "Maré (Caligo)",
+        "visible": true,
+        "label_pt": "outro mundo"
+      },
+      {
+        "kind": "call",
+        "call": "make_label(\"Ana\", urgent=True)",
+        "expect": "URGENTE: Ana (Nym)",
+        "visible": true,
+        "label_pt": "urgente"
+      },
+      {
+        "kind": "call",
+        "call": "make_label(urgent=True, name=\"Zé\", world=\"Orun\")",
+        "expect": "URGENTE: Zé (Orun)",
+        "visible": false,
+        "label_pt": "nomeados fora de ordem",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "make_label(\"Lu\", world=\"Tarsis\", urgent=False)",
+        "expect": "Lu (Tarsis)",
+        "visible": false,
+        "label_pt": "tudo nomeado, não urgente",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "make_label(\"Ostra\")",
+      "make_label(\"Maré\", \"Caligo\")",
+      "make_label(\"Ana\", urgent=True)"
+    ],
+    "two_star": {
+      "max_lines": 5
+    },
+    "reference_solution": "# ENTRADA: o nome, o mundo (padrão Nym) e se é urgente (padrão False)\n# FAZER: montar a etiqueta do pacote e devolver com return\n# RESTRIÇÕES: chamadas só com o nome (usa os padrões) ou com nomeados fora de ordem\n# RESULTADO: \"Nome (Mundo)\", com \"URGENTE: \" na frente quando urgent for True\n# PASSOS: montar o texto base; se urgente, colocar o prefixo; devolver\ndef make_label(name, world=\"Nym\", urgent=False):\n    label = f\"{name} ({world})\"\n    if urgent:\n        label = \"URGENTE: \" + label\n    return label\n"
+  },
+  "hints": [
+    "A f-string resolve o texto base: f\"{name} ({world})\".",
+    "Manual: argumentos padrão.",
+    "label = f\"{name} ({world})\" / if urgent: label = \"URGENTE: \" + label / return label"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70,
+    "manual_pages": [
+      "default-args"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "ostra",
+      "pt": "Uma linha por etiqueta. Até que esse negócio de padrão presta."
+    }
+  ]
+}

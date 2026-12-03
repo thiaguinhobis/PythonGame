@@ -1,0 +1,225 @@
+{
+  "id": "W4-05",
+  "world": 4,
+  "type": "concept",
+  "icon": "🫧",
+  "title": "Vários retornos",
+  "concepts": [
+    "return"
+  ],
+  "requires_missions": [
+    "W4-04"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence"
+  ],
+  "silent": true,
+  "briefing": [
+    {
+      "npc": "mare",
+      "pt": "(Luz azul fraca.) Os tanques de oxigênio precisam ser divididos entre as famílias. Quero saber quanto cada uma recebe E quanto sobra."
+    },
+    {
+      "npc": "pip",
+      "pt": "Uma função pode devolver dois valores de uma vez: return a, b. Quem chama recebe os dois juntos (uma tupla) e pode separar."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "split",
+      "pt": "dividir"
+    },
+    {
+      "en": "remainder",
+      "pt": "resto"
+    },
+    {
+      "en": "tuple",
+      "pt": "tupla"
+    },
+    {
+      "en": "unpack",
+      "pt": "desempacotar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "return a, b",
+      "body_pt": "Separando com vírgula, o return devolve vários valores juntos, numa TUPLA: um pacote de valores entre parênteses.",
+      "example": "def divide(a, b):\n    return a // b, a % b\n\nprint(divide(17, 5))",
+      "runnable": true,
+      "expect_output": "(3, 2)"
+    },
+    {
+      "title": "Desempacotar: x, y = f()",
+      "body_pt": "Do lado esquerdo, uma variável para cada valor. O primeiro vai para x, o segundo para y (igual ao for i, item in enumerate).",
+      "example": "def divide(a, b):\n    return a // b, a % b\n\nparte, sobra = divide(17, 5)\nprint(\"cada um:\", parte)\nprint(\"sobra:\", sobra)",
+      "runnable": true,
+      "expect_output": "cada um: 3\nsobra: 2"
+    },
+    {
+      "title": "A quantidade tem que bater",
+      "body_pt": "Duas variáveis para três valores dá ValueError (too many values to unpack). Conte antes de desempacotar.",
+      "example": "def tres():\n    return 1, 2, 3\n\na, b = tres()",
+      "runnable": true,
+      "expect_error": "ValueError"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def f():\n    return 1, 2\n\nx, y = f()\nprint(y, x)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "2 1",
+        "1 2",
+        "(1, 2)"
+      ],
+      "answer": "2 1",
+      "explain_pt": "x recebe 1 e y recebe 2; o print mostra y primeiro."
+    },
+    {
+      "code": "def f():\n    return 3, 4\n\nprint(f())",
+      "question_pt": "E aqui?",
+      "choices": [
+        "(3, 4)",
+        "3 4",
+        "[3, 4]"
+      ],
+      "answer": "(3, 4)",
+      "explain_pt": "Sem desempacotar, aparece a tupla inteira, entre parênteses."
+    }
+  ],
+  "investigate": {
+    "code": "def divide(a, b):\n    return a // b, a % b\n\nparte, sobra = divide(17, 5)\n",
+    "probes": [
+      "divide(17, 5)",
+      "divide(20, 4)"
+    ],
+    "note_pt": "Rodar mostra a tupla devolvida. No passo a passo, veja parte e sobra recebendo cada valor."
+  },
+  "modify": {
+    "starter_code": "def min_max(nums):\n    return min(nums)\n",
+    "task_pt": "Faça a função devolver o menor E o maior: min_max([4, 9, 1]) deve devolver (1, 9).",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "min_max([4, 9, 1])",
+        "expect": [
+          1,
+          9
+        ],
+        "visible": true,
+        "label_pt": "[4, 9, 1]"
+      },
+      {
+        "kind": "call",
+        "call": "min_max([7])",
+        "expect": [
+          7,
+          7
+        ],
+        "visible": true,
+        "label_pt": "um número só"
+      }
+    ],
+    "probes": [
+      "min_max([4, 9, 1])",
+      "min_max([7])"
+    ],
+    "reference_solution": "def min_max(nums):\n    return min(nums), max(nums)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie split_oxygen(total, people) que devolve (quanto cada pessoa recebe, quanto sobra), com divisão inteira. Se people for 0, devolva (0, total).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "zero pessoas",
+          "people 0",
+          "dividir por 0",
+          "divisao por zero",
+          "ninguem"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "split_oxygen(17, 5)",
+        "expect": [
+          3,
+          2
+        ],
+        "visible": true,
+        "label_pt": "17 para 5 pessoas"
+      },
+      {
+        "kind": "call",
+        "call": "split_oxygen(20, 4)",
+        "expect": [
+          5,
+          0
+        ],
+        "visible": true,
+        "label_pt": "20 para 4 (sem sobra)"
+      },
+      {
+        "kind": "call",
+        "call": "split_oxygen(3, 7)",
+        "expect": [
+          0,
+          3
+        ],
+        "visible": false,
+        "label_pt": "menos oxigênio que pessoas",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "split_oxygen(9, 0)",
+        "expect": [
+          0,
+          9
+        ],
+        "visible": false,
+        "label_pt": "zero pessoas",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "split_oxygen(17, 5)",
+      "split_oxygen(20, 4)",
+      "split_oxygen(9, 0)"
+    ],
+    "two_star": {
+      "max_lines": 4
+    },
+    "reference_solution": "# ENTRADA: o total de oxigênio e o número de pessoas\n# FAZER: dividir igualmente e devolver duas coisas: quanto cada um recebe e a sobra\n# RESTRIÇÕES: zero pessoas (não dá para dividir por 0): devolver (0, total)\n# RESULTADO: uma tupla (por pessoa, sobra)\n# PASSOS: se people for 0, devolver 0 e o total; senão, divisão inteira e resto\ndef split_oxygen(total, people):\n    if people == 0:\n        return 0, total\n    return total // people, total % people\n"
+  },
+  "hints": [
+    "// dá a parte de cada um, % dá a sobra.",
+    "Manual: return (vários valores).",
+    "if people == 0: return 0, total / return total // people, total % people"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70,
+    "manual_pages": [
+      "multi-return"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "mare",
+      "pt": "(Azul forte e calmo: ninguém fica sem ar hoje.)"
+    }
+  ]
+}

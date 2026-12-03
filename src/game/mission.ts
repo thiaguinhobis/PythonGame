@@ -156,8 +156,17 @@ export const NPC: Record<string, { name: string; icon: string }> = {
   r07: { name: "R-07", icon: "🤖" },
   carousel: { name: "Carrossel Infinito", icon: "🎠" },
   oneplus: { name: "Portal Um-a-Mais", icon: "🌀" },
+  mare: { name: "Maré", icon: "🪼" },
+  ostra: { name: "Capitão Ostra", icon: "🦪" },
+  mute: { name: "O Mudo", icon: "🫧" },
+  brasa: { name: "Comandante Brasa", icon: "👩‍🚒" },
+  faisca: { name: "Faísca", icon: "⚡" },
+  fiscal: { name: "Fiscal da Alfândega", icon: "🧾" },
+  vespera: { name: "Duquesa Vespera", icon: "👸" },
+  porta13: { name: "Porta 13", icon: "🚪" },
+  porteiro: { name: "Porteiro Desmemoriado", icon: "💂" },
 };
 
 export const TYPE_ICON: Record<string, string> = {
-  concept: "📘", practice: "📦", expedition: "🧭", boss: "👑", scene: "🚀", reading: "🔍", terra: "🌍",
+  concept: "📘", practice: "📦", expedition: "🧭", boss: "👑", scene: "🚀", reading: "🔍", terra: "🌍", exam: "🎓",
 };

@@ -1,0 +1,204 @@
+{
+  "id": "W4-02",
+  "world": 4,
+  "type": "concept",
+  "icon": "📐",
+  "title": "Parâmetros",
+  "concepts": [
+    "parameters"
+  ],
+  "requires_missions": [
+    "W4-01"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence"
+  ],
+  "silent": true,
+  "scene": "nym_reef",
+  "briefing": [
+    {
+      "npc": "ostra",
+      "pt": "Agora a patrulha muda todo dia: hoje retângulo 4 por 2, amanhã 2 por 5. Não vou pedir uma função nova a cada maré."
+    },
+    {
+      "npc": "pip",
+      "pt": "Função com PARÂMETROS: os parênteses recebem valores. Uma função, infinitos tamanhos."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "parameter",
+      "pt": "parâmetro"
+    },
+    {
+      "en": "argument",
+      "pt": "argumento"
+    },
+    {
+      "en": "width",
+      "pt": "largura"
+    },
+    {
+      "en": "depth",
+      "pt": "profundidade"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Parâmetro: uma variável da função",
+      "body_pt": "def nadar(passos): cria a função com o parâmetro passos. Na chamada nadar(3), o 3 é o ARGUMENTO: ele vira o valor de passos lá dentro.",
+      "example": "def saudar(nome):\n    print(\"Oi,\", nome)\n\nsaudar(\"Maré\")\nsaudar(\"Ostra\")",
+      "runnable": true,
+      "expect_output": "Oi, Maré\nOi, Ostra"
+    },
+    {
+      "title": "Vários parâmetros, na ordem",
+      "body_pt": "def f(a, b): recebe dois. Na chamada f(3, 2), o 1º argumento vai para a e o 2º para b: é a ordem POSICIONAL.",
+      "example": "def retangulo(largura, altura):\n    print(largura, \"por\", altura)\n\nretangulo(4, 2)\nretangulo(2, 4)",
+      "runnable": true,
+      "expect_output": "4 por 2\n2 por 4"
+    },
+    {
+      "title": "Faltou argumento? Erro",
+      "body_pt": "Se a função pede 2 e você manda 1, o Python reclama: missing 1 required positional argument. Mande todos, na ordem certa.",
+      "example": "def area(largura, altura):\n    print(largura * altura)\n\narea(3)",
+      "runnable": true,
+      "expect_error": "TypeError"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def f(a, b):\n    print(a - b)\n\nf(2, 5)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "-3",
+        "3",
+        "Erro"
+      ],
+      "answer": "-3",
+      "explain_pt": "a recebe 2 e b recebe 5: 2 - 5 = -3. A ordem importa."
+    },
+    {
+      "code": "def f(x):\n    print(x * 2)\n\nf(\"ab\")",
+      "question_pt": "E aqui?",
+      "choices": [
+        "abab",
+        "Erro",
+        "ab2"
+      ],
+      "answer": "abab",
+      "explain_pt": "O parâmetro aceita qualquer tipo: texto * 2 repete o texto."
+    }
+  ],
+  "investigate": {
+    "code": "def swim_line(steps):\n    courier.walk(steps)\n\nswim_line(2)\nswim_line(1)\n",
+    "note_pt": "Passo a passo: no painel de variáveis, steps vale 2 na primeira chamada e 1 na segunda."
+  },
+  "modify": {
+    "starter_code": "def swim_line():\n    courier.walk(2)\n\nswim_line()\n",
+    "task_pt": "Dê à função o parâmetro steps (nadar steps casas). Chame swim_line(3) e depois swim_line(1).",
+    "tests": [
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          1,
+          0,
+          1
+        ],
+        "visible": true,
+        "label_pt": "terminou 4 casas ao norte, em (1, 0, 1)"
+      }
+    ],
+    "reference_solution": "def swim_line(steps):\n    courier.walk(steps)\n\nswim_line(3)\nswim_line(1)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie swim_rectangle(width, depth): nadar width, virar à direita, nadar depth, virar à direita, e de novo (volta ao início). No fim do programa, chame swim_rectangle(4, 2).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "largura 0",
+          "zero",
+          "width 0",
+          "lado 0"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "world",
+        "check": "min_walked",
+        "args": [
+          12
+        ],
+        "visible": true,
+        "label_pt": "nadou os 4 lados do retângulo 4 × 2"
+      },
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          1,
+          0,
+          5
+        ],
+        "visible": true,
+        "label_pt": "voltou ao ponto de partida"
+      },
+      {
+        "kind": "call",
+        "call": "swim_rectangle(2, 5) or courier.position",
+        "expect": [
+          1,
+          0,
+          5
+        ],
+        "visible": true,
+        "label_pt": "retângulo 2 × 5 também volta ao início"
+      },
+      {
+        "kind": "call",
+        "call": "swim_rectangle(0, 3) or courier.position",
+        "expect": [
+          1,
+          0,
+          5
+        ],
+        "visible": false,
+        "label_pt": "largura 0",
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 7
+    },
+    "reference_solution": "# ENTRADA: a largura e a profundidade do retângulo (parâmetros)\n# FAZER: nadar um retângulo com esses lados e voltar ao início\n# RESTRIÇÕES: largura 0 (o entregador só vira, sem sair do lugar no primeiro lado)\n# RESULTADO: o entregador volta ao ponto de partida, olhando para o mesmo lado\n# PASSOS: nadar width, virar, nadar depth, virar, nadar width, virar, nadar depth, virar\ndef swim_rectangle(width, depth):\n    for i in range(2):\n        courier.walk(width)\n        courier.turn(\"right\")\n        courier.walk(depth)\n        courier.turn(\"right\")\n\nswim_rectangle(4, 2)\n"
+  },
+  "hints": [
+    "Os 4 lados são 2 repetições de (width, virar, depth, virar).",
+    "Manual: parâmetros.",
+    "def swim_rectangle(width, depth): / for i in range(2): walk(width), turn, walk(depth), turn"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70,
+    "manual_pages": [
+      "parameters"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "mare",
+      "pt": "(A Maré brilha em amarelo, que em Nym quer dizer: genial!)"
+    }
+  ]
+}

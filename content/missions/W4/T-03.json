@@ -1,0 +1,70 @@
+{
+  "id": "T-03",
+  "world": 4,
+  "order": "W4-C",
+  "type": "terra",
+  "extra": true,
+  "icon": "🌍",
+  "title": "Funções no seu PC",
+  "concepts": [],
+  "requires_missions": [
+    "W4-B"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Escrivaninha de novo! Hoje você cria um arquivo com funções no VS Code: tradutor.py. Na Terra pode print, ufa."
+    },
+    {
+      "npc": "pip",
+      "pt": "Repare: no seu PC as funções também só rodam quando alguém chama. E o return funciona igualzinho."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "module",
+      "pt": "módulo (arquivo .py)"
+    },
+    {
+      "en": "run",
+      "pt": "rodar"
+    },
+    {
+      "en": "save",
+      "pt": "salvar"
+    }
+  ],
+  "terra": {
+    "file": "tradutor.py",
+    "steps": [
+      {
+        "title": "1. Crie o arquivo",
+        "body_pt": "Na pasta correio-da-trama, crie tradutor.py (File > New File) e salve com Ctrl+S."
+      },
+      {
+        "title": "2. Uma função com dicionário",
+        "body_pt": "Cole o código, salve e rode com python tradutor.py no terminal.",
+        "code": "SINAIS = {\"azul\": \"calma\", \"vermelho\": \"perigo\"}\n\ndef traduz(cor):\n    return SINAIS.get(cor, \"???\")\n\nprint(traduz(\"azul\"))\nprint(traduz(\"rosa\"))"
+      },
+      {
+        "title": "3. O selo",
+        "body_pt": "Agora crie selo_nym.py, cole o script abaixo, rode, digite seu nome e copie a última linha para o jogo."
+      }
+    ],
+    "script": "def peso(letra):\n    return \"aeiou\".find(letra) + 2\n\ndef codigo(nome):\n    total = 0\n    for letra in nome.lower():\n        if letra != \" \":\n            total += peso(letra)\n    return total * 7\n\nnome = input(\"Seu nome: \")\nprint(f\"T3-{codigo(nome)}-{len(nome)}\")\n"
+  },
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "cosmetic": "concha bioluminescente no painel do Pardal",
+    "manual_pages": [
+      "terra-functions"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Agora você tem um arquivo seu com funções. Em Orun você vai aprender a importar esse arquivo em outros programas."
+    }
+  ]
+}

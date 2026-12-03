@@ -1,0 +1,205 @@
+{
+  "id": "W4-09",
+  "world": 4,
+  "type": "concept",
+  "icon": "🔢",
+  "title": "Percorrer o dicionário",
+  "concepts": [
+    "dict-methods"
+  ],
+  "requires_missions": [
+    "W4-08"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary"
+  ],
+  "silent": true,
+  "briefing": [
+    {
+      "npc": "ostra",
+      "pt": "A torre de vigia recebeu uma enxurrada de sinais esta noite. Quantos de cada cor? Quero números, não poesia."
+    },
+    {
+      "npc": "pip",
+      "pt": "Dicionário como CONTADOR: a chave é o sinal, o valor é quantas vezes apareceu. E dá para percorrer chaves, valores ou os pares."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "keys",
+      "pt": "chaves"
+    },
+    {
+      "en": "values",
+      "pt": "valores"
+    },
+    {
+      "en": "items",
+      "pt": "pares (itens)"
+    },
+    {
+      "en": "count",
+      "pt": "contar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "keys, values e items",
+      "body_pt": "d.keys() dá as chaves, d.values() os valores e d.items() os pares (chave, valor). Um for direto no dicionário percorre as chaves.",
+      "example": "estoque = {\"algas\": 3, \"conchas\": 5}\nprint(list(estoque.keys()))\nprint(list(estoque.values()))\nfor nome, qtd in estoque.items():\n    print(nome, \"→\", qtd)",
+      "runnable": true,
+      "expect_output": "['algas', 'conchas']\n[3, 5]\nalgas → 3\nconchas → 5"
+    },
+    {
+      "title": "Dicionário como contador",
+      "body_pt": "Para contar: d[x] = d.get(x, 0) + 1. Se x ainda não existe, o get devolve 0 e o contador começa em 1.",
+      "example": "contagem = {}\nfor cor in [\"azul\", \"verde\", \"azul\"]:\n    contagem[cor] = contagem.get(cor, 0) + 1\nprint(contagem)",
+      "runnable": true,
+      "expect_output": "{'azul': 2, 'verde': 1}"
+    },
+    {
+      "title": "Somar e achar nos valores",
+      "body_pt": "sum(d.values()) soma tudo. max(d, key=...) vem em Caligo; por enquanto, percorra os items guardando o maior.",
+      "example": "votos = {\"azul\": 4, \"roxo\": 7, \"verde\": 2}\nprint(sum(votos.values()))\nmaior = \"\"\nfor cor, n in votos.items():\n    if maior == \"\" or n > votos[maior]:\n        maior = cor\nprint(maior)",
+      "runnable": true,
+      "expect_output": "13\nroxo"
+    }
+  ],
+  "predict": [
+    {
+      "code": "d = {\"x\": 1, \"y\": 2}\nfor k in d:\n    print(k)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "x\ny",
+        "1\n2",
+        "x 1\ny 2"
+      ],
+      "answer": "x\ny",
+      "explain_pt": "O for direto no dicionário percorre as CHAVES."
+    },
+    {
+      "code": "c = {}\nfor l in \"aba\":\n    c[l] = c.get(l, 0) + 1\nprint(c)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "{'a': 2, 'b': 1}",
+        "{'a': 1, 'b': 1}",
+        "Erro"
+      ],
+      "answer": "{'a': 2, 'b': 1}",
+      "explain_pt": "a aparece 2 vezes e b 1 vez. O get com 0 evita o KeyError na primeira vez."
+    }
+  ],
+  "investigate": {
+    "code": "contagem = {}\nfor cor in [\"azul\", \"verde\", \"azul\"]:\n    contagem[cor] = contagem.get(cor, 0) + 1\n",
+    "probes": [
+      "contagem",
+      "list(contagem.items())"
+    ],
+    "note_pt": "Passo a passo: acompanhe o dicionário contagem crescendo a cada volta no painel de variáveis."
+  },
+  "modify": {
+    "starter_code": "estoque = {\"algas\": 3, \"conchas\": 5, \"pérolas\": 1}\n\ndef total():\n    return 0\n",
+    "task_pt": "Faça total() devolver a soma de todos os valores do estoque (use .values()).",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "total()",
+        "expect": 9,
+        "visible": true,
+        "label_pt": "total do estoque"
+      }
+    ],
+    "probes": [
+      "total()"
+    ],
+    "reference_solution": "estoque = {\"algas\": 3, \"conchas\": 5, \"pérolas\": 1}\n\ndef total():\n    return sum(estoque.values())\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie count_signals(signals) que recebe uma lista de sinais e devolve um dicionário {sinal: quantas vezes apareceu}.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "nenhum sinal",
+          "{}"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "count_signals([\"azul\", \"verde\", \"azul\"])",
+        "expect": {
+          "azul": 2,
+          "verde": 1
+        },
+        "visible": true,
+        "label_pt": "azul, verde, azul"
+      },
+      {
+        "kind": "call",
+        "call": "count_signals([\"roxo\", \"roxo\", \"roxo\", \"branco\"])",
+        "expect": {
+          "roxo": 3,
+          "branco": 1
+        },
+        "visible": true,
+        "label_pt": "roxo três vezes"
+      },
+      {
+        "kind": "call",
+        "call": "count_signals([\"verde\"])",
+        "expect": {
+          "verde": 1
+        },
+        "visible": false,
+        "label_pt": "um sinal só",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "count_signals([])",
+        "expect": {},
+        "visible": false,
+        "label_pt": "lista vazia",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "count_signals([\"azul\", \"verde\", \"azul\"])",
+      "count_signals([])"
+    ],
+    "two_star": {
+      "max_lines": 5
+    },
+    "reference_solution": "# ENTRADA: a lista de sinais recebidos (pode vir vazia)\n# FAZER: contar quantas vezes cada sinal apareceu\n# RESTRIÇÕES: lista vazia devolve um dicionário vazio {}\n# RESULTADO: um dicionário {sinal: quantidade}\n# PASSOS: começar com {}; para cada sinal, somar 1 no contador dele (get com padrão 0)\ndef count_signals(signals):\n    counts = {}\n    for s in signals:\n        counts[s] = counts.get(s, 0) + 1\n    return counts\n"
+  },
+  "hints": [
+    "Comece com um dicionário vazio e use o padrão do contador.",
+    "Manual: métodos de dicionário.",
+    "counts[s] = counts.get(s, 0) + 1"
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "dict-methods"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "ostra",
+      "pt": "Treze vermelhos? Hmpf. Alguém vai ter que explicar isso amanhã cedo."
+    }
+  ]
+}

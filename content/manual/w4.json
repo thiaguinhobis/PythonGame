@@ -1,0 +1,299 @@
+{
+ "_doc": "Manual do Entregador, Mundo 4 (Nym) e Terra.",
+ "pages": [
+  {
+   "id": "def",
+   "world": 4,
+   "title": "def: criar funções",
+   "body_pt": "def nome(): cria uma função. O corpo (com 4 espaços) só roda quando alguém CHAMA nome(). Use funções para não repetir código: escreve uma vez, chama quantas vezes quiser.",
+   "example": "def acenar():\n    print(\"Olá!\")\n\nacenar()\nacenar()",
+   "vocab": [
+    {
+     "en": "function",
+     "pt": "função"
+    },
+    {
+     "en": "define",
+     "pt": "definir"
+    },
+    {
+     "en": "call",
+     "pt": "chamar"
+    }
+   ],
+   "common_error": "Definir e esquecer de chamar: o programa roda e nada acontece. Ou chamar sem parênteses (acenar), que não roda nada.",
+   "read_more": "Automate the Boring Stuff, cap. 4 (funções). CS50P, semana 0 (funções) e semana 2."
+  },
+  {
+   "id": "parameters",
+   "world": 4,
+   "title": "Parâmetros e argumentos",
+   "body_pt": "O parâmetro é a variável nos parênteses da definição; o argumento é o valor mandado na chamada. Com vários parâmetros, os argumentos vão na ordem (posicional).",
+   "example": "def retangulo(largura, altura):\n    return largura * altura\n\nprint(retangulo(4, 2))",
+   "vocab": [
+    {
+     "en": "parameter",
+     "pt": "parâmetro"
+    },
+    {
+     "en": "argument",
+     "pt": "argumento"
+    },
+    {
+     "en": "positional",
+     "pt": "posicional"
+    }
+   ],
+   "common_error": "Mandar argumentos de menos ou de mais: TypeError (missing / takes N positional arguments).",
+   "read_more": "Automate the Boring Stuff, cap. 4 (funções). CS50P, semana 0 (funções) e semana 2."
+  },
+  {
+   "id": "return",
+   "world": 4,
+   "title": "return: devolver um valor",
+   "body_pt": "return valor encerra a função e entrega o valor para quem chamou. A chamada vira o valor: x = f(3). Em Nym, o print é proibido justamente para você aprender a devolver.",
+   "example": "def dobro(n):\n    return n * 2\n\nx = dobro(5)\nprint(x + 1)",
+   "vocab": [
+    {
+     "en": "return",
+     "pt": "devolver"
+    },
+    {
+     "en": "value",
+     "pt": "valor"
+    }
+   ],
+   "common_error": "Escrever código depois do return: ele nunca roda, porque o return já encerrou a função.",
+   "read_more": "Automate the Boring Stuff, cap. 4 (funções). CS50P, semana 0 (funções) e semana 2."
+  },
+  {
+   "id": "none",
+   "world": 4,
+   "title": "None: o valor vazio",
+   "body_pt": "Uma função sem return (ou com um ramo do if sem return) devolve None. None é o 'nada' do Python. Para testar, use is: if x is None:",
+   "example": "def esqueci(n):\n    resultado = n * 2\n\nprint(esqueci(3))\nprint(esqueci(3) is None)",
+   "vocab": [
+    {
+     "en": "None",
+     "pt": "nada, valor vazio"
+    },
+    {
+     "en": "is",
+     "pt": "é o mesmo objeto"
+    }
+   ],
+   "common_error": "Somar ou comparar o resultado de uma função que esqueceu o return: TypeError com 'NoneType'.",
+   "read_more": "Automate the Boring Stuff, cap. 4 (funções). CS50P, semana 0 (funções) e semana 2."
+  },
+  {
+   "id": "return-vs-print",
+   "world": 4,
+   "title": "print × return",
+   "body_pt": "print MOSTRA na tela para uma pessoa ler; o valor some. return DEVOLVE o valor para o programa continuar usando. Funções boas quase sempre devolvem; quem decide mostrar é quem chamou.",
+   "example": "def mostra(n):\n    print(n * 2)\n\ndef devolve(n):\n    return n * 2\n\na = mostra(3)\nb = devolve(3)\nprint(a, b)",
+   "vocab": [
+    {
+     "en": "print",
+     "pt": "mostrar"
+    },
+    {
+     "en": "return",
+     "pt": "devolver"
+    }
+   ],
+   "common_error": "Achar que a função 'devolveu' porque apareceu algo na tela. Se ela só deu print, ela devolveu None.",
+   "read_more": "Automate the Boring Stuff, cap. 4 (funções). CS50P, semana 0 (funções) e semana 2."
+  },
+  {
+   "id": "default-args",
+   "world": 4,
+   "title": "Valores padrão e argumentos nomeados",
+   "body_pt": "def f(nome, mundo=\"Nym\"): mundo é opcional. Na chamada, f(mundo=\"Orun\", nome=\"Zé\") usa nomes e aí a ordem não importa. Na definição, os com padrão vêm depois dos sem padrão.",
+   "example": "def etiqueta(nome, mundo=\"Nym\", urgente=False):\n    texto = f\"{nome} ({mundo})\"\n    if urgente:\n        texto = \"URGENTE: \" + texto\n    return texto\n\nprint(etiqueta(\"Ana\"))\nprint(etiqueta(urgente=True, nome=\"Zé\"))",
+   "vocab": [
+    {
+     "en": "default",
+     "pt": "padrão"
+    },
+    {
+     "en": "keyword argument",
+     "pt": "argumento nomeado"
+    }
+   ],
+   "common_error": "Usar uma lista como valor padrão (def f(x=[])): ela é criada uma vez só e vai acumulando entre as chamadas. Use None e crie a lista dentro.",
+   "read_more": "Automate the Boring Stuff, cap. 4 (funções). CS50P, semana 0 (funções) e semana 2."
+  },
+  {
+   "id": "multi-return",
+   "world": 4,
+   "title": "Devolver vários valores",
+   "body_pt": "return a, b devolve uma tupla com os dois valores. Quem chama pode desempacotar: x, y = f(). A quantidade de variáveis tem que bater com a de valores.",
+   "example": "def divide(a, b):\n    return a // b, a % b\n\nparte, sobra = divide(17, 5)\nprint(parte, sobra)",
+   "vocab": [
+    {
+     "en": "tuple",
+     "pt": "tupla"
+    },
+    {
+     "en": "unpack",
+     "pt": "desempacotar"
+    }
+   ],
+   "common_error": "Desempacotar em menos ou mais variáveis do que os valores: ValueError (too many / not enough values to unpack).",
+   "read_more": "Automate the Boring Stuff, cap. 4 (funções). CS50P, semana 0 (funções) e semana 2."
+  },
+  {
+   "id": "scope",
+   "world": 4,
+   "title": "Escopo: dentro e fora da função",
+   "body_pt": "Variáveis criadas dentro da função são LOCAIS: só existem enquanto ela roda. A função pode ler uma variável global, mas se atribuir o mesmo nome, cria outra (local). Evite global: use parâmetro e return.",
+   "example": "total = 10\n\ndef dobrar(valor):\n    resultado = valor * 2\n    return resultado\n\ntotal = dobrar(total)\nprint(total)",
+   "vocab": [
+    {
+     "en": "scope",
+     "pt": "escopo"
+    },
+    {
+     "en": "local",
+     "pt": "local"
+    },
+    {
+     "en": "global",
+     "pt": "global"
+    }
+   ],
+   "common_error": "UnboundLocalError: a função lê um nome antes de atribuir a ele. Se ela atribui, o nome é local na função inteira.",
+   "read_more": "Automate the Boring Stuff, cap. 4 (funções). CS50P, semana 0 (funções) e semana 2."
+  },
+  {
+   "id": "decomposition",
+   "world": 4,
+   "title": "Funções auxiliares, docstring e type hints",
+   "body_pt": "Quebre um problema grande em funções pequenas, cada uma com uma tarefa e um bom nome. A docstring (texto entre três aspas no começo) explica a função. Type hints (x: int) -> str dizem os tipos esperados.",
+   "example": "def media(valores: list) -> float:\n    \"\"\"Média de uma lista de números.\"\"\"\n    return sum(valores) / len(valores)\n\ndef relatorio(valores):\n    return f\"Média {media(valores):.1f}\"\n\nprint(relatorio([2, 4, 9]))",
+   "vocab": [
+    {
+     "en": "helper",
+     "pt": "auxiliar"
+    },
+    {
+     "en": "docstring",
+     "pt": "texto de documentação"
+    },
+    {
+     "en": "type hint",
+     "pt": "dica de tipo"
+    }
+   ],
+   "common_error": "Uma função gigante que faz tudo: difícil de testar e de consertar. Se você não consegue dar um nome curto, ela faz coisas demais.",
+   "read_more": "Automate the Boring Stuff, cap. 4 (funções). CS50P, semana 0 (funções) e semana 2."
+  },
+  {
+   "id": "dicts",
+   "world": 4,
+   "title": "Dicionários",
+   "body_pt": "{chave: valor}. d[chave] pega o valor (KeyError se não existir); d.get(chave, padrão) não quebra. d[chave] = valor insere ou troca; del d[chave] apaga; chave in d pergunta; len(d) conta.",
+   "example": "sinais = {\"azul\": \"calma\", \"vermelho\": \"perigo\"}\nsinais[\"verde\"] = \"comida\"\nprint(sinais[\"azul\"], sinais.get(\"rosa\", \"???\"))\nprint(\"verde\" in sinais, len(sinais))",
+   "vocab": [
+    {
+     "en": "dictionary",
+     "pt": "dicionário"
+    },
+    {
+     "en": "key",
+     "pt": "chave"
+    },
+    {
+     "en": "value",
+     "pt": "valor"
+    }
+   ],
+   "common_error": "Usar d[chave] com uma chave que talvez não exista: KeyError. Confira com in ou use .get.",
+   "read_more": "Automate the Boring Stuff, cap. 7 (dicionários). CS50P, semana 2."
+  },
+  {
+   "id": "dict-methods",
+   "world": 4,
+   "title": "Percorrer dicionários e contar",
+   "body_pt": "for k in d percorre as chaves; d.values() os valores; d.items() os pares (chave, valor). Para contar: d[x] = d.get(x, 0) + 1.",
+   "example": "contagem = {}\nfor cor in [\"azul\", \"verde\", \"azul\"]:\n    contagem[cor] = contagem.get(cor, 0) + 1\nfor cor, n in contagem.items():\n    print(cor, n)",
+   "vocab": [
+    {
+     "en": "keys",
+     "pt": "chaves"
+    },
+    {
+     "en": "values",
+     "pt": "valores"
+    },
+    {
+     "en": "items",
+     "pt": "pares"
+    }
+   ],
+   "common_error": "Mudar o tamanho do dicionário (inserir ou apagar chaves) enquanto percorre com for: RuntimeError.",
+   "read_more": "Automate the Boring Stuff, cap. 7 (dicionários). CS50P, semana 2."
+  },
+  {
+   "id": "split-join",
+   "world": 4,
+   "title": "split e join",
+   "body_pt": "texto.split() parte em palavras (ignora espaços repetidos); texto.split(\",\") parte nas vírgulas. \" \".join(lista) junta uma lista de textos com o separador entre os itens.",
+   "example": "palavras = \"luz  azul forte\".split()\nprint(palavras)\nprint(\"-\".join(palavras))",
+   "vocab": [
+    {
+     "en": "split",
+     "pt": "partir"
+    },
+    {
+     "en": "join",
+     "pt": "juntar"
+    },
+    {
+     "en": "separator",
+     "pt": "separador"
+    }
+   ],
+   "common_error": "Chamar join numa lista com números: TypeError. Converta com str() antes.",
+   "read_more": "Automate the Boring Stuff, cap. 8 (strings). CS50P, semana 2."
+  },
+  {
+   "id": "nested-dicts",
+   "world": 4,
+   "title": "Dicionário dentro de dicionário",
+   "body_pt": "O valor pode ser outro dicionário: d[\"coral\"][\"blub\"]. Para achar a chave a partir do valor, percorra os items e compare.",
+   "example": "dialetos = {\"coral\": {\"blub\": \"socorro\"}, \"abissal\": {\"grom\": \"socorro\"}}\nprint(dialetos[\"coral\"][\"blub\"])\nfor nome, d in dialetos.items():\n    print(nome, list(d.keys()))",
+   "vocab": [
+    {
+     "en": "nested",
+     "pt": "aninhado"
+    },
+    {
+     "en": "lookup",
+     "pt": "busca"
+    }
+   ],
+   "common_error": "Esquecer um nível: dialetos[\"blub\"] procura blub entre os nomes dos dialetos e dá KeyError.",
+   "read_more": "Automate the Boring Stuff, cap. 7 (dicionários). CS50P, semana 2."
+  },
+  {
+   "id": "terra-functions",
+   "world": 4,
+   "title": "Funções no seu computador",
+   "body_pt": "No VS Code, um arquivo .py pode ter várias funções. Elas só rodam quando chamadas. Na Terra o print é liberado: use para mostrar o resultado das suas funções.",
+   "example": "def traduz(cor):\n    return {\"azul\": \"calma\"}.get(cor, \"???\")\n\nprint(traduz(\"azul\"))",
+   "vocab": [
+    {
+     "en": "file",
+     "pt": "arquivo"
+    },
+    {
+     "en": "module",
+     "pt": "módulo"
+    }
+   ],
+   "common_error": "Salvar o arquivo com outro nome (tradutor.py.txt): no Windows, ative 'Extensões de nomes de arquivos' no Explorer.",
+   "read_more": "Automate the Boring Stuff, cap. 4. CS50P, semana 0."
+  }
+ ]
+}

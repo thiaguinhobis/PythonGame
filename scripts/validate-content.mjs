@@ -142,7 +142,7 @@ function checkSilence({ m }) {
   }
   for (const [part, p] of codeStages(m)) {
     if (!p.reference_solution) continue;
-    if (!p.probes?.length) bad(m.id, `${part}: missão silenciosa sem probes (o Rodar não mostraria nada)`);
+    if (!p.probes?.length && !p.tests.some((t) => t.kind === "world")) bad(m.id, `${part}: missão silenciosa sem probes (o Rodar não mostraria nada)`);
     const r = rt.run({ code: p.reference_solution, mode: "run", seals, silent: true, scene, inputs: [], probes: p.probes ?? [] });
     if (r.status === "need_input") continue;
     if (r.error) { bad(m.id, `${part}: a solução dá erro ao Rodar em silêncio: ${r.error.pt}`); continue; }

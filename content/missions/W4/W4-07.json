@@ -1,0 +1,230 @@
+{
+  "id": "W4-07",
+  "world": 4,
+  "type": "concept",
+  "icon": "🧩",
+  "title": "Funções chamando funções",
+  "concepts": [
+    "decomposition"
+  ],
+  "requires_missions": [
+    "W4-06"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence"
+  ],
+  "silent": true,
+  "unlocks_seals": [
+    "dictionary"
+  ],
+  "briefing": [
+    {
+      "npc": "mare",
+      "pt": "(Luzes piscando em sequência.) Os sensores do recife mandam várias leituras por hora. Preciso de um relatório de emergência."
+    },
+    {
+      "npc": "pip",
+      "pt": "Problema grande? Quebre em funções pequenas: uma tira a média, outra acha o pico, outra dá o nome do nível. A principal só junta tudo."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "helper function",
+      "pt": "função auxiliar"
+    },
+    {
+      "en": "docstring",
+      "pt": "texto que explica a função"
+    },
+    {
+      "en": "report",
+      "pt": "relatório"
+    },
+    {
+      "en": "type hint",
+      "pt": "dica de tipo"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Decompor: funções pequenas",
+      "body_pt": "Uma função pode chamar outra. Cada uma faz UMA coisa e tem um nome claro. A principal fica curta e fácil de ler, quase como uma frase.",
+      "example": "def dobro(n):\n    return n * 2\n\ndef dobro_mais_um(n):\n    return dobro(n) + 1\n\nprint(dobro_mais_um(5))",
+      "runnable": true,
+      "expect_output": "11"
+    },
+    {
+      "title": "Docstring: a explicação da função",
+      "body_pt": "Um texto entre três aspas logo na primeira linha do corpo. Não muda nada no que a função faz, mas o VS Code mostra quando você passa o mouse. É assim que os profissionais documentam.",
+      "example": "def media(valores):\n    \"\"\"Devolve a média de uma lista de números.\"\"\"\n    return sum(valores) / len(valores)\n\nprint(media([2, 4, 9]))",
+      "runnable": true,
+      "expect_output": "5.0"
+    },
+    {
+      "title": "Dicas de tipo (type hints)",
+      "body_pt": "def f(x: int) -> str: diz que x deve ser inteiro e que a função devolve texto. O Python não obriga, mas ajuda quem lê (e o editor).",
+      "example": "def rotulo(nivel: int) -> str:\n    return \"Nível \" + str(nivel)\n\nprint(rotulo(3))",
+      "runnable": true,
+      "expect_output": "Nível 3"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def a(x):\n    return x + 1\n\ndef b(x):\n    return a(x) * 10\n\nprint(b(2))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "30",
+        "21",
+        "12"
+      ],
+      "answer": "30",
+      "explain_pt": "b(2) chama a(2), que devolve 3; 3 * 10 = 30."
+    },
+    {
+      "code": "def f():\n    \"\"\"Explica a função.\"\"\"\n    return 7\n\nprint(f())",
+      "question_pt": "E aqui?",
+      "choices": [
+        "7",
+        "Explica a função.\n7",
+        "None"
+      ],
+      "answer": "7",
+      "explain_pt": "A docstring não é mostrada: é só documentação."
+    }
+  ],
+  "investigate": {
+    "code": "def dobro(n):\n    return n * 2\n\ndef quadruplo(n):\n    return dobro(dobro(n))\n\nx = quadruplo(3)\n",
+    "probes": [
+      "dobro(3)",
+      "quadruplo(3)"
+    ],
+    "note_pt": "Passo a passo: veja a seta entrar em quadruplo, depois em dobro duas vezes, e voltar com os valores."
+  },
+  "modify": {
+    "starter_code": "def square(n):\n    return n * n\n\ndef total_area(a, b):\n    return a * a + b * b\n",
+    "task_pt": "total_area repete a conta do quadrado. Reescreva usando square: total_area(3, 4) continua devolvendo 25.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "total_area(3, 4)",
+        "expect": 25,
+        "visible": true,
+        "label_pt": "3 e 4"
+      },
+      {
+        "kind": "ast",
+        "rule": "min_calls",
+        "label_pt": "usa square() dentro de total_area",
+        "visible": true,
+        "func": "square",
+        "min": 2
+      }
+    ],
+    "probes": [
+      "total_area(3, 4)",
+      "total_area(1, 1)"
+    ],
+    "reference_solution": "def square(n):\n    return n * n\n\ndef total_area(a, b):\n    return square(a) + square(b)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie average(readings), highest(readings) e level_name(value) (verde até 3, amarelo até 6, vermelho acima). Depois emergency_report(readings) devolve \"Média M | Pico P | Nível N\" (M com 1 casa, N é o nível do pico) ou \"Sem leituras\" se a lista vier vazia.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "sem leituras",
+          "nenhuma leitura"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "emergency_report([2, 4, 9])",
+        "expect": "Média 5.0 | Pico 9 | Nível vermelho",
+        "visible": true,
+        "label_pt": "[2, 4, 9]"
+      },
+      {
+        "kind": "call",
+        "call": "emergency_report([1, 2])",
+        "expect": "Média 1.5 | Pico 2 | Nível verde",
+        "visible": true,
+        "label_pt": "[1, 2]"
+      },
+      {
+        "kind": "ast",
+        "rule": "defines_function",
+        "label_pt": "criou average",
+        "visible": true,
+        "name": "average"
+      },
+      {
+        "kind": "ast",
+        "rule": "defines_function",
+        "label_pt": "criou highest",
+        "visible": true,
+        "name": "highest"
+      },
+      {
+        "kind": "ast",
+        "rule": "defines_function",
+        "label_pt": "criou level_name",
+        "visible": true,
+        "name": "level_name"
+      },
+      {
+        "kind": "call",
+        "call": "emergency_report([5])",
+        "expect": "Média 5.0 | Pico 5 | Nível amarelo",
+        "visible": false,
+        "label_pt": "uma leitura só",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "emergency_report([])",
+        "expect": "Sem leituras",
+        "visible": false,
+        "label_pt": "lista vazia",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "emergency_report([2, 4, 9])",
+      "emergency_report([1, 2])",
+      "emergency_report([])"
+    ],
+    "two_star": {
+      "max_lines": 20
+    },
+    "reference_solution": "# ENTRADA: a lista de leituras de perigo (pode vir vazia)\n# FAZER: montar o relatório usando 3 funções auxiliares (average, highest, level_name)\n# RESTRIÇÕES: lista vazia (não dá para tirar média): devolver Sem leituras\n# RESULTADO: um texto como Média 5.0 | Pico 9 | Nível vermelho\n# PASSOS: se vazia, Sem leituras; senão calcular média e pico e montar o texto\ndef average(readings):\n    \"\"\"Média das leituras.\"\"\"\n    return sum(readings) / len(readings)\n\ndef highest(readings):\n    \"\"\"Maior leitura.\"\"\"\n    return max(readings)\n\ndef level_name(value):\n    \"\"\"Cor do alerta para um valor de perigo.\"\"\"\n    if value <= 3:\n        return \"verde\"\n    if value <= 6:\n        return \"amarelo\"\n    return \"vermelho\"\n\ndef emergency_report(readings):\n    \"\"\"Relatório de emergência a partir das leituras.\"\"\"\n    if not readings:\n        return \"Sem leituras\"\n    pico = highest(readings)\n    return f\"Média {average(readings):.1f} | Pico {pico} | Nível {level_name(pico)}\"\n"
+  },
+  "hints": [
+    "Escreva e teste as auxiliares primeiro (Rodar mostra o que devolvem).",
+    "Manual: funções auxiliares.",
+    "if not readings: return \"Sem leituras\" / pico = highest(readings) / return f\"Média {average(readings):.1f} | ...\""
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "decomposition"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nanda",
+      "pt": "Psiu! (Em Nym a gente cochicha.) Chegou o Selo do Dicionário na lojinha. Vai precisar dele já já."
+    }
+  ]
+}

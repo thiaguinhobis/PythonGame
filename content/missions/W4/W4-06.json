@@ -1,0 +1,201 @@
+{
+  "id": "W4-06",
+  "world": 4,
+  "type": "concept",
+  "icon": "🫙",
+  "title": "Dentro e fora da bolha",
+  "concepts": [
+    "scope"
+  ],
+  "requires_missions": [
+    "W4-05"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence"
+  ],
+  "silent": true,
+  "briefing": [
+    {
+      "npc": "ostra",
+      "pt": "Meu contador de visitas está quebrado! Dá um tal de UnboundLocalError. Eu só queria somar 1..."
+    },
+    {
+      "npc": "pip",
+      "pt": "Cada função é uma bolha: as variáveis criadas lá dentro só existem lá dentro. Vamos entender as bolhas antes de consertar."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "scope",
+      "pt": "escopo (onde a variável existe)"
+    },
+    {
+      "en": "local",
+      "pt": "local (dentro da função)"
+    },
+    {
+      "en": "global",
+      "pt": "global (fora de tudo)"
+    },
+    {
+      "en": "shadowing",
+      "pt": "sombra (mesmo nome, outra variável)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Variável local: só dentro da bolha",
+      "body_pt": "Uma variável criada dentro da função some quando a função acaba. Fora dela, o nome não existe (NameError).",
+      "example": "def f():\n    segredo = 42\n    return segredo\n\nprint(f())\nprint(segredo)",
+      "runnable": true,
+      "expect_error": "NameError"
+    },
+    {
+      "title": "Ler de fora pode; mesmo nome é sombra",
+      "body_pt": "A função consegue LER uma variável global. Mas se ela cria uma variável com o mesmo nome, essa é OUTRA variável (uma sombra): a de fora não muda.",
+      "example": "x = 1\ndef ler():\n    return x + 10\n\ndef sombra():\n    x = 99\n    return x\n\nprint(ler(), sombra(), x)",
+      "runnable": true,
+      "expect_output": "11 99 1"
+    },
+    {
+      "title": "UnboundLocalError e o global",
+      "body_pt": "Se a função ATRIBUI um nome, ele é local na função inteira. Ler antes de atribuir dá UnboundLocalError. Existe o global para mexer na de fora, mas evite: prefira parâmetro e return.",
+      "example": "contador = 0\ndef somar(c):\n    return c + 1\n\ncontador = somar(contador)\ncontador = somar(contador)\nprint(contador)",
+      "runnable": true,
+      "expect_output": "2"
+    }
+  ],
+  "predict": [
+    {
+      "code": "x = 5\ndef f():\n    x = 7\n    return x\n\nf()\nprint(x)",
+      "question_pt": "1. O que aparece?",
+      "choices": [
+        "5",
+        "7",
+        "Erro"
+      ],
+      "answer": "5",
+      "explain_pt": "O x = 7 é uma sombra dentro da bolha: o x de fora continua 5."
+    },
+    {
+      "code": "def f():\n    y = 3\n    return y\n\nprint(f() + 1)",
+      "question_pt": "2. E aqui?",
+      "choices": [
+        "4",
+        "Erro",
+        "3"
+      ],
+      "answer": "4",
+      "explain_pt": "f() devolve 3 (o valor sai da bolha pelo return); 3 + 1 = 4."
+    },
+    {
+      "code": "def f():\n    z = 3\n\nf()\nprint(z)",
+      "question_pt": "3. E aqui?",
+      "choices": [
+        "Erro",
+        "3",
+        "None"
+      ],
+      "answer": "Erro",
+      "explain_pt": "z só existiu dentro de f: lá fora o nome não existe (NameError)."
+    },
+    {
+      "code": "n = 1\ndef f():\n    n = n + 1\n    return n\n\nprint(f())",
+      "question_pt": "4. E este?",
+      "choices": [
+        "Erro",
+        "2",
+        "1"
+      ],
+      "answer": "Erro",
+      "explain_pt": "A função atribui n, então n é local; ler n antes de dar valor dá UnboundLocalError."
+    }
+  ],
+  "investigate": {
+    "code": "total = 10\ndef dobrar(valor):\n    resultado = valor * 2\n    return resultado\n\ntotal = dobrar(total)\n",
+    "probes": [
+      "dobrar(10)",
+      "dobrar(total)"
+    ],
+    "note_pt": "Passo a passo: no painel de variáveis, valor e resultado aparecem em LOCAIS só enquanto dobrar roda, depois somem. total é global."
+  },
+  "create": {
+    "starter_code": "contador = 0\n\ndef registrar():\n    contador = contador + 1\n    return contador\n",
+    "task_pt": "Conserte o contador do Capitão Ostra sem usar global: a função recebe o contador como parâmetro e devolve o novo valor. registrar(0) devolve 1 e registrar(5) devolve 6.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "unboundlocalerror",
+          "unbound",
+          "global",
+          "local"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "registrar(0)",
+        "expect": 1,
+        "visible": true,
+        "label_pt": "registrar(0)"
+      },
+      {
+        "kind": "call",
+        "call": "registrar(5)",
+        "expect": 6,
+        "visible": true,
+        "label_pt": "registrar(5)"
+      },
+      {
+        "kind": "call",
+        "call": "registrar(registrar(1))",
+        "expect": 3,
+        "visible": false,
+        "label_pt": "duas visitas seguidas",
+        "revealed_by": 0
+      },
+      {
+        "kind": "ast",
+        "rule": "not_uses",
+        "label_pt": "global",
+        "visible": true,
+        "node": "Global"
+      }
+    ],
+    "probes": [
+      "registrar(0)",
+      "registrar(5)"
+    ],
+    "two_star": {
+      "max_lines": 2
+    },
+    "reference_solution": "# ENTRADA: o contador atual (agora como parâmetro)\n# FAZER: devolver o contador mais 1, sem mexer em variável de fora\n# RESTRIÇÕES: ler e mudar uma variável global dentro da função dá UnboundLocalError\n# RESULTADO: registrar(5) devolve 6\n# PASSOS: receber o contador por parâmetro e devolver contador + 1\ndef registrar(contador):\n    return contador + 1\n"
+  },
+  "hints": [
+    "O contador entra pela porta da frente (parâmetro) e sai pela de trás (return).",
+    "Manual: escopo.",
+    "def registrar(contador): return contador + 1"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70,
+    "manual_pages": [
+      "scope"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "ostra",
+      "pt": "Bolhas. Cada função na sua bolha. Igualzinho a mim e meus vizinhos. Gostei."
+    }
+  ]
+}

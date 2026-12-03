@@ -1,0 +1,214 @@
+{
+  "id": "W4-01",
+  "world": 4,
+  "type": "scene",
+  "icon": "🐠",
+  "title": "Por que funções?",
+  "concepts": [
+    "def"
+  ],
+  "requires_missions": [
+    "W3-B2"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence"
+  ],
+  "silent": true,
+  "scene": "nym_reef",
+  "briefing": [
+    {
+      "npc": "mare",
+      "pt": "(A Maré pisca em azul, depois em verde. O Pip traduz:) Bem-vinda a Nym! Aqui ninguém pode falar. Nem print, nem courier.say."
+    },
+    {
+      "npc": "ostra",
+      "pt": "Hmpf. Mais um entregador. A patrulha precisa nadar 3 quadrados em volta do recife. E não quero ver código repetido, faz favor."
+    },
+    {
+      "npc": "pip",
+      "pt": "Selo do Silêncio na licença: agora você cria as suas próprias FUNÇÕES com def. Escreve uma vez, usa quantas vezes quiser."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "function",
+      "pt": "função"
+    },
+    {
+      "en": "define",
+      "pt": "definir"
+    },
+    {
+      "en": "call",
+      "pt": "chamar"
+    },
+    {
+      "en": "body",
+      "pt": "corpo"
+    },
+    {
+      "en": "swim",
+      "pt": "nadar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "A dor do código repetido",
+      "body_pt": "Para nadar um quadrado são 8 linhas. Três quadrados? 24 linhas iguais. Se o tamanho mudar, você conserta em 12 lugares. É aí que nasce o erro.",
+      "example": "courier.walk(2)\ncourier.turn(\"right\")\ncourier.walk(2)\ncourier.turn(\"right\")\n# ... e mais 20 linhas iguais",
+      "runnable": true,
+      "expect_output": ""
+    },
+    {
+      "title": "def: dar nome a um bloco",
+      "body_pt": "def nome(): cria uma função. As linhas de dentro (com 4 espaços) são o CORPO. Criar a função NÃO roda o corpo: só guarda a receita.",
+      "example": "def acenar():\n    print(\"Olá do fundo do mar!\")\n\nprint(\"A função foi criada, mas ainda não rodou.\")",
+      "runnable": true,
+      "expect_output": "A função foi criada, mas ainda não rodou."
+    },
+    {
+      "title": "Chamar: nome()",
+      "body_pt": "Para rodar o corpo, chame a função pelo nome com parênteses. Pode chamar quantas vezes quiser, até dentro de um for.",
+      "example": "def acenar():\n    print(\"Olá!\")\n\nacenar()\nfor i in range(2):\n    acenar()",
+      "runnable": true,
+      "expect_output": "Olá!\nOlá!\nOlá!"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def bolha():\n    print(\"blub\")\n",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "(nada)",
+        "blub",
+        "Erro"
+      ],
+      "answer": "(nada)",
+      "explain_pt": "A função foi definida, mas ninguém chamou bolha(). Sem chamada, o corpo não roda."
+    },
+    {
+      "code": "def bolha():\n    print(\"blub\")\n\nbolha()\nbolha()",
+      "question_pt": "E agora?",
+      "choices": [
+        "blub\nblub",
+        "blub",
+        "(nada)"
+      ],
+      "answer": "blub\nblub",
+      "explain_pt": "Duas chamadas, o corpo roda duas vezes."
+    }
+  ],
+  "investigate": {
+    "code": "def swim_line():\n    courier.walk(3)\n\nswim_line()\n",
+    "note_pt": "Passo a passo: veja a seta pular para dentro da função na chamada swim_line() e voltar no fim do corpo."
+  },
+  "modify": {
+    "starter_code": "def swim_line():\n    courier.walk(2)\n\nswim_line()\n",
+    "task_pt": "Faça swim_line() nadar 2 E virar à direita (courier.turn(\"right\")). Depois chame a função 2 vezes.",
+    "tests": [
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          3,
+          0,
+          3
+        ],
+        "visible": true,
+        "label_pt": "terminou em (3, 0, 3)"
+      },
+      {
+        "kind": "world",
+        "check": "facing",
+        "args": [
+          "south"
+        ],
+        "visible": true,
+        "label_pt": "olhando para o sul"
+      }
+    ],
+    "reference_solution": "def swim_line():\n    courier.walk(2)\n    courier.turn(\"right\")\n\nswim_line()\nswim_line()\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie swim_square(): nadar 2 e virar à direita, 4 vezes (use um for dentro da função). Depois chame swim_square() 3 vezes.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "chamar",
+          "chamada",
+          "chama"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "ast",
+        "rule": "defines_function",
+        "label_pt": "criou a função swim_square",
+        "visible": true,
+        "name": "swim_square"
+      },
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          1,
+          0,
+          5
+        ],
+        "visible": true,
+        "label_pt": "voltou ao ponto de partida"
+      },
+      {
+        "kind": "world",
+        "check": "facing",
+        "args": [
+          "north"
+        ],
+        "visible": true,
+        "label_pt": "olhando para o norte de novo"
+      },
+      {
+        "kind": "world",
+        "check": "min_walked",
+        "args": [
+          24
+        ],
+        "visible": false,
+        "label_pt": "nadou os 3 quadrados (12 trechos)",
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 6
+    },
+    "reference_solution": "# ENTRADA: nenhuma (o entregador começa no recife)\n# FAZER: criar a função swim_square() que nada um quadrado e chamar 3 vezes\n# RESTRIÇÕES: definir não basta, é preciso chamar a função (sem a chamada, nada acontece)\n# RESULTADO: 3 quadrados nadados, terminando no ponto de partida\n# PASSOS: def swim_square(): repetir 4 vezes nadar 2 e virar à direita; depois chamar 3 vezes\ndef swim_square():\n    for i in range(4):\n        courier.walk(2)\n        courier.turn(\"right\")\n\nfor volta in range(3):\n    swim_square()\n"
+  },
+  "hints": [
+    "Primeiro escreva a função, depois as chamadas, fora dela (sem os 4 espaços).",
+    "Manual: def.",
+    "def swim_square(): / for i in range(4): walk(2) e turn(\"right\") / fora: for volta in range(3): swim_square()"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70,
+    "manual_pages": [
+      "def"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "ostra",
+      "pt": "Três quadrados e nenhuma linha repetida. Hmpf. Não está ruim."
+    }
+  ]
+}

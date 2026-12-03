@@ -11,7 +11,7 @@ const { chromium, devices } = require("playwright");
 const WORLD = Number(process.argv[2] ?? 0);
 const URL_ = process.argv[3] ?? "http://localhost:4173/";
 const SHOTS = process.argv[4] ?? null;
-const SCENE_SHOTS = ["W2-04", "W2-09", "W2-10", "W3-03", "W3-12", "W3-13", "W3-14", "W3-18"];
+const SCENE_SHOTS = ["W2-04", "W2-09", "W2-10", "W3-03", "W3-12", "W3-13", "W3-14", "W3-18", "W4-01"];
 const load = (w) => readdirSync(`content/missions/W${w}`).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/missions/W${w}/${f}`, "utf8")))
   .sort((a, b) => (a.order ?? a.id).localeCompare(b.order ?? b.id, "en", { numeric: true }));
 const MISSIONS = load(WORLD);
@@ -159,8 +159,25 @@ async function journey(label, contextOpts, mobile) {
           await page.waitForSelector(".tests .say.bento");
           ok(`[${label}] W0-07: sem Mapa 5Qs em comentários o Seu Bento não deixa entregar`, (await page.textContent(".tests")).includes("Faltou"));
         }
+        // Nym: print é barrado pelo Guarda do Silêncio e o Rodar mostra os valores devolvidos
+        if (m.id === "W4-03" && s === "create") {
+          await tab("code");
+          await page.evaluate(() => window.__game.setCode('def light_code(level):\n    print("verde")\n'));
+          await page.click('.tools-main .btn:has-text("Rodar")');
+          await page.waitForSelector(".error-card, .err, .error", { timeout: 15000 }).catch(() => {});
+          const errText = await page.textContent("body");
+          ok(`[${label}] Nym: print vira o Guarda do Silêncio`, errText.includes("ninguém pode falar"));
+        }
         await tab("code");
         await page.evaluate((c) => window.__game.setCode(c), stage.reference_solution);
+        if (m.silent && stage.probes && s === "create") {
+          await page.click('.tools-main .btn:has-text("Rodar")');
+          await page.waitForSelector(".probes", { timeout: 15000 });
+          const pr = await page.textContent(".probes");
+          ok(`[${label}] ${m.id}: console de Nym mostra os valores devolvidos`, stage.probes.every((c) => pr.includes(c)) && !pr.includes("💥"), pr.slice(0, 200));
+          if (m.id === "W4-03") await shot("nym-console");
+          await page.waitForFunction(() => !document.querySelector(".tools-main .btn.primary").disabled);
+        }
         if (m.badge && s === "create") {
           await page.click('.tools-main .btn:has-text("Rodar")');
           await page.waitForFunction(() => !document.querySelector(".tools-main .btn.primary").disabled);

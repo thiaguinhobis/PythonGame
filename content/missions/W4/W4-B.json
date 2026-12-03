@@ -1,0 +1,247 @@
+{
+  "id": "W4-B",
+  "world": 4,
+  "type": "boss",
+  "icon": "🫧",
+  "title": "O Mudo",
+  "concepts": [
+    "return",
+    "none",
+    "decomposition"
+  ],
+  "requires_missions": [
+    "W4-11"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary"
+  ],
+  "silent": true,
+  "unlocks_seals": [
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "ostra",
+      "pt": "Lá vem ele. O Mudo. Uma bolha enorme que engole os valores: as funções dele não devolvem nada, só None."
+    },
+    {
+      "npc": "pip",
+      "pt": "Para vencer: funções que DEVOLVEM, compostas umas nas outras, e sem nenhum ramo do if esquecido."
+    }
+  ],
+  "boss": {
+    "name": "🫧 O Mudo",
+    "intro": [
+      {
+        "npc": "mute",
+        "pt": "...  ...  ... (O Mudo não fala. Ele só engole. Toda função que não devolve vira None na barriga dele.)"
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "profundidade 0",
+          "superficie",
+          "zero"
+        ],
+        [
+          "limite",
+          "exatamente 50",
+          "50"
+        ]
+      ]
+    },
+    "phases": [
+      {
+        "title": "Funções que devolvem",
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+        "task_pt": "Crie pressure(depth), que devolve 1 + depth / 10, e is_safe(depth), que devolve True se depth for no máximo 50.",
+        "tests": [
+          {
+            "kind": "call",
+            "call": "pressure(20)",
+            "expect": 3.0,
+            "visible": true,
+            "label_pt": "pressão a 20 m"
+          },
+          {
+            "kind": "call",
+            "call": "is_safe(30)",
+            "expect": true,
+            "visible": true,
+            "label_pt": "30 m é seguro"
+          },
+          {
+            "kind": "call",
+            "call": "is_safe(80)",
+            "expect": false,
+            "visible": true,
+            "label_pt": "80 m não é"
+          },
+          {
+            "kind": "call",
+            "call": "pressure(0)",
+            "expect": 1.0,
+            "visible": false,
+            "label_pt": "superfície",
+            "revealed_by": 0
+          },
+          {
+            "kind": "call",
+            "call": "is_safe(50)",
+            "expect": true,
+            "visible": false,
+            "label_pt": "exatamente 50 m",
+            "revealed_by": 1
+          }
+        ],
+        "probes": [
+          "pressure(20)",
+          "is_safe(30)",
+          "is_safe(80)"
+        ],
+        "two_star": {
+          "max_lines": 4
+        },
+        "reference_solution": "# ENTRADA: a profundidade em metros\n# FAZER: calcular a pressão e dizer se a profundidade é segura\n# RESTRIÇÕES: profundidade 0 (superfície) e exatamente 50 (o limite ainda é seguro)\n# RESULTADO: as funções DEVOLVEM os valores, sem print\n# PASSOS: pressão = 1 + profundidade / 10; seguro se profundidade <= 50\ndef pressure(depth):\n    return 1 + depth / 10\n\ndef is_safe(depth):\n    return depth <= 50\n"
+      },
+      {
+        "title": "Compor funções",
+        "starter_code": "def clean(text):\n    return text.strip().lower()\n",
+        "task_pt": "Crie words(text) (lista de palavras com split), count(items) (quantos itens) e signal_size(text) = count(words(clean(text))).",
+        "tests": [
+          {
+            "kind": "call",
+            "call": "signal_size(\"  Blub  Vash \")",
+            "expect": 2,
+            "visible": true,
+            "label_pt": "com espaços sobrando"
+          },
+          {
+            "kind": "call",
+            "call": "signal_size(\"help\")",
+            "expect": 1,
+            "visible": true,
+            "label_pt": "uma palavra"
+          },
+          {
+            "kind": "call",
+            "call": "signal_size(\"\")",
+            "expect": 0,
+            "visible": true,
+            "label_pt": "vazio"
+          },
+          {
+            "kind": "call",
+            "call": "words(\"a b\")",
+            "expect": [
+              "a",
+              "b"
+            ],
+            "visible": true,
+            "label_pt": "words(\"a b\")"
+          }
+        ],
+        "probes": [
+          "signal_size(\"  Blub  Vash \")",
+          "words(\"a b\")"
+        ],
+        "two_star": {
+          "max_lines": 8
+        },
+        "reference_solution": "def clean(text):\n    return text.strip().lower()\n\ndef words(text):\n    return text.split()\n\ndef count(items):\n    return len(items)\n\ndef signal_size(text):\n    return count(words(clean(text)))\n"
+      },
+      {
+        "title": "Arrancar os None",
+        "starter_code": "def area(w, h):\n    print(w * h)\n\ndef is_even(n):\n    if n % 2 == 0:\n        return True\n\ndef greet(name):\n    message = \"Olá, \" + name\n\ndef biggest(a, b):\n    if a > b:\n        return a\n    elif b > a:\n        return b\n",
+        "task_pt": "O Mudo estragou 4 funções: uma mostra em vez de devolver, outras esquecem o return num ramo. Conserte todas (lembre: print é proibido em Nym).",
+        "tests": [
+          {
+            "kind": "call",
+            "call": "area(3, 4)",
+            "expect": 12,
+            "visible": true,
+            "label_pt": "area(3, 4)"
+          },
+          {
+            "kind": "call",
+            "call": "is_even(3)",
+            "expect": false,
+            "visible": true,
+            "label_pt": "is_even(3)"
+          },
+          {
+            "kind": "call",
+            "call": "is_even(8)",
+            "expect": true,
+            "visible": true,
+            "label_pt": "is_even(8)"
+          },
+          {
+            "kind": "call",
+            "call": "greet(\"Maré\")",
+            "expect": "Olá, Maré",
+            "visible": true,
+            "label_pt": "greet"
+          },
+          {
+            "kind": "call",
+            "call": "biggest(2, 9)",
+            "expect": 9,
+            "visible": true,
+            "label_pt": "biggest(2, 9)"
+          },
+          {
+            "kind": "call",
+            "call": "biggest(5, 5)",
+            "expect": 5,
+            "visible": true,
+            "label_pt": "biggest(5, 5): empate"
+          }
+        ],
+        "probes": [
+          "area(3, 4)",
+          "is_even(3)",
+          "greet(\"Maré\")",
+          "biggest(5, 5)"
+        ],
+        "two_star": {
+          "max_lines": 13
+        },
+        "reference_solution": "def area(w, h):\n    return w * h\n\ndef is_even(n):\n    if n % 2 == 0:\n        return True\n    return False\n\ndef greet(name):\n    message = \"Olá, \" + name\n    return message\n\ndef biggest(a, b):\n    if a > b:\n        return a\n    return b\n"
+      }
+    ],
+    "victory": [
+      {
+        "npc": "mute",
+        "pt": "(A bolha estoura. Dela saem centenas de valores que estavam presos: 12, False, \"Olá, Maré\"... Nym inteira acende.)"
+      },
+      {
+        "npc": "mare",
+        "pt": "(Todas as cores. Todas. O Pip desistiu de traduzir e está só chorando de alegria.)"
+      }
+    ]
+  },
+  "hints": [
+    "Fase 1: is_safe pode devolver direto a comparação: return depth <= 50.",
+    "Fase 2: escreva de dentro para fora: clean, depois words, depois count.",
+    "Fase 3: em cada if sem else, pergunte: e se a condição for falsa, o que a função devolve?"
+  ],
+  "rewards": {
+    "tips": 120,
+    "xp": 170,
+    "rank": "Entregador Pleno",
+    "manual_pages": [
+      "return-vs-print"
+    ]
+  }
+}

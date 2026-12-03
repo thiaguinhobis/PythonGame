@@ -1,0 +1,233 @@
+{
+  "id": "W4-08",
+  "world": 4,
+  "type": "concept",
+  "icon": "📖",
+  "title": "Dicionário de sinais",
+  "concepts": [
+    "dicts"
+  ],
+  "requires_missions": [
+    "W4-07"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary"
+  ],
+  "silent": true,
+  "briefing": [
+    {
+      "npc": "mare",
+      "pt": "(Pisca roxo, depois branco.) Cada cor é uma palavra. Mas os visitantes nunca lembram qual é qual!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Selo do Dicionário! Um dicionário guarda pares CHAVE: VALOR. A chave é a cor, o valor é o significado. Busca instantânea."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "dictionary",
+      "pt": "dicionário"
+    },
+    {
+      "en": "key",
+      "pt": "chave"
+    },
+    {
+      "en": "value",
+      "pt": "valor"
+    },
+    {
+      "en": "signal",
+      "pt": "sinal"
+    },
+    {
+      "en": "unknown",
+      "pt": "desconhecido"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Chave: valor",
+      "body_pt": "Entre chaves { }, pares chave: valor separados por vírgula. d[chave] pega o valor. len(d) conta os pares.",
+      "example": "sinais = {\"azul\": \"calma\", \"vermelho\": \"perigo\"}\nprint(sinais[\"azul\"])\nprint(len(sinais))",
+      "runnable": true,
+      "expect_output": "calma\n2"
+    },
+    {
+      "title": "Inserir, trocar, apagar, perguntar",
+      "body_pt": "d[chave] = valor insere (ou troca, se a chave já existe). del d[chave] apaga. chave in d pergunta se a chave existe.",
+      "example": "sinais = {\"azul\": \"calma\"}\nsinais[\"verde\"] = \"comida\"\nsinais[\"azul\"] = \"paz\"\nprint(sinais)\ndel sinais[\"verde\"]\nprint(\"verde\" in sinais, sinais)",
+      "runnable": true,
+      "expect_output": "{'azul': 'paz', 'verde': 'comida'}\nFalse {'azul': 'paz'}"
+    },
+    {
+      "title": "KeyError e o .get",
+      "body_pt": "Pedir uma chave que não existe com d[chave] dá KeyError. d.get(chave, padrão) devolve o padrão em vez de quebrar.",
+      "example": "sinais = {\"azul\": \"calma\"}\nprint(sinais.get(\"rosa\", \"???\"))\nprint(sinais[\"rosa\"])",
+      "runnable": true,
+      "expect_error": "KeyError"
+    }
+  ],
+  "predict": [
+    {
+      "code": "d = {\"a\": 1}\nd[\"a\"] = 5\nd[\"b\"] = 2\nprint(d)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "{'a': 5, 'b': 2}",
+        "{'a': 1, 'b': 2}",
+        "{'a': 1, 'a': 5, 'b': 2}"
+      ],
+      "answer": "{'a': 5, 'b': 2}",
+      "explain_pt": "A chave a já existia: o valor foi trocado. Chave é única."
+    },
+    {
+      "code": "d = {\"a\": 1}\nprint(d.get(\"z\"))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "None",
+        "Erro",
+        "0"
+      ],
+      "answer": "None",
+      "explain_pt": "Sem padrão, o .get devolve None quando a chave não existe."
+    }
+  ],
+  "investigate": {
+    "code": "sinais = {\"azul\": \"calma\", \"vermelho\": \"perigo\"}\nsinais[\"verde\"] = \"comida\"\n",
+    "probes": [
+      "sinais[\"azul\"]",
+      "len(sinais)",
+      "sinais.get(\"rosa\", \"???\")",
+      "\"verde\" in sinais"
+    ],
+    "note_pt": "Rodar: o console mostra o que cada consulta devolve. No passo a passo, veja o dicionário ganhar a chave verde."
+  },
+  "modify": {
+    "starter_code": "cores = {\"azul\": \"calma\", \"verde\": \"comida\"}\n\ndef quantos():\n    return len(cores)\n",
+    "task_pt": "Depois da criação do dicionário, acrescente a chave \"laranja\" com o valor \"festa\" e troque o valor de \"azul\" para \"paz\".",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "cores",
+        "expect": {
+          "azul": "paz",
+          "verde": "comida",
+          "laranja": "festa"
+        },
+        "visible": true,
+        "label_pt": "o dicionário final"
+      },
+      {
+        "kind": "call",
+        "call": "quantos()",
+        "expect": 3,
+        "visible": true,
+        "label_pt": "quantos() conta 3"
+      }
+    ],
+    "probes": [
+      "cores",
+      "quantos()"
+    ],
+    "reference_solution": "cores = {\"azul\": \"calma\", \"verde\": \"comida\"}\ncores[\"laranja\"] = \"festa\"\ncores[\"azul\"] = \"paz\"\n\ndef quantos():\n    return len(cores)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie o dicionário SIGNALS com: azul → calma, verde → comida, amarelo → atenção, vermelho → perigo, roxo → visita, branco → socorro. Depois translate_signal(signal) devolve o significado, ou \"???\" se o sinal não existir.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "desconhecido",
+          "nao existe",
+          "nao esta",
+          "???",
+          "keyerror"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "translate_signal(\"vermelho\")",
+        "expect": "perigo",
+        "visible": true,
+        "label_pt": "vermelho"
+      },
+      {
+        "kind": "call",
+        "call": "translate_signal(\"branco\")",
+        "expect": "socorro",
+        "visible": true,
+        "label_pt": "branco"
+      },
+      {
+        "kind": "call",
+        "call": "translate_signal(\"amarelo\")",
+        "expect": "atenção",
+        "visible": true,
+        "label_pt": "amarelo"
+      },
+      {
+        "kind": "call",
+        "call": "translate_signal(\"azul\") + translate_signal(\"verde\") + translate_signal(\"roxo\")",
+        "expect": "calmacomidavisita",
+        "visible": false,
+        "label_pt": "os outros três sinais",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "translate_signal(\"rosa\")",
+        "expect": "???",
+        "visible": false,
+        "label_pt": "sinal desconhecido",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "translate_signal(\"\")",
+        "expect": "???",
+        "visible": false,
+        "label_pt": "sinal vazio",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "translate_signal(\"vermelho\")",
+      "translate_signal(\"branco\")",
+      "translate_signal(\"rosa\")"
+    ],
+    "two_star": {
+      "max_lines": 10
+    },
+    "reference_solution": "# ENTRADA: um sinal de luz (a cor)\n# FAZER: traduzir o sinal com um dicionário de 6 sinais\n# RESTRIÇÕES: sinal desconhecido (cor que não está no dicionário) devolve ??? em vez de KeyError\n# RESULTADO: o significado do sinal\n# PASSOS: criar o dicionário; devolver signals.get(signal, \"???\")\nSIGNALS = {\n    \"azul\": \"calma\",\n    \"verde\": \"comida\",\n    \"amarelo\": \"atenção\",\n    \"vermelho\": \"perigo\",\n    \"roxo\": \"visita\",\n    \"branco\": \"socorro\",\n}\n\ndef translate_signal(signal):\n    return SIGNALS.get(signal, \"???\")\n"
+  },
+  "hints": [
+    "Um par por linha deixa o dicionário fácil de ler.",
+    "Manual: dicionários.",
+    "return SIGNALS.get(signal, \"???\")"
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "dicts"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "mare",
+      "pt": "(Seis cores ao mesmo tempo. O Pip jura que isso é uma gargalhada.)"
+    }
+  ]
+}
