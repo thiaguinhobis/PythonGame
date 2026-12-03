@@ -11,7 +11,7 @@ const { chromium, devices } = require("playwright");
 const WORLD = Number(process.argv[2] ?? 0);
 const URL_ = process.argv[3] ?? "http://localhost:4173/";
 const SHOTS = process.argv[4] ?? null;
-const SCENE_SHOTS = ["W2-04", "W2-09", "W2-10", "W3-03", "W3-12", "W3-13", "W3-14", "W3-18", "W4-01", "W5-01", "W5-B", "W6-01", "W6-B"];
+const SCENE_SHOTS = ["W2-04", "W2-09", "W2-10", "W3-03", "W3-12", "W3-13", "W3-14", "W3-18", "W4-01", "W5-01", "W5-B", "W6-01", "W6-B", "W7-01", "W7-11", "W7-B"];
 const load = (w) => readdirSync(`content/missions/W${w}`).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/missions/W${w}/${f}`, "utf8")))
   .sort((a, b) => (a.order ?? a.id).localeCompare(b.order ?? b.id, "en", { numeric: true }));
 const MISSIONS = load(WORLD);
@@ -72,7 +72,7 @@ async function journey(label, contextOpts, mobile) {
     }
     if (m.id.endsWith("-B")) {
       await page.click(".manual-btn");
-      const word = WORLD === 0 ? "float" : WORLD === 1 ? "fatia" : "if";
+      const word = WORLD === 0 ? "float" : WORLD === 1 ? "fatia" : WORLD === 7 ? "csv" : "if";
       await page.fill(".manual-search", word);
       const hits = await page.locator(".manual-item").count();
       ok(`[${label}] Manual com busca ("${word}" acha ${hits} páginas)`, hits >= 1);
@@ -202,6 +202,38 @@ async function journey(label, contextOpts, mobile) {
           await page.waitForTimeout(2500);
           await shot(`${m.id}-cena`);
           await tab("code");
+        }
+        // Orun: pasta da missão, pedido em inglês e pandas sob demanda
+        if (WORLD === 7 && s === "create" && ["W7-03", "W7-04", "W7-11"].includes(m.id)) {
+          ok(`[${label}] ${m.id}: pedido em inglês, português a um toque`, (await page.locator(".task-en").count()) === 1 && (await page.locator(".task-pt-toggle summary").count()) === 1);
+          if (m.id === "W7-03") {
+            await tab("console");
+            await page.click('.out-tabs [data-out="files"]');
+            ok(`[${label}] W7-03: aba Arquivos mostra a pasta antes de rodar`, (await page.locator('.file-item[data-file="pergaminhos/noite1.txt"]').count()) === 1);
+          }
+          await page.click('.tools-main .btn:has-text("Rodar")');
+          await page.waitForFunction(() => !document.querySelector(".tools-main .btn.primary").disabled, null, { timeout: 90000 });
+          const made = m.id === "W7-04" ? "relatorio.txt" : m.id === "W7-11" ? "resumo.csv" : null;
+          if (made) {
+            await tab("console");
+            await page.click('.out-tabs [data-out="files"]');
+            const item = page.locator(`.file-item[data-file="${made}"]`);
+            ok(`[${label}] ${m.id}: aba Arquivos mostra ${made} marcado como novo`, (await item.count()) === 1 && (await item.textContent()).includes("novo"));
+            await shot(`${m.id}-arquivos`);
+          }
+          await tab("code");
+          if (m.id === "W7-11") ok(`[${label}] W7-11: pandas carregou e o programa rodou`, (await page.textContent(".console")).includes("leituras válidas"));
+          // erro de propósito: a mensagem original em inglês vem primeiro
+          if (m.id === "W7-03") {
+            await page.evaluate(() => window.__game.setCode('open("sumiu.txt")\n'));
+            await page.click('.tools-main .btn:has-text("Rodar")');
+            await page.waitForSelector(".pip-error .original-first", { state: "attached" });
+            await tab("console");
+            ok(`[${label}] W7-03: erro mostra o original em inglês primeiro`, (await page.textContent(".pip-error .original-first")).includes("FileNotFoundError"));
+            await shot("w703-erro-ingles");
+            await tab("code");
+            await page.evaluate((c) => window.__game.setCode(c), stage.reference_solution);
+          }
         }
         await page.click('.tools-main .btn:has-text("Testar")');
         await page.waitForSelector(".tests-continue", { timeout: 30000 }).catch(() => {});
