@@ -328,6 +328,7 @@ async function journey(label, contextOpts, mobile, seed = WORLD > 0 ? seedSave(W
           const cls = await page.getAttribute(".ending", "class");
           ok(`[${label}] final ${expectEnding.id}${expectEnding.secret ? " + secreto" : ""} com créditos e próximos passos`,
             cls.includes(`ending-${expectEnding.id}`) && endTxt.includes(expectEnding.id === "federated" ? "Final Federado" : "Final Central") && endTxt.includes("Final secreto") === expectEnding.secret && (await page.locator(".next-steps li").count()) >= 3, endTxt.slice(0, 400));
+          await page.waitForTimeout(2000);
           await shot(`final-${expectEnding.id}`);
           await page.click(".ending-map");
           await page.waitForSelector(".planet-label");

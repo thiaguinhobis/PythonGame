@@ -23,7 +23,7 @@ const TIMEOUT_ERROR: PyError = {
   pt: "Carrossel Infinito! O programa demorou demais e o Pip puxou o freio de mão. Algum loop nunca termina?",
   original: "Timeout: the program took longer than 8 seconds",
 };
-const ALL_SEALS = ["badge", "voice", "label", "choice", "persistence", "repetition", "box", "silence", "dictionary", "organization", "shield", "file", "mold"];
+const ALL_SEALS = ["badge", "voice", "label", "choice", "persistence", "repetition", "box", "silence", "dictionary", "organization", "shield", "file", "mold", "autoroute"];
 const SCRATCH = "# Rascunho livre: experimente o que quiser aqui.\n# O editor da missão abre na etapa Modificar ou Criar.\n";
 
 type Tab = "scene" | "code" | "console" | "lesson";
