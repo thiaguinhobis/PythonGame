@@ -418,11 +418,12 @@ export function makePip(): THREE.Group {
 }
 
 // ---------- Mundos 1 e 2: deserto de Tarsis e campos de Vela ----------
-export interface Theme { deckA: number; deckB: number; rim: number; rock: number; rockDark: number; deco: "space" | "desert" | "meadow" }
+export interface Theme { deckA: number; deckB: number; rim: number; rock: number; rockDark: number; deco: "space" | "desert" | "meadow" | "forest" }
 export const THEMES: Record<string, Theme> = {
   station: { deckA: PALETTE.deckA, deckB: PALETTE.deckB, rim: PALETTE.rim, rock: PALETTE.rock, rockDark: PALETTE.rockDark, deco: "space" },
   desert: { deckA: 0xe8c07a, deckB: 0xdcb26a, rim: 0xc99a52, rock: 0x9a6a3a, rockDark: 0x7a4f2a, deco: "desert" },
   meadow: { deckA: 0x86c46a, deckB: 0x79b85e, rim: 0x8a6a44, rock: 0x6e5236, rockDark: 0x523c28, deco: "meadow" },
+  forest: { deckA: 0x4fae7a, deckB: 0x45a06f, rim: 0x5a4632, rock: 0x4a3b2c, rockDark: 0x352a20, deco: "forest" },
 };
 
 /** Cisterna de Tarsis: tanque com a água aparecendo pela janela de vidro. */
@@ -546,5 +547,81 @@ export function makeCrop(kind: string): THREE.Group {
     const h = kind === "milho" ? 0.4 : kind === "feijao" ? 0.22 : 0.16;
     g.add(mesh(new THREE.ConeGeometry(0.06, h, 5), mat, x, 0.1 + h / 2, z));
   }
+  return g;
+}
+
+// ---------- Mundo 3 (Miral): robô R-07, frutos, árvores flutuantes e o cofre ----------
+/** R-07, o robô coletor: corpo de caixinha, cabeça redonda, um olho só e antena. */
+export function makeRobot(): THREE.Group {
+  const g = new THREE.Group();
+  const body = new THREE.MeshPhysicalMaterial({ color: 0xf4b740, roughness: 0.35, clearcoat: 0.6 });
+  g.add(mesh(rbox(0.36, 0.3, 0.3, 0.08), body, 0, 0.2, 0));
+  g.add(mesh(new THREE.SphereGeometry(0.17, 20, 14), new THREE.MeshPhysicalMaterial({ color: 0xf7f2e6, roughness: 0.3, clearcoat: 1 }), 0, 0.48, 0));
+  const eye = mesh(new THREE.SphereGeometry(0.06, 14, 10), glow(0x55e0ff, 2.5), 0, 0.5, 0.14);
+  eye.name = "robot-eye";
+  g.add(eye);
+  g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6), std(PALETTE.metal, { metalness: 0.6 }), 0, 0.72, 0));
+  g.add(mesh(new THREE.SphereGeometry(0.035, 10, 8), glow(0xff5a7a, 2), 0, 0.81, 0));
+  // hélice embaixo (ele flutua)
+  const prop = new THREE.Group();
+  prop.name = "robot-prop";
+  for (const r of [0, Math.PI / 2]) {
+    const blade = mesh(rbox(0.4, 0.02, 0.06, 0.01), std(0x6b7280, { metalness: 0.4 }));
+    blade.rotation.y = r;
+    prop.add(blade);
+  }
+  prop.position.y = 0.02;
+  g.add(prop);
+  g.add(mesh(new THREE.SphereGeometry(0.05, 10, 8), std(0x6b7280), 0, 0.04, 0));
+  return g;
+}
+
+/** Fruto de Miral (maçã-azul) com folhinha. */
+export function makeFruit(seed = 1): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  const color = [0x5b8cff, 0x7b6bff, 0xff7ab8][Math.floor(rand() * 3)];
+  g.add(mesh(new THREE.SphereGeometry(0.15, 18, 14), std(color, { emissive: color, emissiveIntensity: 0.25, roughness: 0.35 }), 0, 0.2, 0));
+  const leaf = mesh(new THREE.SphereGeometry(0.06, 8, 6), std(0x3fae5a), 0.05, 0.37, 0);
+  leaf.scale.set(1.4, 0.4, 0.8);
+  g.add(leaf);
+  g.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.06, 5), std(0x5a4632), 0, 0.36, 0));
+  g.name = "fruit";
+  return g;
+}
+
+/** Árvore flutuante: tronco curto e copa de bolas, com raízes soltas embaixo. */
+export function makeTree(seed = 1): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  g.add(mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.7, 8), std(0x6b4a2e, { roughness: 0.9 }), 0, 0.35, 0));
+  const leafMat = std([0x3f9f5f, 0x4fb86a, 0x2f8a55][Math.floor(rand() * 3)], { flatShading: true, roughness: 0.7 });
+  for (let i = 0; i < 4; i++) {
+    const r = 0.28 + rand() * 0.14;
+    g.add(mesh(new THREE.IcosahedronGeometry(r, 0), leafMat, (rand() - 0.5) * 0.35, 0.8 + rand() * 0.3, (rand() - 0.5) * 0.35));
+  }
+  return g;
+}
+
+/** Marca de copa visitada (anel brilhante no chão). */
+export function makeMark(): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.04, 8, 28), glow(0x7dffb0, 2.2));
+  m.rotation.x = Math.PI / 2;
+  m.position.y = 0.04;
+  m.name = "mark";
+  return m;
+}
+
+/** Cofre dos robôs: caixa com visor que mostra o último chute. */
+export function makeVault(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(rbox(0.7, 0.8, 0.6, 0.08), std(0x4a5578, { metalness: 0.5, roughness: 0.35 }), 0, 0.4, 0));
+  const dial = mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 20), std(PALETTE.metal, { metalness: 0.7 }), 0, 0.42, 0.31);
+  dial.rotation.x = Math.PI / 2;
+  dial.name = "vault-dial";
+  g.add(dial);
+  const light = mesh(new THREE.SphereGeometry(0.05, 10, 8), glow(0xff5a5a, 2), 0.22, 0.68, 0.3);
+  light.name = "vault-light";
+  g.add(light);
   return g;
 }

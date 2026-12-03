@@ -4,3 +4,4 @@ public/pyodide/
 *.log
 .DS_Store
 test-results/
+__pycache__/

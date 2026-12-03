@@ -12,7 +12,7 @@ const WORLD = Number(process.argv[2] ?? 0);
 const URL_ = process.argv[3] ?? "http://localhost:4173/";
 const SHOTS = process.argv[4] ?? null;
 const load = (w) => readdirSync(`content/missions/W${w}`).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/missions/W${w}/${f}`, "utf8")))
-  .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+  .sort((a, b) => (a.order ?? a.id).localeCompare(b.order ?? b.id, "en", { numeric: true }));
 const MISSIONS = load(WORLD);
 const SHOP = JSON.parse(readFileSync("content/shop.json", "utf8")).items;
 
@@ -193,13 +193,27 @@ async function journey(label, contextOpts, mobile) {
         await page.click(".tests-continue");
         continue;
       }
+      if (s === "terra") {
+        // missão da Terra: o "jogador" roda o script no PC; aqui o próprio jogo calcula o código esperado
+        const code = await page.evaluate(() => window.__game.terraExpected("Thiago"));
+        await page.fill(".terra-name", "Thiago");
+        await page.fill(".terra-code", "codigo-errado");
+        await page.click(".terra-check");
+        await page.waitForSelector(".terra-result.bad");
+        await page.fill(".terra-code", code);
+        await page.click(".terra-check");
+        await page.waitForSelector(".terra-result.ok");
+        ok(`[${label}] ${m.id}: selo da Terra recusa código errado e aceita o certo (${code})`, true);
+        await page.click(".flow-foot .continue-btn:not([disabled])");
+        continue;
+      }
       if (s === "deliver") {
         await tab("lesson");
         const txt = await page.textContent(".deliver");
         ok(`[${label}] ${m.id} entregue com 3 estrelas (${steps.length} etapas, ${((Date.now() - t0) / 1000).toFixed(1)} s)`, txt.includes("⭐⭐⭐"), txt);
         if (m.id === "W0-06" || m.id === "W0-B") await shot(`${m.id}-entrega`);
         if (m.id === "W0-B") ok(`[${label}] boss dá o cargo de Entregador e reconecta o Mundo 1`, txt.includes("Entregador") && txt.includes("Mundo 1"), txt);
-        else if (m.type === "boss") ok(`[${label}] boss reconecta o Mundo ${WORLD + 1}`, txt.includes(`Mundo ${WORLD + 1}`), txt);
+        else if (m.type === "boss" && m.reconnects !== false) ok(`[${label}] boss reconecta o Mundo ${WORLD + 1}`, txt.includes(`Mundo ${WORLD + 1}`), txt);
         await page.click('.flow-foot .btn:has-text("Mundo")');
         await page.waitForSelector(".mission-path .node");
         break;

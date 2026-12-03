@@ -59,15 +59,15 @@ export class WorldScreen {
     for (const m of this.missions) {
       const stars = missionStars(s, m);
       const lock = missionLock(s, m, this.missions);
-      const isCurrent = !lock && stars === 0 && !current;
+      const isCurrent = !lock && stars === 0 && !current && !m.extra;
       if (isCurrent) current = true;
-      this.list.append(h("li", { class: `node ${lock ? "locked" : ""} ${isCurrent ? "current" : ""} ${stars ? "done" : ""}`, "data-mission": m.id },
+      this.list.append(h("li", { class: `node ${lock ? "locked" : ""} ${isCurrent ? "current" : ""} ${stars ? "done" : ""} ${m.extra ? "extra" : ""}`, "data-mission": m.id },
         h("button", {
           class: "node-btn", disabled: !!lock, title: lock ?? m.title,
           onclick: () => !lock && this.nav.play(m),
         },
           h("span", { class: "node-icon", "aria-hidden": "true" }, lock ? "🔒" : m.icon ?? TYPE_ICON[m.type] ?? "📦"),
-          h("span", { class: "node-text" }, h("span", { class: "node-id" }, m.id), h("span", { class: "node-title" }, m.title),
+          h("span", { class: "node-text" }, h("span", { class: "node-id" }, m.id), h("span", { class: "node-title" }, m.title, m.extra ? h("span", { class: "extra-tag" }, " ⭐extra") : null),
             lock ? h("span", { class: "node-lock" }, lock) : null),
           h("span", { class: "node-stars", "aria-label": `${stars} estrelas` }, "⭐".repeat(stars) + "☆".repeat(3 - stars)))));
     }

@@ -63,14 +63,35 @@ class World:
         self.sensors = dict(scene.get("sensors", {}))
         self.machines = {m: False for m in scene.get("machines", [])}
         self.delivered = []  # ids dos pacotes entregues
+        self.delivered_to = []  # ids de quem recebeu
         self.packages_total = sum(1 for o in self.objects.values() if o["type"] == "package")
         self.actions = []
         self.fuel_used = 0
         self.max_actions = max_actions
-        self.fuel_costs = {"walk": 1, "turn": 1, "jump": 2, "pick_up": 1, "deliver": 1, "say": 0, "activate": 1}
+        self.fuel_costs = {"walk": 1, "turn": 1, "jump": 2, "pick_up": 1, "deliver": 1, "say": 0, "activate": 1,
+                           "robot_move": 1, "collect": 1, "mark": 0, "read": 0, "guess": 1}
         self.fuel_costs.update(fuel_costs or {})
         self.tracer = tracer
         self.courier = Courier(self, start["at"], start.get("facing", "east"))
+        carried = list(start.get("carrying", []))
+        self.courier._carrying = carried
+        for pid in carried:
+            self.package_dest.setdefault(pid, None)
+        self.packages_total += len(carried)
+        # ---- Mundo 3 (Miral): robô R-07, copas com frutos, sensores em sequência, cofre ----
+        self.grid_cells = {}
+        for z, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                self.grid_cells[(x, z)] = {"F": "fruit", "~": "empty"}.get(ch, "leaf")
+        self.fruit_weights = {tuple(int(v) for v in k.split(",")): w for k, w in scene.get("fruit_weights", {}).items()}
+        self.collected = []      # (x, z) dos frutos colhidos
+        self.marked = []         # (x, z) marcados pelo robô
+        self.readings = list(scene.get("readings", []))
+        self.secret = scene.get("secret")
+        self.guesses = []
+        r = scene.get("robot")
+        self.robot = Robot(self, r["at"]) if r else Robot(self, [0, 0, 0])
+        self.robot_start = self.robot._pos
 
     # ---- utilidades internas ----
     def _line(self):
@@ -116,6 +137,36 @@ class World:
         self.machines[machine_id] = True
         self._emit("activate", machine=machine_id)
 
+    def read_next(self):
+        """Lê o próximo valor do sensor (um por vez). Quando acabam as leituras, devolve None."""
+        value = self.readings.pop(0) if self.readings else None
+        self._emit("read", value=value)
+        return value
+
+    def grid(self):
+        """A grade de copas como lista de listas: "fruit" (fruto), "leaf" (folha) ou "empty" (vazio)."""
+        h = max((z for _, z in self.grid_cells), default=-1) + 1
+        w = max((x for x, _ in self.grid_cells), default=-1) + 1
+        return [[self.grid_cells.get((x, z), "empty") for x in range(w)] for z in range(h)]
+
+    def fruit_spots(self):
+        """Lista das casas com fruto ainda não colhido, como [x, z], linha por linha."""
+        return [[x, z] for (x, z), k in sorted(self.grid_cells.items(), key=lambda i: (i[0][1], i[0][0]))
+                if k == "fruit" and (x, z) not in self.collected]
+
+    def guess(self, number):
+        """Chuta o número do cofre: devolve "higher" (o segredo é maior), "lower" (é menor) ou "correct"."""
+        if self.secret is None:
+            raise CourierError("This scene has no vault", "Não tem cofre nesta cena.")
+        if isinstance(number, bool) or not isinstance(number, int):
+            raise CourierError(f"guess() expected an int, got {type(number).__name__}",
+                               f"O cofre só aceita números inteiros. Você chutou {number!r}.", kind="type",
+                               monster="📦 Pacote-Mímico")
+        self.guesses.append(number)
+        answer = "correct" if number == self.secret else "higher" if self.secret > number else "lower"
+        self._emit("guess", n=number, answer=answer)
+        return answer
+
     def all_delivered(self):
         return self.packages_total > 0 and len(self.delivered) == self.packages_total
 
@@ -128,6 +179,10 @@ class World:
             "all_delivered": self.all_delivered(),
             "fuel": self.fuel_used,
             "machines": dict(self.machines),
+            "robot": list(self.robot._pos),
+            "collected": [list(c) for c in self.collected],
+            "marked": [list(m) for m in self.marked],
+            "guesses": list(self.guesses),
         }
 
     def __repr__(self):
@@ -291,6 +346,7 @@ class Courier:
                                kind="deliver")
         self._carrying.remove(chosen)
         w.delivered.append(chosen)
+        w.delivered_to.append(target.get("id"))
         w._emit("deliver", package=chosen, to=target.get("id"), at=[fx, 0, fz])
 
     def __repr__(self):
@@ -300,3 +356,95 @@ class Courier:
         return ["walk", "turn", "jump", "say", "look", "pick_up", "deliver", "position", "facing"]
 
 
+
+
+def _num(v, name):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise CourierError(f"{name} expected a number, got {type(v).__name__}",
+                           f"{name} precisa de números, mas recebeu {v!r}.", kind="type", monster="📦 Pacote-Mímico")
+    return v
+
+
+class Robot:
+    """R-07, o robô coletor de Miral. Em Miral tudo flutua: as posições são float (passos de 0.5)."""
+
+    def __init__(self, world, at):
+        self._world = world
+        self._pos = tuple(float(v) for v in at)
+        self._bag = []
+
+    @property
+    def position(self):
+        """Posição atual como (x, y, z)."""
+        return self._pos
+
+    @property
+    def x(self):
+        return self._pos[0]
+
+    @property
+    def y(self):
+        """A altura do robô."""
+        return self._pos[1]
+
+    @property
+    def z(self):
+        return self._pos[2]
+
+    def _go(self, to):
+        old = self._pos
+        self._pos = tuple(round(v, 6) for v in to)
+        self._world._emit("robot_move", **{"from": list(old), "to": list(self._pos)})
+
+    def move(self, dx, dy, dz):
+        """Move o robô dx para o leste, dy para cima e dz para o sul (pode ser float, como 0.5)."""
+        for v in (dx, dy, dz):
+            _num(v, "robot.move()")
+        if max(abs(dx), abs(dy), abs(dz)) > 2:
+            raise CourierError("robot.move() step too big",
+                               "O R-07 só dá passos de até 2 de cada vez. Use um loop para ir mais longe.", kind="value")
+        x, y, z = self._pos
+        self._go((x + dx, y + dy, z + dz))
+
+    def goto(self, x, z):
+        """Voa até a copa (x, z) da grade, na mesma altura."""
+        _num(x, "robot.goto()"); _num(z, "robot.goto()")
+        if (x, z) not in self._world.grid_cells:
+            raise CourierError(f"robot.goto({x}, {z}) is outside the grid",
+                               f"A copa ({x}, {z}) não existe: a grade vai de (0, 0) até "
+                               f"({max(c[0] for c in self._world.grid_cells)}, {max(c[1] for c in self._world.grid_cells)}).",
+                               kind="index", monster="🌀 Portal Um-a-Mais")
+        self._go((float(x), self._pos[1], float(z)))
+
+    def _cell(self):
+        return (int(round(self._pos[0])), int(round(self._pos[2])))
+
+    def collect(self):
+        """Colhe o fruto da copa onde o robô está. Devolve o peso em kg (ou None se não houver fruto)."""
+        w = self._world
+        c = self._cell()
+        if w.grid_cells.get(c) != "fruit" or c in w.collected:
+            w._emit("collect", at=[c[0], c[1]], ok=False)
+            return None
+        w.collected.append(c)
+        weight = w.fruit_weights.get(c, 0.3)
+        self._bag.append(weight)
+        w._emit("collect", at=[c[0], c[1]], ok=True, weight=weight)
+        return weight
+
+    def mark(self):
+        """Marca a copa onde o robô está (fica brilhando na cena)."""
+        c = self._cell()
+        if c not in self._world.marked:
+            self._world.marked.append(c)
+        self._world._emit("mark", at=[c[0], c[1]])
+
+    def home(self):
+        """Volta para a base (onde começou)."""
+        self._go(self._world.robot_start)
+
+    def __repr__(self):
+        return f"<R-07 em {self._pos}>"
+
+    def __dir__(self):
+        return ["move", "goto", "collect", "mark", "home", "position", "x", "y", "z"]

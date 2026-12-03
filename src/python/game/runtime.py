@@ -20,7 +20,7 @@ import seals
 from tracer import PLAYER_FILE, StepLimit, Tracer, snapshot
 from world import World
 
-API_NAMES = ("courier", "world")
+API_NAMES = ("courier", "world", "robot")
 DEFAULT_MAX_STEPS = 200_000
 
 
@@ -132,6 +132,8 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
         ns["courier"] = world.courier
     if "world" in api:
         ns["world"] = world
+    if "robot" in api:
+        ns["robot"] = world.robot
     res.namespace = ns
     random.seed(2026)  # programas determinísticos (necessário para reexecutar com input)
 

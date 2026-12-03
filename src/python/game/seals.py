@@ -82,8 +82,13 @@ if hasattr(ast, "TemplateStr"):  # t-strings do Python 3.14
     NODE_SEALS[ast.TemplateStr] = ("autoroute", "t-strings")
 
 
-def node_requirement(node):
+def node_requirement(node, parent=None):
     """Qual selo este nó exige? Devolve (selo, recurso) ou None."""
+    # desempacotar (for i, fruta in enumerate(...) / x, y = ...) é do Mundo 3; devolver vários valores, do Mundo 4
+    if isinstance(node, ast.Tuple) and isinstance(node.ctx, ast.Store):
+        return "repetition", "desempacotar (a, b = ...)"
+    if isinstance(node, ast.Tuple) and isinstance(parent, ast.Return):
+        return "silence", "return com vários valores"
     # "x" in texto é do Mundo 1 (Selo da Etiqueta); as outras comparações são do Mundo 2 (Selo da Escolha)
     if isinstance(node, ast.Compare) and all(isinstance(op, (ast.In, ast.NotIn)) for op in node.ops):
         return "label", "in / not in"
@@ -125,7 +130,7 @@ def check(tree, owned):
         for child in ast.iter_child_nodes(parent):
             parents[child] = parent
     for node in ast.walk(tree):
-        req = node_requirement(node)
+        req = node_requirement(node, parents.get(node))
         if not req:
             continue
         seal, feature = req

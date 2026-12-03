@@ -21,7 +21,8 @@ export interface Vars { global: Var[]; local?: Var[]; function?: string }
 export interface HistoryEntry { line: number | null; vars: Vars; out: number; act: number; end?: boolean; error?: boolean }
 
 export interface Action {
-  type: "walk" | "turn" | "jump" | "bump" | "fall" | "pick_up" | "deliver" | "say" | "fumble" | "activate";
+  type: "walk" | "turn" | "jump" | "bump" | "fall" | "pick_up" | "deliver" | "say" | "fumble" | "activate"
+    | "robot_move" | "collect" | "mark" | "read" | "guess";
   line: number | null;
   fuel: number;
   from?: any;
@@ -31,6 +32,11 @@ export interface Action {
   package?: string;
   text?: string;
   machine?: string;
+  ok?: boolean;
+  weight?: number;
+  value?: unknown;
+  n?: number;
+  answer?: string;
 }
 
 export interface PyError {
@@ -84,7 +90,11 @@ export interface Scene {
   objects: SceneObject[];
   decor?: { type: string; at: [number, number]; machines?: string[]; kind?: string; level?: number; rot?: number }[];
   variants?: unknown[];
-  theme?: "station" | "desert" | "meadow";
+  theme?: "station" | "desert" | "meadow" | "forest";
+  robot?: { at: [number, number, number] };
+  readings?: unknown[];
+  secret?: number;
+  fruit_weights?: Record<string, number>;
   machines?: string[];
   sensors?: Record<string, unknown>;
 }

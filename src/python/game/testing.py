@@ -122,6 +122,37 @@ def _check_world(test, res):
     if check == "machine_off":
         m = test["args"][0]
         return (not w.machines.get(m, False), f"A máquina {m!r} foi ligada, mas nesse caso não devia.")
+    r = w.robot
+    near = lambda a, b: all(abs(p - q) < 1e-6 for p, q in zip(a, b))
+    if check == "robot_at":
+        want = tuple(float(v) for v in test["args"])
+        return near(r.position, want), f"O R-07 terminou em {r.position}, e o destino era {want}."
+    if check == "robot_y":
+        return abs(r.y - test["args"][0]) < 1e-6, f"O R-07 terminou na altura {r.y}, e era para parar em {test['args'][0]}."
+    if check == "robot_home":
+        return near(r.position, w.robot_start), f"O R-07 terminou em {r.position}, longe da base {w.robot_start}."
+    if check == "marked_fruits":
+        fruits = {c for c, k in w.grid_cells.items() if k == "fruit"}
+        got = set(w.marked)
+        if got == fruits:
+            return True, ""
+        miss, extra = fruits - got, got - fruits
+        return False, (f"Faltou marcar {len(miss)} fruto(s)" if miss else "") + \
+            (" e " if miss and extra else "") + (f"marcou {len(extra)} copa(s) sem fruto" if extra else "") + "."
+    if check == "collected":
+        return len(w.collected) == test["args"][0], f"O R-07 colheu {len(w.collected)} fruto(s); o esperado era {test['args'][0]}."
+    if check == "collected_weight":
+        total = round(sum(r._bag), 6)
+        return abs(total - test["args"][0]) < 1e-6, f"A mochila do R-07 tem {total} kg; o esperado era {test['args'][0]} kg."
+    if check == "guessed":
+        return w.secret in w.guesses, f"O cofre não abriu: o segredo não foi chutado (chutes: {w.guesses[:12]})."
+    if check == "max_guesses":
+        return len(w.guesses) <= test["args"][0], f"Foram {len(w.guesses)} chutes; o limite é {test['args'][0]}."
+    if check == "delivered_count":
+        return len(w.delivered) == test["args"][0], f"Entregas feitas: {len(w.delivered)}; o esperado era {test['args'][0]}."
+    if check == "delivered_to":
+        got = sorted(w.delivered_to)
+        return got == sorted(test["args"]), f"Entregou para {got}; o esperado era {sorted(test['args'])}."
     return False, f"Verificação de mundo desconhecida: {check}"
 
 

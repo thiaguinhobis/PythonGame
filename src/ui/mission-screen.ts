@@ -314,7 +314,53 @@ export class MissionScreen {
       this.foot(this.continueBtn("Continuar ▶", this.prog.mapDone || this.prog.mapSkipped));
     } else if (step === "modify" || step === "create" || step.startsWith("phase")) {
       this.renderCodeStep();
-    } else if (step === "deliver") this.renderDeliver();
+    } else if (step === "terra") this.renderTerra();
+    else if (step === "deliver") this.renderDeliver();
+  }
+
+  // ---------- missão da Terra: no computador do jogador ----------
+  private copyBtn(text: string) {
+    return h("button", { class: "btn small copy-btn", title: "Copiar", onclick: (e: Event) => {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      (e.currentTarget as HTMLElement).textContent = "✔";
+    } }, "📋");
+  }
+
+  /** Roda o script da Terra aqui no jogo com o nome dado: a última linha que ele mostra é o código esperado. */
+  private async terraExpected(name: string): Promise<string> {
+    const res = await this.bridge.run({ code: this.mission.terra!.script, mode: "run", inputs: [name], seals: ALL_SEALS, scene: null });
+    const lines = res.stdout.split("\n").map((l) => l.trim()).filter(Boolean);
+    return lines[lines.length - 1] ?? "";
+  }
+
+  private renderTerra() {
+    const B = this.els.flowBody;
+    const t = this.mission.terra!;
+    B.append(h("ol", { class: "terra-steps" }, ...t.steps.map((st) => h("li", {}, h("b", {}, st.title), h("p", {}, st.body_pt),
+      st.code ? h("div", { class: "copy-row" }, h("pre", { class: "code-sample" }, st.code), this.copyBtn(st.code)) : null))));
+    B.append(h("p", {}, h("b", {}, `🔏 O script do selo${t.file ? ` (${t.file})` : ""}:`)),
+      h("div", { class: "copy-row" }, h("pre", { class: "code-sample terra-script" }, t.script), this.copyBtn(t.script)));
+    const name = h("input", { class: "terra-name", value: String(this.save.appearance?.name ?? ""), autocomplete: "off" }) as HTMLInputElement;
+    const code = h("input", { class: "terra-code", placeholder: "o código que apareceu no terminal", autocomplete: "off" }) as HTMLInputElement;
+    const result = h("p", { class: "terra-result" });
+    const done = (this.save.stars[this.mission.id] ?? 0) > 0;
+    const cont = this.continueBtn("📦 Entregar ▶", done);
+    const check = h("button", { class: "btn primary terra-check", onclick: async () => {
+      const want = await this.terraExpected(name.value.trim());
+      const ok = want !== "" && code.value.trim().toLowerCase() === want.toLowerCase();
+      result.className = `terra-result ${ok ? "ok" : "bad"}`;
+      result.textContent = ok ? "✅ Selo da Terra conferido! O Pardal ganhou o adesivo." :
+        "❌ Não bateu. Confira se digitou o MESMO nome no terminal e copiou a última linha inteira.";
+      if (ok) {
+        this.save.stars[this.mission.id] = 3;
+        storeSave(this.save, true);
+        (cont as HTMLButtonElement).disabled = false;
+      }
+    } }, "🔍 Conferir selo");
+    B.append(h("div", { class: "terra-form" },
+      h("label", {}, "Nome que você digitou no terminal", name),
+      h("label", {}, "Código que apareceu", code), check, result));
+    this.foot(cont);
   }
 
   private renderCodeStep() {
@@ -799,6 +845,7 @@ export class MissionScreen {
       step: () => this.step,
       steps: () => [...this.steps],
       go: (s: StepId) => this.goStep(s),
+      terraExpected: (name: string) => this.terraExpected(name),
     };
   }
 

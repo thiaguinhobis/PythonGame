@@ -200,5 +200,25 @@ check("same_as compara com a saída da solução", r.star_count >= 1, r.tests);
 r = rt.run({ code: 'print("x")', mode: "test", seals: ALL, tests: [{ kind: "same_as", solution: 'print("y")' }] });
 check("same_as falha quando a saída é diferente", r.star_count === 0 && r.tests[0].message.includes("y"), r.tests);
 
+// ---------- F4: Miral (robô R-07, sensores em sequência, cofre, grade) e selos novos ----------
+const MIRAL = { id: "t3", map: [".F.", "F.."], robot: { at: [0, 0, 0] }, readings: ["leaf", "fruit"], secret: 37, fruit_weights: { "1,0": 0.4 }, objects: [], start: { at: [0, 0], facing: "east" } };
+r = rt.run({ code: "while robot.y < 3.75:\n    robot.move(0, 0.5, 0)\nprint(robot.y)", mode: "run", seals: ALL, scene: MIRAL });
+check("robot.move com float para no primeiro >= alvo", r.stdout === "4.0\n" && r.actions.filter((a) => a.type === "robot_move").length === 8, r.stdout);
+r = rt.run({ code: "print(world.read_next())\nprint(world.read_next())\nprint(world.read_next())", mode: "run", seals: ALL, scene: MIRAL });
+check("world.read_next devolve as leituras e depois None", r.stdout === "leaf\nfruit\nNone\n", r.stdout);
+r = rt.run({ code: "g = world.grid()\nfor z in range(len(g)):\n    for x in range(len(g[z])):\n        robot.goto(x, z)\n        if g[z][x] == \"fruit\":\n            robot.mark()\n            robot.collect()",
+  mode: "test", seals: ALL, scene: MIRAL, tests: [{ kind: "world", check: "marked_fruits" }, { kind: "world", check: "collected_weight", args: [0.7] }] });
+check("grade: marcar e colher todos os frutos", r.tests.every((t) => t.passed), r.tests);
+r = rt.run({ code: "lo = 1\nhi = 100\nwhile True:\n    m = (lo + hi) // 2\n    r = world.guess(m)\n    if r == \"correct\":\n        break\n    if r == \"higher\":\n        lo = m + 1\n    else:\n        hi = m - 1",
+  mode: "test", seals: ALL, scene: MIRAL, tests: [{ kind: "world", check: "guessed" }, { kind: "world", check: "max_guesses", args: [7] }] });
+check("cofre: busca binária abre em até 7 chutes", r.tests.every((t) => t.passed), r.tests);
+r = rt.run({ code: "robot.goto(5, 5)", mode: "run", seals: ALL, scene: MIRAL });
+check("robot.goto fora da grade vira o Portal Um-a-Mais", r.error?.monster?.includes("Um-a-Mais"), r.error);
+const W3 = ["badge", "voice", "label", "choice", "persistence", "repetition", "box"];
+r = rt.run({ code: 'for i, f in enumerate(["a", "b"]):\n    print(i, f)', mode: "run", seals: W3 });
+check("desempacotar no for só precisa do Selo da Repetição", !r.error && r.stdout === "0 a\n1 b\n", r.error ?? r.stdout);
+r = rt.run({ code: "t = (1, 2)", mode: "run", seals: W3 });
+check("tupla literal ainda precisa do Selo da Organização", r.error?.phase === "seal", r.error);
+
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

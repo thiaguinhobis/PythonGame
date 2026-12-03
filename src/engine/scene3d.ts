@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import type { Action, Scene } from "../python/types";
 import {
   CourierModel, makeBelt, makeCactus, makeCistern, makeCounter, makeCrop, makeCrystal, makeCrystalRock, makeDome, makeGrass,
-  makeMill, makePackage, makePip, makePlant, makePortal, makePump, makeShip, makeSprinkler,
+  makeMill, makeRobot, makeFruit, makeTree, makeMark, makeVault, makePackage, makePip, makePlant, makePortal, makePump, makeShip, makeSprinkler,
   PALETTE, rng, rockGeometry, THEMES, type Appearance,
 } from "./models";
 import { addSpaceBackdrop, Stage } from "./space";
@@ -28,6 +28,10 @@ export class GameScene {
   private packages = new Map<string, THREE.Group>();
   private counters = new Map<string, THREE.Group>();
   private machines = new Map<string, THREE.Object3D[]>();  // world.activate("id") → objetos que reagem
+  private robot: THREE.Group | null = null;                 // R-07 (Mundo 3)
+  private fruits = new Map<string, THREE.Group>();          // "x,z" → fruto
+  private vault: THREE.Group | null = null;
+  private followRobot = false;
   private data: Scene | null = null;
   private offset = new THREE.Vector2();
   private particles: { mesh: THREE.Mesh; vel: THREE.Vector3; life: number }[] = [];
@@ -157,7 +161,7 @@ export class GameScene {
     rims.forEach((r, i) => {
       if (rand() > 0.33) return;
       const deco = theme.deco === "desert" ? (rand() > 0.5 ? makeCactus(i + 3) : makeCrystal(i + 5))
-        : theme.deco === "meadow" ? makeGrass(i + 7) : rand() > 0.5 ? makeCrystal(i + 3) : makePlant(i + 7);
+        : theme.deco === "meadow" ? makeGrass(i + 7) : theme.deco === "forest" ? (rand() > 0.6 ? makeTree(i + 11) : makePlant(i + 7)) : rand() > 0.5 ? makeCrystal(i + 3) : makePlant(i + 7);
       const along = (rand() - 0.5) * 0.4;
       deco.position.set(this.wx(r.x) + r.dx * 0.43 + (r.dz ? along : 0), -0.06, this.wz(r.z) + r.dz * 0.43 + (r.dx ? along : 0));
       deco.rotation.y = rand() * 6;
@@ -186,6 +190,21 @@ export class GameScene {
         this.root.add(ct);
       }
     }
+    // Miral: frutos nas copas "F", o robô R-07 e o cofre
+    this.fruits.clear();
+    for (let z = 0; z < depth; z++) for (let x = 0; x < width; x++) if (cell(x, z) === "F") {
+      const f = makeFruit(x * 7 + z * 3 + 1);
+      f.position.set(this.wx(x), 0, this.wz(z));
+      this.fruits.set(`${x},${z}`, f);
+      this.root.add(f);
+    }
+    this.robot = null;
+    if (data.robot) {
+      this.robot = makeRobot();
+      this.robot.position.set(this.wx(data.robot.at[0]), 0.15 + data.robot.at[1], this.wz(data.robot.at[2]));
+      this.root.add(this.robot);
+    }
+    this.vault = null;
     this.ship = null;
     this.machines.clear();
     for (const d of data.decor ?? []) {
@@ -198,6 +217,8 @@ export class GameScene {
       else if (d.type === "sprinkler") obj = makeSprinkler();
       else if (d.type === "crop") obj = makeCrop(d.kind ?? "milho");
       else if (d.type === "crates") obj = makeCrystalRock(d.at[0] * 5 + d.at[1]);
+      else if (d.type === "tree") obj = makeTree(d.at[0] * 13 + d.at[1] * 5 + 2);
+      else if (d.type === "vault") obj = this.vault = makeVault();
       else if (d.type === "ship") { obj = this.ship = makeShip(); obj.scale.setScalar(1.3); obj.rotation.y = -0.5; }
       if (obj) {
         obj.position.set(this.wx(d.at[0]), d.type === "ship" ? 0.4 : 0, this.wz(d.at[1]));
@@ -371,6 +392,55 @@ export class GameScene {
         await run(() => {}, 700);
         break;
       }
+      case "robot_move": {
+        const r = this.robot;
+        if (!r) break;
+        const from = r.position.clone();
+        const to = new THREE.Vector3(this.wx(a.to[0]), 0.15 + a.to[1], this.wz(a.to[2]));
+        this.followRobot = true;
+        await run((t) => { r.position.lerpVectors(from, to, ease(t)); }, 260);
+        break;
+      }
+      case "collect": {
+        const r = this.robot;
+        const f = a.at ? this.fruits.get(`${a.at[0]},${a.at[1]}`) : undefined;
+        if (!a.ok || !r || !f) {
+          if (r && !instant) { const r0 = r.rotation.y; await run((t) => { r.rotation.y = r0 + Math.sin(t * Math.PI * 4) * 0.3; }, 300); r.rotation.y = r0; }
+          break;
+        }
+        const start = f.position.clone();
+        await run((t) => {
+          f.position.lerpVectors(start, r.position.clone().setY(r.position.y + 0.3), ease(t));
+          f.scale.setScalar(1 - t * 0.7);
+        }, 320);
+        f.visible = false;
+        break;
+      }
+      case "mark": {
+        if (!a.at) break;
+        const mk = makeMark();
+        mk.position.x = this.wx(a.at[0]);
+        mk.position.z = this.wz(a.at[1]);
+        this.root.add(mk);
+        await run((t) => { mk.scale.setScalar(0.3 + t * 0.7); }, 160);
+        break;
+      }
+      case "read": {
+        if (!instant) this.showBubble(`📡 ${a.value === null || a.value === undefined ? "None" : String(a.value)}`);
+        await run(() => {}, 360);
+        break;
+      }
+      case "guess": {
+        if (!instant) this.showBubble(`🔐 ${a.n} → ${a.answer === "correct" ? "✅ abriu!" : a.answer === "higher" ? "⬆️ maior" : "⬇️ menor"}`);
+        const dial = this.vault?.getObjectByName("vault-dial");
+        await run((t) => { if (dial) dial.rotation.y = t * Math.PI * 2; }, 420);
+        if (a.answer === "correct") {
+          const light = this.vault?.getObjectByName("vault-light") as THREE.Mesh | undefined;
+          if (light) { const m = light.material as THREE.MeshStandardMaterial; m.color.set(0x4cff7a); m.emissive.set(0x4cff7a); }
+          if (!instant && this.vault) this.confetti(this.vault.getWorldPosition(new THREE.Vector3()).setY(1));
+        }
+        break;
+      }
       default:
         break;
     }
@@ -379,6 +449,7 @@ export class GameScene {
   /** Toca a fila de ações. onAction é chamado antes de cada uma (para acender a linha). */
   async play(actions: Action[], onAction?: (i: number, a: Action) => void, signal?: { cancelled: boolean }) {
     this.follow = true;
+    this.followRobot = false;
     for (let i = 0; i < actions.length; i++) {
       if (signal?.cancelled) break;
       onAction?.(i, actions[i]);
@@ -461,7 +532,14 @@ export class GameScene {
       });
       else if (o.name === "holo") ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.28 + Math.sin(time * 5) * 0.06;
     });
-    if (this.follow) this.controls.target.lerp(new THREE.Vector3(cp.x, -0.3, cp.z), 0.08);
+    if (this.robot) {
+      const prop = this.robot.getObjectByName("robot-prop");
+      if (prop) prop.rotation.y += dt * 18;
+    }
+    if (this.follow && this.followRobot && this.robot) {
+      const rp = this.robot.position;
+      this.controls.target.lerp(new THREE.Vector3(rp.x, Math.max(-0.3, rp.y - 0.8), rp.z), 0.08);
+    } else if (this.follow) this.controls.target.lerp(new THREE.Vector3(cp.x, -0.3, cp.z), 0.08);
     for (const p of this.particles) {
       p.vel.y -= 6 * dt;
       p.mesh.position.addScaledVector(p.vel, dt);

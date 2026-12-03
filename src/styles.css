@@ -387,3 +387,17 @@ button { font: inherit; color: inherit; }
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0;
 }
+
+/* missões opcionais (⭐extra) e da Terra */
+.node.extra .node-btn { border-style: dashed; }
+.extra-tag { color: #f7c948; font-size: 12px; font-weight: 600; }
+.terra-steps { margin: 8px 0; padding-left: 22px; }
+.terra-steps li { margin: 0 0 10px; }
+.terra-steps li b { display: block; }
+.copy-row { display: flex; gap: 6px; align-items: flex-start; }
+.copy-row pre { flex: 1; }
+.terra-form { display: grid; gap: 8px; margin-top: 10px; }
+.terra-form label { display: grid; gap: 4px; font-size: 14px; }
+.terra-form input { font: inherit; font-family: var(--mono); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0f1a24; color: #e6f1ff; }
+.terra-result.ok { color: #7dffb0; }
+.terra-result.bad { color: #ff9b9b; }

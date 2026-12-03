@@ -33,7 +33,7 @@ const MANUAL = Object.values(manualFiles).flatMap((f) => f.pages);
 const DAILY = Object.values(dailyFiles).flatMap((f) => f.templates);
 const CONCEPTS = conceptsData.concepts as PanelConcept[];
 const CONCEPT_BY_ID = byId(CONCEPTS);
-const order = (a: Mission, b: Mission) => a.id.localeCompare(b.id, "en", { numeric: true });
+const order = (a: Mission, b: Mission) => (a.order ?? a.id).localeCompare(b.order ?? b.id, "en", { numeric: true });
 const worldMissions = (w: number) =>
   Object.entries(missionFiles).filter(([path, m]) => m.world === w && !path.includes("/dev/")).map(([, m]) => m).sort(order);
 

@@ -46,7 +46,11 @@ function checkSchema({ m, path }) {
     for (const t of p.tests ?? []) if (t.visible === false && !t.label_pt) bad(id, `${part}: teste escondido sem label_pt`);
   }
   for (const [part, p] of codeStages(m)) if (typeof p.reference_solution !== "string") bad(id, `${part}.reference_solution ausente`);
-  if (!codeStages(m).some(([part]) => part !== "modify")) bad(id, "a missão não tem etapa Criar (create, parts ou boss.phases)");
+  if (m.terra) {
+    if (!(m.terra.steps ?? []).length) bad(id, "missão da Terra sem passos");
+    if (!m.terra.script?.includes("input(")) bad(id, "o script da Terra precisa pedir o nome com input()");
+    if (!m.extra) bad(id, "missões da Terra são opcionais: marque extra: true");
+  } else if (!codeStages(m).some(([part]) => part !== "modify")) bad(id, "a missão não tem etapa Criar (create, parts ou boss.phases)");
   checkRitual(m);
 }
 
@@ -281,8 +285,18 @@ function checkDaily(entries) {
 const entries = loadMissions();
 // ordem do currículo: W0 antes de W1..., e dentro do mundo pela ordem do id
 entries.sort((a, b) => (a.m.world - b.m.world) || String(a.m.order ?? a.m.id).localeCompare(String(b.m.order ?? b.m.id), "en", { numeric: true }));
+// selos que o jogador já tem em cada ponto do currículo (para o script da Terra só usar o que foi ensinado)
+const ownedAt = new Set(["badge"]);
 for (const e of entries) {
   checked++;
+  for (const s of [...(e.m.seals_required ?? []), ...(e.m.unlocks_seals ?? [])]) ownedAt.add(s);
+  if (e.m.terra) {
+    const names = ["Thiago", "Ana Lu", "Zé"];
+    const outs = names.map((n) => rt.run({ code: e.m.terra.script, mode: "run", seals: [...ownedAt], inputs: [n] }));
+    for (const r of outs) if (r.error) bad(e.m.id, `o script da Terra deu erro (ou usa selo que o jogador ainda não tem): ${r.error.pt}`);
+    const codes = outs.map((r) => r.stdout.trim().split("\n").pop());
+    if (new Set(codes).size < names.length) bad(e.m.id, `o script da Terra gera o mesmo código para nomes diferentes: ${codes.join(", ")}`);
+  }
   checkSchema(e);
   checkSolutions(e);
   checkExamples(e);

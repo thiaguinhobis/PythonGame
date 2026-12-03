@@ -46,7 +46,11 @@ export interface CodeStage {
 export interface Mission {
   id: string;
   world: number;
-  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading";
+  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra";
+  order?: string;                // posição no caminho do mundo (padrão: o id). Ex.: T-01 vem depois do boss
+  extra?: boolean;               // ⭐extra: opcional, não conta para liberar o boss
+  reconnects?: boolean;          // boss: false = não reconecta o próximo mundo (o 1º boss de um mundo com 2)
+  terra?: TerraTask;             // missão na Terra (no computador do jogador)
   icon?: string;
   title: string;
   concepts?: string[];
@@ -69,11 +73,18 @@ export interface Mission {
   outro?: Line[];
 }
 
-export type StepId = "briefing" | "lesson" | "predict" | "investigate" | "modify" | "map" | "create" | `phase${number}` | "deliver";
+/** Missão da Terra: passos no VS Code e um script que gera um código de verificação (o "selo"). */
+export interface TerraTask {
+  steps: { title: string; body_pt: string; code?: string }[];
+  script: string;               // o jogador digita/cola e roda no PC; input() pede o nome
+  file?: string;                // nome sugerido do arquivo
+}
+
+export type StepId = "briefing" | "lesson" | "predict" | "investigate" | "modify" | "map" | "create" | "terra" | `phase${number}` | "deliver";
 
 export const STEP_LABEL: Record<string, string> = {
   briefing: "Briefing", lesson: "Aula", predict: "Prever", investigate: "Investigar",
-  modify: "Modificar", map: "Mapa 5Qs", create: "Criar", deliver: "Entregar",
+  modify: "Modificar", map: "Mapa 5Qs", create: "Criar", terra: "Na Terra", deliver: "Entregar",
 };
 
 export function stepLabel(id: StepId, m?: Mission) {
@@ -89,6 +100,7 @@ export function phasesOf(m: Mission): CodeStage[] | null {
 
 /** Etapas desta missão, na ordem (missões de prática pulam a aula; expedições vão direto ao mapa). */
 export function stepsOf(m: Mission): StepId[] {
+  if (m.terra) return ["briefing", "terra", "deliver"];
   const s: StepId[] = ["briefing"];
   if (m.lesson_cards?.length) s.push("lesson");
   if (m.predict?.length) s.push("predict");
@@ -137,8 +149,12 @@ export const NPC: Record<string, { name: string; icon: string }> = {
   tiao: { name: "Seu Tião", icon: "👨‍🌾" },
   lia: { name: "Lia", icon: "👩‍🔧" },
   vane: { name: "Cata-vento Contraditório", icon: "🌀" },
+  iris: { name: "Mestra Íris-Folha", icon: "🧝‍♀️" },
+  r07: { name: "R-07", icon: "🤖" },
+  carousel: { name: "Carrossel Infinito", icon: "🎠" },
+  oneplus: { name: "Portal Um-a-Mais", icon: "🌀" },
 };
 
 export const TYPE_ICON: Record<string, string> = {
-  concept: "📘", practice: "📦", expedition: "🧭", boss: "👑", scene: "🚀", reading: "🔍",
+  concept: "📘", practice: "📦", expedition: "🧭", boss: "👑", scene: "🚀", reading: "🔍", terra: "🌍",
 };
