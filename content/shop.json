@@ -70,6 +70,13 @@
       "after": "W5-B",
       "desc_pt": "Libera try/except/else/finally, raise, assert e global: seu programa aguenta erros sem cair.",
       "nanda_pt": "Selo do Escudo! No Castelo das Portas, quem entra sem escudo sai com KeyError na testa."
+    },
+    {
+      "seal": "file",
+      "price": 140,
+      "after": "W6-EX",
+      "desc_pt": "Libera import, open e with: usar os módulos prontos do Python (math, random, datetime, csv, json, re...) e ler e escrever arquivos de verdade.",
+      "nanda_pt": "Selo do Arquivo! Em Orun, quem não sabe abrir um arquivo fica olhando a capa dos pergaminhos para sempre."
     }
   ]
 }

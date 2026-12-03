@@ -172,6 +172,9 @@ export const NPC: Record<string, { name: string; icon: string }> = {
   vespera: { name: "Duquesa Vespera", icon: "👸" },
   porta13: { name: "Porta 13", icon: "🚪" },
   porteiro: { name: "Porteiro Desmemoriado", icon: "💂" },
+  nox: { name: "Arquivista Nox", icon: "🧙" },
+  lumi: { name: "Lumi", icon: "🔭" },
+  corrompido: { name: "Arquivista Corrompido", icon: "📚" },
 };
 
 export const TYPE_ICON: Record<string, string> = {

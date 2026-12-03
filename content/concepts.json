@@ -576,6 +576,78 @@
    "name_pt": "Entrada robusta (while + try)",
    "world": 6,
    "pcep": "func"
+  },
+  {
+   "id": "imports",
+   "name_pt": "import e módulos",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "math-random",
+   "name_pt": "math e random",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "datetime",
+   "name_pt": "datetime (datas)",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "file-read",
+   "name_pt": "Ler arquivos (open, with)",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "file-write",
+   "name_pt": "Escrever arquivos (w, a)",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "pathlib",
+   "name_pt": "pathlib (caminhos)",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "csv",
+   "name_pt": "CSV (csv.reader, DictReader)",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "json",
+   "name_pt": "JSON (load, dump)",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "regex",
+   "name_pt": "Expressões regulares (re)",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "collections",
+   "name_pt": "Counter, defaultdict, deque",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "own-module",
+   "name_pt": "Módulo próprio e __name__",
+   "world": 7,
+   "pcep": null
+  },
+  {
+   "id": "pandas",
+   "name_pt": "pandas (read_csv, groupby)",
+   "world": 7,
+   "pcep": null
   }
  ]
 }
