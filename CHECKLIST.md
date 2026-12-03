@@ -110,7 +110,7 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Rótulos do Mapa da Trama não se encavalam no celular
 - ☑ Publicação: `.github/workflows/deploy.yml` (GitHub Pages a cada push na `main`, roda `npm run check` antes); README com o passo a passo
 - ☑ e2e PWA (`npm run test:pwa`): manifesto e ícones, service worker controlando a página, botão Instalar, exportar → importar save, e SEM INTERNET a missão abre e o Python roda, no desktop e no Android (26 ✅); sanidade com o service worker ativo (e2e básico + Mundos 0 e 10: 211 ✅, 0 ❌)
-- ☐ Ligar o GitHub Pages (Settings → Pages → Source: GitHub Actions): precisa do Thiago. O repositório não tem `main` (o branch padrão é o de desenvolvimento), então o workflow publica também a partir dele
+- ☑ GitHub Pages ligado pelo Thiago em 03/12/2026: https://thiaguinhobis.github.io/PythonGame/ (conferido no PC e no celular: Python roda, mapa e ☁️ abrem, console sem erros)
 
 ## F9a: Quadro de Contratos com C1 e C2 (pedido do Thiago em 03/12/2026) ☑ concluída 03/12/2026
 - ☑ Pesquisa de vagas remotas (feita pelo Thiago em outra conversa) virou o plano F9a a F9e: 8 contratos + projeto Caçador de Vagas (GDD 5.13, CURRICULUM "Quadro de Contratos")
