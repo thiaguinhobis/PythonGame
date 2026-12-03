@@ -1,0 +1,108 @@
+{
+  "id": "W8-02",
+  "title": "pip e venv",
+  "requires_missions": [
+    "W8-01"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Lembra do pandas que o Pardal trazia em Orun? No seu PC, quem traz é o pip. E cada projeto ganha a sua própria caixinha de pacotes: o venv."
+    },
+    {
+      "npc": "lumi",
+      "pt": "In job interviews they love to ask: why use a virtual environment? Answer: each project keeps its own versions, and nothing breaks the others."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "virtual environment",
+      "pt": "ambiente virtual"
+    },
+    {
+      "en": "package",
+      "pt": "pacote"
+    },
+    {
+      "en": "install",
+      "pt": "instalar"
+    },
+    {
+      "en": "requirements",
+      "pt": "dependências (o que o projeto precisa)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "venv: uma caixinha por projeto",
+      "body_pt": "python -m venv .venv cria a pasta .venv com um Python só deste projeto. Ativar (.venv\\Scripts\\Activate.ps1) faz o terminal usar esse Python: aparece (.venv) no começo da linha. Para sair: deactivate.",
+      "example": "python -m venv .venv\n.venv\\Scripts\\Activate.ps1\n# (.venv) PS C:\\...\\portal-energy-report>\ndeactivate",
+      "runnable": false
+    },
+    {
+      "title": "pip e requirements.txt",
+      "body_pt": "pip install pandas baixa e instala um pacote. pip freeze lista tudo com as versões; pip freeze > requirements.txt salva a lista num arquivo. Em outro PC: pip install -r requirements.txt instala tudo igual.",
+      "example": "pip install requests pandas\npip freeze > requirements.txt\npip install -r requirements.txt",
+      "runnable": false
+    }
+  ],
+  "terra": {
+    "file": "verificar_W8-02.py",
+    "steps": [
+      {
+        "title": "1. A pasta do projeto",
+        "body_pt": "Este vai ser um projeto de verdade (vai para o GitHub na W8-06). Crie a pasta portal-energy-report dentro de correio-da-trama e abra ela no VS Code (File > Open Folder).",
+        "code": "cd correio-da-trama\nmkdir portal-energy-report\ncd portal-energy-report\ncode ."
+      },
+      {
+        "title": "2. Crie e ative o venv",
+        "body_pt": "No terminal do VS Code. Se o Windows reclamar de \"execução de scripts desabilitada\", rode a primeira linha uma vez só (responda S) e tente de novo.",
+        "code": "Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\npython -m venv .venv\n.venv\\Scripts\\Activate.ps1"
+      },
+      {
+        "title": "3. Instale e salve as dependências",
+        "body_pt": "Com (.venv) aparecendo no terminal:",
+        "code": "pip install requests pandas\npip freeze > requirements.txt"
+      },
+      {
+        "title": "O selo",
+        "body_pt": "Crie verificar_W8-02.py na MESMA pasta, cole o script do selo (abaixo), salve e rode no terminal COM o venv ativo. Se faltar algo, ele diz o que é (com ❌). Se estiver tudo certo, pede seu nome e mostra o selo: copie a última linha para o jogo.",
+        "code": "python verificar_W8-02.py"
+      }
+    ],
+    "script": "\"\"\"verificar_W8-02.py: confere a missão W8-02 no SEU computador e mostra o selo.\"\"\"\n\nimport hashlib\nimport importlib.util\nimport sys\nfrom pathlib import Path\n\n\ndef conferir():\n    problemas = []\n    if sys.prefix == sys.base_prefix:\n        problemas.append(\n            \"❌ O venv não está ativo. Rode .venv\\\\Scripts\\\\Activate.ps1 e depois o verificar de novo.\"\n        )\n    for pacote in [\"requests\", \"pandas\"]:\n        if importlib.util.find_spec(pacote) is None:\n            problemas.append(\n                f\"❌ O pacote {pacote} não está instalado neste Python: pip install {pacote}\"\n            )\n    req = Path(\"requirements.txt\")\n    if not req.exists():\n        problemas.append(\"❌ Falta o requirements.txt: pip freeze > requirements.txt\")\n    else:\n        texto = req.read_text(encoding=\"utf-8\", errors=\"ignore\").lower()\n        if \"\\x00\" in texto:\n            texto = req.read_text(encoding=\"utf-16\", errors=\"ignore\").lower()\n        for pacote in [\"requests\", \"pandas\"]:\n            if pacote not in texto:\n                problemas.append(\n                    f\"❌ requirements.txt não tem {pacote}. Rode pip freeze > requirements.txt de novo, com o venv ativo.\"\n                )\n    return problemas\n\n\ntry:\n    problemas = conferir()\nexcept Exception as erro:  # noqa: BLE001 - qualquer falha vira um aviso para o jogador\n    problemas = [f\"❌ Não consegui conferir: {erro}\"]\nif problemas:\n    for p in problemas:\n        print(p)\n    print(\"Arrume o que faltou e rode de novo.\")\n    sys.exit(1)\nprint(\"✅ Tudo certo no seu PC!\")\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-02|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "seal_script": "import hashlib\n\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-02|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n"
+  },
+  "rewards": {
+    "tips": 120,
+    "xp": 120,
+    "manual_pages": [
+      "venv-pip"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Seu projeto tem casa própria! E o requirements.txt é a lista de compras para quem quiser rodar ele."
+    }
+  ],
+  "world": 8,
+  "type": "terra",
+  "icon": "🌍",
+  "scene": "terra_desk",
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "concepts": []
+}

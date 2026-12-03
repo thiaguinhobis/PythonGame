@@ -1,0 +1,117 @@
+{
+  "id": "W8-08",
+  "title": "O depurador do VS Code",
+  "requires_missions": [
+    "W8-07"
+  ],
+  "reconnects": true,
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "O alarme do PRT-0007 calcula a média das últimas leituras... e o número está errado! Ele diz 25.5 quando devia dar 47.5."
+    },
+    {
+      "npc": "pip",
+      "pt": "Nada de sair colocando print em tudo: hoje você usa o depurador do VS Code. Ele para o programa no meio e deixa você olhar cada variável, passo a passo, igual ao meu Passo a passo."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "debugger",
+      "pt": "depurador"
+    },
+    {
+      "en": "breakpoint",
+      "pt": "ponto de parada"
+    },
+    {
+      "en": "step over",
+      "pt": "pular para a próxima linha"
+    },
+    {
+      "en": "step into",
+      "pt": "entrar na função"
+    },
+    {
+      "en": "watch",
+      "pt": "vigiar (uma expressão)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Breakpoint e F5",
+      "body_pt": "Clique à esquerda do número da linha: aparece uma bolinha vermelha (breakpoint). Aperte F5 (Run > Start Debugging > Python File). O programa para naquela linha, ANTES de executá-la. À esquerda, o painel VARIABLES mostra todas as variáveis."
+    },
+    {
+      "title": "Andar passo a passo",
+      "body_pt": "F10 (step over): executa a linha e para na próxima. F11 (step into): entra na função chamada. Shift+F11: sai da função. F5: continua até o próximo breakpoint. No painel WATCH, clique em + e digite uma expressão (como i ou leituras[i]) para vigiar o valor dela."
+    }
+  ],
+  "terra": {
+    "file": "verificar_W8-08.py",
+    "steps": [
+      {
+        "title": "1. O código com bug",
+        "body_pt": "Crie energia_recente.py e rode. Repare: mostra 25.5, mas a média de 51 e 44 é 47.5.",
+        "code": "def media_ultimas(leituras, n):\n    \"\"\"Média das n últimas leituras.\"\"\"\n    soma = 0\n    for i in range(len(leituras) - n, len(leituras) - 1):\n        soma += leituras[i]\n    return soma / n\n\n\nif __name__ == \"__main__\":\n    energia = [80, 72, 65, 51, 44]\n    print(media_ultimas(energia, 2))  # devia ser 47.5\n"
+      },
+      {
+        "title": "2. Pare dentro do laço",
+        "body_pt": "Ponha um breakpoint na linha soma += leituras[i] e aperte F5 (escolha Python File). Adicione i e leituras[i] no painel WATCH."
+      },
+      {
+        "title": "3. Ande com F10",
+        "body_pt": "A cada F10, anote os valores de i. Quantas vezes o laço roda? Quais leituras entraram na soma? Compare com o que DEVIA entrar. Achou o culpado? Conserte e rode de novo (sem o depurador: Ctrl+F5)."
+      },
+      {
+        "title": "4. Commit",
+        "body_pt": "Guarde o conserto no Git e no GitHub.",
+        "code": "git add energia_recente.py\ngit commit -m \"Fix average of last readings\"\ngit push"
+      },
+      {
+        "title": "O selo",
+        "body_pt": "Crie verificar_W8-08.py na MESMA pasta, cole o script do selo (abaixo), salve e rode no terminal. Se faltar algo, ele diz o que é (com ❌). Se estiver tudo certo, pede seu nome e mostra o selo: copie a última linha para o jogo.",
+        "code": "python verificar_W8-08.py"
+      }
+    ],
+    "script": "\"\"\"verificar_W8-08.py: confere a missão W8-08 no SEU computador e mostra o selo.\"\"\"\n\nimport hashlib\nimport importlib\nimport sys\nfrom pathlib import Path\n\n\ndef conferir():\n    problemas = []\n    if not Path(\"energia_recente.py\").exists():\n        return [\"❌ Não achei energia_recente.py nesta pasta.\"]\n    sys.path.insert(0, str(Path.cwd()))\n    modulo = importlib.import_module(\"energia_recente\")\n    casos = [\n        (([80, 72, 65, 51, 44], 2), 47.5),\n        (([10, 20, 30, 40], 4), 25.0),\n        (([7], 1), 7.0),\n    ]\n    for (leituras, n), quer in casos:\n        veio = modulo.media_ultimas(leituras, n)\n        if veio != quer:\n            problemas.append(\n                f\"❌ media_ultimas({leituras}, {n}) deu {veio}, mas devia dar {quer}. Use o depurador!\"\n            )\n    return problemas\n\n\ntry:\n    problemas = conferir()\nexcept Exception as erro:  # noqa: BLE001 - qualquer falha vira um aviso para o jogador\n    problemas = [f\"❌ Não consegui conferir: {erro}\"]\nif problemas:\n    for p in problemas:\n        print(p)\n    print(\"Arrume o que faltou e rode de novo.\")\n    sys.exit(1)\nprint(\"✅ Tudo certo no seu PC!\")\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-08|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "seal_script": "import hashlib\n\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-08|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n"
+  },
+  "rewards": {
+    "tips": 180,
+    "xp": 200,
+    "rank": "Desenvolvedor da Terra",
+    "manual_pages": [
+      "debugger"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nox",
+      "pt": "47.5! O alarme voltou a funcionar. E o range ia até len(leituras) - 1... sempre deixava a última leitura de fora."
+    },
+    {
+      "npc": "pip",
+      "pt": "Você agora programa no seu próprio computador, com venv, Git, GitHub, testes e depurador. Isso é Python de verdade. As Encomendas Especiais esperam por você no Mundo 9!"
+    }
+  ],
+  "world": 8,
+  "type": "terra",
+  "icon": "🌍",
+  "scene": "terra_desk",
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "concepts": []
+}

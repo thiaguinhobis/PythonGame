@@ -1,0 +1,169 @@
+{
+ "_doc": "Manual do Mundo 8: Terra (terminal, venv, pip, matplotlib, Ruff, Git, GitHub, pytest, depurador).",
+ "pages": [
+  {
+   "id": "terminal",
+   "world": 8,
+   "title": "Terminal (PowerShell)",
+   "body_pt": "pwd mostra a pasta atual; dir (ou ls) lista; cd pasta entra; cd .. volta; Tab completa nomes; seta para cima repete o comando anterior. python arquivo.py arg1 arg2 roda o script; dentro dele, sys.argv == [\"arquivo.py\", \"arg1\", \"arg2\"].",
+   "example": "pwd\ndir\ncd correio-da-trama\npython saudacao.py Thiago",
+   "runnable": false,
+   "vocab": [
+    {
+     "en": "terminal",
+     "pt": "linha de comando"
+    },
+    {
+     "en": "argument",
+     "pt": "argumento"
+    },
+    {
+     "en": "current directory",
+     "pt": "pasta atual"
+    }
+   ],
+   "common_error": "Rodar python arquivo.py na pasta errada: \"No such file or directory\". Confira com pwd e dir.",
+   "read_more": "Automate the Boring Stuff, apêndice B (rodar programas) e cap. 11 (depuração). CS50P, semanas 5 (testes) e 9."
+  },
+  {
+   "id": "venv-pip",
+   "world": 8,
+   "title": "venv e pip",
+   "body_pt": "python -m venv .venv cria o ambiente; .venv\\Scripts\\Activate.ps1 ativa (aparece (.venv)); deactivate sai. pip install pacote instala; pip freeze > requirements.txt salva a lista; pip install -r requirements.txt instala tudo em outro PC.",
+   "example": "python -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install requests pandas\npip freeze > requirements.txt",
+   "runnable": false,
+   "vocab": [
+    {
+     "en": "virtual environment",
+     "pt": "ambiente virtual"
+    },
+    {
+     "en": "dependency",
+     "pt": "dependência"
+    }
+   ],
+   "common_error": "\"Execução de scripts desabilitada\" no PowerShell: rode uma vez Set-ExecutionPolicy -Scope CurrentUser RemoteSigned.",
+   "read_more": "Automate the Boring Stuff, apêndice B (rodar programas) e cap. 11 (depuração). CS50P, semanas 5 (testes) e 9."
+  },
+  {
+   "id": "matplotlib",
+   "world": 8,
+   "title": "Gráficos com matplotlib",
+   "body_pt": "import matplotlib.pyplot as plt. serie.plot(kind=\"bar\") ou plt.plot(x, y); plt.title, plt.xlabel, plt.ylabel dão nomes; plt.tight_layout() ajeita; plt.savefig(\"grafico.png\") salva; plt.show() abre uma janela.",
+   "example": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"leituras_portais.csv\")\ndf.groupby(\"portal\")[\"energia\"].mean().plot(kind=\"bar\")\nplt.savefig(\"grafico.png\")",
+   "runnable": false,
+   "vocab": [
+    {
+     "en": "chart",
+     "pt": "gráfico"
+    },
+    {
+     "en": "axis",
+     "pt": "eixo"
+    }
+   ],
+   "common_error": "Chamar plt.show() antes do savefig: a imagem salva sai em branco.",
+   "read_more": "matplotlib.org: Quick start guide."
+  },
+  {
+   "id": "pep8-ruff",
+   "world": 8,
+   "title": "PEP 8 e Ruff",
+   "body_pt": "snake_case para nomes; 4 espaços; espaços em volta de operadores; um import por linha, no topo; is None em vez de == None. ruff check . aponta; ruff check --fix . arruma o que dá; ruff format . formata.",
+   "example": "pip install ruff\nruff check .\nruff check --fix .\nruff format .",
+   "runnable": false,
+   "vocab": [
+    {
+     "en": "linter",
+     "pt": "fiscal de código"
+    },
+    {
+     "en": "style guide",
+     "pt": "guia de estilo"
+    }
+   ],
+   "common_error": "Ignorar os avisos porque \"o programa roda\": código feio custa caro para quem lê (inclusive você daqui a um mês).",
+   "read_more": "peps.python.org/pep-0008. docs.astral.sh/ruff."
+  },
+  {
+   "id": "git",
+   "world": 8,
+   "title": "Git",
+   "body_pt": "git init (uma vez); depois o ciclo: git status, git add arquivo, git commit -m \"mensagem\". git log --oneline mostra o histórico. .gitignore lista o que fica de fora (.venv/, __pycache__/).",
+   "example": "git init\ngit add .\ngit commit -m \"Add energy chart\"\ngit log --oneline",
+   "runnable": false,
+   "vocab": [
+    {
+     "en": "commit",
+     "pt": "versão registrada"
+    },
+    {
+     "en": "stage",
+     "pt": "preparar"
+    }
+   ],
+   "common_error": "Fazer git add . com o .venv sem .gitignore: milhares de arquivos entram no repositório.",
+   "read_more": "git-scm.com/book (Pro Git, grátis, tem em português)."
+  },
+  {
+   "id": "github-readme",
+   "world": 8,
+   "title": "GitHub e README",
+   "body_pt": "git remote add origin URL liga ao GitHub; git push -u origin main envia (depois, só git push). README.md em inglês: o que faz, Setup, Usage, o que você aprendeu. É o seu portfólio.",
+   "example": "git remote add origin https://github.com/SEU_USUARIO/portal-energy-report.git\ngit branch -M main\ngit push -u origin main",
+   "runnable": false,
+   "vocab": [
+    {
+     "en": "remote",
+     "pt": "repositório na internet"
+    },
+    {
+     "en": "push",
+     "pt": "enviar"
+    }
+   ],
+   "common_error": "Marcar \"Add a README\" ao criar o repositório no site e depois dar push: os históricos brigam. Crie vazio.",
+   "read_more": "Automate the Boring Stuff, apêndice B (rodar programas) e cap. 11 (depuração). CS50P, semanas 5 (testes) e 9."
+  },
+  {
+   "id": "pytest",
+   "world": 8,
+   "title": "Testes com pytest",
+   "body_pt": "Arquivos test_*.py, funções test_*, assert condição. pytest roda tudo e mostra \"N passed\". Teste o caso normal, os de borda (vazio, limite) e os estranhos.",
+   "example": "from relatorio import media\n\n\ndef test_media_vazia():\n    assert media([]) == 0",
+   "runnable": false,
+   "vocab": [
+    {
+     "en": "assert",
+     "pt": "garantir"
+    },
+    {
+     "en": "edge case",
+     "pt": "caso de borda"
+    }
+   ],
+   "common_error": "Nome do arquivo sem test_ no começo: o pytest não acha e diz \"no tests ran\".",
+   "read_more": "docs.pytest.org: Get started."
+  },
+  {
+   "id": "debugger",
+   "world": 8,
+   "title": "Depurador do VS Code",
+   "body_pt": "Clique à esquerda do número da linha (bolinha vermelha = breakpoint). F5 inicia; F10 próxima linha; F11 entra na função; Shift+F11 sai; painel VARIABLES mostra tudo; WATCH vigia expressões.",
+   "example": "for i in range(len(leituras) - n, len(leituras)):\n    soma += leituras[i]   # breakpoint aqui e vigie i",
+   "runnable": false,
+   "vocab": [
+    {
+     "en": "breakpoint",
+     "pt": "ponto de parada"
+    },
+    {
+     "en": "step over",
+     "pt": "próxima linha"
+    }
+   ],
+   "common_error": "Colocar print em todo canto em vez de usar o depurador: funciona, mas suja o código e esconde o que importa.",
+   "read_more": "code.visualstudio.com/docs/python/debugging."
+  }
+ ]
+}

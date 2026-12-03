@@ -1,0 +1,108 @@
+{
+  "id": "W8-01",
+  "title": "Terminal sem medo",
+  "requires_missions": [
+    "W7-B"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Chegamos à Terra! Aqui o jogo não alcança: tudo acontece no SEU computador, no VS Code. Eu dou o passo a passo e você me traz o selo."
+    },
+    {
+      "npc": "lumi",
+      "pt": "Every developer lives in the terminal. Don't be afraid: it's just a place where you type commands instead of clicking."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "terminal",
+      "pt": "terminal (linha de comando)"
+    },
+    {
+      "en": "folder / directory",
+      "pt": "pasta"
+    },
+    {
+      "en": "argument",
+      "pt": "argumento"
+    },
+    {
+      "en": "path",
+      "pt": "caminho"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Os 5 comandos do dia a dia",
+      "body_pt": "No PowerShell (o terminal do Windows, que abre dentro do VS Code em Terminal > New Terminal): pwd mostra onde você está; dir (ou ls) lista a pasta; cd pasta entra; cd .. volta uma pasta; python --version confere o Python. A tecla Tab completa nomes para você.",
+      "example": "pwd\ndir\ncd correio-da-trama\ncd ..\npython --version",
+      "runnable": false
+    },
+    {
+      "title": "sys.argv: o programa recebe argumentos",
+      "body_pt": "python saudacao.py Thiago roda o programa e entrega \"Thiago\" para ele. Dentro do Python, sys.argv é a lista: [\"saudacao.py\", \"Thiago\"]. sys.argv[0] é o nome do script; os argumentos vêm depois.",
+      "example": "import sys\n\nprint(sys.argv)        # python saudacao.py Ana Lu\n# ['saudacao.py', 'Ana', 'Lu']\nprint(sys.argv[1:])    # ['Ana', 'Lu']",
+      "runnable": false
+    }
+  ],
+  "terra": {
+    "file": "verificar_W8-01.py",
+    "steps": [
+      {
+        "title": "1. Abra o terminal",
+        "body_pt": "No VS Code, abra a pasta correio-da-trama (File > Open Folder) e depois Terminal > New Terminal. Confira onde você está e o que tem na pasta:",
+        "code": "pwd\ndir\npython --version"
+      },
+      {
+        "title": "2. O programa com argumento",
+        "body_pt": "Crie saudacao.py com o código abaixo e salve (Ctrl+S).",
+        "code": "import sys\n\nif len(sys.argv) < 2:\n    print(\"Uso: python saudacao.py SEU_NOME\")\nelse:\n    nome = \" \".join(sys.argv[1:])\n    print(f\"Olá, {nome}! Bem-vindo à Terra.\")\n"
+      },
+      {
+        "title": "3. Rode com e sem argumento",
+        "body_pt": "Teste os três jeitos. Sem argumento ele explica como usar, em vez de quebrar.",
+        "code": "python saudacao.py Thiago\npython saudacao.py Ana Lu\npython saudacao.py"
+      },
+      {
+        "title": "O selo",
+        "body_pt": "Crie verificar_W8-01.py na MESMA pasta, cole o script do selo (abaixo), salve e rode no terminal. Se faltar algo, ele diz o que é (com ❌). Se estiver tudo certo, pede seu nome e mostra o selo: copie a última linha para o jogo.",
+        "code": "python verificar_W8-01.py"
+      }
+    ],
+    "script": "\"\"\"verificar_W8-01.py: confere a missão W8-01 no SEU computador e mostra o selo.\"\"\"\n\nimport hashlib\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef conferir():\n    problemas = []\n    if not Path(\"saudacao.py\").exists():\n        return [\n            \"❌ Não achei saudacao.py nesta pasta. Rode o verificar na mesma pasta do saudacao.py (use cd).\"\n        ]\n    for args, quer in [([\"Lumi\"], \"Lumi\"), ([\"Ana\", \"Lu\"], \"Ana Lu\"), ([], \"Uso\")]:\n        r = subprocess.run(\n            [sys.executable, \"saudacao.py\", *args],\n            check=False,\n            capture_output=True,\n            text=True,\n            encoding=\"utf-8\",\n            timeout=20,\n        )\n        if r.returncode != 0:\n            problemas.append(\n                f\"❌ python saudacao.py {' '.join(args)} deu erro: {r.stderr.strip()[-200:]}\"\n            )\n        elif quer not in r.stdout:\n            problemas.append(\n                f\"❌ python saudacao.py {' '.join(args)} devia mostrar {quer!r}, mas mostrou {r.stdout.strip()!r}\"\n            )\n    return problemas\n\n\ntry:\n    problemas = conferir()\nexcept Exception as erro:  # noqa: BLE001 - qualquer falha vira um aviso para o jogador\n    problemas = [f\"❌ Não consegui conferir: {erro}\"]\nif problemas:\n    for p in problemas:\n        print(p)\n    print(\"Arrume o que faltou e rode de novo.\")\n    sys.exit(1)\nprint(\"✅ Tudo certo no seu PC!\")\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-01|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "seal_script": "import hashlib\n\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-01|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n"
+  },
+  "rewards": {
+    "tips": 120,
+    "xp": 120,
+    "manual_pages": [
+      "terminal"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Selo conferido! Você acabou de rodar Python do jeito dos profissionais: terminal, arquivo e argumentos."
+    }
+  ],
+  "world": 8,
+  "type": "terra",
+  "icon": "🌍",
+  "scene": "terra_desk",
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "concepts": []
+}

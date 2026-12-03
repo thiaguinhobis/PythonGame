@@ -1,0 +1,110 @@
+{
+  "id": "W8-03",
+  "title": "Um arquivo de verdade",
+  "requires_missions": [
+    "W8-02"
+  ],
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Mandei de Orun as leituras dos portais dos últimos 15 dias. Baixe o arquivo e me mostre num gráfico: quero ver qual portal está fraco."
+    },
+    {
+      "npc": "pip",
+      "pt": "É o mesmo pandas de Orun, agora no seu PC. E um pacote novo: matplotlib, que desenha gráficos e salva como imagem."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "chart / plot",
+      "pt": "gráfico"
+    },
+    {
+      "en": "download",
+      "pt": "baixar"
+    },
+    {
+      "en": "bar chart",
+      "pt": "gráfico de barras"
+    },
+    {
+      "en": "save figure",
+      "pt": "salvar a figura"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "matplotlib em 4 linhas",
+      "body_pt": "import matplotlib.pyplot as plt. Uma Series do pandas já sabe se desenhar: medias.plot(kind=\"bar\"). plt.ylabel dá nome ao eixo, plt.tight_layout() ajeita as margens e plt.savefig(\"grafico.png\") salva a imagem (plt.show() abriria uma janela).",
+      "example": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"leituras_portais.csv\")\nmedias = df.groupby(\"portal\")[\"energia\"].mean()\nprint(medias.round(1))\n\nmedias.plot(kind=\"bar\", title=\"Energia média por portal\")\nplt.ylabel(\"energia\")\nplt.tight_layout()\nplt.savefig(\"grafico.png\")\nprint(\"grafico.png salvo!\")\n",
+      "runnable": false
+    }
+  ],
+  "terra": {
+    "file": "verificar_W8-03.py",
+    "steps": [
+      {
+        "title": "1. Baixe o arquivo",
+        "body_pt": "Clique em ⬇️ Baixar leituras_portais.csv (abaixo dos passos) e mova o arquivo para a pasta portal-energy-report."
+      },
+      {
+        "title": "2. Instale o matplotlib",
+        "body_pt": "Com o venv ativo:",
+        "code": "pip install matplotlib\npip freeze > requirements.txt"
+      },
+      {
+        "title": "3. O gráfico",
+        "body_pt": "Crie grafico.py com o código, rode e abra o grafico.png no VS Code (clique nele). Qual portal está mais fraco?",
+        "code": "import matplotlib.pyplot as plt\nimport pandas as pd\n\ndf = pd.read_csv(\"leituras_portais.csv\")\nmedias = df.groupby(\"portal\")[\"energia\"].mean()\nprint(medias.round(1))\n\nmedias.plot(kind=\"bar\", title=\"Energia média por portal\")\nplt.ylabel(\"energia\")\nplt.tight_layout()\nplt.savefig(\"grafico.png\")\nprint(\"grafico.png salvo!\")\n"
+      },
+      {
+        "title": "4. Rode",
+        "body_pt": "No terminal:",
+        "code": "python grafico.py"
+      },
+      {
+        "title": "O selo",
+        "body_pt": "Crie verificar_W8-03.py na MESMA pasta, cole o script do selo (abaixo), salve e rode no terminal com o venv ativo. Se faltar algo, ele diz o que é (com ❌). Se estiver tudo certo, pede seu nome e mostra o selo: copie a última linha para o jogo.",
+        "code": "python verificar_W8-03.py"
+      }
+    ],
+    "script": "\"\"\"verificar_W8-03.py: confere a missão W8-03 no SEU computador e mostra o selo.\"\"\"\n\nimport hashlib\nimport importlib.util\nimport sys\nfrom pathlib import Path\n\n\ndef conferir():\n    problemas = []\n    if importlib.util.find_spec(\"matplotlib\") is None:\n        problemas.append(\n            \"❌ matplotlib não está instalado neste Python (o venv está ativo?): pip install matplotlib\"\n        )\n    if not Path(\"leituras_portais.csv\").exists():\n        problemas.append(\n            \"❌ Não achei leituras_portais.csv nesta pasta: baixe no jogo e mova para cá.\"\n        )\n    codigo = Path(\"grafico.py\")\n    if not codigo.exists() or \"savefig\" not in codigo.read_text(\n        encoding=\"utf-8\", errors=\"ignore\"\n    ):\n        problemas.append(\"❌ Falta o grafico.py com plt.savefig(...)\")\n    png = Path(\"grafico.png\")\n    if not png.exists():\n        problemas.append(\"❌ Não achei grafico.png: rode python grafico.py primeiro.\")\n    elif not png.read_bytes().startswith(b\"\\x89PNG\") or png.stat().st_size < 2000:\n        problemas.append(\n            \"❌ grafico.png não parece um gráfico de verdade. Rode python grafico.py de novo.\"\n        )\n    return problemas\n\n\ntry:\n    problemas = conferir()\nexcept Exception as erro:  # noqa: BLE001 - qualquer falha vira um aviso para o jogador\n    problemas = [f\"❌ Não consegui conferir: {erro}\"]\nif problemas:\n    for p in problemas:\n        print(p)\n    print(\"Arrume o que faltou e rode de novo.\")\n    sys.exit(1)\nprint(\"✅ Tudo certo no seu PC!\")\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-03|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "seal_script": "import hashlib\n\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-03|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "download": {
+      "name": "leituras_portais.csv",
+      "content": "portal,dia,energia\nPRT-0002,1,75\nPRT-0005,1,34\nPRT-0007,1,53\nPRT-0009,1,57\nPRT-0002,2,74\nPRT-0005,2,45\nPRT-0007,2,40\nPRT-0009,2,55\nPRT-0002,3,72\nPRT-0005,3,30\nPRT-0007,3,53\nPRT-0009,3,59\nPRT-0002,4,80\nPRT-0005,4,43\nPRT-0007,4,35\nPRT-0009,4,67\nPRT-0002,5,83\nPRT-0005,5,37\nPRT-0007,5,45\nPRT-0009,5,68\nPRT-0002,6,86\nPRT-0005,6,29\nPRT-0007,6,43\nPRT-0009,6,55\nPRT-0002,7,83\nPRT-0005,7,30\nPRT-0007,7,53\nPRT-0009,7,53\nPRT-0002,8,90\nPRT-0005,8,31\nPRT-0007,8,43\nPRT-0009,8,66\nPRT-0002,9,83\nPRT-0005,9,35\nPRT-0007,9,48\nPRT-0009,9,56\nPRT-0002,10,89\nPRT-0005,10,31\nPRT-0007,10,26\nPRT-0009,10,55\nPRT-0002,11,80\nPRT-0005,11,42\nPRT-0007,11,33\nPRT-0009,11,56\nPRT-0002,12,89\nPRT-0005,12,24\nPRT-0007,12,29\nPRT-0009,12,60\nPRT-0002,13,90\nPRT-0005,13,25\nPRT-0007,13,32\nPRT-0009,13,73\nPRT-0002,14,84\nPRT-0005,14,29\nPRT-0007,14,33\nPRT-0009,14,57\nPRT-0002,15,87\nPRT-0005,15,25\nPRT-0007,15,30\nPRT-0009,15,54\n"
+    }
+  },
+  "rewards": {
+    "tips": 130,
+    "xp": 130,
+    "manual_pages": [
+      "matplotlib"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nox",
+      "pt": "PRT-0005 é o mais fraco, e o PRT-0007 vem caindo dia após dia... a Trama está mesmo se repetindo."
+    }
+  ],
+  "world": 8,
+  "type": "terra",
+  "icon": "🌍",
+  "scene": "terra_desk",
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "concepts": []
+}

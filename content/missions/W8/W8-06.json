@@ -1,0 +1,111 @@
+{
+  "id": "W8-06",
+  "title": "GitHub",
+  "requires_missions": [
+    "W8-05"
+  ],
+  "briefing": [
+    {
+      "npc": "lumi",
+      "pt": "Recruiters for remote jobs look at your GitHub before anything else. A clean repository with an English README is your business card."
+    },
+    {
+      "npc": "pip",
+      "pt": "Hoje o projeto vai para a internet. É o primeiro dos 3 projetos que você quer ter no GitHub!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "remote",
+      "pt": "repositório remoto (na internet)"
+    },
+    {
+      "en": "push",
+      "pt": "enviar"
+    },
+    {
+      "en": "README",
+      "pt": "\"leia-me\": a vitrine do projeto"
+    },
+    {
+      "en": "public",
+      "pt": "público"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "remote e push",
+      "body_pt": "O GitHub guarda uma cópia do seu repositório. git remote add origin URL liga a pasta ao repositório de lá (uma vez). git push -u origin main envia os commits. Depois, a cada novo commit: só git push.",
+      "example": "git remote add origin https://github.com/SEU_USUARIO/portal-energy-report.git\ngit branch -M main\ngit push -u origin main",
+      "runnable": false
+    },
+    {
+      "title": "Um README que vende o projeto",
+      "body_pt": "README.md fica na raiz e aparece na página do repositório. Em inglês: o que o projeto faz (1-2 frases), como instalar (Setup), como usar (Usage) e o que você aprendeu. Títulos com #, listas com -, comandos entre ```.",
+      "example": "# Portal Energy Report\n\nSmall Python project that reads the energy readings of the portals and draws a bar chart\nwith the average energy of each portal.\n\n## Setup\n\n```\npython -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt\n```\n\n## Usage\n\n```\npython grafico.py\n```\n\nIt prints the average per portal and saves `grafico.png`.\n\n## What I learned\n\n- Reading CSV files with pandas\n- Plotting with matplotlib\n- Virtual environments, Git and linting with Ruff\n",
+      "runnable": false
+    }
+  ],
+  "terra": {
+    "file": "verificar_W8-06.py",
+    "steps": [
+      {
+        "title": "1. Conta e repositório",
+        "body_pt": "Entre em github.com (crie a conta se não tiver; use um nome de usuário profissional). Clique em New repository, nome portal-energy-report, Public, SEM marcar \"Add a README\". Create repository."
+      },
+      {
+        "title": "2. O README em inglês",
+        "body_pt": "Crie README.md na pasta do projeto. Pode partir deste modelo, mas escreva com as suas palavras:",
+        "code": "# Portal Energy Report\n\nSmall Python project that reads the energy readings of the portals and draws a bar chart\nwith the average energy of each portal.\n\n## Setup\n\n```\npython -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt\n```\n\n## Usage\n\n```\npython grafico.py\n```\n\nIt prints the average per portal and saves `grafico.png`.\n\n## What I learned\n\n- Reading CSV files with pandas\n- Plotting with matplotlib\n- Virtual environments, Git and linting with Ruff\n"
+      },
+      {
+        "title": "3. Commit e push",
+        "body_pt": "Troque SEU_USUARIO pelo seu usuário do GitHub. Na primeira vez, o Git abre uma janela para você entrar na conta.",
+        "code": "git add README.md\ngit commit -m \"Add README\"\ngit remote add origin https://github.com/SEU_USUARIO/portal-energy-report.git\ngit branch -M main\ngit push -u origin main"
+      },
+      {
+        "title": "4. Confira no navegador",
+        "body_pt": "Recarregue a página do repositório: o README aparece embaixo dos arquivos. Esse é o link que vai no seu currículo e no LinkedIn."
+      },
+      {
+        "title": "O selo",
+        "body_pt": "Crie verificar_W8-06.py na MESMA pasta, cole o script do selo (abaixo), salve e rode no terminal. Se faltar algo, ele diz o que é (com ❌). Se estiver tudo certo, pede seu nome e mostra o selo: copie a última linha para o jogo.",
+        "code": "python verificar_W8-06.py"
+      }
+    ],
+    "script": "\"\"\"verificar_W8-06.py: confere a missão W8-06 no SEU computador e mostra o selo.\"\"\"\n\nimport hashlib\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef conferir():\n    problemas = []\n\n    def git(*args):\n        return subprocess.run(\n            [\"git\", *args],\n            check=False,\n            capture_output=True,\n            text=True,\n            encoding=\"utf-8\",\n            timeout=20,\n        )\n\n    try:\n        url = git(\"remote\", \"get-url\", \"origin\").stdout.strip()\n    except FileNotFoundError:\n        return [\"❌ O Git não está instalado.\"]\n    if \"github.com\" not in url:\n        problemas.append(\n            \"❌ Falta ligar ao GitHub: git remote add origin https://github.com/SEU_USUARIO/portal-energy-report.git\"\n        )\n    readme = Path(\"README.md\")\n    if not readme.exists():\n        problemas.append(\"❌ Falta o README.md na pasta do projeto.\")\n    else:\n        texto = readme.read_text(encoding=\"utf-8\", errors=\"ignore\")\n        if texto.count(\"#\") < 2 or len(texto.split()) < 25:\n            problemas.append(\n                \"❌ O README está curto: um título, o que o projeto faz, Setup e Usage (pelo menos umas 25 palavras).\"\n            )\n        if not any(p in texto.lower() for p in [\"usage\", \"how to\", \"setup\", \"install\"]):\n            problemas.append(\n                \"❌ O README precisa estar em inglês, com uma seção Setup ou Usage.\"\n            )\n        if not git(\"ls-files\", \"README.md\").stdout.strip():\n            problemas.append(\n                \"❌ O README.md ainda não entrou num commit: git add README.md e git commit.\"\n            )\n    local = git(\"rev-parse\", \"HEAD\").stdout.strip()\n    remoto = git(\"rev-parse\", \"@{u}\").stdout.strip()\n    if not remoto:\n        problemas.append(\"❌ Ainda não houve push: git push -u origin main\")\n    elif local != remoto:\n        problemas.append(\"❌ Tem commit que ainda não foi para o GitHub: git push\")\n    return problemas\n\n\ntry:\n    problemas = conferir()\nexcept Exception as erro:  # noqa: BLE001 - qualquer falha vira um aviso para o jogador\n    problemas = [f\"❌ Não consegui conferir: {erro}\"]\nif problemas:\n    for p in problemas:\n        print(p)\n    print(\"Arrume o que faltou e rode de novo.\")\n    sys.exit(1)\nprint(\"✅ Tudo certo no seu PC!\")\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-06|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "seal_script": "import hashlib\n\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-06|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n"
+  },
+  "rewards": {
+    "tips": 150,
+    "xp": 150,
+    "manual_pages": [
+      "github-readme"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lumi",
+      "pt": "Your first public project! Put the link on LinkedIn today. Seriously, today."
+    }
+  ],
+  "world": 8,
+  "type": "terra",
+  "icon": "🌍",
+  "scene": "terra_desk",
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "concepts": []
+}

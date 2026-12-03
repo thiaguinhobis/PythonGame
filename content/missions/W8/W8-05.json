@@ -1,0 +1,108 @@
+{
+  "id": "W8-05",
+  "title": "Git na prática",
+  "requires_missions": [
+    "W8-04"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Git é a máquina do tempo do programador: cada commit é uma foto do projeto. Errou? Volta para a foto anterior."
+    },
+    {
+      "npc": "lumi",
+      "pt": "Every tech job uses Git. Small commits with clear messages are a skill people notice in your portfolio."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "repository",
+      "pt": "repositório"
+    },
+    {
+      "en": "commit",
+      "pt": "registrar uma versão"
+    },
+    {
+      "en": "stage",
+      "pt": "preparar (git add)"
+    },
+    {
+      "en": "ignore",
+      "pt": "ignorar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "O ciclo do Git",
+      "body_pt": "git init cria o repositório (uma vez). Depois, sempre o mesmo ciclo: git status (o que mudou?), git add arquivo (prepara), git commit -m \"mensagem\" (tira a foto). git log --oneline mostra o histórico.",
+      "example": "git init\ngit status\ngit add grafico.py\ngit commit -m \"Add energy chart\"\ngit log --oneline",
+      "runnable": false
+    },
+    {
+      "title": ".gitignore: o que NÃO vai para o Git",
+      "body_pt": "O .venv tem milhares de arquivos e é refeito com pip install -r requirements.txt: não entra no Git. Escreva os nomes no arquivo .gitignore, um por linha. Imagens geradas também podem ficar de fora.",
+      "example": ".venv/\n__pycache__/\n*.png",
+      "runnable": false
+    }
+  ],
+  "terra": {
+    "file": "verificar_W8-05.py",
+    "steps": [
+      {
+        "title": "1. Instale e apresente-se",
+        "body_pt": "Se git --version der erro, instale em git-scm.com (Next, Next, Finish) e reabra o VS Code. Depois diga ao Git quem você é (uma vez por PC):",
+        "code": "git --version\ngit config --global user.name \"Seu Nome\"\ngit config --global user.email \"seu@email.com\""
+      },
+      {
+        "title": "2. O .gitignore",
+        "body_pt": "Na pasta portal-energy-report, crie o arquivo .gitignore (com o ponto na frente) com estas linhas:",
+        "code": ".venv/\n__pycache__/\n*.png"
+      },
+      {
+        "title": "3. Três commits",
+        "body_pt": "Um commit por assunto. Mensagens curtas, em inglês, no imperativo (é o costume).",
+        "code": "git init\ngit add .gitignore requirements.txt\ngit commit -m \"Add project setup\"\ngit add grafico.py leituras_portais.csv\ngit commit -m \"Add energy chart\"\ngit add .\ngit commit -m \"Add style fixes and checkers\"\ngit log --oneline"
+      },
+      {
+        "title": "O selo",
+        "body_pt": "Crie verificar_W8-05.py na MESMA pasta, cole o script do selo (abaixo), salve e rode no terminal. Se faltar algo, ele diz o que é (com ❌). Se estiver tudo certo, pede seu nome e mostra o selo: copie a última linha para o jogo.",
+        "code": "python verificar_W8-05.py"
+      }
+    ],
+    "script": "\"\"\"verificar_W8-05.py: confere a missão W8-05 no SEU computador e mostra o selo.\"\"\"\n\nimport hashlib\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef conferir():\n    problemas = []\n\n    def git(*args):\n        return subprocess.run(\n            [\"git\", *args],\n            check=False,\n            capture_output=True,\n            text=True,\n            encoding=\"utf-8\",\n            timeout=20,\n        )\n\n    try:\n        r = git(\"rev-list\", \"--count\", \"HEAD\")\n    except FileNotFoundError:\n        return [\n            \"❌ O Git não está instalado (ou o VS Code não foi reaberto depois de instalar).\"\n        ]\n    if r.returncode != 0:\n        return [\n            \"❌ Esta pasta ainda não é um repositório com commits: git init e depois git add / git commit.\"\n        ]\n    if int(r.stdout.strip() or 0) < 3:\n        problemas.append(\n            f\"❌ O repositório tem {r.stdout.strip()} commit(s); a missão pede pelo menos 3.\"\n        )\n    ignore = Path(\".gitignore\")\n    if not ignore.exists() or \".venv\" not in ignore.read_text(\n        encoding=\"utf-8\", errors=\"ignore\"\n    ):\n        problemas.append(\"❌ O .gitignore precisa ter a linha .venv/\")\n    if any(nome.startswith(\".venv/\") for nome in git(\"ls-files\").stdout.splitlines()):\n        problemas.append(\n            \"❌ O .venv entrou no Git! Rode git rm -r --cached .venv e faça um commit.\"\n        )\n    return problemas\n\n\ntry:\n    problemas = conferir()\nexcept Exception as erro:  # noqa: BLE001 - qualquer falha vira um aviso para o jogador\n    problemas = [f\"❌ Não consegui conferir: {erro}\"]\nif problemas:\n    for p in problemas:\n        print(p)\n    print(\"Arrume o que faltou e rode de novo.\")\n    sys.exit(1)\nprint(\"✅ Tudo certo no seu PC!\")\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-05|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "seal_script": "import hashlib\n\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-05|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n"
+  },
+  "rewards": {
+    "tips": 130,
+    "xp": 130,
+    "manual_pages": [
+      "git"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Três fotos do projeto guardadas. Agora vamos mostrar elas para o mundo."
+    }
+  ],
+  "world": 8,
+  "type": "terra",
+  "icon": "🌍",
+  "scene": "terra_desk",
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "concepts": []
+}

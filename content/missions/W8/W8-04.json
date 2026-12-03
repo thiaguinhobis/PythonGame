@@ -1,0 +1,108 @@
+{
+  "id": "W8-04",
+  "title": "Estilo PEP 8",
+  "requires_missions": [
+    "W8-03"
+  ],
+  "briefing": [
+    {
+      "npc": "lumi",
+      "pt": "Code is read much more often than it is written. Python has a style guide: PEP 8. Companies check it automatically, with a linter."
+    },
+    {
+      "npc": "pip",
+      "pt": "O Ruff é o fiscal de estilo mais rápido que existe. Ele aponta o que está feio (e às vezes errado) e arruma sozinho boa parte."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "linter",
+      "pt": "fiscal de código"
+    },
+    {
+      "en": "style guide",
+      "pt": "guia de estilo"
+    },
+    {
+      "en": "warning",
+      "pt": "aviso"
+    },
+    {
+      "en": "format",
+      "pt": "formatar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "PEP 8 em 6 regras",
+      "body_pt": "Nomes de variáveis e funções em minúsculas_com_underline (snake_case). 4 espaços de indentação. Espaços em volta de = e de operadores (x = a + b). Uma instrução por linha. Um import por linha, no topo. Compare com None usando is (v is None), nunca ==. E nada de variável chamada l, O ou I (parecem 1 e 0).",
+      "example": "def media(xs):\n    return sum(xs) / len(xs)\n\n\ndef dobro(x):\n    return x * 2\n\n\ndef vazio(v):\n    return v is None\n\n\nnumeros = [1, 2, 3]\nprint(media(numeros), dobro(4), vazio(None))\n",
+      "runnable": false
+    },
+    {
+      "title": "Ruff no terminal",
+      "body_pt": "ruff check . procura problemas em todos os arquivos da pasta (cada aviso tem um código, como F401 = import não usado). ruff check --fix . arruma os que dá. ruff format . ajeita espaços e linhas. No VS Code, a extensão Ruff sublinha os problemas enquanto você digita.",
+      "example": "pip install ruff\nruff check .\nruff check --fix .\nruff format .",
+      "runnable": false
+    }
+  ],
+  "terra": {
+    "file": "verificar_W8-04.py",
+    "steps": [
+      {
+        "title": "1. Instale o Ruff",
+        "body_pt": "No terminal (venv ativo). No VS Code, instale também a extensão Ruff (ícone de quadradinhos, à esquerda; busque \"Ruff\").",
+        "code": "pip install ruff"
+      },
+      {
+        "title": "2. Um código bagunçado",
+        "body_pt": "Crie baguncado.py com este código (ele roda, mas está todo fora do estilo):",
+        "code": "import os, sys\ndef media(xs): return sum(xs)/len(xs)\ndobro = lambda x: x*2\ndef vazio(v):\n    if v == None:\n        return True\n    return False\nl = [1, 2, 3]\nprint(media(l), dobro(4), vazio(None))\n"
+      },
+      {
+        "title": "3. Deixe o fiscal falar",
+        "body_pt": "Leia os avisos (em inglês!). Depois arrume: o --fix resolve alguns; os outros, conserte você (o nome l, o == None, o lambda). O programa tem que continuar funcionando.",
+        "code": "ruff check .\nruff check --fix .\nruff format .\nruff check .\npython baguncado.py"
+      },
+      {
+        "title": "O selo",
+        "body_pt": "Crie verificar_W8-04.py na MESMA pasta, cole o script do selo (abaixo), salve e rode no terminal: ele roda o ruff em TODA a pasta (todos os arquivos precisam passar). Se faltar algo, ele diz o que é (com ❌). Se estiver tudo certo, pede seu nome e mostra o selo: copie a última linha para o jogo.",
+        "code": "python verificar_W8-04.py"
+      }
+    ],
+    "script": "\"\"\"verificar_W8-04.py: confere a missão W8-04 no SEU computador e mostra o selo.\"\"\"\n\nimport hashlib\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef conferir():\n    problemas = []\n    arquivo = Path(\"baguncado.py\")\n    if not arquivo.exists() or \"def media\" not in arquivo.read_text(\n        encoding=\"utf-8\", errors=\"ignore\"\n    ):\n        return [\"❌ Falta o baguncado.py (com a função media) nesta pasta.\"]\n    r = subprocess.run(\n        [sys.executable, \"-m\", \"ruff\", \"check\", \".\"],\n        check=False,\n        capture_output=True,\n        text=True,\n        encoding=\"utf-8\",\n        timeout=60,\n    )\n    if \"No module named ruff\" in r.stderr:\n        return [\n            \"❌ O Ruff não está instalado neste Python: pip install ruff (com o venv ativo).\"\n        ]\n    if r.returncode != 0:\n        avisos = [linha for linha in r.stdout.splitlines() if \".py:\" in linha][:5]\n        problemas.append(\n            \"❌ O Ruff ainda reclama:\\n   \"\n            + \"\\n   \".join(avisos or [r.stdout.strip()[-300:]])\n        )\n    rodou = subprocess.run(\n        [sys.executable, \"baguncado.py\"],\n        check=False,\n        capture_output=True,\n        text=True,\n        encoding=\"utf-8\",\n        timeout=20,\n    )\n    if rodou.returncode != 0 or \"2.0 8 True\" not in rodou.stdout:\n        problemas.append(\n            \"❌ Depois da arrumação, python baguncado.py devia mostrar 2.0 8 True\"\n        )\n    return problemas\n\n\ntry:\n    problemas = conferir()\nexcept Exception as erro:  # noqa: BLE001 - qualquer falha vira um aviso para o jogador\n    problemas = [f\"❌ Não consegui conferir: {erro}\"]\nif problemas:\n    for p in problemas:\n        print(p)\n    print(\"Arrume o que faltou e rode de novo.\")\n    sys.exit(1)\nprint(\"✅ Tudo certo no seu PC!\")\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-04|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "seal_script": "import hashlib\n\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-04|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n"
+  },
+  "rewards": {
+    "tips": 120,
+    "xp": 120,
+    "manual_pages": [
+      "pep8-ruff"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lumi",
+      "pt": "All checks passed! That sentence makes every tech lead smile."
+    }
+  ],
+  "world": 8,
+  "type": "terra",
+  "icon": "🌍",
+  "scene": "terra_desk",
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "concepts": []
+}

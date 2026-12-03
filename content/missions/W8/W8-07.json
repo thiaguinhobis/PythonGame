@@ -1,0 +1,113 @@
+{
+  "id": "W8-07",
+  "title": "Testes com pytest",
+  "requires_missions": [
+    "W8-06"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Lembra dos meus testes escondidos? Agora VOCÊ escreve os testes. No mercado isso é obrigatório: código sem teste ninguém confia."
+    },
+    {
+      "npc": "lumi",
+      "pt": "pytest is the most popular testing tool in Python. A test is just a function that starts with test_ and uses assert."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "test",
+      "pt": "teste"
+    },
+    {
+      "en": "assert",
+      "pt": "afirmar (garantir)"
+    },
+    {
+      "en": "passed / failed",
+      "pt": "passou / falhou"
+    },
+    {
+      "en": "edge case",
+      "pt": "caso de borda"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "assert e test_",
+      "body_pt": "assert condição não faz nada se a condição for verdadeira e dá AssertionError se for falsa. O pytest procura arquivos test_*.py e roda cada função test_*. No fim: \"5 passed\" (tudo certo) ou mostra exatamente qual falhou e por quê.",
+      "example": "from relatorio import classificar, limpar, media\n\n\ndef test_media_simples():\n    assert media([10, 20, 30]) == 20\n\n\ndef test_media_vazia():\n    assert media([]) == 0\n\n\ndef test_classificar_baixa():\n    assert classificar(12) == \"baixa\"\n\n\n# escreva mais 2 (ou mais) testes aqui embaixo: o limite 70 e o limpar\n",
+      "runnable": false
+    },
+    {
+      "title": "O que testar",
+      "body_pt": "Um caso normal, os casos de borda (lista vazia, o valor exatamente no limite, 70 é média ou alta?) e um caso estranho (texto com espaços). É o mesmo que os testes escondidos do Pip faziam com você.",
+      "example": "def test_classificar_limite():\n    assert classificar(70) == \"alta\"\n\n\ndef test_limpar_espacos():\n    assert limpar(\"  prt-7 \") == \"PRT-7\"",
+      "runnable": false
+    }
+  ],
+  "terra": {
+    "file": "verificar_W8-07.py",
+    "steps": [
+      {
+        "title": "1. Instale o pytest",
+        "body_pt": "Com o venv ativo:",
+        "code": "pip install pytest\npip freeze > requirements.txt"
+      },
+      {
+        "title": "2. O código",
+        "body_pt": "Crie relatorio.py:",
+        "code": "def media(numeros):\n    if not numeros:\n        return 0\n    return round(sum(numeros) / len(numeros), 1)\n\n\ndef classificar(energia):\n    if energia < 30:\n        return \"baixa\"\n    if energia < 70:\n        return \"média\"\n    return \"alta\"\n\n\ndef limpar(texto):\n    return texto.strip().upper()\n"
+      },
+      {
+        "title": "3. Os testes",
+        "body_pt": "Crie test_relatorio.py com os 3 testes abaixo e ESCREVA mais 2 (pelo menos): um para o limite 70 e um para o limpar.",
+        "code": "from relatorio import classificar, limpar, media\n\n\ndef test_media_simples():\n    assert media([10, 20, 30]) == 20\n\n\ndef test_media_vazia():\n    assert media([]) == 0\n\n\ndef test_classificar_baixa():\n    assert classificar(12) == \"baixa\"\n\n\n# escreva mais 2 (ou mais) testes aqui embaixo: o limite 70 e o limpar\n"
+      },
+      {
+        "title": "4. Rode",
+        "body_pt": "Veja os pontinhos verdes. Depois mude um assert para algo errado e rode de novo: veja como o pytest mostra a falha. Desfaça, faça commit e push.",
+        "code": "pytest\ngit add .\ngit commit -m \"Add tests\"\ngit push"
+      },
+      {
+        "title": "O selo",
+        "body_pt": "Crie verificar_W8-07.py na MESMA pasta, cole o script do selo (abaixo), salve e rode no terminal com o venv ativo. Se faltar algo, ele diz o que é (com ❌). Se estiver tudo certo, pede seu nome e mostra o selo: copie a última linha para o jogo.",
+        "code": "python verificar_W8-07.py"
+      }
+    ],
+    "script": "\"\"\"verificar_W8-07.py: confere a missão W8-07 no SEU computador e mostra o selo.\"\"\"\n\nimport hashlib\nimport re\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef conferir():\n    problemas = []\n    if not list(Path(\".\").glob(\"test_*.py\")):\n        return [\"❌ Não achei nenhum arquivo test_*.py nesta pasta.\"]\n    r = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"-q\", \"-p\", \"no:cacheprovider\"],\n        check=False,\n        capture_output=True,\n        text=True,\n        encoding=\"utf-8\",\n        timeout=120,\n    )\n    saida = r.stdout + r.stderr\n    if \"No module named pytest\" in saida:\n        return [\n            \"❌ O pytest não está instalado neste Python: pip install pytest (com o venv ativo).\"\n        ]\n    passou = re.search(r\"(\\d+) passed\", saida)\n    falhou = re.search(r\"(\\d+) failed\", saida)\n    if falhou or r.returncode != 0:\n        problemas.append(\n            \"❌ Tem teste falhando. Rode pytest e leia o que ele diz:\\n   \"\n            + saida.strip().splitlines()[-1]\n        )\n    if not passou or int(passou.group(1)) < 5:\n        problemas.append(\n            f\"❌ A missão pede pelo menos 5 testes passando (agora: {passou.group(1) if passou else 0}).\"\n        )\n    return problemas\n\n\ntry:\n    problemas = conferir()\nexcept Exception as erro:  # noqa: BLE001 - qualquer falha vira um aviso para o jogador\n    problemas = [f\"❌ Não consegui conferir: {erro}\"]\nif problemas:\n    for p in problemas:\n        print(p)\n    print(\"Arrume o que faltou e rode de novo.\")\n    sys.exit(1)\nprint(\"✅ Tudo certo no seu PC!\")\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-07|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "seal_script": "import hashlib\n\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W8-07|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n"
+  },
+  "rewards": {
+    "tips": 140,
+    "xp": 140,
+    "manual_pages": [
+      "pytest"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Agora você sabe o meu segredo: os testes do Pip eram só asserts. Bem-vindo ao outro lado!"
+    }
+  ],
+  "world": 8,
+  "type": "terra",
+  "icon": "🌍",
+  "scene": "terra_desk",
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "concepts": []
+}
