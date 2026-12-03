@@ -220,5 +220,25 @@ check("desempacotar no for só precisa do Selo da Repetição", !r.error && r.st
 r = rt.run({ code: "t = (1, 2)", mode: "run", seals: W3 });
 check("tupla literal ainda precisa do Selo da Organização", r.error?.phase === "seal", r.error);
 
+// ---------- F5: Nym (regra do silêncio, sondas), comparação de dicionários ----------
+const W4 = [...W3, "silence"];
+r = rt.run({ code: 'def f(x):\n    print(x)', mode: "run", seals: W4, silent: true });
+check("Nym: print é bloqueado antes de rodar", r.error?.type === "SilenceError" && r.error.phase === "seal", r.error);
+r = rt.run({ code: 'courier.say("oi")', mode: "run", seals: W4, silent: true });
+check("Nym: courier.say também é bloqueado", r.error?.type === "SilenceError", r.error);
+r = rt.run({ code: 'def dobro(x):\n    return x * 2', mode: "run", seals: W4, silent: true, probes: ["dobro(4)", "dobro('a')", "nada(1)"] });
+check("sondas mostram o valor devolvido (repr) e erros", r.probes?.[0]?.value === "8" && r.probes[1].value === "'aa'" && r.probes[2].error, r.probes);
+r = rt.run({ code: 'def f():\n    while True:\n        pass', mode: "run", seals: W4, probes: ["f()"] });
+check("sonda com loop infinito vira Carrossel, sem travar", r.probes?.[0]?.error?.includes("Carrossel"), r.probes);
+r = rt.run({ code: 'def f(x):\n    print(x)', mode: "test", seals: W4, silent: true, tests: [{ kind: "call", call: "f(1)", expect: null }] });
+check("teste em modo silencioso bloqueia print", r.status === "error" && r.error.type === "SilenceError", r);
+r = rt.run({ code: 'def conta(xs):\n    d = {}\n    for x in xs:\n        d[x] = d.get(x, 0) + 1\n    return d', mode: "test", seals: ALL,
+  tests: [{ kind: "call", call: 'conta(["a", "b", "a"])', expect: { a: 2, b: 1 } }, { kind: "call", call: "(1, [2, 3])", expect: [1, [2, 3]] }] });
+check("call compara dicionários e tuplas com listas", r.tests.every((t) => t.passed), r.tests);
+r = rt.run({ code: 'def sq():\n    for i in range(4):\n        courier.walk(1)\n        courier.turn("right")', mode: "test", seals: ALL,
+  scene: { id: "t4", map: ["...", "...", "..."], objects: [], start: { at: [0, 1], facing: "north" } },
+  tests: [{ kind: "world", check: "min_walked", args: [4] }] });
+check("min_walked reprova quem definiu a função mas não chamou", r.tests[0].passed === false, r.tests);
+
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

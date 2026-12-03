@@ -42,6 +42,34 @@
       "after": "W3-06",
       "desc_pt": "Libera as listas [ ], os métodos append, remove, pop, sort... e as funções list(), sum(), sorted().",
       "nanda_pt": "Selo da Caixa! Sua mochila agora é uma lista. Cabe tudo, mas organize, por favor."
+    },
+    {
+      "seal": "silence",
+      "price": 100,
+      "after": "W3-B2",
+      "desc_pt": "Libera def e return: criar suas próprias funções que recebem valores e DEVOLVEM respostas.",
+      "nanda_pt": "Selo do Silêncio! Em Nym ninguém fala, só devolve. Psiu... leva logo antes que o Capitão Ostra reclame."
+    },
+    {
+      "seal": "dictionary",
+      "price": 110,
+      "after": "W4-07",
+      "desc_pt": "Libera os dicionários { chave: valor }, dict() e seus métodos (get, keys, values, items).",
+      "nanda_pt": "Selo do Dicionário! Cada sinal com a sua tradução. A Maré vai brilhar de alegria."
+    },
+    {
+      "seal": "organization",
+      "price": 120,
+      "after": "W4-B",
+      "desc_pt": "Libera tuplas, sets, lambda, comprehensions, *args/**kwargs, map e filter.",
+      "nanda_pt": "Selo da Organização! Em Caligo tudo chega fora de ordem. Com este selo, você põe ordem no caos."
+    },
+    {
+      "seal": "shield",
+      "price": 130,
+      "after": "W5-B",
+      "desc_pt": "Libera try/except/else/finally, raise, assert e global: seu programa aguenta erros sem cair.",
+      "nanda_pt": "Selo do Escudo! No Castelo das Portas, quem entra sem escudo sai com KeyError na testa."
     }
   ]
 }

@@ -13,6 +13,8 @@ export interface RunRequest {
   revealed?: number[];
   ritual_keywords?: string[][];
   api?: string[];
+  silent?: boolean;
+  probes?: string[];
 }
 
 export type Var = [name: string, type: string, value: string];
@@ -79,6 +81,7 @@ export interface RunResult {
   star_count?: number;
   two_star_note?: string;
   ritual?: { complete: boolean; missing: string[]; revealed: number[] } | null;
+  probes?: { call: string; value?: string; error?: string }[];
 }
 
 export interface SceneObject { id: string; type: string; at: [number, number]; to?: string; label?: string }
@@ -90,7 +93,7 @@ export interface Scene {
   objects: SceneObject[];
   decor?: { type: string; at: [number, number]; machines?: string[]; kind?: string; level?: number; rot?: number }[];
   variants?: unknown[];
-  theme?: "station" | "desert" | "meadow" | "forest";
+  theme?: "station" | "desert" | "meadow" | "forest" | "ocean" | "storm" | "castle";
   robot?: { at: [number, number, number] };
   readings?: unknown[];
   secret?: number;

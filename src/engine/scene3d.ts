@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import type { Action, Scene } from "../python/types";
 import {
   CourierModel, makeBelt, makeCactus, makeCistern, makeCounter, makeCrop, makeCrystal, makeCrystalRock, makeDome, makeGrass,
-  makeMill, makeRobot, makeFruit, makeTree, makeMark, makeVault, makePackage, makePip, makePlant, makePortal, makePump, makeShip, makeSprinkler,
+  makeMill, makeRobot, makeCoral, makeKelp, makeBubble, makeStormPole, makeTorch, makeDoor, makeFruit, makeTree, makeMark, makeVault, makePackage, makePip, makePlant, makePortal, makePump, makeShip, makeSprinkler,
   PALETTE, rng, rockGeometry, THEMES, type Appearance,
 } from "./models";
 import { addSpaceBackdrop, Stage } from "./space";
@@ -161,12 +161,23 @@ export class GameScene {
     rims.forEach((r, i) => {
       if (rand() > 0.33) return;
       const deco = theme.deco === "desert" ? (rand() > 0.5 ? makeCactus(i + 3) : makeCrystal(i + 5))
-        : theme.deco === "meadow" ? makeGrass(i + 7) : theme.deco === "forest" ? (rand() > 0.6 ? makeTree(i + 11) : makePlant(i + 7)) : rand() > 0.5 ? makeCrystal(i + 3) : makePlant(i + 7);
+        : theme.deco === "meadow" ? makeGrass(i + 7) : theme.deco === "forest" ? (rand() > 0.6 ? makeTree(i + 11) : makePlant(i + 7))
+        : theme.deco === "ocean" ? (rand() > 0.5 ? makeCoral(i + 3) : makeKelp(i + 5))
+        : theme.deco === "storm" ? (rand() > 0.6 ? makeStormPole(i + 3) : makeCrystal(i + 5))
+        : theme.deco === "castle" ? (rand() > 0.55 ? makeTorch() : makeCrystal(i + 5)) : rand() > 0.5 ? makeCrystal(i + 3) : makePlant(i + 7);
       const along = (rand() - 0.5) * 0.4;
       deco.position.set(this.wx(r.x) + r.dx * 0.43 + (r.dz ? along : 0), -0.06, this.wz(r.z) + r.dz * 0.43 + (r.dx ? along : 0));
       deco.rotation.y = rand() * 6;
       this.root.add(deco);
     });
+
+    // Nym: bolhas subindo da ilha
+    if (theme.deco === "ocean") for (let i = 0; i < 16; i++) {
+      const [x, z] = tiles[Math.floor(rand() * tiles.length)];
+      const b = makeBubble(i + 1);
+      b.position.set(this.wx(x) + (rand() - 0.5) * 0.8, rand() * 3, this.wz(z) + (rand() - 0.5) * 0.8);
+      this.root.add(b);
+    }
 
     // 4. terreno que bloqueia: pedras com cristais (#) e esteiras (=)
     for (let z = 0; z < depth; z++) for (let x = 0; x < width; x++) {
@@ -220,6 +231,11 @@ export class GameScene {
       else if (d.type === "crates") obj = makeCrystalRock(d.at[0] * 5 + d.at[1]);
       else if (d.type === "tree") obj = makeTree(d.at[0] * 13 + d.at[1] * 5 + 2);
       else if (d.type === "vault") obj = this.vault = makeVault();
+      else if (d.type === "coral") obj = makeCoral(d.at[0] * 7 + d.at[1] * 3 + 1);
+      else if (d.type === "kelp") obj = makeKelp(d.at[0] * 5 + d.at[1] + 2);
+      else if (d.type === "pole") obj = makeStormPole(d.at[0] * 3 + d.at[1] + 1);
+      else if (d.type === "torch") obj = makeTorch();
+      else if (d.type === "door") obj = makeDoor();
       else if (d.type === "ship") { obj = this.ship = makeShip(); obj.scale.setScalar(1.3); obj.rotation.y = -0.5; }
       if (obj) {
         obj.position.set(this.wx(d.at[0]), d.type === "ship" ? 0.4 : 0, this.wz(d.at[1]));
@@ -531,6 +547,14 @@ export class GameScene {
         const a = d.userData.a + time * 0.5;
         d.position.set(Math.cos(a) * t * 0.5, Math.sin(t * Math.PI) * 0.35, Math.sin(a) * t * 0.5);
       });
+      else if (o.name === "kelp") o.rotation.z = Math.sin(time * 1.3 + o.id) * 0.25;
+      else if (o.name === "bubble") {
+        o.position.y += dt * (0.35 + (o.id % 5) * 0.06);
+        if (o.position.y > 3) o.position.y = 0;
+      }
+      else if (o.name === "storm-bulb") o.visible = Math.sin(time * 7 + o.id) > -0.85;
+      else if (o.name === "flame") o.scale.set(1, 0.85 + Math.random() * 0.3, 1);
+      else if (o.name === "door-eye") o.scale.y = (time + o.id * 0.37) % 4 < 0.12 ? 0.1 : 1;
       else if (o.name === "holo") ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.28 + Math.sin(time * 5) * 0.06;
     });
     if (this.robot) {

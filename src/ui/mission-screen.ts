@@ -572,6 +572,8 @@ export class MissionScreen {
           code: this.editor.code, mode, inputs,
           seals: this.mission.seals_required ?? ["badge"],
           scene: this.sceneData,
+          silent: this.mission.silent ?? false,
+          probes: mode === "test" ? undefined : (this.step === "investigate" ? this.mission.investigate?.probes : stage?.probes),
           tests: stage?.tests ?? [],
           two_star: this.step === "modify" ? {} : stage?.two_star,
           revealed: this.prog.revealed,
@@ -613,10 +615,22 @@ export class MissionScreen {
     if (text) this.els.console.append(h("pre", { class: "stdout" }, text));
   }
 
+  /** Console de Nym: o que cada chamada de teste devolveu (ninguém fala, só devolve). */
+  private renderProbes(probes: NonNullable<RunResult["probes"]>) {
+    const box = h("div", { class: "probes" }, h("div", { class: "probes-title" }, "↩️ Valores devolvidos"));
+    for (const p of probes) {
+      box.append(h("div", { class: "probe" + (p.error ? " bad" : "") },
+        h("code", {}, p.call), h("span", { class: "arrow" }, " → "),
+        p.error ? h("span", {}, "💥 " + p.error) : h("code", { class: "val" }, p.value ?? "")));
+    }
+    this.els.console.append(box);
+  }
+
   /** Mostra o resultado de "Rodar" ou "Testar": saída, animação, erro, testes. */
   private async present(res: RunResult) {
     const isTest = res.mode === "test";
     if (!isTest) this.renderStdout(res.stdout);
+    if (!isTest && res.probes?.length) this.renderProbes(res.probes);
     for (const w of res.warnings ?? []) this.els.console.append(h("div", { class: "warn" }, "⚠️ ", w.pt));
     if (res.final_vars?.global) {
       this.renderVars(res.final_vars);
@@ -639,9 +653,10 @@ export class MissionScreen {
       this.sameErrorCount = 0;
     } else {
       if (res.world?.all_delivered) this.pipSays("Entrega feita! 🎉 Agora clique em 🧪 Testar para ganhar as estrelas.");
+      else if (res.probes?.length) this.pipSays("🤫 Rodou em silêncio! No console estão os valores que suas funções DEVOLVERAM (return). Quando estiver certo, 🧪 Testar.");
       else if (this.stage) this.pipSays(res.stdout || hasActions ? "Rodou! Quando achar que está certo, clique em 🧪 Testar." : "Seu programa rodou, mas não mostrou nada nem mexeu no mundo.");
       else if (!res.stdout && !hasActions) this.pipSays("Seu programa rodou, mas não mostrou nada nem mexeu no mundo.");
-      if (this.mobile.matches && !hasActions && res.stdout) this.showTab("console");
+      if (this.mobile.matches && !hasActions && (res.stdout || res.probes?.length)) this.showTab("console");
       this.sameErrorCount = 0;
     }
   }

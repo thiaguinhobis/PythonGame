@@ -24,6 +24,8 @@ def _same(a, b):
             return False
     if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
         return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
     return a == b
 
 
@@ -149,6 +151,9 @@ def _check_world(test, res):
         return w.secret in w.guesses, f"O cofre não abriu: o segredo não foi chutado (chutes: {w.guesses[:12]})."
     if check == "max_guesses":
         return len(w.guesses) <= test["args"][0], f"Foram {len(w.guesses)} chutes; o limite é {test['args'][0]}."
+    if check == "min_walked":
+        n = sum(1 for a in w.actions if a.get("type") == "walk")
+        return n >= test["args"][0], f"O entregador nadou {n} trecho(s); era para nadar pelo menos {test['args'][0]}. Você chamou a função?"
     if check == "delivered_count":
         return len(w.delivered) == test["args"][0], f"Entregas feitas: {len(w.delivered)}; o esperado era {test['args'][0]}."
     if check == "delivered_to":

@@ -1,0 +1,60 @@
+{
+  "id": "nym_reef",
+  "name_pt": "Recife de Nym",
+  "_legenda": "Nym: mar aberto 7×7 para nadar quadrados e retângulos. O entregador começa em (1, 5) olhando para o norte.",
+  "theme": "ocean",
+  "map": [
+    ".......",
+    ".......",
+    ".......",
+    ".......",
+    ".......",
+    ".......",
+    "......."
+  ],
+  "start": {
+    "at": [
+      1,
+      5
+    ],
+    "facing": "north"
+  },
+  "objects": [],
+  "decor": [
+    {
+      "type": "coral",
+      "at": [
+        -1,
+        1
+      ]
+    },
+    {
+      "type": "kelp",
+      "at": [
+        7,
+        2
+      ]
+    },
+    {
+      "type": "coral",
+      "at": [
+        7,
+        5
+      ]
+    },
+    {
+      "type": "kelp",
+      "at": [
+        -1,
+        4
+      ]
+    },
+    {
+      "type": "coral",
+      "at": [
+        3,
+        -1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "caligo_hq",
+  "name_pt": "Central de Resgate de Caligo",
+  "_legenda": "Caligo: a central de resgate sob a tempestade (cena de ambiente).",
+  "theme": "storm",
+  "map": [
+    ".....",
+    ".....",
+    "....."
+  ],
+  "start": {
+    "at": [
+      2,
+      2
+    ],
+    "facing": "north"
+  },
+  "objects": [],
+  "decor": [
+    {
+      "type": "pole",
+      "at": [
+        -1,
+        0
+      ]
+    },
+    {
+      "type": "pole",
+      "at": [
+        5,
+        2
+      ]
+    },
+    {
+      "type": "pole",
+      "at": [
+        2,
+        -1
+      ]
+    },
+    {
+      "type": "crates",
+      "at": [
+        5,
+        0
+      ]
+    },
+    {
+      "type": "pole",
+      "at": [
+        -1,
+        3
+      ]
+    }
+  ]
+}

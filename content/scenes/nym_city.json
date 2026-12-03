@@ -1,0 +1,55 @@
+{
+  "id": "nym_city",
+  "name_pt": "Cidade de Nym",
+  "_legenda": "Nym: praça da cidade submarina (missões de funções e dicionários; a cena é só ambiente).",
+  "theme": "ocean",
+  "map": [
+    ".....",
+    "....."
+  ],
+  "start": {
+    "at": [
+      2,
+      1
+    ],
+    "facing": "north"
+  },
+  "objects": [],
+  "decor": [
+    {
+      "type": "coral",
+      "at": [
+        -1,
+        0
+      ]
+    },
+    {
+      "type": "kelp",
+      "at": [
+        5,
+        1
+      ]
+    },
+    {
+      "type": "coral",
+      "at": [
+        0,
+        -1
+      ]
+    },
+    {
+      "type": "kelp",
+      "at": [
+        4,
+        -1
+      ]
+    },
+    {
+      "type": "coral",
+      "at": [
+        5,
+        -1
+      ]
+    }
+  ]
+}

@@ -48,6 +48,7 @@ class ExecResult:
         self.namespace = {}
         self.tree = None
         self.lines_hit = []
+        self.probes = []
 
     def to_dict(self):
         return {
@@ -56,7 +57,7 @@ class ExecResult:
             "final_vars": self.final_vars, "error": self.error, "warnings": self.warnings,
             "steps": self.steps, "prompt": self.prompt,
             "world": self.world.summary() if self.world else None,
-            "lines_hit": self.lines_hit,
+            "lines_hit": self.lines_hit, "probes": self.probes,
         }
 
 
@@ -99,7 +100,7 @@ def _make_input(answers, out, echo):
 
 
 def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, record=False,
-            max_steps=DEFAULT_MAX_STEPS, inject=None, api=API_NAMES):
+            max_steps=DEFAULT_MAX_STEPS, inject=None, api=API_NAMES, silent=False, probes=None):
     res = ExecResult()
     linecache.cache[PLAYER_FILE] = (len(code), None, code.splitlines(True), PLAYER_FILE)
 
@@ -117,6 +118,11 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
     if problem:
         res.status, res.error = "error", dict(problem, phase="seal")
         return res
+    if silent:
+        problem = seals.silence_check(tree)
+        if problem:
+            res.status, res.error = "error", dict(problem, phase="seal")
+            return res
     res.warnings = seals.warnings_for(tree)
 
     # 3. injeção de valores (testes)
@@ -157,6 +163,8 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
 
     if res.error:
         res.error["phase"] = "runtime"
+    elif probes and res.status == "ok":
+        res.probes = _run_probes(probes, ns, code)
     res.stdout = out.getvalue()
     res.actions = world.actions
     res.steps = tracer.steps
@@ -171,18 +179,40 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
     return res
 
 
+def _run_probes(probes, ns, code):
+    """Sondas de Nym: chama as funções do jogador e mostra o que elas DEVOLVEM (repr), ou o erro traduzido."""
+    found = []
+    for call in probes:
+        tracer = Tracer(max_steps=200_000)
+        sink = io.StringIO()
+        with contextlib.redirect_stdout(sink):
+            tracer.start()
+            try:
+                value = eval(compile(call, "<sonda>", "eval"), ns)
+                found.append({"call": call, "value": repr(value)})
+            except NameError as e:
+                found.append({"call": call, "error": f"a função ainda não existe ({e})"})
+            except BaseException as e:  # noqa: BLE001 - mostrar qualquer erro da função do jogador
+                found.append({"call": call, "error": errors.translate(e, code, ns)["pt"] if isinstance(e, (Exception, StepLimit)) else str(e)})
+            finally:
+                tracer.stop()
+    return found
+
+
 def handle(request_json):
     """Ponto de entrada chamado pelo worker (JS) ou pelo validador. Recebe e devolve JSON."""
     req = json.loads(request_json)
     mode = req.get("mode", "run")
     common = dict(scene=req.get("scene"), owned_seals=req.get("seals", ["badge"]),
-                  max_steps=req.get("max_steps", DEFAULT_MAX_STEPS), api=tuple(req.get("api", API_NAMES)))
+                  max_steps=req.get("max_steps", DEFAULT_MAX_STEPS), api=tuple(req.get("api", API_NAMES)),
+                  silent=bool(req.get("silent", False)))
     if mode == "test":
         import testing
         out = testing.run_tests(req["code"], req.get("tests", []), req.get("two_star", {}),
                                 req.get("revealed", []), common, req.get("ritual_keywords"))
     else:
-        res = execute(req["code"], inputs=req.get("inputs", []), echo=True, record=(mode == "step"), **common)
+        res = execute(req["code"], inputs=req.get("inputs", []), echo=True, record=(mode == "step"),
+                      probes=req.get("probes"), **common)
         out = res.to_dict()
     out["mode"] = mode
     return json.dumps(out, ensure_ascii=False, default=str)

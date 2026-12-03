@@ -160,6 +160,26 @@ def check(tree, owned):
     }
 
 
+def silence_check(tree):
+    """Regra de Nym: ninguém pode falar. print() e courier.say() são proibidos; a informação sai por return."""
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        f = node.func
+        spoke = (isinstance(f, ast.Name) and f.id == "print") or (
+            isinstance(f, ast.Attribute) and f.attr == "say" and isinstance(f.value, ast.Name) and f.value.id == "courier")
+        if spoke:
+            name = "print()" if isinstance(f, ast.Name) else "courier.say()"
+            return {
+                "type": "SilenceError", "line": node.lineno, "col": node.col_offset,
+                "monster": "🤫 Guarda do Silêncio",
+                "pt": f"Em Nym ninguém pode falar: {name} é proibido aqui. "
+                      "Faça a função DEVOLVER o valor com return. O console de Nym mostra o que suas funções devolvem.",
+                "original": f"SilenceError: {name} is not allowed in Nym (line {node.lineno})",
+            }
+    return None
+
+
 def warnings_for(tree, api_names=API_OBJECTS):
     """Avisos que não impedem de rodar, como `courier.walk` sem os parênteses."""
     out = []

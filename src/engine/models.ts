@@ -418,12 +418,15 @@ export function makePip(): THREE.Group {
 }
 
 // ---------- Mundos 1 e 2: deserto de Tarsis e campos de Vela ----------
-export interface Theme { deckA: number; deckB: number; rim: number; rock: number; rockDark: number; deco: "space" | "desert" | "meadow" | "forest" }
+export interface Theme { deckA: number; deckB: number; rim: number; rock: number; rockDark: number; deco: "space" | "desert" | "meadow" | "forest" | "ocean" | "storm" | "castle" }
 export const THEMES: Record<string, Theme> = {
   station: { deckA: PALETTE.deckA, deckB: PALETTE.deckB, rim: PALETTE.rim, rock: PALETTE.rock, rockDark: PALETTE.rockDark, deco: "space" },
   desert: { deckA: 0xe8c07a, deckB: 0xdcb26a, rim: 0xc99a52, rock: 0x9a6a3a, rockDark: 0x7a4f2a, deco: "desert" },
   meadow: { deckA: 0x86c46a, deckB: 0x79b85e, rim: 0x8a6a44, rock: 0x6e5236, rockDark: 0x523c28, deco: "meadow" },
   forest: { deckA: 0x4fae7a, deckB: 0x45a06f, rim: 0x5a4632, rock: 0x4a3b2c, rockDark: 0x352a20, deco: "forest" },
+  ocean: { deckA: 0x3d8fb8, deckB: 0x347fa6, rim: 0x2a5d78, rock: 0x1f4a63, rockDark: 0x16364a, deco: "ocean" },
+  storm: { deckA: 0x5a6274, deckB: 0x4f5768, rim: 0x3a4152, rock: 0x2c3140, rockDark: 0x20242f, deco: "storm" },
+  castle: { deckA: 0x8a8ca4, deckB: 0x7c7e96, rim: 0x5c5e78, rock: 0x45475e, rockDark: 0x34364a, deco: "castle" },
 };
 
 /** Cisterna de Tarsis: tanque com a água aparecendo pela janela de vidro. */
@@ -623,5 +626,84 @@ export function makeVault(): THREE.Group {
   const light = mesh(new THREE.SphereGeometry(0.05, 10, 8), glow(0xff5a5a, 2), 0.22, 0.68, 0.3);
   light.name = "vault-light";
   g.add(light);
+  return g;
+}
+
+/** Nym: coral bioluminescente (galhos que brilham). */
+export function makeCoral(seed = 1): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  const color = [0xff7a9c, 0xffa94d, 0x38e0ff, 0xb48cff][Math.floor(rand() * 4)];
+  const mat = glow(color, 0.9);
+  const n = 3 + Math.floor(rand() * 3);
+  for (let i = 0; i < n; i++) {
+    const h = 0.15 + rand() * 0.3;
+    const b = mesh(new THREE.CapsuleGeometry(0.03, h, 4, 8), mat, (rand() - 0.5) * 0.15, h / 2 + 0.03, (rand() - 0.5) * 0.15);
+    b.rotation.set((rand() - 0.5) * 0.9, 0, (rand() - 0.5) * 0.9);
+    g.add(b);
+  }
+  return g;
+}
+
+/** Nym: alga comprida que balança (o nome "kelp" faz a cena animar). */
+export function makeKelp(seed = 1): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  const mat = std(0x2fae6a, { roughness: 0.6 });
+  for (let i = 0; i < 3; i++) {
+    const h = 0.4 + rand() * 0.5;
+    const k = mesh(new THREE.CapsuleGeometry(0.025, h, 4, 6), mat, (rand() - 0.5) * 0.12, h / 2, (rand() - 0.5) * 0.12);
+    k.name = "kelp";
+    g.add(k);
+  }
+  return g;
+}
+
+/** Nym: bolha que sobe (a cena faz subir e recomeçar). */
+export function makeBubble(seed = 1): THREE.Mesh {
+  const rand = rng(seed);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.04 + rand() * 0.05, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xbff4ff, transparent: true, opacity: 0.45, roughness: 0.1 }));
+  m.name = "bubble";
+  return m;
+}
+
+/** Caligo: poste para-raios com lâmpada que pisca. */
+export function makeStormPole(seed = 1): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  const h = 0.6 + rand() * 0.4;
+  g.add(mesh(new THREE.CylinderGeometry(0.025, 0.04, h, 8), std(PALETTE.metal, { metalness: 0.7, roughness: 0.3 }), 0, h / 2, 0));
+  const bulb = mesh(new THREE.SphereGeometry(0.05, 10, 8), glow(rand() > 0.5 ? 0xff3df0 : 0x6be4ff, 2.2), 0, h + 0.04, 0);
+  bulb.name = "storm-bulb";
+  g.add(bulb);
+  return g;
+}
+
+/** Castelo: tocha com chama que tremula. */
+export function makeTorch(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.5, 8), std(0x5a3d26, { roughness: 0.9 }), 0, 0.25, 0));
+  const flame = mesh(new THREE.ConeGeometry(0.07, 0.18, 8), glow(0xffa53d, 2.4), 0, 0.6, 0);
+  flame.name = "flame";
+  g.add(flame);
+  return g;
+}
+
+/** Castelo: porta viva (arco de pedra com porta roxa e olhinhos que piscam). */
+export function makeDoor(): THREE.Group {
+  const g = new THREE.Group();
+  const stone = std(0x6c6e88, { roughness: 0.8, flatShading: true });
+  g.add(mesh(rbox(0.16, 1.0, 0.2, 0.03), stone, -0.38, 0.5, 0));
+  g.add(mesh(rbox(0.16, 1.0, 0.2, 0.03), stone, 0.38, 0.5, 0));
+  g.add(mesh(rbox(0.92, 0.18, 0.22, 0.03), stone, 0, 1.05, 0));
+  const door = mesh(rbox(0.6, 0.9, 0.08, 0.03), std(0x7a3fbf, { roughness: 0.5 }), 0, 0.45, 0);
+  door.name = "door-leaf";
+  g.add(door);
+  for (const x of [-0.12, 0.12]) {
+    const eye = mesh(new THREE.SphereGeometry(0.045, 10, 8), glow(0xfff2a8, 2), x, 0.62, 0.05);
+    eye.name = "door-eye";
+    g.add(eye);
+  }
   return g;
 }

@@ -394,7 +394,7 @@
   {
    "id": "list-comprehension",
    "name_pt": "Compreensão de lista",
-   "world": 3,
+   "world": 5,
    "pcep": "coll"
   },
   {
@@ -436,7 +436,7 @@
   {
    "id": "recursion",
    "name_pt": "Recursão",
-   "world": 4,
+   "world": 5,
    "pcep": "func"
   },
   {
@@ -448,31 +448,31 @@
   {
    "id": "dicts",
    "name_pt": "Dicionários",
-   "world": 5,
+   "world": 4,
    "pcep": "coll"
   },
   {
    "id": "dict-methods",
    "name_pt": "Métodos de dicionário",
-   "world": 5,
+   "world": 4,
    "pcep": "coll"
   },
   {
    "id": "try-except",
    "name_pt": "try / except",
-   "world": 5,
+   "world": 6,
    "pcep": "func"
   },
   {
    "id": "exception-types",
    "name_pt": "Tipos de exceção",
-   "world": 5,
+   "world": 6,
    "pcep": "func"
   },
   {
    "id": "raise",
    "name_pt": "raise",
-   "world": 5,
+   "world": 6,
    "pcep": "func"
   },
   {
@@ -510,6 +510,72 @@
    "name_pt": "Imprecisão do float e round()",
    "world": 3,
    "pcep": "fund"
+  },
+  {
+   "id": "decomposition",
+   "name_pt": "Funções auxiliares e docstring",
+   "world": 4,
+   "pcep": "func"
+  },
+  {
+   "id": "split-join",
+   "name_pt": "split e join",
+   "world": 4,
+   "pcep": "coll"
+  },
+  {
+   "id": "sorting-key",
+   "name_pt": "sorted com key e lambda",
+   "world": 5,
+   "pcep": "coll"
+  },
+  {
+   "id": "sets",
+   "name_pt": "Sets (conjuntos)",
+   "world": 5,
+   "pcep": "coll"
+  },
+  {
+   "id": "args-kwargs",
+   "name_pt": "*args e **kwargs",
+   "world": 5,
+   "pcep": "func"
+  },
+  {
+   "id": "higher-order",
+   "name_pt": "Funções como valores, any/all",
+   "world": 5,
+   "pcep": "func"
+  },
+  {
+   "id": "debugging",
+   "name_pt": "Depuração e traceback",
+   "world": 5,
+   "pcep": "func"
+  },
+  {
+   "id": "nested-data",
+   "name_pt": "Listas de dicionários e dados aninhados",
+   "world": 5,
+   "pcep": "coll"
+  },
+  {
+   "id": "syntax-errors",
+   "name_pt": "Erros de sintaxe e indentação",
+   "world": 5,
+   "pcep": "fund"
+  },
+  {
+   "id": "mutability",
+   "name_pt": "Mutável × imutável, is × ==",
+   "world": 6,
+   "pcep": "coll"
+  },
+  {
+   "id": "input-validation",
+   "name_pt": "Entrada robusta (while + try)",
+   "world": 6,
+   "pcep": "func"
   }
  ]
 }

@@ -1,0 +1,63 @@
+{
+  "id": "castle_hall",
+  "name_pt": "Salão das Portas",
+  "_legenda": "Castelo: o salão com as portas vivas (cena de ambiente).",
+  "theme": "castle",
+  "map": [
+    ".....",
+    ".....",
+    "....."
+  ],
+  "start": {
+    "at": [
+      2,
+      2
+    ],
+    "facing": "north"
+  },
+  "objects": [],
+  "decor": [
+    {
+      "type": "door",
+      "at": [
+        1,
+        -1
+      ]
+    },
+    {
+      "type": "door",
+      "at": [
+        3,
+        -1
+      ]
+    },
+    {
+      "type": "torch",
+      "at": [
+        -1,
+        0
+      ]
+    },
+    {
+      "type": "torch",
+      "at": [
+        5,
+        0
+      ]
+    },
+    {
+      "type": "torch",
+      "at": [
+        -1,
+        2
+      ]
+    },
+    {
+      "type": "torch",
+      "at": [
+        5,
+        2
+      ]
+    }
+  ]
+}

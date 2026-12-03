@@ -401,3 +401,11 @@ button { font: inherit; color: inherit; }
 .terra-form input { font: inherit; font-family: var(--mono); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: #0f1a24; color: #e6f1ff; }
 .terra-result.ok { color: #7dffb0; }
 .terra-result.bad { color: #ff9b9b; }
+
+/* Console de Nym: valores devolvidos */
+.probes { margin-top: 6px; border: 1px solid #2f6f8f; border-radius: 10px; padding: 8px 10px; background: rgba(40, 120, 160, 0.12); }
+.probes-title { font-size: 0.85em; color: #8fd3f5; margin-bottom: 4px; }
+.probe { font-family: var(--mono, ui-monospace, monospace); font-size: 0.92em; padding: 2px 0; overflow-wrap: anywhere; }
+.probe .arrow { color: #8fd3f5; }
+.probe .val { color: #b6f5c9; }
+.probe.bad { color: #ffb4a8; }

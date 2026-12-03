@@ -41,16 +41,19 @@ export interface CodeStage {
   two_star?: Record<string, unknown>;
   reference_solution?: string;
   ritual?: Ritual;
+  probes?: string[];             // Nym: chamadas que o "Rodar" faz para mostrar o que as funções devolvem
 }
 
 export interface Mission {
   id: string;
   world: number;
-  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra";
+  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra" | "exam";
   order?: string;                // posição no caminho do mundo (padrão: o id). Ex.: T-01 vem depois do boss
   extra?: boolean;               // ⭐extra: opcional, não conta para liberar o boss
   reconnects?: boolean;          // boss: false = não reconecta o próximo mundo (o 1º boss de um mundo com 2)
   terra?: TerraTask;             // missão na Terra (no computador do jogador)
+  silent?: boolean;              // regra de Nym: print e courier.say proibidos (a informação sai por return)
+  exam?: boolean;                // Exame de Licença (abre a tela do simulado)
   icon?: string;
   title: string;
   concepts?: string[];
@@ -63,7 +66,7 @@ export interface Mission {
   vocab?: { en: string; pt: string }[];
   lesson_cards?: LessonCard[];
   predict?: Predict[];
-  investigate?: { code: string; note_pt: string; inputs?: string[]; boxes?: string };
+  investigate?: { code: string; note_pt: string; inputs?: string[]; boxes?: string; probes?: string[] };
   modify?: CodeStage;
   create?: CodeStage;
   boss?: { name: string; intro: Line[]; ritual?: Ritual; phases: CodeStage[]; victory: Line[] };
