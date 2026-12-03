@@ -1,0 +1,288 @@
+{
+ "_doc": "Templates do Desafio do Dia do Mundo 5 (Caligo). $nome = parâmetro sorteado.",
+ "templates": [
+  {
+   "id": "w5-tuple",
+   "concept": "tuples",
+   "kind": "predict",
+   "code": "a, b = $a, $b\na, b = b, a\nprint(a - b)",
+   "wrong": [
+    "print($a - $b)",
+    "print(0)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "a, b = b, a troca os valores.",
+   "params": {
+    "a": [
+     2,
+     9
+    ],
+    "b": [
+     5,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w5-tuple-imm",
+   "concept": "tuples",
+   "kind": "predict",
+   "code": "t = ($a, $b)\nt[0] = 0\nprint(t)",
+   "wrong": [
+    "print((0, $b))",
+    "print(($a, $b))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Tupla é imutável: dá TypeError.",
+   "params": {
+    "a": [
+     1,
+     3
+    ],
+    "b": [
+     2,
+     4
+    ]
+   },
+   "expect_error": true
+  },
+  {
+   "id": "w5-comp",
+   "concept": "list-comprehension",
+   "kind": "predict",
+   "code": "print([n * $m for n in range($a) if n % 2 == 0])",
+   "wrong": [
+    "print([n * $m for n in range($a)])",
+    "print([n for n in range($a) if n % 2 == 0])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Filtra os pares, depois multiplica.",
+   "params": {
+    "a": [
+     4,
+     5
+    ],
+    "m": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "w5-sort",
+   "concept": "sorting-key",
+   "kind": "predict",
+   "code": "nomes = [\"$x\", \"$y\", \"bia\"]\nprint(sorted(nomes, key=len))",
+   "wrong": [
+    "print(sorted(nomes))",
+    "print(nomes)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "key=len ordena pelo tamanho (empates mantêm a ordem).",
+   "params": {
+    "x": [
+     "anabela",
+     "joaquim"
+    ],
+    "y": [
+     "lu",
+     "zé"
+    ]
+   }
+  },
+  {
+   "id": "w5-set",
+   "concept": "sets",
+   "kind": "predict",
+   "code": "s = set(\"$w\")\nprint(len(s))",
+   "wrong": [
+    "print(len(\"$w\"))",
+    "print(1)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "set tira as letras repetidas.",
+   "params": {
+    "w": [
+     "banana",
+     "arara",
+     "ovo"
+    ]
+   }
+  },
+  {
+   "id": "w5-args",
+   "concept": "args-kwargs",
+   "kind": "predict",
+   "code": "def f(*xs):\n    return sum(xs) * len(xs)\n\nprint(f($a, $b, 1))",
+   "wrong": [
+    "print($a + $b + 1)",
+    "print(3)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "xs é a tupla com os 3 argumentos.",
+   "params": {
+    "a": [
+     2,
+     4
+    ],
+    "b": [
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w5-hof",
+   "concept": "higher-order",
+   "kind": "predict",
+   "code": "def aplica(f, v):\n    return f(f(v))\n\nprint(aplica(lambda x: x + $a, 1))",
+   "wrong": [
+    "print(1 + $a)",
+    "print($a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A função é aplicada duas vezes.",
+   "params": {
+    "a": [
+     3,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w5-any",
+   "concept": "higher-order",
+   "kind": "predict",
+   "code": "nums = [$a, $b, 0]\nprint(any(n > 5 for n in nums), all(nums))",
+   "wrong": [
+    "print(True, True)",
+    "print(False, True)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "all exige todos verdadeiros: o 0 é falso.",
+   "params": {
+    "a": [
+     6,
+     9
+    ],
+    "b": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "w5-rec",
+   "concept": "recursion",
+   "kind": "predict",
+   "code": "def f(n):\n    if n == 0:\n        return 0\n    return $m + f(n - 1)\n\nprint(f($a))",
+   "wrong": [
+    "print($m)",
+    "print($a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Cada chamada soma $m até n chegar a 0.",
+   "params": {
+    "a": [
+     3,
+     4
+    ],
+    "m": [
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w5-nested",
+   "concept": "nested-data",
+   "kind": "predict",
+   "code": "calls = [{\"id\": \"C1\", \"p\": $a}, {\"id\": \"C2\"}]\nprint(sum(c.get(\"p\", 0) for c in calls))",
+   "wrong": [
+    "print(calls[1][\"p\"])",
+    "print(2)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "get com padrão evita o KeyError na ficha sem prioridade.",
+   "params": {
+    "a": [
+     3,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w5-comp-w",
+   "concept": "list-comprehension",
+   "kind": "write",
+   "code": "nums = [$a, $b, 7, 10]\n",
+   "solution": "nums = [$a, $b, 7, 10]\nprint([n * n for n in nums if n > 5])\n",
+   "task_pt": "Mostre, numa linha com comprehension, o quadrado dos números de nums maiores que 5.",
+   "explain_pt": "[n * n for n in nums if n > 5]",
+   "params": {
+    "a": [
+     2,
+     6
+    ],
+    "b": [
+     3,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w5-sort-c",
+   "concept": "sorting-key",
+   "kind": "complete",
+   "code": "calls = [(\"A\", $a), (\"B\", $b), (\"C\", 4)]\nprint(sorted(calls))\n",
+   "solution": "calls = [(\"A\", $a), (\"B\", $b), (\"C\", 4)]\nprint(sorted(calls, key=lambda c: -c[1]))\n",
+   "task_pt": "Ordene as chamadas pela prioridade (o número), da MAIOR para a menor.",
+   "explain_pt": "key=lambda c: -c[1] (ou reverse=True).",
+   "params": {
+    "a": [
+     1,
+     3
+    ],
+    "b": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w5-syntax-fix",
+   "concept": "syntax-errors",
+   "kind": "fix",
+   "code": "if $a > 2\n    print(\"alto\")\n",
+   "solution": "if $a > 2:\n    print(\"alto\")\n",
+   "task_pt": "SyntaxError! Conserte o if.",
+   "explain_pt": "Faltavam os dois-pontos no fim do if.",
+   "params": {
+    "a": [
+     5,
+     8
+    ]
+   }
+  },
+  {
+   "id": "w5-echo-fiscal",
+   "concept": "syntax-errors",
+   "kind": "predict",
+   "code": "print($a)\nprint(\"fim\"",
+   "wrong": [
+    "print($a)",
+    "print(\"fim\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Eco do Fiscal: com SyntaxError o Python não roda NENHUMA linha, nem a primeira.",
+   "params": {
+    "a": [
+     1,
+     7
+    ]
+   },
+   "expect_error": true,
+   "echo": "W5-B"
+  }
+ ]
+}

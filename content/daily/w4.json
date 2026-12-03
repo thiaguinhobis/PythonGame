@@ -1,0 +1,270 @@
+{
+ "_doc": "Templates do Desafio do Dia do Mundo 4 (Nym). $nome = parâmetro sorteado.",
+ "templates": [
+  {
+   "id": "w4-def",
+   "concept": "def",
+   "kind": "predict",
+   "code": "def dobro(x):\n    return x * 2\n\nprint(dobro($a) + 1)",
+   "wrong": [
+    "print($a * 2)",
+    "print($a + 1)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A função devolve o dobro; depois soma 1.",
+   "params": {
+    "a": [
+     3,
+     4,
+     6
+    ]
+   }
+  },
+  {
+   "id": "w4-def-call",
+   "concept": "def",
+   "kind": "predict",
+   "code": "def oi():\n    print(\"oi\")\n\nprint(\"$w\")",
+   "wrong": [
+    "print(\"oi\")\nprint(\"$w\")",
+    "print(\"oi\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Definir não executa: oi() nunca foi chamada.",
+   "params": {
+    "w": [
+     "tchau",
+     "fim"
+    ]
+   }
+  },
+  {
+   "id": "w4-params",
+   "concept": "parameters",
+   "kind": "predict",
+   "code": "def frete(peso, km):\n    return peso * km\n\nprint(frete(km=$a, peso=$b))",
+   "wrong": [
+    "print($a + $b)",
+    "print($a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Argumentos nomeados podem vir fora de ordem.",
+   "params": {
+    "a": [
+     2,
+     5
+    ],
+    "b": [
+     3,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w4-return",
+   "concept": "return",
+   "kind": "predict",
+   "code": "def f(x):\n    return x + $a\n    print(\"nunca\")\n\nprint(f(1))",
+   "wrong": [
+    "print(\"nunca\")\nprint(1 + $a)",
+    "print(1)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O return encerra a função: a linha de baixo nunca roda.",
+   "params": {
+    "a": [
+     2,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w4-none",
+   "concept": "none",
+   "kind": "predict",
+   "code": "def mostra(x):\n    print(x)\n\nr = mostra($a)\nprint(r)",
+   "wrong": [
+    "print($a)\nprint($a)",
+    "print($a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Função sem return devolve None.",
+   "params": {
+    "a": [
+     5,
+     8
+    ]
+   }
+  },
+  {
+   "id": "w4-scope",
+   "concept": "scope",
+   "kind": "predict",
+   "code": "x = $a\ndef f():\n    x = 99\n    return x\n\nf()\nprint(x)",
+   "wrong": [
+    "print(99)",
+    "print($a + 99)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O x de dentro é outro: o de fora não muda.",
+   "params": {
+    "a": [
+     1,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w4-default",
+   "concept": "default-args",
+   "kind": "predict",
+   "code": "def taxa(v, pct=10):\n    return v * pct // 100\n\nprint(taxa($a), taxa($a, $p))",
+   "wrong": [
+    "print($a // 10, $a // 10)",
+    "print($a, $p)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "pct usa o padrão 10 quando não é passado.",
+   "params": {
+    "a": [
+     200,
+     500
+    ],
+    "p": [
+     20,
+     50
+    ]
+   }
+  },
+  {
+   "id": "w4-dict",
+   "concept": "dicts",
+   "kind": "predict",
+   "code": "d = {\"a\": $a, \"b\": $b}\nd[\"a\"] += 1\nprint(d[\"a\"] + d[\"b\"])",
+   "wrong": [
+    "print($a + $b)",
+    "print(\"ab\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "d[\"a\"] += 1 atualiza o valor da chave.",
+   "params": {
+    "a": [
+     1,
+     4
+    ],
+    "b": [
+     10,
+     20
+    ]
+   }
+  },
+  {
+   "id": "w4-get",
+   "concept": "dict-methods",
+   "kind": "predict",
+   "code": "sinais = {\"SOS\": \"socorro\"}\nprint(sinais.get(\"$k\", \"???\"))",
+   "wrong": [
+    "print(sinais[\"SOS\"])",
+    "print(\"$k\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "get devolve o padrão quando a chave não existe.",
+   "params": {
+    "k": [
+     "OK",
+     "HI"
+    ]
+   }
+  },
+  {
+   "id": "w4-split",
+   "concept": "split-join",
+   "kind": "predict",
+   "code": "partes = \"$t\".split(\",\")\nprint(len(partes), partes[-1])",
+   "wrong": [
+    "print(1, \"$t\")",
+    "print(len(\"$t\"), \"$t\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "split(\",\") quebra o texto na vírgula.",
+   "params": {
+    "t": [
+     "a,b,c",
+     "sol,lua"
+    ]
+   }
+  },
+  {
+   "id": "w4-def-w",
+   "concept": "def",
+   "kind": "write",
+   "code": "",
+   "solution": "def area(b, h):\n    return b * h\n\nprint(area($a, $b))\n",
+   "task_pt": "Crie area(b, h) que DEVOLVE b * h e mostre area($a, $b).",
+   "explain_pt": "def + return; o print fica fora da função.",
+   "params": {
+    "a": [
+     3,
+     5
+    ],
+    "b": [
+     4,
+     6
+    ]
+   }
+  },
+  {
+   "id": "w4-return-fix",
+   "concept": "return",
+   "kind": "fix",
+   "code": "def soma(a, b):\n    print(a + b)\n\ntotal = soma($a, $b)\nprint(total * 2)\n",
+   "solution": "def soma(a, b):\n    return a + b\n\ntotal = soma($a, $b)\nprint(total * 2)\n",
+   "task_pt": "total está saindo None. Conserte soma para DEVOLVER o resultado.",
+   "explain_pt": "print mostra; return devolve.",
+   "params": {
+    "a": [
+     2,
+     3
+    ],
+    "b": [
+     5,
+     8
+    ]
+   }
+  },
+  {
+   "id": "w4-count-c",
+   "concept": "dict-methods",
+   "kind": "complete",
+   "code": "cont = {}\nfor c in \"$w\":\n    cont[c] = 0\nprint(cont)\n",
+   "solution": "cont = {}\nfor c in \"$w\":\n    cont[c] = cont.get(c, 0) + 1\nprint(cont)\n",
+   "task_pt": "Complete o contador de letras de \"$w\" (use get).",
+   "explain_pt": "cont[c] = cont.get(c, 0) + 1 é o contador clássico.",
+   "params": {
+    "w": [
+     "arara",
+     "banana"
+    ]
+   }
+  },
+  {
+   "id": "w4-echo-mute",
+   "concept": "return",
+   "kind": "predict",
+   "code": "def mudo(x):\n    x * 3\n\ndef falante(x):\n    return x * 3\n\nprint(mudo($a), falante($a))",
+   "wrong": [
+    "print($a * 3, $a * 3)",
+    "print(None, None)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Eco do Mudo: sem return, a função calcula e joga fora (devolve None).",
+   "params": {
+    "a": [
+     2,
+     5
+    ]
+   },
+   "echo": "W4-B"
+  }
+ ]
+}

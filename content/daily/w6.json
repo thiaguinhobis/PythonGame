@@ -1,0 +1,294 @@
+{
+ "_doc": "Templates do Desafio do Dia do Mundo 6 (Castelo das Portas). $nome = parâmetro sorteado.",
+ "templates": [
+  {
+   "id": "w6-mut",
+   "concept": "mutability",
+   "kind": "predict",
+   "code": "a = [$a]\nb = a\nb.append($b)\nprint(a)",
+   "wrong": [
+    "print([$a])",
+    "print([$b])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "b = a não copia: é a mesma lista.",
+   "params": {
+    "a": [
+     1,
+     3
+    ],
+    "b": [
+     2,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w6-copy",
+   "concept": "mutability",
+   "kind": "predict",
+   "code": "a = [$a]\nb = a[:]\nb.append($b)\nprint(len(a), len(b))",
+   "wrong": [
+    "print(2, 2)",
+    "print(1, 1)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "[:] cria uma cópia: a não muda.",
+   "params": {
+    "a": [
+     1,
+     3
+    ],
+    "b": [
+     2,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w6-try",
+   "concept": "try-except",
+   "kind": "predict",
+   "code": "try:\n    n = int(\"$t\")\n    print(n * 2)\nexcept ValueError:\n    print(\"inválido\")",
+   "wrong": [
+    "print(\"inválido\")\nprint(0)",
+    "print(\"$t\" * 2)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "int só converte texto de número inteiro.",
+   "params": {
+    "t": [
+     "7",
+     "sete",
+     "2.5"
+    ]
+   }
+  },
+  {
+   "id": "w6-finally",
+   "concept": "try-except",
+   "kind": "predict",
+   "code": "try:\n    x = $a / $b\nexcept ZeroDivisionError:\n    print(\"zero\")\nelse:\n    print(\"ok\")\nfinally:\n    print(\"fim\")",
+   "wrong": [
+    "print(\"fim\")",
+    "print(\"zero\")\nprint(\"ok\")\nprint(\"fim\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "else só sem erro; finally sempre.",
+   "params": {
+    "a": [
+     4,
+     6
+    ],
+    "b": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "id": "w6-types",
+   "concept": "exception-types",
+   "kind": "predict",
+   "code": "try:\n    $e\nexcept KeyError:\n    print(\"K\")\nexcept IndexError:\n    print(\"I\")\nexcept ZeroDivisionError:\n    print(\"Z\")",
+   "wrong": [
+    "print(\"erro\")",
+    "print(\"K\")\nprint(\"I\")\nprint(\"Z\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Cada erro tem o seu except; só um roda.",
+   "params": {
+    "e": [
+     "{}[\"x\"]",
+     "[1][5]",
+     "1 / 0"
+    ]
+   }
+  },
+  {
+   "id": "w6-raise",
+   "concept": "raise",
+   "kind": "predict",
+   "code": "def checa(n):\n    if n < 0:\n        raise ValueError(\"negativo\")\n    return n\n\ntry:\n    print(checa($a))\nexcept ValueError as e:\n    print(\"recusado:\", e)",
+   "wrong": [
+    "print($a)\nprint(\"recusado: negativo\")",
+    "print(\"negativo\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "raise sobe até o except de quem chamou.",
+   "params": {
+    "a": [
+     -3,
+     4,
+     -1
+    ]
+   }
+  },
+  {
+   "id": "w6-lit",
+   "concept": "literals",
+   "kind": "predict",
+   "code": "print($l + 1)",
+   "wrong": [
+    "print(\"$l\" + \"1\")",
+    "print(1)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "0b é binário, 0o octal, 0x hexadecimal.",
+   "params": {
+    "l": [
+     "0b101",
+     "0o10",
+     "0x1F"
+    ]
+   }
+  },
+  {
+   "id": "w6-bit",
+   "concept": "bitwise",
+   "kind": "predict",
+   "code": "print($a $o $b)",
+   "wrong": [
+    "print($a + $b)",
+    "print($a ** $b)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Bit a bit: & (E), | (OU), ^ (OU exclusivo, não é potência!).",
+   "params": {
+    "a": [
+     5,
+     6
+    ],
+    "b": [
+     3
+    ],
+    "o": [
+     "&",
+     "|",
+     "^"
+    ]
+   }
+  },
+  {
+   "id": "w6-sep",
+   "concept": "print-sep-end",
+   "kind": "predict",
+   "code": "print($a, $b, sep=\"$s\", end=\"!\")\nprint()",
+   "wrong": [
+    "print($a, $b)",
+    "print(\"$a$s$b\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "sep vai entre os itens; end troca a quebra de linha.",
+   "params": {
+    "a": [
+     1,
+     3
+    ],
+    "b": [
+     2
+    ],
+    "s": [
+     "-",
+     "/"
+    ]
+   }
+  },
+  {
+   "id": "w6-bool",
+   "concept": "print-sep-end",
+   "kind": "predict",
+   "code": "print(bool($v))",
+   "wrong": [
+    "print(not bool($v))",
+    "print($v)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Só zero, vazio e None são falsos. \"False\" é um texto não vazio!",
+   "params": {
+    "v": [
+     "\"False\"",
+     "0",
+     "[]",
+     "\" \""
+    ]
+   }
+  },
+  {
+   "id": "w6-try-w",
+   "concept": "try-except",
+   "kind": "write",
+   "code": "texto = input(\"Número: \")\n",
+   "solution": "texto = input(\"Número: \")\ntry:\n    print(int(texto) + 1)\nexcept ValueError:\n    print(\"inválido\")\n",
+   "task_pt": "Mostre o número digitado + 1; se não for um inteiro, mostre inválido (sem quebrar).",
+   "explain_pt": "try: int(texto) / except ValueError.",
+   "params": {
+    "a": [
+     7,
+     41
+    ]
+   },
+   "inputs": [
+    [
+     "$a"
+    ],
+    [
+     "abc"
+    ]
+   ]
+  },
+  {
+   "id": "w6-raise-c",
+   "concept": "raise",
+   "kind": "complete",
+   "code": "def idade(n):\n    if n < 0:\n        return 0\n    return n\n\ntry:\n    idade($a)\nexcept ValueError as e:\n    print(\"erro:\", e)\n",
+   "solution": "def idade(n):\n    if n < 0:\n        raise ValueError(\"idade negativa\")\n    return n\n\ntry:\n    idade($a)\nexcept ValueError as e:\n    print(\"erro:\", e)\n",
+   "task_pt": "Em vez de devolver 0, LEVANTE ValueError(\"idade negativa\") para idade menor que zero.",
+   "explain_pt": "raise ValueError(\"idade negativa\")",
+   "params": {
+    "a": [
+     -1,
+     -7
+    ]
+   }
+  },
+  {
+   "id": "w6-mut-fix",
+   "concept": "mutability",
+   "kind": "fix",
+   "code": "def com_extra(xs):\n    xs.append(0)\n    return xs\n\norig = [$a]\nnova = com_extra(orig)\nprint(orig, nova)\n",
+   "solution": "def com_extra(xs):\n    return xs + [0]\n\norig = [$a]\nnova = com_extra(orig)\nprint(orig, nova)\n",
+   "task_pt": "com_extra estraga a lista original. Conserte: devolva uma lista NOVA.",
+   "explain_pt": "xs + [0] cria uma lista nova.",
+   "params": {
+    "a": [
+     1,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w6-echo-porteiro",
+   "concept": "exception-types",
+   "kind": "predict",
+   "code": "c = {\"norte\": {\"torre\": {\"Ana\": $a}}}\ntry:\n    print(c[\"norte\"][\"$s\"][\"Ana\"])\nexcept KeyError as e:\n    print(\"faltou\", e)",
+   "wrong": [
+    "print($a)",
+    "print(\"faltou\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Eco do Porteiro: o KeyError avisa qual chave faltou, em qualquer nível.",
+   "params": {
+    "a": [
+     3,
+     5
+    ],
+    "s": [
+     "porão",
+     "cripta"
+    ]
+   },
+   "echo": "W6-B"
+  }
+ ]
+}

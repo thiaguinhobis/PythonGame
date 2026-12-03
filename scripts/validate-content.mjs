@@ -283,6 +283,9 @@ function checkDaily(entries) {
       if (combos.length > 80) bad(id, `${combos.length} combinações de parâmetros (máximo 80)`);
       for (const v of combos) {
         const tag = Object.keys(v).length ? ` com ${JSON.stringify(v)}` : "";
+        const texts = [t.code, t.solution, t.task_pt, ...(t.wrong ?? []), ...(t.inputs ?? []).flat()].filter(Boolean).map((x) => fill(x, v));
+        const loose = texts.join("\n").match(/\$[a-z]\w*/);
+        if (loose) { bad(id, `parâmetro ${loose[0]} sem valor em params${tag}`); break; }
         if (t.kind === "predict") {
           const run = (code) => { runs++; return rt.run({ code: fill(code, v), mode: "run", seals, inputs: [] }); };
           const right = run(t.code);
