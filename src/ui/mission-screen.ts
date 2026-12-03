@@ -555,7 +555,7 @@ export class MissionScreen {
     if (award.stars > 0 && m.contract?.model_pt) {
       // F9: explicação-modelo. O jogo confere palavras-chave, mas só você compara o sentido
       B.append(h("div", { class: "project-box model-box" },
-        h("h3", {}, "📝 Explicação-modelo"),
+        h("h3", {}, "📝 Resposta-modelo"),
         h("p", {}, m.contract.model_pt),
         h("p", { class: "muted" }, "Compare com a sua: o avaliador de uma vaga lê se você disse O QUE estava errado, POR QUE e COMO corrigiu.")));
     }
