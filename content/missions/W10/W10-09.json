@@ -1,0 +1,201 @@
+{
+  "id": "W10-09",
+  "world": 10,
+  "type": "concept",
+  "icon": "⚡",
+  "title": "async em uma página",
+  "extra": true,
+  "concepts": [
+    "async"
+  ],
+  "requires_missions": [
+    "W10-05"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Missão extra, para curiosos. O painel consulta os portais um por um: 2 s + 1 s + 3 s = 6 s esperando. E se perguntasse para todos ao mesmo tempo?"
+    },
+    {
+      "npc": "pip",
+      "pt": "É o que async faz: enquanto um portal demora, o programa vai perguntando para os outros. Aqui o relógio é de mentira (ninguém espera de verdade); no seu PC o mesmo código roda com o asyncio real."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "async / await",
+      "pt": "assíncrono / esperar sem travar"
+    },
+    {
+      "en": "coroutine",
+      "pt": "corrotina (função async)"
+    },
+    {
+      "en": "concurrent",
+      "pt": "ao mesmo tempo"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "async def e await",
+      "body_pt": "async def cria uma corrotina: chamar ping(...) NÃO roda ainda, só prepara. await espera o resultado, deixando outras corrotinas trabalharem enquanto isso. asyncio.run(main()) liga tudo, uma vez, no fim do programa.",
+      "example": "import asyncio\n\nasync def ping(portal):\n    await asyncio.sleep(1)\n    return portal + \" ok\"\n\nasync def main():\n    print(await ping(\"Vela\"))\n\nasyncio.run(main())",
+      "runnable": true,
+      "expect_output": "Vela ok"
+    },
+    {
+      "title": "gather: todos ao mesmo tempo",
+      "body_pt": "asyncio.gather(a(), b(), c()) roda as corrotinas juntas e devolve a lista dos resultados NA ORDEM em que você pediu (não na ordem em que terminaram). O tempo total é o do mais lento.",
+      "example": "import asyncio\n\nasync def ping(portal, t):\n    await asyncio.sleep(t)\n    print(\"chegou\", portal)\n    return portal\n\nasync def main():\n    print(await asyncio.gather(ping(\"Orun\", 3), ping(\"Nym\", 1)))\n\nasyncio.run(main())",
+      "runnable": true,
+      "expect_output": "chegou Nym\nchegou Orun\n['Orun', 'Nym']"
+    }
+  ],
+  "predict": [
+    {
+      "code": "import asyncio\n\nasync def f(x, t):\n    await asyncio.sleep(t)\n    print(x)\n    return x\n\nasync def main():\n    r = await asyncio.gather(f(\"A\", 2), f(\"B\", 1))\n    print(r)\n\nasyncio.run(main())",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "B\nA\n['A', 'B']",
+        "A\nB\n['A', 'B']",
+        "B\nA\n['B', 'A']"
+      ],
+      "answer": "B\nA\n['A', 'B']",
+      "explain_pt": "B termina primeiro (1 s) e imprime antes, mas o gather devolve na ordem pedida: ['A', 'B']."
+    },
+    {
+      "code": "import asyncio\n\nasync def f():\n    return 42\n\nx = f()\nprint(type(x).__name__)\nprint(asyncio.run(x))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "coroutine\n42",
+        "42\n42",
+        "int\n42"
+      ],
+      "answer": "coroutine\n42",
+      "explain_pt": "Chamar f() só cria a corrotina; quem roda e devolve o 42 é o asyncio.run."
+    }
+  ],
+  "investigate": {
+    "code": "import asyncio\n\n\nasync def ping(portal, delay):\n    await asyncio.sleep(delay)\n    return portal\n\n\nasync def main():\n    loop = asyncio.get_running_loop()\n    start = loop.time()\n    one_by_one = [await ping(\"Vela\", 2), await ping(\"Nym\", 1)]\n    middle = loop.time() - start\n    together = await asyncio.gather(ping(\"Vela\", 2), ping(\"Nym\", 1))\n    end = loop.time() - start\n    return one_by_one, middle, together, end\n\n\nresult = asyncio.run(main())\n",
+    "probes": [
+      "result[1]",
+      "result[3]",
+      "result[2]"
+    ],
+    "note_pt": "Um por um levou 3 s (2 + 1). Juntos, só 2 s a mais (o mais lento). Mesmos resultados, metade do tempo."
+  },
+  "modify": {
+    "starter_code": "import asyncio\n\n\nasync def hello(name, delay):\n    await asyncio.sleep(delay)\n    return f\"olá, {name}\"\n\n\nasync def main():\n    a = await hello(\"Vela\", 1)\n    print(a)\n\n\nasyncio.run(main())\n",
+    "task_pt": "Use asyncio.gather para cumprimentar Vela (1 s) e Nym (2 s) ao mesmo tempo e mostre as duas respostas, uma por linha.",
+    "task_en": "Use asyncio.gather to greet Vela (1 s) and Nym (2 s) at the same time and print both answers, one per line.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "olá, Vela\nolá, Nym",
+        "visible": true,
+        "label_pt": "olá, Vela / olá, Nym"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses_name",
+        "label_pt": "usa gather",
+        "visible": true,
+        "name": "gather"
+      }
+    ],
+    "reference_solution": "import asyncio\n\n\nasync def hello(name, delay):\n    await asyncio.sleep(delay)\n    return f\"olá, {name}\"\n\n\nasync def main():\n    a, b = await asyncio.gather(hello(\"Vela\", 1), hello(\"Nym\", 2))\n    print(a)\n    print(b)\n\n\nasyncio.run(main())\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport asyncio\n\nPORTALS = {\"Vela\": 2, \"Nym\": 1, \"Orun\": 3}\n",
+    "task_pt": "Crie async ping(portal, delay): espera delay segundos (asyncio.sleep) e devolve \"Portal: ok (Ns)\". async check_all(portals): consulta todos ao mesmo tempo com gather e devolve a lista na ordem do dicionário. async total_time(portals): mede com loop.time() quanto check_all demora e devolve os segundos com round. Em main(), mostre cada linha de check_all(PORTALS) e \"tempo total: N s\". Rode com asyncio.run(main()).",
+    "task_en": "Create async ping(portal, delay): waits delay seconds (asyncio.sleep) and returns \"Portal: ok (Ns)\". async check_all(portals): checks all at the same time with gather and returns the list in dict order. async total_time(portals): measures with loop.time() how long check_all takes and returns the seconds with round. In main(), print each line of check_all(PORTALS) and \"tempo total: N s\". Run it with asyncio.run(main()).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "paralelo",
+          "ao mesmo tempo",
+          "gather"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Vela: ok (2s)\nNym: ok (1s)\nOrun: ok (3s)\ntempo total: 3 s",
+        "visible": true,
+        "label_pt": "os portais e o tempo total"
+      },
+      {
+        "kind": "call",
+        "call": "asyncio.run(ping(\"Tarsis\", 4))",
+        "expect": "Tarsis: ok (4s)",
+        "visible": true,
+        "label_pt": "ping de um portal"
+      },
+      {
+        "kind": "call",
+        "call": "asyncio.run(check_all({\"A\": 3, \"B\": 1}))",
+        "expect": [
+          "A: ok (3s)",
+          "B: ok (1s)"
+        ],
+        "visible": true,
+        "label_pt": "resultados na ordem pedida"
+      },
+      {
+        "kind": "call",
+        "call": "asyncio.run(total_time({\"A\": 1, \"B\": 3, \"C\": 2}))",
+        "expect": 3,
+        "visible": false,
+        "label_pt": "em paralelo: o tempo do mais lento, não a soma",
+        "revealed_by": 0
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "label_pt": "await",
+        "visible": true,
+        "node": "Await"
+      }
+    ],
+    "two_star": {
+      "max_lines": 24
+    },
+    "reference_solution": "# ENTRADA: portais e o tempo que cada um demora para responder (segundos)\n# FAZER: consultar todos os portais ao mesmo tempo\n# RESTRIÇÕES: as consultas rodam em paralelo (gather): o tempo total é o do mais lento, não a soma; os resultados vêm na ordem pedida\n# RESULTADO: ping devolve \"Portal: ok (Ns)\"; check_all a lista; total_time os segundos arredondados\n# PASSOS: async def; await asyncio.sleep; asyncio.gather; loop.time() antes e depois; asyncio.run(main())\nimport asyncio\n\nPORTALS = {\"Vela\": 2, \"Nym\": 1, \"Orun\": 3}\n\n\nasync def ping(portal, delay):\n    await asyncio.sleep(delay)\n    return f\"{portal}: ok ({delay}s)\"\n\n\nasync def check_all(portals):\n    return await asyncio.gather(*(ping(name, delay) for name, delay in portals.items()))\n\n\nasync def total_time(portals):\n    loop = asyncio.get_running_loop()\n    start = loop.time()\n    await check_all(portals)\n    return round(loop.time() - start)\n\n\nasync def main():\n    for line in await check_all(PORTALS):\n        print(line)\n    print(\"tempo total:\", await total_time(PORTALS), \"s\")\n\n\nasyncio.run(main())\n"
+  },
+  "hints": [
+    "async def ping(portal, delay):\\n    await asyncio.sleep(delay)\\n    return f\"{portal}: ok ({delay}s)\"",
+    "check_all: return await asyncio.gather(*(ping(n, d) for n, d in portals.items()))",
+    "total_time: loop = asyncio.get_running_loop(); start = loop.time(); await check_all(portals); return round(loop.time() - start)"
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 120,
+    "manual_pages": [
+      "async"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "6 segundos viraram 3. Na vida real isso é um painel que carrega na hora em vez de travar. Bip!"
+    }
+  ]
+}

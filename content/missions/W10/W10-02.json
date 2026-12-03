@@ -1,0 +1,234 @@
+{
+  "id": "W10-02",
+  "world": 10,
+  "type": "concept",
+  "icon": "📘",
+  "title": "O 5Qs vira prompt",
+  "concepts": [
+    "prompt-spec"
+  ],
+  "requires_missions": [
+    "W10-01"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "matriz",
+      "pt": "Request received: \"fix the tracking code\". Output delivered. Satisfaction not guaranteed."
+    },
+    {
+      "npc": "pip",
+      "pt": "Prompt vago, código vago. Lembra do Mapa 5Qs? Entrada, o que fazer, restrições, resultado, passos. É exatamente o que uma IA precisa para acertar."
+    },
+    {
+      "npc": "zeno",
+      "pt": "Eu gravei o que a AutoRota respondeu para 3 prompts diferentes. Vamos medir qual acertou mais, com exemplos de verdade."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "prompt",
+      "pt": "o pedido escrito para a IA"
+    },
+    {
+      "en": "specification",
+      "pt": "especificação (o pedido detalhado)"
+    },
+    {
+      "en": "example",
+      "pt": "exemplo de entrada e saída"
+    },
+    {
+      "en": "evaluate",
+      "pt": "avaliar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "O Mapa 5Qs é um prompt",
+      "body_pt": "Um bom prompt para gerar código responde as 5 perguntas: ENTRADA (o que chega), FAZER (a tarefa), RESTRIÇÕES (os limites e casos difíceis), RESULTADO (o formato exato da saída) e PASSOS. Faltou uma, a IA chuta, e o chute costuma errar justo o caso limite.",
+      "example": "prompt = {\"entrada\": \"peso em kg (texto)\", \"fazer\": \"calcular o frete\", \"restricoes\": \"\", \"resultado\": \"R$ X.XX\", \"passos\": \"float, conta, f-string\"}\nfaltando = [p for p in prompt if not prompt[p].strip()]\nprint(faltando)",
+      "runnable": true,
+      "expect_output": "['restricoes']"
+    },
+    {
+      "title": "Exemplos são testes",
+      "body_pt": "Mande exemplos de entrada e saída no prompt E use os mesmos para conferir a resposta: rode a função da IA em cada exemplo e conte os acertos. Inclua casos limite (vazio, inválido): é onde a resposta vaga cai.",
+      "example": "def ai(x):\n    return x.upper()\n\nexemplos = [(\"ab\", \"AB\"), (\" cd\", \"CD\")]\nacertos = sum(1 for e, s in exemplos if ai(e) == s)\nprint(acertos, \"de\", len(exemplos))",
+      "runnable": true,
+      "expect_output": "1 de 2"
+    }
+  ],
+  "predict": [
+    {
+      "code": "p = {\"fazer\": \"frete\", \"resultado\": \"  \"}\nprint([k for k in [\"fazer\", \"resultado\"] if not p.get(k, \"\").strip()])",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "['resultado']",
+        "[]",
+        "['fazer']"
+      ],
+      "answer": "['resultado']",
+      "explain_pt": "\"  \".strip() vira \"\", que é falso: só espaços conta como vazio."
+    },
+    {
+      "code": "def f(x):\n    return 10 / x\n\nok = 0\nfor x in [2, 0, 5]:\n    try:\n        if f(x) > 1:\n            ok += 1\n    except ZeroDivisionError:\n        pass\nprint(ok)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "2",
+        "3",
+        "Erro"
+      ],
+      "answer": "2",
+      "explain_pt": "f(0) dá ZeroDivisionError, o except segura e o laço continua: acertaram 2 e 5."
+    }
+  ],
+  "investigate": {
+    "code": "# Respostas da AutoRota, gravadas para 3 prompts diferentes\ndef ai_vague(code):       # prompt: \"arrume o código de rastreio\"\n    return code.upper()\n\n\ndef ai_medium(code):      # prompt com ENTRADA, FAZER e RESULTADO\n    return code.strip().upper()\n\n\ndef ai_full(code):        # prompt com o Mapa 5Qs inteiro e exemplos\n    code = code.strip().upper()\n    if len(code) == 6 and code[:2].isalpha() and code[2] == \"-\" and code[3:].isdigit():\n        return code\n    return None\n\n\nAI_ANSWERS = {\"vaga\": ai_vague, \"média\": ai_medium, \"completa\": ai_full}\n\nr1 = ai_vague(\"  cd-456 \")\nr2 = ai_medium(\"  cd-456 \")\nr3 = ai_full(\"abc-12\")\nr4 = ai_medium(\"abc-12\")\n",
+    "probes": [
+      "r1",
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "note_pt": "Veja onde cada resposta falha: a vaga deixa os espaços, a média aceita código no formato errado. Só a completa (prompt com restrições) devolve None."
+  },
+  "modify": {
+    "starter_code": "def ai_answer(x):\n    return x * 2\n\n\nexamples = [(1, 2), (5, 10)]\nright = 0\nfor given, expected in examples:\n    if ai_answer(given) == expected:\n        right += 1\nprint(right, \"de\", len(examples))\n",
+    "task_pt": "Só 2 exemplos é pouco. Acrescente os casos limite (0, 0) e (-3, -6) na lista.",
+    "task_en": "Only 2 examples is not enough. Add the edge cases (0, 0) and (-3, -6) to the list.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "4 de 4",
+        "visible": true,
+        "label_pt": "4 de 4"
+      },
+      {
+        "kind": "call",
+        "call": "len(examples)",
+        "expect": 4,
+        "visible": true,
+        "label_pt": "4 exemplos"
+      }
+    ],
+    "reference_solution": "def ai_answer(x):\n    return x * 2\n\n\nexamples = [(1, 2), (5, 10), (0, 0), (-3, -6)]\nright = 0\nfor given, expected in examples:\n    if ai_answer(given) == expected:\n        right += 1\nprint(right, \"de\", len(examples))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n# Respostas da AutoRota, gravadas para 3 prompts diferentes\ndef ai_vague(code):       # prompt: \"arrume o código de rastreio\"\n    return code.upper()\n\n\ndef ai_medium(code):      # prompt com ENTRADA, FAZER e RESULTADO\n    return code.strip().upper()\n\n\ndef ai_full(code):        # prompt com o Mapa 5Qs inteiro e exemplos\n    code = code.strip().upper()\n    if len(code) == 6 and code[:2].isalpha() and code[2] == \"-\" and code[3:].isdigit():\n        return code\n    return None\n\n\nAI_ANSWERS = {\"vaga\": ai_vague, \"média\": ai_medium, \"completa\": ai_full}\n\nPARTS = [\"entrada\", \"fazer\", \"restricoes\", \"resultado\", \"passos\"]\n\nPROMPT = {\n    \"entrada\": \"\",\n    \"fazer\": \"normalizar o código de rastreio\",\n}\n\nEXAMPLES = [\n    (\"ab-123\", \"AB-123\"),\n]\n\n# crie missing_parts(prompt) e evaluate(func, examples) aqui\n",
+    "task_pt": "Complete o PROMPT com as 5 partes (entrada, fazer, restricoes, resultado, passos) para a tarefa: normalizar um código de rastreio (espaços nas pontas e minúsculas aceitos; formato 2 letras, hífen, 3 dígitos; inválido devolve None). Ponha pelo menos 4 EXAMPLES, com pelo menos um inválido (saída None). Crie missing_parts(prompt): a lista das partes de PARTS que faltam ou estão vazias (só espaços conta como vazia). Crie evaluate(func, examples): quantos exemplos a função acerta (erro conta como errado). Mostre o que falta no prompt e a nota de cada resposta de AI_ANSWERS.",
+    "task_en": "Fill PROMPT with the 5 parts (entrada, fazer, restricoes, resultado, passos) for the task: normalize a tracking code (spaces around and lowercase accepted; format 2 letters, hyphen, 3 digits; invalid returns None). Write at least 4 EXAMPLES, with at least one invalid (output None). Create missing_parts(prompt): the list of PARTS that are missing or empty (only spaces counts as empty). Create evaluate(func, examples): how many examples the function gets right (an error counts as wrong). Print what is missing in the prompt and the score of each answer in AI_ANSWERS.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "vazio",
+          "espacos"
+        ],
+        [
+          "erro",
+          "excecao",
+          "except"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "missing_parts(PROMPT)",
+        "expect": [],
+        "visible": true,
+        "label_pt": "o seu prompt tem as 5 partes"
+      },
+      {
+        "kind": "call",
+        "call": "missing_parts({\"fazer\": \"x\"})",
+        "expect": [
+          "entrada",
+          "restricoes",
+          "resultado",
+          "passos"
+        ],
+        "visible": true,
+        "label_pt": "acha as partes que faltam"
+      },
+      {
+        "kind": "call",
+        "call": "missing_parts({\"entrada\": \"texto\", \"fazer\": \"   \", \"restricoes\": \"a\", \"resultado\": \"b\", \"passos\": \"c\"})",
+        "expect": [
+          "fazer"
+        ],
+        "visible": false,
+        "label_pt": "só espaços conta como vazio",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "evaluate(lambda x: 1 / 0, [(1, 1), (2, 2)])",
+        "expect": 0,
+        "visible": false,
+        "label_pt": "resposta que dá erro conta como errada",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "len(EXAMPLES) >= 4 and any(saida is None for _, saida in EXAMPLES)",
+        "expect": true,
+        "visible": true,
+        "label_pt": "4 exemplos ou mais, com um inválido"
+      },
+      {
+        "kind": "call",
+        "call": "evaluate(ai_full, EXAMPLES) == len(EXAMPLES)",
+        "expect": true,
+        "visible": true,
+        "label_pt": "os seus exemplos estão certos (a resposta completa acerta todos)"
+      },
+      {
+        "kind": "call",
+        "call": "evaluate(ai_vague, EXAMPLES) < len(EXAMPLES)",
+        "expect": true,
+        "visible": true,
+        "label_pt": "os seus exemplos pegam a resposta vaga"
+      }
+    ],
+    "two_star": {
+      "max_lines": 46
+    },
+    "reference_solution": "# ENTRADA: o prompt (dicionário com as 5 perguntas), exemplos (entrada, saída esperada) e as respostas da IA\n# FAZER: conferir se o prompt está completo e medir qual resposta da IA acerta mais exemplos\n# RESTRIÇÕES: parte do prompt vazia ou só com espaços conta como faltando; resposta que dá erro conta como errada\n# RESULTADO: missing_parts devolve as partes faltando; evaluate devolve quantos exemplos a função acerta\n# PASSOS: percorrer as 5 partes; strip; try/except em cada exemplo; mostrar a nota de cada resposta\n# Respostas da AutoRota, gravadas para 3 prompts diferentes\ndef ai_vague(code):       # prompt: \"arrume o código de rastreio\"\n    return code.upper()\n\n\ndef ai_medium(code):      # prompt com ENTRADA, FAZER e RESULTADO\n    return code.strip().upper()\n\n\ndef ai_full(code):        # prompt com o Mapa 5Qs inteiro e exemplos\n    code = code.strip().upper()\n    if len(code) == 6 and code[:2].isalpha() and code[2] == \"-\" and code[3:].isdigit():\n        return code\n    return None\n\n\nAI_ANSWERS = {\"vaga\": ai_vague, \"média\": ai_medium, \"completa\": ai_full}\n\nPARTS = [\"entrada\", \"fazer\", \"restricoes\", \"resultado\", \"passos\"]\n\nPROMPT = {\n    \"entrada\": \"um código de rastreio digitado pelo cliente (texto)\",\n    \"fazer\": \"normalizar o código\",\n    \"restricoes\": \"aceita espaços nas pontas e minúsculas; formato 2 letras, hífen, 3 dígitos; fora disso devolve None\",\n    \"resultado\": \"o código em maiúsculas, ou None se for inválido\",\n    \"passos\": \"strip, upper, conferir o formato, devolver\",\n}\n\nEXAMPLES = [\n    (\"ab-123\", \"AB-123\"),\n    (\"  cd-456 \", \"CD-456\"),\n    (\"abc-12\", None),\n    (\"\", None),\n]\n\n\ndef missing_parts(prompt):\n    return [p for p in PARTS if not prompt.get(p, \"\").strip()]\n\n\ndef evaluate(func, examples):\n    right = 0\n    for given, expected in examples:\n        try:\n            if func(given) == expected:\n                right += 1\n        except Exception:\n            pass\n    return right\n\n\nprint(\"Faltando no prompt:\", missing_parts(PROMPT))\nfor name, func in AI_ANSWERS.items():\n    print(f\"Resposta {name}: {evaluate(func, EXAMPLES)}/{len(EXAMPLES)}\")\n"
+  },
+  "hints": [
+    "missing_parts: [p for p in PARTS if not prompt.get(p, \"\").strip()]",
+    "evaluate: try: if func(given) == expected: right += 1 / except Exception: pass",
+    "Um exemplo com espaços pega a resposta vaga: (\"  cd-456 \", \"CD-456\")"
+  ],
+  "rewards": {
+    "tips": 120,
+    "xp": 130,
+    "manual_pages": [
+      "prompt-5qs"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "matriz",
+      "pt": "Specification accepted. Ambiguity: 0%. ...This is a much better request."
+    }
+  ]
+}

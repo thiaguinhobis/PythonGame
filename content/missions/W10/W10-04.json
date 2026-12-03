@@ -1,0 +1,210 @@
+{
+  "id": "W10-04",
+  "world": 10,
+  "type": "concept",
+  "icon": "🎀",
+  "title": "Decoradores",
+  "concepts": [
+    "decorators"
+  ],
+  "requires_missions": [
+    "W10-03"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "matriz",
+      "pt": "Audit request: log every call to every station function. Estimated edits: 214."
+    },
+    {
+      "npc": "pip",
+      "pt": "214 edições? Não. Um decorador embrulha qualquer função com um comportamento extra, e você aplica com uma linha: @log_call."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "decorator",
+      "pt": "decorador (embrulha uma função)"
+    },
+    {
+      "en": "wrapper",
+      "pt": "a função que embrulha"
+    },
+    {
+      "en": "closure",
+      "pt": "função que lembra as variáveis de onde nasceu"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Função que devolve função",
+      "body_pt": "Funções são valores (Mundo 5). Uma função pode criar outra dentro dela e devolvê-la. A de dentro LEMBRA as variáveis da de fora mesmo depois que ela terminou: isso é uma closure.",
+      "example": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\ntriple = make_multiplier(3)\nprint(triple(5), triple(10))",
+      "runnable": true,
+      "expect_output": "15 30"
+    },
+    {
+      "title": "O @ é um atalho",
+      "body_pt": "Um decorador recebe uma função e devolve outra (o wrapper) que faz algo antes e depois de chamar a original. Escrever @log_call em cima do def é o mesmo que f = log_call(f). Com *args, **kwargs o wrapper aceita qualquer argumento.",
+      "example": "def loud(func):\n    def wrapper(*args, **kwargs):\n        print(\"chamando\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@loud\ndef add(a, b):\n    return a + b\n\nprint(add(2, 3))",
+      "runnable": true,
+      "expect_output": "chamando add\n5"
+    },
+    {
+      "title": "functools.wraps e empilhar",
+      "body_pt": "Sem cuidado, a função decorada passa a se chamar wrapper. @functools.wraps(func) em cima do wrapper copia o nome (e a docstring) da original. Dá para empilhar decoradores: o de baixo embrulha primeiro.",
+      "example": "import functools\n\ndef loud(func):\n    @functools.wraps(func)\n    def wrapper(*args):\n        return func(*args)\n    return wrapper\n\n@loud\ndef add(a, b):\n    return a + b\n\nprint(add.__name__)",
+      "runnable": true,
+      "expect_output": "add"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def counter():\n    count = [0]\n    def tick():\n        count[0] += 1\n        return count[0]\n    return tick\n\nt = counter()\nt()\nt()\nprint(t())",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "3",
+        "1",
+        "0"
+      ],
+      "answer": "3",
+      "explain_pt": "tick lembra a lista count (closure): cada chamada soma 1, a terceira devolve 3."
+    },
+    {
+      "code": "def twice(func):\n    def wrapper(x):\n        return func(func(x))\n    return wrapper\n\n@twice\ndef inc(x):\n    return x + 1\n\nprint(inc(5))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "7",
+        "6",
+        "Erro"
+      ],
+      "answer": "7",
+      "explain_pt": "inc agora é o wrapper: chama a original duas vezes, 5 → 6 → 7."
+    }
+  ],
+  "investigate": {
+    "code": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\n\ndef loud(func):\n    def wrapper(*args):\n        result = func(*args)\n        return f\"{func.__name__} deu {result}\"\n    return wrapper\n\n\ndouble = make_multiplier(2)\n\n\n@loud\ndef add(a, b):\n    return a + b\n\n\nr1 = double(21)\nr2 = add(2, 3)\nnome = add.__name__\n",
+    "probes": [
+      "r1",
+      "r2",
+      "nome"
+    ],
+    "note_pt": "Repare no nome: sem functools.wraps, add.__name__ virou \"wrapper\". O passo a passo mostra a chamada entrando no wrapper e depois na add original."
+  },
+  "modify": {
+    "starter_code": "def shout(func):\n    def wrapper(*args):\n        return func(*args).upper() + \"!\"\n    return wrapper\n\n\ndef status(world):\n    return f\"{world} online\"\n\n\nprint(status(\"Vela\"))\n",
+    "task_pt": "O decorador shout já existe. Aplique ele na função status com @, sem mudar o print.",
+    "task_en": "The shout decorator already exists. Apply it to the status function with @, without changing the print.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "VELA ONLINE!",
+        "visible": true,
+        "label_pt": "VELA ONLINE!"
+      }
+    ],
+    "reference_solution": "def shout(func):\n    def wrapper(*args):\n        return func(*args).upper() + \"!\"\n    return wrapper\n\n\n@shout\ndef status(world):\n    return f\"{world} online\"\n\n\nprint(status(\"Vela\"))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport functools\n",
+    "task_pt": "Crie o decorador log_call: mostra \"→ nome(args)\" (args com repr, separados por vírgula), chama a função, mostra \"← nome = resultado\" e devolve o resultado. Crie require_positive: se o primeiro argumento for ≤ 0, raise ValueError(\"nome: precisa ser positivo, veio X\"). Use functools.wraps nos dois. Decore fuel_cost(distance, rate=2) com os dois (log_call em cima) e greet(world) só com log_call. Chame fuel_cost(10), fuel_cost(4, rate=3), greet(\"Vela\") e mostre o ❌ de fuel_cost(-1).",
+    "task_en": "Create the log_call decorator: prints \"→ name(args)\" (args with repr, comma separated), calls the function, prints \"← name = result\" and returns the result. Create require_positive: if the first argument is ≤ 0, raise ValueError(\"name: precisa ser positivo, veio X\"). Use functools.wraps in both. Decorate fuel_cost(distance, rate=2) with both (log_call on top) and greet(world) with log_call only. Call fuel_cost(10), fuel_cost(4, rate=3), greet(\"Vela\") and print the ❌ for fuel_cost(-1).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nome",
+          "wraps"
+        ],
+        [
+          "negativo",
+          "zero",
+          "positivo"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "→ fuel_cost(10)\n← fuel_cost = 20\n→ fuel_cost(4)\n← fuel_cost = 12\n→ greet('Vela')\n← greet = Olá, Vela!\n→ fuel_cost(-1)\n❌ fuel_cost: precisa ser positivo, veio -1",
+        "visible": true,
+        "label_pt": "o registro das chamadas"
+      },
+      {
+        "kind": "call",
+        "call": "log_call(lambda x: x * 3)(4)",
+        "expect": 12,
+        "visible": true,
+        "label_pt": "o wrapper devolve o resultado"
+      },
+      {
+        "kind": "call",
+        "call": "fuel_cost.__name__",
+        "expect": "fuel_cost",
+        "visible": false,
+        "label_pt": "o nome continua fuel_cost",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "fuel_cost(0)",
+        "expect": null,
+        "expect_error": "ValueError",
+        "visible": false,
+        "label_pt": "zero é recusado",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "require_positive(lambda x, y: x + y)(2, 3)",
+        "expect": 5,
+        "visible": true,
+        "label_pt": "require_positive deixa passar valor bom"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses_name",
+        "label_pt": "usa functools.wraps",
+        "visible": true,
+        "name": "wraps"
+      }
+    ],
+    "two_star": {
+      "max_lines": 40
+    },
+    "reference_solution": "# ENTRADA: funções da estação\n# FAZER: decoradores que registram as chamadas e validam a entrada\n# RESTRIÇÕES: o nome da função decorada continua o mesmo (functools.wraps); valor zero ou negativo dá ValueError\n# RESULTADO: log_call mostra a chamada e o resultado e devolve o resultado; require_positive barra valor ruim\n# PASSOS: função dentro de função; *args e **kwargs; functools.wraps; aplicar com @\nimport functools\n\n\ndef log_call(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        shown = \", \".join(repr(a) for a in args)\n        print(f\"→ {func.__name__}({shown})\")\n        result = func(*args, **kwargs)\n        print(f\"← {func.__name__} = {result}\")\n        return result\n    return wrapper\n\n\ndef require_positive(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        if args[0] <= 0:\n            raise ValueError(f\"{func.__name__}: precisa ser positivo, veio {args[0]}\")\n        return func(*args, **kwargs)\n    return wrapper\n\n\n@log_call\n@require_positive\ndef fuel_cost(distance, rate=2):\n    return distance * rate\n\n\n@log_call\ndef greet(world):\n    return f\"Olá, {world}!\"\n\n\nfuel_cost(10)\nfuel_cost(4, rate=3)\ngreet(\"Vela\")\ntry:\n    fuel_cost(-1)\nexcept ValueError as e:\n    print(\"❌\", e)\n"
+  },
+  "hints": [
+    "def log_call(func):\\n    @functools.wraps(func)\\n    def wrapper(*args, **kwargs):",
+    "shown = \", \".join(repr(a) for a in args)",
+    "Empilhe: @log_call\\n@require_positive\\ndef fuel_cost(...)"
+  ],
+  "rewards": {
+    "tips": 120,
+    "xp": 130,
+    "manual_pages": [
+      "decoradores"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "matriz",
+      "pt": "214 edits replaced by 1 decorator. Recalculating my opinion of humans."
+    }
+  ]
+}

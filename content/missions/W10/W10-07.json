@@ -1,0 +1,223 @@
+{
+  "id": "W10-07",
+  "world": 10,
+  "type": "concept",
+  "icon": "🤖",
+  "title": "Mini-agente",
+  "concepts": [
+    "agents"
+  ],
+  "requires_missions": [
+    "W10-06"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "zeno",
+      "pt": "Todo mundo fala de \"agentes de IA\". Eu achava que era mágica. Não é: é um laço."
+    },
+    {
+      "npc": "pip",
+      "pt": "Um agente observa o mundo, decide o que fazer, age com uma ferramenta e repete. Com um limite de passos, para não rodar para sempre. Hoje você faz um que conserta a Estação sozinho."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "agent",
+      "pt": "agente (programa que observa, decide e age)"
+    },
+    {
+      "en": "tool",
+      "pt": "ferramenta (uma função que o agente pode chamar)"
+    },
+    {
+      "en": "loop",
+      "pt": "laço"
+    },
+    {
+      "en": "step limit",
+      "pt": "limite de passos"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Observar → decidir → agir",
+      "body_pt": "O ciclo do agente: observe (lê o estado), decide (escolhe a ação), act (chama a ferramenta), e de novo. Quando decide que acabou (\"done\"), para. Num agente de IA de verdade (como o Claude Code), quem decide é o modelo; o laço é o mesmo.",
+      "example": "state = {\"temp\": 30}\nfor step in range(5):\n    if state[\"temp\"] <= 22:\n        print(\"done\")\n        break\n    state[\"temp\"] -= 4\n    print(\"esfriou para\", state[\"temp\"])",
+      "runnable": true,
+      "expect_output": "esfriou para 26\nesfriou para 22\ndone"
+    },
+    {
+      "title": "Ferramentas são funções",
+      "body_pt": "As ações ficam num dicionário nome → função (funções são valores, Mundo 5). O agente só pode usar as que estão lá: pedir uma que não existe é erro. Isso é segurança: você decide o que o agente pode fazer.",
+      "example": "def wave(name):\n    return f\"tchau, {name}\"\n\ntools = {\"wave\": wave}\naction = \"wave\"\nprint(tools[action](\"Pip\"))",
+      "runnable": true,
+      "expect_output": "tchau, Pip"
+    },
+    {
+      "title": "Sempre com limite",
+      "body_pt": "Agente sem limite pode ficar preso num ciclo (ou gastar dinheiro com API para sempre). for step in range(max_steps) garante o fim. Devolva também se terminou ou se bateu no limite.",
+      "example": "def run(max_steps):\n    for step in range(max_steps):\n        pass\n    return \"bateu no limite\"\n\nprint(run(3))",
+      "runnable": true,
+      "expect_output": "bateu no limite"
+    }
+  ],
+  "predict": [
+    {
+      "code": "obs = {\"energy\": 40, \"fuel\": 30, \"signal\": 90}\nlow = [k for k in [\"energy\", \"fuel\", \"signal\"] if obs[k] < 50]\nprint(min(low, key=lambda k: obs[k]))",
+      "question_pt": "O que o agente escolhe?",
+      "choices": [
+        "fuel",
+        "energy",
+        "signal"
+      ],
+      "answer": "fuel",
+      "explain_pt": "Abaixo de 50: energy (40) e fuel (30). O menor é fuel."
+    },
+    {
+      "code": "steps = 0\nfor step in range(3):\n    steps += 1\n    if False:\n        break\nprint(steps)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "3",
+        "0",
+        "Laço infinito"
+      ],
+      "answer": "3",
+      "explain_pt": "Nunca deu break, mas o range(3) garante o fim: 3 passos."
+    }
+  ],
+  "investigate": {
+    "code": "LIMIT = 50\nORDER = [\"energy\", \"fuel\", \"signal\"]\n\n\ndef recharge(state):\n    state[\"energy\"] = min(100, state[\"energy\"] + 40)\n    return f\"energia em {state['energy']}\"\n\n\ndef refuel(state):\n    state[\"fuel\"] = min(100, state[\"fuel\"] + 50)\n    return f\"combustível em {state['fuel']}\"\n\n\ndef boost(state):\n    state[\"signal\"] = min(100, state[\"signal\"] + 30)\n    return f\"sinal em {state['signal']}\"\n\n\nTOOLS = {\"energy\": recharge, \"fuel\": refuel, \"signal\": boost}\n\nstate = {\"energy\": 30, \"fuel\": 10, \"signal\": 45}\nm1 = TOOLS[\"fuel\"](state)\nm2 = TOOLS[\"energy\"](state)\nferramentas = list(TOOLS)\n",
+    "probes": [
+      "m1",
+      "m2",
+      "state",
+      "ferramentas"
+    ],
+    "note_pt": "Cada ferramenta muda o estado e devolve uma mensagem. TOOLS[\"fuel\"] é a função refuel: o colchete escolhe a ferramenta pelo nome."
+  },
+  "modify": {
+    "starter_code": "LIMIT = 50\nORDER = [\"energy\", \"fuel\", \"signal\"]\n\n\ndef recharge(state):\n    state[\"energy\"] = min(100, state[\"energy\"] + 40)\n    return f\"energia em {state['energy']}\"\n\n\ndef refuel(state):\n    state[\"fuel\"] = min(100, state[\"fuel\"] + 50)\n    return f\"combustível em {state['fuel']}\"\n\n\ndef boost(state):\n    state[\"signal\"] = min(100, state[\"signal\"] + 30)\n    return f\"sinal em {state['signal']}\"\n\n\nTOOLS = {\"energy\": recharge, \"fuel\": refuel, \"signal\": boost}\n\n\ndef decide(obs):\n    if obs[\"energy\"] < LIMIT:\n        return \"energy\"\n    return \"done\"\n\n\nprint(decide({\"energy\": 30, \"fuel\": 10, \"signal\": 80}))\nprint(decide({\"energy\": 90, \"fuel\": 10, \"signal\": 80}))\n",
+    "task_pt": "O decide só olha a energia. Faça ele também devolver \"fuel\" quando o combustível estiver abaixo de LIMIT (depois de conferir a energia).",
+    "task_en": "decide only looks at energy. Make it also return \"fuel\" when fuel is below LIMIT (after checking energy).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "energy\nfuel",
+        "visible": true,
+        "label_pt": "energy e depois fuel"
+      }
+    ],
+    "reference_solution": "LIMIT = 50\nORDER = [\"energy\", \"fuel\", \"signal\"]\n\n\ndef recharge(state):\n    state[\"energy\"] = min(100, state[\"energy\"] + 40)\n    return f\"energia em {state['energy']}\"\n\n\ndef refuel(state):\n    state[\"fuel\"] = min(100, state[\"fuel\"] + 50)\n    return f\"combustível em {state['fuel']}\"\n\n\ndef boost(state):\n    state[\"signal\"] = min(100, state[\"signal\"] + 30)\n    return f\"sinal em {state['signal']}\"\n\n\nTOOLS = {\"energy\": recharge, \"fuel\": refuel, \"signal\": boost}\n\n\ndef decide(obs):\n    if obs[\"energy\"] < LIMIT:\n        return \"energy\"\n    if obs[\"fuel\"] < LIMIT:\n        return \"fuel\"\n    return \"done\"\n\n\nprint(decide({\"energy\": 30, \"fuel\": 10, \"signal\": 80}))\nprint(decide({\"energy\": 90, \"fuel\": 10, \"signal\": 80}))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nLIMIT = 50\nORDER = [\"energy\", \"fuel\", \"signal\"]\n\n\ndef recharge(state):\n    state[\"energy\"] = min(100, state[\"energy\"] + 40)\n    return f\"energia em {state['energy']}\"\n\n\ndef refuel(state):\n    state[\"fuel\"] = min(100, state[\"fuel\"] + 50)\n    return f\"combustível em {state['fuel']}\"\n\n\ndef boost(state):\n    state[\"signal\"] = min(100, state[\"signal\"] + 30)\n    return f\"sinal em {state['signal']}\"\n\n\nTOOLS = {\"energy\": recharge, \"fuel\": refuel, \"signal\": boost}\n\n\n# crie observe, decide, act e run_agent aqui\n",
+    "task_pt": "Crie observe(state): dicionário só com as leituras de ORDER. decide(obs): das leituras abaixo de LIMIT, a de menor valor (empate: a primeira de ORDER); nenhuma abaixo → \"done\". act(state, action, tools): chama a ferramenta; nome que não está em tools dá ValueError(\"ferramenta desconhecida: X\"). run_agent(state, tools, max_steps=5): repete decidir/agir até \"done\" ou até o limite, mostrando \"passo N: ação → mensagem\", e devolve (histórico, True se terminou). Rode os dois casos do fim.",
+    "task_en": "Create observe(state): a dict with just the readings in ORDER. decide(obs): among the readings below LIMIT, the lowest one (tie: the first in ORDER); none below → \"done\". act(state, action, tools): calls the tool; a name not in tools raises ValueError(\"ferramenta desconhecida: X\"). run_agent(state, tools, max_steps=5): repeats decide/act until \"done\" or the limit, printing \"passo N: action → message\", and returns (history, True if it finished). Run the two cases at the end.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "limite",
+          "max_steps"
+        ],
+        [
+          "desconhecida",
+          "nao existe",
+          "valueerror"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "passo 1: fuel → combustível em 60\npasso 2: energy → energia em 70\npasso 3: signal → sinal em 75\n(['fuel', 'energy', 'signal'], True)\npasso 1: energy → energia em 45\npasso 2: fuel → combustível em 55\n(['energy', 'fuel'], False)",
+        "visible": true,
+        "label_pt": "o agente consertando a Estação"
+      },
+      {
+        "kind": "call",
+        "call": "decide({\"energy\": 60, \"fuel\": 70, \"signal\": 99})",
+        "expect": "done",
+        "visible": true,
+        "label_pt": "tudo bom: done"
+      },
+      {
+        "kind": "call",
+        "call": "decide({\"energy\": 20, \"fuel\": 20, \"signal\": 40})",
+        "expect": "energy",
+        "visible": true,
+        "label_pt": "empate vai na ordem de ORDER"
+      },
+      {
+        "kind": "call",
+        "call": "run_agent({\"energy\": 1, \"fuel\": 1, \"signal\": 1}, TOOLS, max_steps=1)",
+        "expect": [
+          [
+            "energy"
+          ],
+          false
+        ],
+        "visible": false,
+        "label_pt": "para no limite e avisa",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "act({}, \"laser\", TOOLS)",
+        "expect": null,
+        "expect_error": "ValueError",
+        "visible": false,
+        "label_pt": "ferramenta desconhecida",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "run_agent({\"energy\": 90, \"fuel\": 90, \"signal\": 90}, TOOLS)",
+        "expect": [
+          [],
+          true
+        ],
+        "visible": true,
+        "label_pt": "estação boa: nenhum passo"
+      }
+    ],
+    "two_star": {
+      "max_lines": 52
+    },
+    "reference_solution": "# ENTRADA: o estado da estação (energy, fuel, signal) e as ferramentas\n# FAZER: um agente que observa, decide e age até a estação ficar boa\n# RESTRIÇÕES: no máximo max_steps passos (limite); ferramenta desconhecida dá ValueError; empate vai na ordem de ORDER\n# RESULTADO: run_agent devolve (histórico de ações, terminou?)\n# PASSOS: observe lê; decide escolhe a leitura mais baixa abaixo de LIMIT ou \"done\"; act chama a ferramenta; laço com limite\nLIMIT = 50\nORDER = [\"energy\", \"fuel\", \"signal\"]\n\n\ndef recharge(state):\n    state[\"energy\"] = min(100, state[\"energy\"] + 40)\n    return f\"energia em {state['energy']}\"\n\n\ndef refuel(state):\n    state[\"fuel\"] = min(100, state[\"fuel\"] + 50)\n    return f\"combustível em {state['fuel']}\"\n\n\ndef boost(state):\n    state[\"signal\"] = min(100, state[\"signal\"] + 30)\n    return f\"sinal em {state['signal']}\"\n\n\nTOOLS = {\"energy\": recharge, \"fuel\": refuel, \"signal\": boost}\n\n\ndef observe(state):\n    return {key: state[key] for key in ORDER}\n\n\ndef decide(obs):\n    low = [key for key in ORDER if obs[key] < LIMIT]\n    if not low:\n        return \"done\"\n    return min(low, key=lambda key: obs[key])\n\n\ndef act(state, action, tools):\n    if action not in tools:\n        raise ValueError(f\"ferramenta desconhecida: {action}\")\n    return tools[action](state)\n\n\ndef run_agent(state, tools, max_steps=5):\n    history = []\n    for step in range(max_steps):\n        action = decide(observe(state))\n        if action == \"done\":\n            return history, True\n        message = act(state, action, tools)\n        print(f\"passo {step + 1}: {action} → {message}\")\n        history.append(action)\n    return history, False\n\n\nprint(run_agent({\"energy\": 30, \"fuel\": 10, \"signal\": 45}, TOOLS))\nprint(run_agent({\"energy\": 5, \"fuel\": 5, \"signal\": 5}, TOOLS, max_steps=2))\n"
+  },
+  "hints": [
+    "observe: return {key: state[key] for key in ORDER}",
+    "decide: low = [k for k in ORDER if obs[k] < LIMIT]; se vazio \"done\"; senão min(low, key=lambda k: obs[k])",
+    "run_agent: for step in range(max_steps): ... return history, True quando for \"done\"; depois do for: return history, False"
+  ],
+  "rewards": {
+    "tips": 120,
+    "xp": 130,
+    "manual_pages": [
+      "agentes"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "zeno",
+      "pt": "Observar, decidir, agir, com limite. Agora quando alguém falar de agente eu sei exatamente o que tem por dentro."
+    }
+  ]
+}

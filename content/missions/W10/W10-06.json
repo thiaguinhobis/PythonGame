@@ -1,0 +1,245 @@
+{
+  "id": "W10-06",
+  "world": 10,
+  "type": "concept",
+  "icon": "🧹",
+  "title": "Refatorar",
+  "concepts": [
+    "refactoring"
+  ],
+  "requires_missions": [
+    "W10-05"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "matriz",
+      "pt": "My reports module works. It is also unreadable. I wrote it at 3 a.m., if machines had a 3 a.m."
+    },
+    {
+      "npc": "pip",
+      "pt": "Refatorar é melhorar o código SEM mudar o que ele faz: nomes claros, funções pequenas, nada repetido, constantes no topo. E a regra de ouro: os testes continuam verdes."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "refactor",
+      "pt": "refatorar (reorganizar sem mudar o comportamento)"
+    },
+    {
+      "en": "duplication",
+      "pt": "duplicação (código repetido)"
+    },
+    {
+      "en": "docstring",
+      "pt": "texto que explica a função"
+    },
+    {
+      "en": "type hint",
+      "pt": "dica de tipo"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Nomes e funções pequenas",
+      "body_pt": "r1, w, c, d, x: ninguém sabe o que são. Bons nomes dizem o que a coisa É (stations, field) ou o que a função FAZ (count_critical). Cada função faz uma coisa só.",
+      "example": "def c(d):\n    return len([x for x in d if x < 20])\n\ndef count_critical(readings):\n    return len([value for value in readings if value < 20])\n\nprint(c([5, 30]), count_critical([5, 30]))",
+      "runnable": true,
+      "expect_output": "1 1"
+    },
+    {
+      "title": "Sem repetição, sem número mágico",
+      "body_pt": "Três blocos iguais que só mudam o campo? Uma função com o campo como parâmetro. Números soltos (20, 50) viram constantes no topo, com nome: mudar o limite vira uma linha só.",
+      "example": "LOW = 50\n\ndef level(value):\n    return \"BAIXO\" if value < LOW else \"OK\"\n\nprint([level(v) for v in [10, 50, 70]])",
+      "runnable": true,
+      "expect_output": "['BAIXO', 'OK', 'OK']"
+    },
+    {
+      "title": "Docstring e type hints",
+      "body_pt": "\"\"\"Texto\"\"\" logo abaixo do def é a docstring: explica a função (o VS Code mostra ao passar o mouse). value: float e -> str são dicas de tipo: documentam o que entra e o que sai. O Python não confere, mas quem lê agradece.",
+      "example": "def classify(value: float) -> str:\n    \"\"\"Nível de uma leitura.\"\"\"\n    return \"OK\" if value >= 50 else \"BAIXO\"\n\nprint(classify(70), classify.__doc__)",
+      "runnable": true,
+      "expect_output": "OK Nível de uma leitura."
+    }
+  ],
+  "predict": [
+    {
+      "code": "def x(a, b):\n    return a if a < b else b\n\ndef smaller(a, b):\n    return min(a, b)\n\nprint(x(3, 7) == smaller(3, 7), x(9, 2) == smaller(9, 2))",
+      "question_pt": "A refatoração mudou o comportamento?",
+      "choices": [
+        "True True",
+        "True False",
+        "False False"
+      ],
+      "answer": "True True",
+      "explain_pt": "min(a, b) faz o mesmo que o if: mesmo resultado, código mais claro. É isso que os testes conferem."
+    },
+    {
+      "code": "LIMIT = 20\n\ndef critical(v):\n    return v < LIMIT\n\nLIMIT = 30\nprint(critical(25))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "True",
+        "False",
+        "Erro"
+      ],
+      "answer": "True",
+      "explain_pt": "A função lê LIMIT na hora da chamada: já é 30, e 25 < 30."
+    }
+  ],
+  "investigate": {
+    "code": "# módulo da MATRIZ: relatórios das estações (v0.1, ninguém revisou)\ndef r1(d):\n    out = []\n    for x in d:\n        if x[\"energy\"] < 20:\n            out.append(x[\"name\"] + \": CRÍTICO\")\n        else:\n            if x[\"energy\"] < 50:\n                out.append(x[\"name\"] + \": BAIXO\")\n            else:\n                out.append(x[\"name\"] + \": OK\")\n    return out\n\n\ndef r2(d):\n    out = []\n    for x in d:\n        if x[\"fuel\"] < 20:\n            out.append(x[\"name\"] + \": CRÍTICO\")\n        else:\n            if x[\"fuel\"] < 50:\n                out.append(x[\"name\"] + \": BAIXO\")\n            else:\n                out.append(x[\"name\"] + \": OK\")\n    return out\n\n\ndef r3(d):\n    out = []\n    for x in d:\n        if x[\"signal\"] < 20:\n            out.append(x[\"name\"] + \": CRÍTICO\")\n        else:\n            if x[\"signal\"] < 50:\n                out.append(x[\"name\"] + \": BAIXO\")\n            else:\n                out.append(x[\"name\"] + \": OK\")\n    return out\n\n\ndef w(d, f):\n    m = None\n    for x in d:\n        if m == None:\n            m = x\n        else:\n            if x[f] < m[f]:\n                m = x\n    if m == None:\n        return None\n    return m[\"name\"]\n\n\ndef c(d, f):\n    n = 0\n    for x in d:\n        if x[f] < 20:\n            n = n + 1\n    return n\n\n\nSTATIONS = [\n    {\"name\": \"Vela\", \"energy\": 80, \"fuel\": 15, \"signal\": 50},\n    {\"name\": \"Nym\", \"energy\": 20, \"fuel\": 60, \"signal\": 12},\n    {\"name\": \"Orun\", \"energy\": 5, \"fuel\": 49, \"signal\": 90},\n]\n",
+    "probes": [
+      "r1(STATIONS)",
+      "r2(STATIONS)",
+      "w(STATIONS, 'fuel')",
+      "c(STATIONS, 'energy')"
+    ],
+    "note_pt": "Compare r1, r2 e r3: o código é idêntico, só muda o campo. Repetição assim é onde os bugs se escondem (conserta num, esquece nos outros)."
+  },
+  "modify": {
+    "starter_code": "def a(l):\n    t = 0\n    for i in l:\n        t = t + i\n    return t / len(l)\n\n\nprint(a([10, 20, 30]))\n",
+    "task_pt": "Refatore só os nomes: a função vira average, l vira readings, i vira value e t vira total. O resultado tem que continuar 20.0.",
+    "task_en": "Refactor just the names: the function becomes average, l becomes readings, i becomes value and t becomes total. The result must still be 20.0.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "20.0",
+        "visible": true,
+        "label_pt": "continua 20.0"
+      },
+      {
+        "kind": "ast",
+        "rule": "defines_function",
+        "label_pt": "função average",
+        "visible": true,
+        "name": "average"
+      }
+    ],
+    "reference_solution": "def average(readings):\n    total = 0\n    for value in readings:\n        total = total + value\n    return total / len(readings)\n\n\nprint(average([10, 20, 30]))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n# módulo da MATRIZ: relatórios das estações (v0.1, ninguém revisou)\ndef r1(d):\n    out = []\n    for x in d:\n        if x[\"energy\"] < 20:\n            out.append(x[\"name\"] + \": CRÍTICO\")\n        else:\n            if x[\"energy\"] < 50:\n                out.append(x[\"name\"] + \": BAIXO\")\n            else:\n                out.append(x[\"name\"] + \": OK\")\n    return out\n\n\ndef r2(d):\n    out = []\n    for x in d:\n        if x[\"fuel\"] < 20:\n            out.append(x[\"name\"] + \": CRÍTICO\")\n        else:\n            if x[\"fuel\"] < 50:\n                out.append(x[\"name\"] + \": BAIXO\")\n            else:\n                out.append(x[\"name\"] + \": OK\")\n    return out\n\n\ndef r3(d):\n    out = []\n    for x in d:\n        if x[\"signal\"] < 20:\n            out.append(x[\"name\"] + \": CRÍTICO\")\n        else:\n            if x[\"signal\"] < 50:\n                out.append(x[\"name\"] + \": BAIXO\")\n            else:\n                out.append(x[\"name\"] + \": OK\")\n    return out\n\n\ndef w(d, f):\n    m = None\n    for x in d:\n        if m == None:\n            m = x\n        else:\n            if x[f] < m[f]:\n                m = x\n    if m == None:\n        return None\n    return m[\"name\"]\n\n\ndef c(d, f):\n    n = 0\n    for x in d:\n        if x[f] < 20:\n            n = n + 1\n    return n\n\n\nSTATIONS = [\n    {\"name\": \"Vela\", \"energy\": 80, \"fuel\": 15, \"signal\": 50},\n    {\"name\": \"Nym\", \"energy\": 20, \"fuel\": 60, \"signal\": 12},\n    {\"name\": \"Orun\", \"energy\": 5, \"fuel\": 49, \"signal\": 90},\n]\nprint(r1(STATIONS))\nprint(r2(STATIONS))\nprint(r3(STATIONS))\nprint(w(STATIONS, \"energy\"), c(STATIONS, \"signal\"))\n",
+    "task_pt": "Refatore o módulo sem mudar os resultados: constantes CRITICAL = 20 e LOW = 50; classify(value) devolve \"CRÍTICO\", \"BAIXO\" ou \"OK\"; report(stations, field) devolve as linhas \"nome: NÍVEL\"; r1, r2 e r3 viram energy_report, fuel_report e signal_report (cada uma chama report); w vira worst(stations, field) e c vira count_critical(stations, field). Coloque docstrings. Atualize os prints com os nomes novos. Limite: 40 linhas de código.",
+    "task_en": "Refactor the module without changing the results: constants CRITICAL = 20 and LOW = 50; classify(value) returns \"CRÍTICO\", \"BAIXO\" or \"OK\"; report(stations, field) returns the \"name: LEVEL\" lines; r1, r2 and r3 become energy_report, fuel_report and signal_report (each one calls report); w becomes worst(stations, field) and c becomes count_critical(stations, field). Add docstrings. Update the prints with the new names. Limit: 40 lines of code.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "verde",
+          "mesmo resultado",
+          "comportamento"
+        ],
+        [
+          "numero magico",
+          "constante"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "['Vela: OK', 'Nym: BAIXO', 'Orun: CRÍTICO']\n['Vela: CRÍTICO', 'Nym: OK', 'Orun: BAIXO']\n['Vela: OK', 'Nym: CRÍTICO', 'Orun: OK']\nOrun 1",
+        "visible": true,
+        "label_pt": "os mesmos resultados de antes"
+      },
+      {
+        "kind": "call",
+        "call": "[classify(19), classify(20), classify(49), classify(50)]",
+        "expect": [
+          "CRÍTICO",
+          "BAIXO",
+          "BAIXO",
+          "OK"
+        ],
+        "visible": false,
+        "label_pt": "os limites 20 e 50 continuam iguais",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "(CRITICAL, LOW)",
+        "expect": [
+          20,
+          50
+        ],
+        "visible": false,
+        "label_pt": "constantes CRITICAL e LOW",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "report([{\"name\": \"A\", \"x\": 30}], \"x\")",
+        "expect": [
+          "A: BAIXO"
+        ],
+        "visible": true,
+        "label_pt": "report funciona com qualquer campo"
+      },
+      {
+        "kind": "call",
+        "call": "worst([], \"energy\")",
+        "expect": null,
+        "visible": true,
+        "label_pt": "worst de lista vazia"
+      },
+      {
+        "kind": "call",
+        "call": "count_critical([{\"name\": \"A\", \"fuel\": 3}, {\"name\": \"B\", \"fuel\": 20}], \"fuel\")",
+        "expect": 1,
+        "visible": true,
+        "label_pt": "count_critical"
+      },
+      {
+        "kind": "ast",
+        "rule": "defines_function",
+        "label_pt": "cria classify",
+        "visible": true,
+        "name": "classify"
+      },
+      {
+        "kind": "ast",
+        "rule": "max_lines",
+        "label_pt": "no máximo 40 linhas",
+        "visible": true,
+        "max": 40
+      }
+    ],
+    "two_star": {
+      "max_lines": 35
+    },
+    "reference_solution": "# ENTRADA: lista de estações com energy, fuel e signal\n# FAZER: refatorar o módulo da MATRIZ sem mudar o que ele faz\n# RESTRIÇÕES: os testes continuam verdes (mesmo resultado, 20 é BAIXO e 50 é OK); sem número mágico: constantes no topo; sem código repetido\n# RESULTADO: classify e report fazem o trabalho; energy_report, fuel_report, signal_report, worst e count_critical com nomes claros\n# PASSOS: constantes; classify(valor); report(estações, campo); os 3 relatórios chamam report; worst com min; count_critical com sum\nCRITICAL = 20\nLOW = 50\n\n\ndef classify(value: float) -> str:\n    \"\"\"Nível de uma leitura: CRÍTICO, BAIXO ou OK.\"\"\"\n    if value < CRITICAL:\n        return \"CRÍTICO\"\n    if value < LOW:\n        return \"BAIXO\"\n    return \"OK\"\n\n\ndef report(stations: list[dict], field: str) -> list[str]:\n    \"\"\"Uma linha \"nome: NÍVEL\" por estação.\"\"\"\n    return [f\"{s['name']}: {classify(s[field])}\" for s in stations]\n\n\ndef energy_report(stations):\n    return report(stations, \"energy\")\n\n\ndef fuel_report(stations):\n    return report(stations, \"fuel\")\n\n\ndef signal_report(stations):\n    return report(stations, \"signal\")\n\n\ndef worst(stations: list[dict], field: str):\n    \"\"\"Nome da estação com a menor leitura (None se a lista estiver vazia).\"\"\"\n    if not stations:\n        return None\n    return min(stations, key=lambda s: s[field])[\"name\"]\n\n\ndef count_critical(stations: list[dict], field: str) -> int:\n    return sum(1 for s in stations if s[field] < CRITICAL)\n\n\nSTATIONS = [\n    {\"name\": \"Vela\", \"energy\": 80, \"fuel\": 15, \"signal\": 50},\n    {\"name\": \"Nym\", \"energy\": 20, \"fuel\": 60, \"signal\": 12},\n    {\"name\": \"Orun\", \"energy\": 5, \"fuel\": 49, \"signal\": 90},\n]\nprint(energy_report(STATIONS))\nprint(fuel_report(STATIONS))\nprint(signal_report(STATIONS))\nprint(worst(STATIONS, \"energy\"), count_critical(STATIONS, \"signal\"))\n"
+  },
+  "hints": [
+    "CRITICAL = 20 / LOW = 50 no topo; classify com dois if e um return \"OK\"",
+    "report: return [f\"{s['name']}: {classify(s[field])}\" for s in stations]",
+    "worst: if not stations: return None / return min(stations, key=lambda s: s[field])[\"name\"]"
+  ],
+  "rewards": {
+    "tips": 120,
+    "xp": 130,
+    "manual_pages": [
+      "refatorar"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "matriz",
+      "pt": "Same outputs. Half the lines. I can finally read myself. Thank you, courier."
+    }
+  ]
+}

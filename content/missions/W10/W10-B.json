@@ -1,0 +1,328 @@
+{
+  "id": "W10-B",
+  "world": 10,
+  "type": "boss",
+  "icon": "🔁",
+  "title": "O Eco",
+  "concepts": [
+    "ai-review",
+    "refactoring",
+    "api-json"
+  ],
+  "requires_missions": [
+    "W10-08"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "reconnects": false,
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Chegou a hora, novato. O Eco está no núcleo da MATRIZ. Ele não cria erros novos: ele REPETE os que você já cometeu. Cada NameError, cada lista vazia, cada str + int."
+    },
+    {
+      "npc": "pip",
+      "pt": "Três fases, e cada uma começa com o seu código da anterior: consertar o núcleo (10 bugs), integrar o núcleo num módulo do Coração da Trama e, no fim, a defesa total contra 30 entradas que ninguém esperava."
+    }
+  ],
+  "boss": {
+    "name": "🔁 O Eco",
+    "echo_stats": true,
+    "intro": [
+      {
+        "npc": "eco",
+        "pt": "eu sou o que você esqueceu... o índice que começa no 1... o + entre texto e número... a lista que nunca está vazia até estar... eu repito... eu repito... eu repito..."
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "vazio"
+        ],
+        [
+          "limit",
+          "limite",
+          "parametro"
+        ]
+      ]
+    },
+    "victory": [
+      {
+        "npc": "eco",
+        "pt": "eu repito... eu re... você não repete mais. então eu... não tenho mais o que ecoar."
+      },
+      {
+        "npc": "matriz",
+        "pt": "Core integrity: 100%. Thank you, courier. I can reconnect the Trama now. But how I do it... that is your choice."
+      },
+      {
+        "npc": "marga",
+        "pt": "Última entrega, novato. A Trama inteira espera a sua decisão."
+      }
+    ],
+    "phases": [
+      {
+        "title": "Consertar o núcleo",
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n# Núcleo da MATRIZ. O Eco espalhou aqui os 10 erros que mais se repetem na Trama.\ndef parse_reading(line):\n    world, online, packages = line.strip().split(\",\")\n    return {\"world\": world, \"online\": int(online), \"packages\": packages}\n\n\ndef average_online(readings):\n    total = 0\n    for r in readings:\n        total += r[\"onlne\"]\n    return round(total / len(readings), 1)\n\n\ndef top_world(readings):\n    best = readings[1]\n    for r in readings:\n        if r[\"packages\"] > best[\"packages\"]:\n            best = r\n        return best[\"world\"]\n\n\ndef worlds_below(readings, limit=50, found=[]):\n    for r in readings:\n        if r[\"online\"] < 50:\n            found.append(r[\"world\"])\n    return found.sort()\n\n\ndef format_status(r):\n    return r[\"world\"] + \" \" + r[\"online\"] + \"% (\" + str(r[\"packages\"]) + \" pacotes)\"\n\n\nLINES = [\"Vela;98;41\", \"Nym;45;12\", \"Orun;30;55\", \"Tarsis;88;30\"]\nreadings = [parse_reading(line) for line in LINES]\nfor r in readings:\n    print(format_status(r))\nprint(average_online(readings), top_world(readings), worlds_below(readings))\n",
+        "task_pt": "O núcleo tem 10 bugs, cada um de um tipo: rode, leia o erro, conserte e rode de novo. O certo: parse_reading separa por \";\" e devolve online e packages como int; average_online devolve 0.0 com lista vazia; top_world devolve o mundo com mais pacotes (None se vazia); worlds_below(readings, limit=50) devolve a lista ordenada dos mundos com online < limit (começando vazia a cada chamada); format_status devolve \"Vela 98% (41 pacotes)\".",
+        "task_en": "The core has 10 bugs, each of a different kind: run, read the error, fix and run again. Correct behavior: parse_reading splits on \";\" and returns online and packages as int; average_online returns 0.0 for an empty list; top_world returns the world with the most packages (None if empty); worlds_below(readings, limit=50) returns the sorted list of worlds with online < limit (starting empty on every call); format_status returns \"Vela 98% (41 pacotes)\".",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Vela 98% (41 pacotes)\nNym 45% (12 pacotes)\nOrun 30% (55 pacotes)\nTarsis 88% (30 pacotes)\n65.2 Orun ['Nym', 'Orun']",
+            "visible": true,
+            "label_pt": "o relatório das 4 estações"
+          },
+          {
+            "kind": "call",
+            "call": "parse_reading(\"Vela;98;41\")",
+            "expect": {
+              "world": "Vela",
+              "online": 98,
+              "packages": 41
+            },
+            "visible": true,
+            "label_pt": "parse_reading com ; e números"
+          },
+          {
+            "kind": "call",
+            "call": "top_world([{\"world\": \"A\", \"online\": 10, \"packages\": 5}])",
+            "expect": "A",
+            "visible": true,
+            "label_pt": "top_world com um mundo só"
+          },
+          {
+            "kind": "call",
+            "call": "top_world([{\"world\": \"A\", \"online\": 90, \"packages\": 1}, {\"world\": \"B\", \"online\": 90, \"packages\": 9}])",
+            "expect": "B",
+            "visible": true,
+            "label_pt": "top_world olha a lista inteira"
+          },
+          {
+            "kind": "call",
+            "call": "[worlds_below([{\"world\": \"A\", \"online\": 10, \"packages\": 5}]), worlds_below([{\"world\": \"B\", \"online\": 10, \"packages\": 0}])][-1]",
+            "expect": [
+              "B"
+            ],
+            "visible": true,
+            "label_pt": "cada chamada começa com a lista vazia"
+          },
+          {
+            "kind": "call",
+            "call": "average_online([])",
+            "expect": 0.0,
+            "visible": false,
+            "label_pt": "lista vazia: média 0.0",
+            "revealed_by": 0
+          },
+          {
+            "kind": "call",
+            "call": "top_world([])",
+            "expect": null,
+            "visible": false,
+            "label_pt": "lista vazia: top None",
+            "revealed_by": 0
+          },
+          {
+            "kind": "call",
+            "call": "worlds_below([{\"world\": \"A\", \"online\": 90, \"packages\": 1}, {\"world\": \"B\", \"online\": 90, \"packages\": 9}], limit=95)",
+            "expect": [
+              "A",
+              "B"
+            ],
+            "visible": false,
+            "label_pt": "worlds_below usa o limit",
+            "revealed_by": 1
+          }
+        ],
+        "two_star": {
+          "max_lines": 40
+        },
+        "reference_solution": "# ENTRADA: linhas \"mundo;online;pacotes\" vindas das estações\n# FAZER: consertar os 10 bugs do núcleo da MATRIZ\n# RESTRIÇÕES: lista vazia não quebra (média 0.0, top None); worlds_below usa o parâmetro limit; cada chamada começa com a lista vazia\n# RESULTADO: as 5 funções certas e o relatório das 4 estações\n# PASSOS: rodar, ler o erro, consertar, rodar de novo (um bug por vez)\ndef parse_reading(line):\n    world, online, packages = line.strip().split(\";\")\n    return {\"world\": world, \"online\": int(online), \"packages\": int(packages)}\n\n\ndef average_online(readings):\n    if not readings:\n        return 0.0\n    total = 0\n    for r in readings:\n        total += r[\"online\"]\n    return round(total / len(readings), 1)\n\n\ndef top_world(readings):\n    if not readings:\n        return None\n    best = readings[0]\n    for r in readings:\n        if r[\"packages\"] > best[\"packages\"]:\n            best = r\n    return best[\"world\"]\n\n\ndef worlds_below(readings, limit=50):\n    found = []\n    for r in readings:\n        if r[\"online\"] < limit:\n            found.append(r[\"world\"])\n    return sorted(found)\n\n\ndef format_status(r):\n    return f\"{r['world']} {r['online']}% ({r['packages']} pacotes)\"\n\n\nLINES = [\"Vela;98;41\", \"Nym;45;12\", \"Orun;30;55\", \"Tarsis;88;30\"]\nreadings = [parse_reading(line) for line in LINES]\nfor r in readings:\n    print(format_status(r))\nprint(average_online(readings), top_world(readings), worlds_below(readings))\n"
+      },
+      {
+        "title": "Integrar o Coração da Trama",
+        "carry": true,
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+        "task_pt": "Mova as 5 funções para o módulo core.py (embaixo da linha # ===== arquivo: core.py =====) e, em cima, faça import core e crie trama_report(lines, limit=50): tenta core.parse_reading em cada linha (ValueError conta como inválida) e devolve {\"average\", \"top\", \"below\", \"invalid\", \"status\"} usando as funções do core (status = lista com format_status de cada leitura). Mostre o relatório das LINES do enunciado (com \"lixo\" e \"Tarsis;;30\").",
+        "task_en": "Move the 5 functions to the core.py module (below the # ===== arquivo: core.py ===== line) and, on top, import core and create trama_report(lines, limit=50): try core.parse_reading on each line (ValueError counts as invalid) and return {\"average\", \"top\", \"below\", \"invalid\", \"status\"} using the core functions (status = list with format_status of each reading). Print the report for the LINES in the task (with \"lixo\" and \"Tarsis;;30\").",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Vela 98% (41 pacotes)\nNym 45% (12 pacotes)\nOrun 30% (55 pacotes)\nTarsis 88% (30 pacotes)\nmédia 65.2 | top Orun | abaixo ['Nym', 'Orun'] | inválidas 2",
+            "visible": true,
+            "label_pt": "o Coração da Trama"
+          },
+          {
+            "kind": "call",
+            "call": "trama_report([])",
+            "expect": {
+              "average": 0.0,
+              "top": null,
+              "below": [],
+              "invalid": 0,
+              "status": []
+            },
+            "visible": true,
+            "label_pt": "sem linhas"
+          },
+          {
+            "kind": "call",
+            "call": "trama_report([\"a;b;c\", \"1;2\", \"A;1;1\"])[\"invalid\"]",
+            "expect": 2,
+            "visible": true,
+            "label_pt": "linhas quebradas contam como inválidas"
+          },
+          {
+            "kind": "call",
+            "call": "trama_report([\"A;10;1\", \"B;30;2\"], limit=20)[\"below\"]",
+            "expect": [
+              "A"
+            ],
+            "visible": true,
+            "label_pt": "o limit chega até o core"
+          },
+          {
+            "kind": "call",
+            "call": "core.top_world([core.parse_reading(\"Z;1;7\")])",
+            "expect": "Z",
+            "visible": true,
+            "label_pt": "o módulo core funciona sozinho"
+          }
+        ],
+        "two_star": {
+          "max_lines": 52
+        },
+        "reference_solution": "# Coração da Trama: junta o núcleo (core.py) com as leituras das estações\nimport core\n\nLINES = [\"Vela;98;41\", \"Nym;45;12\", \"lixo\", \"Orun;30;55\", \"Tarsis;;30\", \"Tarsis;88;30\"]\n\n\ndef trama_report(lines, limit=50):\n    readings = []\n    invalid = 0\n    for line in lines:\n        try:\n            readings.append(core.parse_reading(line))\n        except ValueError:\n            invalid += 1\n    return {\n        \"average\": core.average_online(readings),\n        \"top\": core.top_world(readings),\n        \"below\": core.worlds_below(readings, limit),\n        \"invalid\": invalid,\n        \"status\": [core.format_status(r) for r in readings],\n    }\n\n\nreport = trama_report(LINES)\nfor line in report[\"status\"]:\n    print(line)\nprint(\"média\", report[\"average\"], \"| top\", report[\"top\"], \"| abaixo\", report[\"below\"], \"| inválidas\", report[\"invalid\"])\n# ===== arquivo: core.py =====\ndef parse_reading(line):\n    world, online, packages = line.strip().split(\";\")\n    return {\"world\": world, \"online\": int(online), \"packages\": int(packages)}\n\n\ndef average_online(readings):\n    if not readings:\n        return 0.0\n    total = 0\n    for r in readings:\n        total += r[\"online\"]\n    return round(total / len(readings), 1)\n\n\ndef top_world(readings):\n    if not readings:\n        return None\n    best = readings[0]\n    for r in readings:\n        if r[\"packages\"] > best[\"packages\"]:\n            best = r\n    return best[\"world\"]\n\n\ndef worlds_below(readings, limit=50):\n    found = []\n    for r in readings:\n        if r[\"online\"] < limit:\n            found.append(r[\"world\"])\n    return sorted(found)\n\n\ndef format_status(r):\n    return f\"{r['world']} {r['online']}% ({r['packages']} pacotes)\"\n"
+      },
+      {
+        "title": "Defesa total",
+        "carry": true,
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+        "task_pt": "30 entradas inesperadas vão chegar. No core, parse_reading passa a tirar os espaços de cada parte e dá ValueError se não tiver 3 partes, mundo vazio, online fora de 0 a 100 ou pacotes negativos. No Coração, crie safe_report(data, limit=50): None → {\"error\": \"sem dados\"}; algo que não é lista → {\"error\": \"formato inválido\"}; na lista, item que não é texto conta como inválido e os textos vão para o trama_report.",
+        "task_en": "30 unexpected inputs are coming. In core, parse_reading now strips each part and raises ValueError if there aren't 3 parts, the world is empty, online is outside 0 to 100 or packages are negative. In the Heart, create safe_report(data, limit=50): None → {\"error\": \"sem dados\"}; anything that isn't a list → {\"error\": \"formato inválido\"}; inside the list, an item that isn't text counts as invalid and the texts go to trama_report.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "{'error': 'sem dados'}\n{'error': 'formato inválido'}\n['Vela 98% (41 pacotes)', 'Nym 45% (12 pacotes)'] | inválidas: 4",
+            "visible": true,
+            "label_pt": "a defesa do Coração"
+          },
+          {
+            "kind": "call",
+            "call": "[safe_report(x) for x in [None, \"Vela;98;41\", 42, {\"Vela\": 98}, (\"Vela;98;41\",)]]",
+            "expect": [
+              {
+                "error": "sem dados"
+              },
+              {
+                "error": "formato inválido"
+              },
+              {
+                "error": "formato inválido"
+              },
+              {
+                "error": "formato inválido"
+              },
+              {
+                "error": "formato inválido"
+              }
+            ],
+            "visible": true,
+            "label_pt": "5 entradas: nada ou tipo errado"
+          },
+          {
+            "kind": "call",
+            "call": "safe_report([None, 42, [\"Vela\", 98, 41], {\"world\": \"Vela\"}, 3.5])[\"invalid\"]",
+            "expect": 5,
+            "visible": true,
+            "label_pt": "5 itens que não são texto"
+          },
+          {
+            "kind": "call",
+            "call": "safe_report([\"\", \"   \", \"Vela\", \"Vela;98\", \";98;41\"])[\"invalid\"]",
+            "expect": 5,
+            "visible": true,
+            "label_pt": "5 textos vazios ou faltando partes"
+          },
+          {
+            "kind": "call",
+            "call": "safe_report([\"Vela;abc;41\", \"Vela;98.5;41\", \"Vela;98;-3\", \"Vela;101;4\", \"Vela;-1;4\"])[\"invalid\"]",
+            "expect": 5,
+            "visible": true,
+            "label_pt": "5 números ruins (texto, decimal, negativo, acima de 100)"
+          },
+          {
+            "kind": "call",
+            "call": "safe_report([\"  Vela ; 98 ; 41  \", \"Nym;0;0\", \"Orun;100;9\", \"Vela;98;41;7\", \"Vela,98,41\"])",
+            "expect": {
+              "average": 66.0,
+              "top": "Vela",
+              "below": [
+                "Nym"
+              ],
+              "invalid": 2,
+              "status": [
+                "Vela 98% (41 pacotes)",
+                "Nym 0% (0 pacotes)",
+                "Orun 100% (9 pacotes)"
+              ]
+            },
+            "visible": true,
+            "label_pt": "5 com espaços, zeros, limites e sobras"
+          },
+          {
+            "kind": "call",
+            "call": "safe_report([\"Vela;98;41\", \"\\x00\\x00\\x00\", \"Nym;45;12\", \"Ã©rro;;\", \"Tarsis;88;30\"])",
+            "expect": {
+              "average": 77.0,
+              "top": "Vela",
+              "below": [
+                "Nym"
+              ],
+              "invalid": 2,
+              "status": [
+                "Vela 98% (41 pacotes)",
+                "Nym 45% (12 pacotes)",
+                "Tarsis 88% (30 pacotes)"
+              ]
+            },
+            "visible": true,
+            "label_pt": "5 linhas de arquivo corrompido"
+          }
+        ],
+        "two_star": {
+          "max_lines": 66
+        },
+        "reference_solution": "# Coração da Trama: junta o núcleo (core.py) com as leituras das estações\nimport core\n\nLINES = [\"Vela;98;41\", \"Nym;45;12\", \"lixo\", \"Orun;30;55\", \"Tarsis;;30\", \"Tarsis;88;30\"]\n\n\ndef trama_report(lines, limit=50):\n    readings = []\n    invalid = 0\n    for line in lines:\n        try:\n            readings.append(core.parse_reading(line))\n        except ValueError:\n            invalid += 1\n    return {\n        \"average\": core.average_online(readings),\n        \"top\": core.top_world(readings),\n        \"below\": core.worlds_below(readings, limit),\n        \"invalid\": invalid,\n        \"status\": [core.format_status(r) for r in readings],\n    }\n\n\ndef safe_report(data, limit=50):\n    if data is None:\n        return {\"error\": \"sem dados\"}\n    if not isinstance(data, list):\n        return {\"error\": \"formato inválido\"}\n    lines = [item for item in data if isinstance(item, str)]\n    report = trama_report(lines, limit)\n    report[\"invalid\"] += len(data) - len(lines)\n    return report\n\n\nprint(safe_report(None))\nprint(safe_report(\"Vela;98;41\"))\nreport = safe_report([\"Vela;98;41\", None, \" Nym ; 45 ; 12 \", \"Orun;130;5\", 42, \"Tarsis;88;-1\"])\nprint(report[\"status\"], \"| inválidas:\", report[\"invalid\"])\n# ===== arquivo: core.py =====\ndef parse_reading(line):\n    parts = [p.strip() for p in line.split(\";\")]\n    if len(parts) != 3 or not parts[0]:\n        raise ValueError(f\"leitura inválida: {line!r}\")\n    world, online, packages = parts[0], int(parts[1]), int(parts[2])\n    if not 0 <= online <= 100 or packages < 0:\n        raise ValueError(f\"leitura fora da faixa: {line!r}\")\n    return {\"world\": world, \"online\": online, \"packages\": packages}\n\n\ndef average_online(readings):\n    if not readings:\n        return 0.0\n    total = 0\n    for r in readings:\n        total += r[\"online\"]\n    return round(total / len(readings), 1)\n\n\ndef top_world(readings):\n    if not readings:\n        return None\n    best = readings[0]\n    for r in readings:\n        if r[\"packages\"] > best[\"packages\"]:\n            best = r\n    return best[\"world\"]\n\n\ndef worlds_below(readings, limit=50):\n    found = []\n    for r in readings:\n        if r[\"online\"] < limit:\n            found.append(r[\"world\"])\n    return sorted(found)\n\n\ndef format_status(r):\n    return f\"{r['world']} {r['online']}% ({r['packages']} pacotes)\"\n"
+      }
+    ]
+  },
+  "hints": [
+    "Fase 1: rode e conserte um erro por vez; o traceback diz a linha. Lembre: split(\";\"), int(...), \"online\", readings[0], return fora do for, found = [] dentro da função, limit, sorted(found), f-string",
+    "Fase 2: import core no topo; # ===== arquivo: core.py ===== e as funções embaixo; try: readings.append(core.parse_reading(line)) / except ValueError: invalid += 1",
+    "Fase 3: parts = [p.strip() for p in line.split(\";\")]; if len(parts) != 3 or not parts[0]: raise ValueError(...); isinstance(data, list) e isinstance(item, str)"
+  ],
+  "rewards": {
+    "tips": 400,
+    "xp": 500,
+    "manual_pages": [],
+    "rank": "Guardião da Trama"
+  }
+}

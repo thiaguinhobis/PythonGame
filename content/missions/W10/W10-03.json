@@ -1,0 +1,223 @@
+{
+  "id": "W10-03",
+  "world": 10,
+  "type": "concept",
+  "icon": "📡",
+  "title": "Falar com outros sistemas",
+  "concepts": [
+    "api-json"
+  ],
+  "requires_missions": [
+    "W10-02"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "A Estação conversa com todos os mundos pela API da Trama. Quero um painel: cada mundo, quanto está online e quantos pacotes esperam."
+    },
+    {
+      "npc": "pip",
+      "pt": "API é um programa que responde pedidos pela rede. Você manda uma URL, ela devolve um código de status (200, 404, 500...) e um texto em JSON. Aqui ela é simulada; na vida real é a biblioteca requests, igualzinho."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "API",
+      "pt": "interface para um programa conversar com outro"
+    },
+    {
+      "en": "request",
+      "pt": "pedido"
+    },
+    {
+      "en": "status code",
+      "pt": "código de status"
+    },
+    {
+      "en": "retry",
+      "pt": "tentar de novo"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Status e JSON",
+      "body_pt": "Toda resposta HTTP tem um status: 200 = deu certo; 404 = não existe; 500 = erro no servidor; 503 = ocupado, tente depois. O corpo vem como TEXTO em JSON: json.loads(texto) vira dicionário (o mesmo json do Mundo 7).",
+      "example": "import json\n\nstatus, body = 200, '{\"name\": \"Vela\", \"online\": 98}'\nif status == 200:\n    data = json.loads(body)\n    print(data[\"name\"], data[\"online\"])",
+      "runnable": true,
+      "expect_output": "Vela 98"
+    },
+    {
+      "title": "Tentar de novo, com limite",
+      "body_pt": "Erro 500/503 às vezes é passageiro: vale tentar de novo, mas com limite (senão o programa fica preso para sempre). Esgotou? Avise com um erro claro: raise ConnectionError(\"...\"). Quem chama decide o que fazer com try/except.",
+      "example": "tentativas = [503, 503, 200]\nfor i, status in enumerate(tentativas):\n    print(\"tentativa\", i + 1, \"status\", status)\n    if status == 200:\n        break\nelse:\n    raise ConnectionError(\"desisti\")",
+      "runnable": true,
+      "expect_output": "tentativa 1 status 503\ntentativa 2 status 503\ntentativa 3 status 200"
+    },
+    {
+      "title": "Na Terra: requests",
+      "body_pt": "No seu PC (pip install requests) o código é quase igual: r = requests.get(url, timeout=10); r.status_code é o status e r.json() já devolve o dicionário. Sempre ponha timeout."
+    }
+  ],
+  "predict": [
+    {
+      "code": "import json\nbody = '{\"ok\": true, \"items\": [1, 2]}'\nd = json.loads(body)\nprint(d[\"ok\"], len(d[\"items\"]))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "True 2",
+        "true 2",
+        "Erro"
+      ],
+      "answer": "True 2",
+      "explain_pt": "json.loads converte o true do JSON em True do Python e a lista em list."
+    },
+    {
+      "code": "def get(status):\n    if status == 200:\n        return \"dados\"\n    if status == 404:\n        return None\n    raise ConnectionError(status)\n\ntry:\n    print(get(404), get(500))\nexcept ConnectionError as e:\n    print(\"fora do ar\", e)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "fora do ar 500",
+        "None fora do ar 500",
+        "None 500"
+      ],
+      "answer": "fora do ar 500",
+      "explain_pt": "get(500) levanta o erro antes de o print rodar: o print inteiro é pulado, só o except mostra."
+    }
+  ],
+  "investigate": {
+    "code": "import json\n\nBASE = \"https://api.trama/worlds/\"\n_DATA = {\n    \"vela\": {\"name\": \"Vela\", \"online\": 98, \"packages\": 41},\n    \"nym\": {\"name\": \"Nym\", \"online\": 73, \"packages\": 12},\n    \"tarsis\": {\"name\": \"Tarsis\", \"online\": 88, \"packages\": 30},\n}\n_CALLS = {}\n\n\ndef fake_get(url):\n    \"\"\"API da Trama (simulada): devolve (status, texto JSON).\"\"\"\n    _CALLS[url] = _CALLS.get(url, 0) + 1\n    name = url.removeprefix(BASE)\n    if name == \"orun\":\n        return 500, '{\"error\": \"internal error\"}'\n    if name == \"nym\" and _CALLS[url] % 2 == 1:\n        return 503, '{\"error\": \"busy, try again\"}'\n    if name not in _DATA:\n        return 404, '{\"error\": \"not found\"}'\n    return 200, json.dumps(_DATA[name])\n\nr1 = fake_get(BASE + \"vela\")\nr2 = fake_get(BASE + \"nym\")\nr3 = fake_get(BASE + \"nym\")\nr4 = fake_get(BASE + \"plutão\")\n",
+    "probes": [
+      "r1[0]",
+      "r2",
+      "r3[0]",
+      "r4[0]",
+      "_CALLS"
+    ],
+    "note_pt": "Repare no Nym: a 1ª chamada dá 503 (ocupado), a 2ª dá 200. É por isso que tentar de novo funciona."
+  },
+  "modify": {
+    "starter_code": "import json\n\nBASE = \"https://api.trama/worlds/\"\n_DATA = {\n    \"vela\": {\"name\": \"Vela\", \"online\": 98, \"packages\": 41},\n    \"nym\": {\"name\": \"Nym\", \"online\": 73, \"packages\": 12},\n    \"tarsis\": {\"name\": \"Tarsis\", \"online\": 88, \"packages\": 30},\n}\n_CALLS = {}\n\n\ndef fake_get(url):\n    \"\"\"API da Trama (simulada): devolve (status, texto JSON).\"\"\"\n    _CALLS[url] = _CALLS.get(url, 0) + 1\n    name = url.removeprefix(BASE)\n    if name == \"orun\":\n        return 500, '{\"error\": \"internal error\"}'\n    if name == \"nym\" and _CALLS[url] % 2 == 1:\n        return 503, '{\"error\": \"busy, try again\"}'\n    if name not in _DATA:\n        return 404, '{\"error\": \"not found\"}'\n    return 200, json.dumps(_DATA[name])\n\n\ndef get_world(name):\n    status, body = fake_get(BASE + name.lower())\n    if status == 200:\n        return json.loads(body)\n\n\nprint(get_world(\"Vela\"))\nprint(get_world(\"Plutão\"))\n",
+    "task_pt": "get_world devolve None escondido quando o mundo não existe. Faça o status 404 devolver o texto \"não encontrado\".",
+    "task_en": "get_world silently returns None when the world doesn't exist. Make status 404 return the text \"não encontrado\".",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "{'name': 'Vela', 'online': 98, 'packages': 41}\nnão encontrado",
+        "visible": true,
+        "label_pt": "Vela e o não encontrado"
+      }
+    ],
+    "reference_solution": "import json\n\nBASE = \"https://api.trama/worlds/\"\n_DATA = {\n    \"vela\": {\"name\": \"Vela\", \"online\": 98, \"packages\": 41},\n    \"nym\": {\"name\": \"Nym\", \"online\": 73, \"packages\": 12},\n    \"tarsis\": {\"name\": \"Tarsis\", \"online\": 88, \"packages\": 30},\n}\n_CALLS = {}\n\n\ndef fake_get(url):\n    \"\"\"API da Trama (simulada): devolve (status, texto JSON).\"\"\"\n    _CALLS[url] = _CALLS.get(url, 0) + 1\n    name = url.removeprefix(BASE)\n    if name == \"orun\":\n        return 500, '{\"error\": \"internal error\"}'\n    if name == \"nym\" and _CALLS[url] % 2 == 1:\n        return 503, '{\"error\": \"busy, try again\"}'\n    if name not in _DATA:\n        return 404, '{\"error\": \"not found\"}'\n    return 200, json.dumps(_DATA[name])\n\n\ndef get_world(name):\n    status, body = fake_get(BASE + name.lower())\n    if status == 200:\n        return json.loads(body)\n    if status == 404:\n        return \"não encontrado\"\n\n\nprint(get_world(\"Vela\"))\nprint(get_world(\"Plutão\"))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport json\n\nBASE = \"https://api.trama/worlds/\"\n_DATA = {\n    \"vela\": {\"name\": \"Vela\", \"online\": 98, \"packages\": 41},\n    \"nym\": {\"name\": \"Nym\", \"online\": 73, \"packages\": 12},\n    \"tarsis\": {\"name\": \"Tarsis\", \"online\": 88, \"packages\": 30},\n}\n_CALLS = {}\n\n\ndef fake_get(url):\n    \"\"\"API da Trama (simulada): devolve (status, texto JSON).\"\"\"\n    _CALLS[url] = _CALLS.get(url, 0) + 1\n    name = url.removeprefix(BASE)\n    if name == \"orun\":\n        return 500, '{\"error\": \"internal error\"}'\n    if name == \"nym\" and _CALLS[url] % 2 == 1:\n        return 503, '{\"error\": \"busy, try again\"}'\n    if name not in _DATA:\n        return 404, '{\"error\": \"not found\"}'\n    return 200, json.dumps(_DATA[name])\n\n\n# crie get_world(name, retries=2) e dashboard(names) aqui\n",
+    "task_pt": "Crie get_world(name, retries=2): chama fake_get(BASE + nome em minúsculas). 200 → devolve o dicionário (json.loads); 404 → None; 500/503 → tenta de novo, até retries vezes a mais; se ainda falhar, raise ConnectionError(\"API fora do ar: STATUS\"). Crie dashboard(names): uma linha por mundo, \"Vela: 98% online, 41 pacotes\", \"X: não encontrado\" ou \"X: ⚠️ fora do ar\" (pegando o ConnectionError). Mostre o painel de Vela, Nym, Orun e Atlântida.",
+    "task_en": "Create get_world(name, retries=2): call fake_get(BASE + lowercase name). 200 → return the dict (json.loads); 404 → None; 500/503 → try again, up to retries more times; if it still fails, raise ConnectionError(\"API fora do ar: STATUS\"). Create dashboard(names): one line per world, \"Vela: 98% online, 41 pacotes\", \"X: não encontrado\" or \"X: ⚠️ fora do ar\" (catching the ConnectionError). Print the dashboard for Vela, Nym, Orun and Atlântida.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "404",
+          "nao existe",
+          "none"
+        ],
+        [
+          "retries",
+          "tentar de novo",
+          "tentativa"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Vela: 98% online, 41 pacotes\nNym: 73% online, 12 pacotes\nOrun: ⚠️ fora do ar\nAtlântida: não encontrado",
+        "visible": true,
+        "label_pt": "o painel"
+      },
+      {
+        "kind": "call",
+        "call": "get_world(\"TARSIS\")",
+        "expect": {
+          "name": "Tarsis",
+          "online": 88,
+          "packages": 30
+        },
+        "visible": true,
+        "label_pt": "nome em maiúsculas também funciona"
+      },
+      {
+        "kind": "call",
+        "call": "get_world(\"Plutão\")",
+        "expect": null,
+        "visible": false,
+        "label_pt": "mundo que não existe devolve None",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "get_world(\"Orun\")",
+        "expect": null,
+        "expect_error": "ConnectionError",
+        "visible": true,
+        "label_pt": "servidor com erro: ConnectionError",
+        "expect_message": "500"
+      },
+      {
+        "kind": "call",
+        "call": "[_CALLS.clear(), dashboard([\"Orun\"]), _CALLS[BASE + \"orun\"]][-1]",
+        "expect": 3,
+        "visible": false,
+        "label_pt": "tenta 1 vez + 2 de novo antes de desistir",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "[_CALLS.clear(), get_world(\"Nym\")][-1]",
+        "expect": {
+          "name": "Nym",
+          "online": 73,
+          "packages": 12
+        },
+        "visible": true,
+        "label_pt": "o Nym ocupado responde na 2ª tentativa"
+      }
+    ],
+    "two_star": {
+      "max_lines": 48
+    },
+    "reference_solution": "# ENTRADA: nomes de mundos; a API devolve (status, texto JSON)\n# FAZER: consultar a API da Trama e montar um painel\n# RESTRIÇÕES: 404 devolve None; 500 ou 503 tenta de novo (retries vezes) e depois levanta ConnectionError; a URL usa o nome em minúsculas\n# RESULTADO: get_world devolve o dicionário do mundo; dashboard devolve uma linha por mundo\n# PASSOS: montar a URL; laço de tentativas; conferir o status; json.loads; try/except no painel\nimport json\n\nBASE = \"https://api.trama/worlds/\"\n_DATA = {\n    \"vela\": {\"name\": \"Vela\", \"online\": 98, \"packages\": 41},\n    \"nym\": {\"name\": \"Nym\", \"online\": 73, \"packages\": 12},\n    \"tarsis\": {\"name\": \"Tarsis\", \"online\": 88, \"packages\": 30},\n}\n_CALLS = {}\n\n\ndef fake_get(url):\n    \"\"\"API da Trama (simulada): devolve (status, texto JSON).\"\"\"\n    _CALLS[url] = _CALLS.get(url, 0) + 1\n    name = url.removeprefix(BASE)\n    if name == \"orun\":\n        return 500, '{\"error\": \"internal error\"}'\n    if name == \"nym\" and _CALLS[url] % 2 == 1:\n        return 503, '{\"error\": \"busy, try again\"}'\n    if name not in _DATA:\n        return 404, '{\"error\": \"not found\"}'\n    return 200, json.dumps(_DATA[name])\n\n\ndef get_world(name, retries=2):\n    for attempt in range(retries + 1):\n        status, body = fake_get(BASE + name.lower())\n        if status == 200:\n            return json.loads(body)\n        if status == 404:\n            return None\n    raise ConnectionError(f\"API fora do ar: {status}\")\n\n\ndef dashboard(names):\n    lines = []\n    for name in names:\n        try:\n            data = get_world(name)\n        except ConnectionError:\n            lines.append(f\"{name}: ⚠️ fora do ar\")\n            continue\n        if data is None:\n            lines.append(f\"{name}: não encontrado\")\n        else:\n            lines.append(f\"{data['name']}: {data['online']}% online, {data['packages']} pacotes\")\n    return lines\n\n\nfor line in dashboard([\"Vela\", \"Nym\", \"Orun\", \"Atlântida\"]):\n    print(line)\n"
+  },
+  "hints": [
+    "for attempt in range(retries + 1): status, body = fake_get(BASE + name.lower())",
+    "200 → return json.loads(body); 404 → return None; depois do for: raise ConnectionError(f\"API fora do ar: {status}\")",
+    "dashboard: try: data = get_world(name) / except ConnectionError: ..."
+  ],
+  "rewards": {
+    "tips": 120,
+    "xp": 130,
+    "manual_pages": [
+      "apis"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Orun fora do ar de novo... mas agora o painel avisa em vez de travar a Estação. Isso é engenharia."
+    }
+  ]
+}

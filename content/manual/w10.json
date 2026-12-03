@@ -1,0 +1,212 @@
+{
+ "_doc": "Manual do Mundo 10: Estação da Trama (revisão de IA, prompts, APIs, decoradores, context managers, refatoração, agentes, async).",
+ "pages": [
+  {
+   "id": "revisar-ia",
+   "world": 10,
+   "title": "Revisar código de IA",
+   "body_pt": "Código de IA lê bem e parece certo. Passe sempre o checklist: faz o que o pedido diz? Roda com vazio, zero e o próprio limite? Usa os parâmetros ou números fixos? Tem campo ou função INVENTADA (alucinação)? É seguro (nada de eval com texto de fora)? Tem teste? Você é responsável pelo código que cola.",
+   "example": "def media(xs):\n    if not xs:          # caso limite que a IA esqueceu\n        return 0\n    return sum(xs) / len(xs)\n\nprint(media([4, 6]), media([]))",
+   "vocab": [
+    {
+     "en": "code review",
+     "pt": "revisão de código"
+    },
+    {
+     "en": "hallucination",
+     "pt": "alucinação"
+    },
+    {
+     "en": "edge case",
+     "pt": "caso limite"
+    }
+   ],
+   "common_error": "Aceitar o código porque \"rodou uma vez\": o bug mora no caso que você não testou.",
+   "read_more": "Anthropic, guia de prompt engineering (docs.anthropic.com). Simon Willison, \"Here's how I use LLMs to help me write code\". Claude Code docs: agentes e ferramentas."
+  },
+  {
+   "id": "prompt-5qs",
+   "world": 10,
+   "title": "O Mapa 5Qs como prompt",
+   "body_pt": "Um bom pedido para a IA responde: ENTRADA (o que chega), FAZER (a tarefa), RESTRIÇÕES (limites e casos difíceis), RESULTADO (o formato exato) e PASSOS. Mande exemplos de entrada e saída, e use os MESMOS exemplos para conferir a resposta: rode a função e conte os acertos.",
+   "example": "def ai(code):\n    return code.strip().upper()\n\nexemplos = [(\"ab-1\", \"AB-1\"), (\" cd-2 \", \"CD-2\"), (\"\", None)]\nacertos = sum(1 for e, s in exemplos if ai(e) == s)\nprint(acertos, \"de\", len(exemplos))",
+   "vocab": [
+    {
+     "en": "prompt",
+     "pt": "pedido para a IA"
+    },
+    {
+     "en": "specification",
+     "pt": "especificação"
+    },
+    {
+     "en": "few-shot examples",
+     "pt": "exemplos no prompt"
+    }
+   ],
+   "common_error": "Prompt sem RESTRIÇÕES: a IA chuta o caso limite, e chuta errado.",
+   "read_more": "Anthropic, guia de prompt engineering (docs.anthropic.com). Simon Willison, \"Here's how I use LLMs to help me write code\". Claude Code docs: agentes e ferramentas."
+  },
+  {
+   "id": "apis",
+   "world": 10,
+   "title": "APIs, status e JSON",
+   "body_pt": "Uma API responde pedidos pela rede: status (200 ok, 404 não existe, 500 erro do servidor, 503 ocupado) e um corpo em JSON (json.loads vira dicionário). Erro passageiro: tente de novo, COM limite, e depois avise com uma exceção. No PC: requests.get(url, timeout=10), r.status_code e r.json().",
+   "example": "import json\n\nresposta = (200, '{\"name\": \"Vela\", \"online\": 98}')\nstatus, corpo = resposta\nif status == 200:\n    print(json.loads(corpo)[\"online\"])\nelif status == 404:\n    print(\"não existe\")",
+   "vocab": [
+    {
+     "en": "endpoint",
+     "pt": "endereço da API"
+    },
+    {
+     "en": "status code",
+     "pt": "código de status"
+    },
+    {
+     "en": "timeout",
+     "pt": "tempo máximo de espera"
+    }
+   ],
+   "common_error": "Tentar de novo sem limite: com a API fora do ar, o programa fica preso para sempre.",
+   "read_more": "CS50P, semanas 5 e 9 (testes e tópicos avançados). docs.python.org/3/howto/functional.html. Automate the Boring Stuff, 3ª ed., cap. sobre APIs e web."
+  },
+  {
+   "id": "decoradores",
+   "world": 10,
+   "title": "Decoradores e closures",
+   "body_pt": "Uma função pode criar e devolver outra; a de dentro lembra as variáveis da de fora (closure). Decorador = função que recebe uma função e devolve um wrapper que faz algo antes/depois. @deco em cima do def é f = deco(f). Use *args, **kwargs no wrapper e @functools.wraps(func) para manter o nome.",
+   "example": "import functools\n\ndef log_call(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        print(\"→\", func.__name__, args)\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef dobro(x):\n    return x * 2\n\nprint(dobro(21), dobro.__name__)",
+   "vocab": [
+    {
+     "en": "decorator",
+     "pt": "decorador"
+    },
+    {
+     "en": "wrapper",
+     "pt": "embrulho"
+    },
+    {
+     "en": "closure",
+     "pt": "função que lembra o ambiente"
+    }
+   ],
+   "common_error": "Esquecer o return dentro do wrapper: a função decorada passa a devolver None.",
+   "read_more": "CS50P, semanas 5 e 9 (testes e tópicos avançados). docs.python.org/3/howto/functional.html. Automate the Boring Stuff, 3ª ed., cap. sobre APIs e web."
+  },
+  {
+   "id": "context-managers",
+   "world": 10,
+   "title": "Context managers (with)",
+   "body_pt": "with X() as v: chama __enter__ na entrada (o que ele devolve vira v) e __exit__ na saída, sempre, mesmo com erro. __exit__ recebe o tipo do erro (ou None); devolver False deixa o erro subir. Atalho: @contextlib.contextmanager com try/yield/finally.",
+   "example": "import contextlib\n\n@contextlib.contextmanager\ndef portal(nome):\n    print(\"abre\", nome)\n    try:\n        yield nome.upper()\n    finally:\n        print(\"fecha\", nome)\n\nwith portal(\"vela\") as p:\n    print(\"passando por\", p)",
+   "vocab": [
+    {
+     "en": "context manager",
+     "pt": "gerenciador de contexto"
+    },
+    {
+     "en": "cleanup",
+     "pt": "limpeza"
+    },
+    {
+     "en": "resource",
+     "pt": "recurso (arquivo, conexão)"
+    }
+   ],
+   "common_error": "No contextmanager, colocar o código de saída depois do yield sem finally: com erro, ele nunca roda.",
+   "read_more": "CS50P, semanas 5 e 9 (testes e tópicos avançados). docs.python.org/3/howto/functional.html. Automate the Boring Stuff, 3ª ed., cap. sobre APIs e web."
+  },
+  {
+   "id": "refatorar",
+   "world": 10,
+   "title": "Refatorar com segurança",
+   "body_pt": "Refatorar = melhorar sem mudar o comportamento. Nomes que dizem o que é; funções pequenas; um bloco repetido vira uma função com parâmetro; números soltos viram CONSTANTES; docstring e type hints para quem lê. Antes e depois: os testes continuam verdes.",
+   "example": "CRITICAL = 20\n\ndef classify(value: float) -> str:\n    \"\"\"CRÍTICO abaixo do limite, senão OK.\"\"\"\n    return \"CRÍTICO\" if value < CRITICAL else \"OK\"\n\nprint([classify(v) for v in [5, 20, 80]])",
+   "vocab": [
+    {
+     "en": "refactoring",
+     "pt": "refatoração"
+    },
+    {
+     "en": "duplication",
+     "pt": "duplicação"
+    },
+    {
+     "en": "magic number",
+     "pt": "número mágico"
+    }
+   ],
+   "common_error": "Refatorar e mudar o comportamento ao mesmo tempo: se um teste quebrar, você não sabe qual das duas coisas foi.",
+   "read_more": "Martin Fowler, Refactoring (2ª ed.). PEP 8 e PEP 257 (docstrings)."
+  },
+  {
+   "id": "agentes",
+   "world": 10,
+   "title": "Agentes: observar, decidir, agir",
+   "body_pt": "Um agente repete: observa o estado, decide a ação, age com uma ferramenta (uma função de um dicionário de ferramentas). Para quando decide que acabou ou quando bate no limite de passos. Num agente de IA, quem decide é o modelo; o laço, as ferramentas e o limite são código seu.",
+   "example": "state = {\"energy\": 10}\ntools = {\"recharge\": lambda s: s.update(energy=s[\"energy\"] + 40)}\nfor step in range(5):\n    if state[\"energy\"] >= 50:\n        print(\"pronto em\", step, \"passos\")\n        break\n    tools[\"recharge\"](state)",
+   "vocab": [
+    {
+     "en": "agent",
+     "pt": "agente"
+    },
+    {
+     "en": "tool",
+     "pt": "ferramenta"
+    },
+    {
+     "en": "step limit",
+     "pt": "limite de passos"
+    }
+   ],
+   "common_error": "Agente sem limite de passos: um erro de decisão vira um laço infinito (e uma conta de API enorme).",
+   "read_more": "Anthropic, guia de prompt engineering (docs.anthropic.com). Simon Willison, \"Here's how I use LLMs to help me write code\". Claude Code docs: agentes e ferramentas."
+  },
+  {
+   "id": "portfolio",
+   "world": 10,
+   "title": "Portfólio no GitHub",
+   "body_pt": "Três repositórios públicos, cada um com README em inglês (o que faz, ## How to run, exemplo), testes com pytest e commits com mensagens claras. Fixe-os no perfil e conte no LinkedIn, em inglês, o que construiu e para quem. A sua experiência (Customer Success, IoT, agronomia) é o diferencial.",
+   "example": "repos = [\"water-anomaly-detector\", \"field-experiment-analysis\", \"customer-health-score\"]\nfor name in repos:\n    print(f\"github.com/YOUR_USER/{name}\")",
+   "vocab": [
+    {
+     "en": "portfolio",
+     "pt": "portfólio"
+    },
+    {
+     "en": "pinned",
+     "pt": "fixado"
+    },
+    {
+     "en": "learning in public",
+     "pt": "aprender em público"
+    }
+   ],
+   "common_error": "README em português ou sem \"How to run\": quem avalia vagas remotas desiste em 30 segundos.",
+   "read_more": "github.com/topics/portfolio. LinkedIn Learning: Building a portfolio."
+  },
+  {
+   "id": "async",
+   "world": 10,
+   "title": "async e await (noção)",
+   "body_pt": "async def cria uma corrotina (chamar só prepara). await espera sem travar: enquanto uma demora, as outras rodam. asyncio.gather roda várias juntas e devolve os resultados na ordem pedida; o tempo total é o do mais lento. asyncio.run(main()) liga tudo. No jogo o relógio é virtual; no PC é o asyncio real.",
+   "example": "import asyncio\n\nasync def ping(portal, t):\n    await asyncio.sleep(t)\n    return portal + \" ok\"\n\nasync def main():\n    print(await asyncio.gather(ping(\"Orun\", 2), ping(\"Nym\", 1)))\n\nasyncio.run(main())",
+   "vocab": [
+    {
+     "en": "coroutine",
+     "pt": "corrotina"
+    },
+    {
+     "en": "concurrency",
+     "pt": "concorrência"
+    },
+    {
+     "en": "event loop",
+     "pt": "laço de eventos"
+    }
+   ],
+   "common_error": "Chamar a função async sem await (ou sem asyncio.run): ela nunca roda, e o Python avisa \"coroutine was never awaited\".",
+   "read_more": "docs.python.org/3/library/asyncio-task.html. Real Python: Async IO in Python."
+  }
+ ]
+}

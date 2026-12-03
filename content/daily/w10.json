@@ -1,0 +1,393 @@
+{
+ "_doc": "Desafio do Dia: Mundo 10 (revisão de IA, prompts, APIs, decoradores, context managers, refatoração, agentes, async) + eco do Eco.",
+ "templates": [
+  {
+   "id": "w10-off-by-one",
+   "concept": "ai-review",
+   "kind": "predict",
+   "code": "xs = $l\ntotal = 0\nfor i in range(1, len(xs)):\n    total += xs[i]\nprint(total)",
+   "wrong": [
+    "print(sum($l))",
+    "print(0)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "range(1, ...) pula o primeiro item: o clássico off-by-one que a revisão pega.",
+   "params": {
+    "l": [
+     "[10, 20, 30]",
+     "[5, 1, 4]"
+    ]
+   }
+  },
+  {
+   "id": "w10-eval",
+   "concept": "ai-review",
+   "kind": "predict",
+   "code": "print(eval(\"$a * $b\"), float(\"$a\"))",
+   "wrong": [
+    "print(\"$a * $b\", $a)",
+    "print($a * $b, \"$a\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "eval roda o texto como código (perigoso com texto de fora); float só converte número.",
+   "params": {
+    "a": [
+     2,
+     3
+    ],
+    "b": [
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w10-review-fix",
+   "concept": "ai-review",
+   "kind": "fix",
+   "code": "def average(values):\n    return sum(values) / len(values)\n\nprint(average($l), average([]))\n",
+   "solution": "def average(values):\n    if not values:\n        return 0\n    return sum(values) / len(values)\n\nprint(average($l), average([]))\n",
+   "task_pt": "A IA esqueceu o caso limite: average([]) quebra. Faça devolver 0.",
+   "explain_pt": "Revisão de código de IA: sempre teste o vazio.",
+   "params": {
+    "l": [
+     "[2, 4]",
+     "[3, 6, 9]"
+    ]
+   }
+  },
+  {
+   "id": "w10-missing",
+   "concept": "prompt-spec",
+   "kind": "predict",
+   "code": "p = {\"entrada\": \"peso\", \"fazer\": \"$f\", \"resultado\": \"  \"}\nparts = [\"entrada\", \"fazer\", \"restricoes\", \"resultado\"]\nprint([k for k in parts if not p.get(k, \"\").strip()])",
+   "wrong": [
+    "print([\"restricoes\"])",
+    "print([])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Parte que falta ou só tem espaços conta como vazia.",
+   "params": {
+    "f": [
+     "frete",
+     "rota"
+    ]
+   }
+  },
+  {
+   "id": "w10-evaluate",
+   "concept": "prompt-spec",
+   "kind": "predict",
+   "code": "def ai(x):\n    return x.upper()\n\nexemplos = [(\"ab\", \"AB\"), (\" cd\", \"CD\"), (\"$s\", \"$S\")]\nprint(sum(1 for e, s in exemplos if ai(e) == s))",
+   "wrong": [
+    "print(3)",
+    "print(1)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A resposta vaga erra o exemplo com espaço: 2 de 3.",
+   "params": {
+    "s": [
+     "ok"
+    ],
+    "S": [
+     "OK"
+    ]
+   }
+  },
+  {
+   "id": "w10-json",
+   "concept": "api-json",
+   "kind": "predict",
+   "code": "import json\nd = json.loads('{\"online\": $n, \"ok\": true}')\nprint(d[\"online\"] + 1, d[\"ok\"])",
+   "wrong": [
+    "print($n, \"true\")",
+    "print($n, True)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "json.loads vira dicionário: o número vira int e o true vira True.",
+   "params": {
+    "n": [
+     40,
+     98
+    ]
+   }
+  },
+  {
+   "id": "w10-status",
+   "concept": "api-json",
+   "kind": "predict",
+   "code": "def get(status):\n    if status == 200:\n        return \"dados\"\n    if status == 404:\n        return None\n    raise ConnectionError(status)\n\ntry:\n    print(get($s))\nexcept ConnectionError:\n    print(\"fora do ar\")",
+   "wrong": [
+    "print(\"dados\")",
+    "print(\"$s\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "200 dá os dados, 404 dá None, o resto vira ConnectionError.",
+   "params": {
+    "s": [
+     404,
+     500
+    ]
+   }
+  },
+  {
+   "id": "w10-retry",
+   "concept": "api-json",
+   "kind": "complete",
+   "code": "answers = $l\n\ndef call():\n    return answers.pop(0)\n\nstatus = call()\nprint(status)\n",
+   "solution": "answers = $l\n\ndef call():\n    return answers.pop(0)\n\nfor attempt in range(3):\n    status = call()\n    if status == 200:\n        break\nprint(status)\n",
+   "task_pt": "A API às vezes responde 503 (ocupada). Tente até 3 vezes e pare no primeiro 200.",
+   "explain_pt": "Tentar de novo, mas sempre com limite.",
+   "params": {
+    "l": [
+     "[503, 200, 200]",
+     "[503, 503, 200]"
+    ]
+   }
+  },
+  {
+   "id": "w10-closure",
+   "concept": "decorators",
+   "kind": "predict",
+   "code": "def make(n):\n    def f(x):\n        return x * n\n    return f\n\nt = make($n)\nprint(t($x))",
+   "wrong": [
+    "print($x)",
+    "print($n)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "f lembra o n de quando foi criada (closure).",
+   "params": {
+    "n": [
+     3,
+     5
+    ],
+    "x": [
+     2,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w10-deco",
+   "concept": "decorators",
+   "kind": "predict",
+   "code": "def twice(func):\n    def wrapper(x):\n        return func(func(x))\n    return wrapper\n\n@twice\ndef inc(x):\n    return x + $k\n\nprint(inc($x))",
+   "wrong": [
+    "print($x + $k)",
+    "print($x)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "@twice troca inc pelo wrapper, que chama a original duas vezes.",
+   "params": {
+    "k": [
+     1,
+     5
+    ],
+    "x": [
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w10-deco-return",
+   "concept": "decorators",
+   "kind": "fix",
+   "code": "def loud(func):\n    def wrapper(*args):\n        print(\"chamando\", func.__name__)\n        func(*args)\n    return wrapper\n\n@loud\ndef add(a, b):\n    return a + b\n\nprint(add($a, $b))\n",
+   "solution": "def loud(func):\n    def wrapper(*args):\n        print(\"chamando\", func.__name__)\n        return func(*args)\n    return wrapper\n\n@loud\ndef add(a, b):\n    return a + b\n\nprint(add($a, $b))\n",
+   "task_pt": "add decorada devolve None. Conserte o wrapper.",
+   "explain_pt": "O wrapper precisa devolver o resultado da função original.",
+   "params": {
+    "a": [
+     2,
+     7
+    ],
+    "b": [
+     3,
+     1
+    ]
+   }
+  },
+  {
+   "id": "w10-with",
+   "concept": "context-managers",
+   "kind": "predict",
+   "code": "class T:\n    def __enter__(self):\n        print(\"A\")\n        return $v\n    def __exit__(self, *erro):\n        print(\"C\")\n        return False\n\nwith T() as x:\n    print(\"B\", x)",
+   "wrong": [
+    "print(\"B\", $v)",
+    "print(\"A\")\nprint(\"C\")\nprint(\"B\", $v)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Entrada, corpo com x, saída.",
+   "params": {
+    "v": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w10-with-error",
+   "concept": "context-managers",
+   "kind": "predict",
+   "code": "class T:\n    def __enter__(self):\n        return self\n    def __exit__(self, *erro):\n        print(\"fechou\")\n        return False\n\ntry:\n    with T():\n        $code\nexcept Exception:\n    print(\"pegou\")",
+   "wrong": [
+    "print(\"pegou\")",
+    "print(\"fechou\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O __exit__ roda antes; como devolve False, o erro sobe e o except pega.",
+   "params": {
+    "code": [
+     "1 / 0",
+     "int(\"x\")"
+    ]
+   }
+  },
+  {
+   "id": "w10-const",
+   "concept": "refactoring",
+   "kind": "predict",
+   "code": "LIMIT = $a\n\ndef low(v):\n    return v < LIMIT\n\nLIMIT = $b\nprint(low($v))",
+   "wrong": [
+    "print($v < $a)",
+    "print(None)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A função lê a constante na hora da chamada.",
+   "params": {
+    "a": [
+     10
+    ],
+    "b": [
+     50,
+     100
+    ],
+    "v": [
+     30
+    ]
+   }
+  },
+  {
+   "id": "w10-dedup",
+   "concept": "refactoring",
+   "kind": "complete",
+   "code": "def report(stations, field):\n    pass\n\nS = [{\"name\": \"A\", \"e\": $a, \"f\": $b}]\nprint(report(S, \"e\"), report(S, \"f\"))\n",
+   "solution": "def report(stations, field):\n    return [f\"{s['name']}: {'BAIXO' if s[field] < 50 else 'OK'}\" for s in stations]\n\nS = [{\"name\": \"A\", \"e\": $a, \"f\": $b}]\nprint(report(S, \"e\"), report(S, \"f\"))\n",
+   "task_pt": "Em vez de uma função por campo, report(stations, field) devolve \"nome: BAIXO\" (abaixo de 50) ou \"nome: OK\" para o campo pedido.",
+   "explain_pt": "Bloco repetido que só muda o campo vira função com parâmetro.",
+   "params": {
+    "a": [
+     20,
+     80
+    ],
+    "b": [
+     70,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w10-agent",
+   "concept": "agents",
+   "kind": "predict",
+   "code": "obs = {\"energy\": $e, \"fuel\": $f, \"signal\": 90}\nlow = [k for k in [\"energy\", \"fuel\", \"signal\"] if obs[k] < 50]\nprint(min(low, key=lambda k: obs[k]) if low else \"done\")",
+   "wrong": [
+    "print(\"signal\")",
+    "print(\"done\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O agente escolhe a leitura mais baixa abaixo do limite.",
+   "params": {
+    "e": [
+     40,
+     10
+    ],
+    "f": [
+     30,
+     45
+    ]
+   }
+  },
+  {
+   "id": "w10-agent-limit",
+   "concept": "agents",
+   "kind": "predict",
+   "code": "steps = 0\nfor step in range($n):\n    steps += 1\nprint(steps, \"bateu no limite\")",
+   "wrong": [
+    "print(0, \"bateu no limite\")",
+    "print(\"laço infinito\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "range(max_steps) garante que o agente termina.",
+   "params": {
+    "n": [
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w10-gather",
+   "concept": "async",
+   "kind": "predict",
+   "code": "import asyncio\n\nasync def f(x, t):\n    await asyncio.sleep(t)\n    return x\n\nasync def main():\n    return await asyncio.gather(f(\"$a\", 2), f(\"$b\", 1))\n\nprint(asyncio.run(main()))",
+   "wrong": [
+    "print([\"$b\", \"$a\"])",
+    "print(\"$a\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "gather devolve na ordem pedida, não na ordem em que terminaram.",
+   "params": {
+    "a": [
+     "A",
+     "Vela"
+    ],
+    "b": [
+     "B",
+     "Nym"
+    ]
+   }
+  },
+  {
+   "id": "w10-coroutine",
+   "concept": "async",
+   "kind": "predict",
+   "code": "async def f():\n    return $n\n\nx = f()\nprint(type(x).__name__)\nx.close()",
+   "wrong": [
+    "print(\"int\")",
+    "print($n)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Chamar a função async só cria a corrotina; quem roda é o asyncio.run ou o await.",
+   "params": {
+    "n": [
+     42,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w10-echo-eco",
+   "concept": "ai-review",
+   "kind": "predict",
+   "code": "def worlds_below(readings, limit=50, found=[]):\n    for name, online in readings:\n        if online < limit:\n            found.append(name)\n    return found\n\nworlds_below([(\"$a\", 10)])\nprint(worlds_below([(\"$b\", 20)]))",
+   "wrong": [
+    "print([\"$b\"])",
+    "print([])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A lista padrão é criada uma vez só e é dividida entre as chamadas: um dos bugs do Eco.",
+   "params": {
+    "a": [
+     "Nym",
+     "Orun"
+    ],
+    "b": [
+     "Vela"
+    ]
+   },
+   "echo": "W10-B"
+  }
+ ]
+}

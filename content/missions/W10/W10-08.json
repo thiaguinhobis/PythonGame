@@ -1,0 +1,113 @@
+{
+  "id": "W10-08",
+  "world": 10,
+  "type": "terra",
+  "icon": "🌍",
+  "scene": "terra_desk",
+  "title": "Portfólio",
+  "concepts": [],
+  "requires_missions": [
+    "W10-07"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "lumi",
+      "pt": "This is the mission that gets you hired. Three public repositories with tests and an English README, and a short post telling people about them."
+    },
+    {
+      "npc": "pip",
+      "pt": "Você já exportou os projetos no Mundo 9 (botão 📦 na entrega). Hoje eles vão para o GitHub, um repositório para cada um, e você escreve o post do LinkedIn em inglês."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "portfolio",
+      "pt": "portfólio"
+    },
+    {
+      "en": "pinned repositories",
+      "pt": "repositórios fixados no perfil"
+    },
+    {
+      "en": "learning in public",
+      "pt": "aprender em público (contar o que você está construindo)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "O que o recrutador olha",
+      "body_pt": "Em 30 segundos: o nome do repositório diz o que é? O README em inglês explica o problema, como rodar e mostra um exemplo? Tem testes? Os commits têm mensagens claras? Três projetos assim valem mais que dez pela metade."
+    },
+    {
+      "title": "Um post curto e honesto",
+      "body_pt": "No LinkedIn, em inglês: o que você construiu, para quem (Customer Success, agronomia, IoT: a sua experiência é o diferencial), o que aprendeu e o link. Sem exagero: \"learning Python from zero\" é uma história forte.",
+      "example": "I just finished my first Python portfolio: three small projects with tests, written while\nlearning Python from zero.\n\n- Water anomaly detector: finds leaks and offline sensors in IoT readings\n- Field experiment analysis: compares treatments in agronomy trials\n- Customer health score: ranks accounts for a Customer Success team\n\nEach repository has a README, automated tests (pytest) and a clear \"How to run\" section.\nCode: github.com/YOUR_USER\n\n#python #customersuccess #learninginpublic\n",
+      "runnable": false
+    }
+  ],
+  "terra": {
+    "file": "verificar_W10-08.py",
+    "steps": [
+      {
+        "title": "1. A pasta portfolio",
+        "body_pt": "Dentro de correio-da-trama, crie a pasta portfolio. Descompacte nela os .zip exportados no Mundo 9 (P1 a P4): cada projeto vira uma pasta com README.md, o código e a pasta tests.",
+        "code": "cd correio-da-trama\nmkdir portfolio\ncd portfolio\nExpand-Archive $HOME\\Downloads\\water-anomaly-detector.zip -DestinationPath ."
+      },
+      {
+        "title": "2. Rode os testes de cada um",
+        "body_pt": "Em cada pasta: crie o venv, instale e rode o pytest. Tem que ficar tudo verde antes de publicar.",
+        "code": "cd water-anomaly-detector\npython -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt\npytest\ndeactivate\ncd .."
+      },
+      {
+        "title": "3. Um repositório para cada projeto",
+        "body_pt": "No GitHub, New repository com o MESMO nome da pasta (Public, sem README). Na pasta do projeto, troque SEU_USUARIO e rode:",
+        "code": "git init\ngit add .\ngit commit -m \"First version with tests\"\ngit branch -M main\ngit remote add origin https://github.com/SEU_USUARIO/water-anomaly-detector.git\ngit push -u origin main"
+      },
+      {
+        "title": "4. Fixe no perfil",
+        "body_pt": "No seu perfil do GitHub, Customize your pins: escolha os 3 (ou 4) projetos. Confira se o README aparece bonito em cada um."
+      },
+      {
+        "title": "5. O post",
+        "body_pt": "Na pasta portfolio, crie linkedin_post.txt com o seu post em inglês (pode partir do modelo da aula, mas com as suas palavras e o seu link). Depois publique no LinkedIn!",
+        "code": "I just finished my first Python portfolio: three small projects with tests, written while\nlearning Python from zero.\n\n- Water anomaly detector: finds leaks and offline sensors in IoT readings\n- Field experiment analysis: compares treatments in agronomy trials\n- Customer health score: ranks accounts for a Customer Success team\n\nEach repository has a README, automated tests (pytest) and a clear \"How to run\" section.\nCode: github.com/YOUR_USER\n\n#python #customersuccess #learninginpublic\n"
+      },
+      {
+        "title": "6. O selo",
+        "body_pt": "Crie verificar_W10-08.py na pasta portfolio (a que tem os projetos dentro), cole o script do selo e rode no terminal. Ele confere os 3 projetos e o post, diz com ❌ o que falta e, com tudo certo, pede seu nome e mostra o selo.",
+        "code": "python verificar_W10-08.py"
+      }
+    ],
+    "script": "\"\"\"verificar_W10-08.py: confere a missão W10-08 no SEU computador e mostra o selo.\"\"\"\n\nimport hashlib\nimport subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef conferir():\n    problemas = []\n\n    def git(pasta, *args):\n        return subprocess.run(\n            [\"git\", \"-C\", str(pasta), *args],\n            check=False,\n            capture_output=True,\n            text=True,\n            encoding=\"utf-8\",\n            timeout=20,\n        )\n\n    projetos = [\n        p\n        for p in sorted(Path(\".\").iterdir())\n        if p.is_dir() and (p / \"README.md\").exists()\n    ]\n    prontos = 0\n    for p in projetos:\n        faltas = []\n        readme = (p / \"README.md\").read_text(encoding=\"utf-8\", errors=\"ignore\")\n        if \"## How to run\" not in readme:\n            faltas.append(\"o README precisa da seção ## How to run\")\n        if not list(p.glob(\"tests/test_*.py\")) and not list(p.glob(\"test_*.py\")):\n            faltas.append(\"faltam os testes (tests/test_*.py)\")\n        if not (p / \".git\").exists():\n            faltas.append(\"ainda não é um repositório Git (git init)\")\n        elif \"github.com\" not in git(p, \"remote\", \"get-url\", \"origin\").stdout:\n            faltas.append(\"falta ligar ao GitHub (git remote add origin ...)\")\n        elif (\n            not git(p, \"rev-parse\", \"@{u}\").stdout.strip()\n            or git(p, \"rev-parse\", \"HEAD\").stdout != git(p, \"rev-parse\", \"@{u}\").stdout\n        ):\n            faltas.append(\"tem commit que não foi para o GitHub (git push)\")\n        if faltas:\n            problemas.append(f\"❌ {p.name}: \" + \"; \".join(faltas))\n        else:\n            prontos += 1\n    if prontos < 3:\n        problemas.append(\n            f\"❌ {prontos} projeto(s) prontos nesta pasta; a meta são 3 (exporte os projetos do Mundo 9 para cá).\"\n        )\n    post = Path(\"linkedin_post.txt\")\n    if not post.exists():\n        problemas.append(\"❌ Falta o linkedin_post.txt com o seu post em inglês.\")\n    else:\n        texto = post.read_text(encoding=\"utf-8\", errors=\"ignore\")\n        if len(texto.split()) < 40:\n            problemas.append(\n                \"❌ O post está curto: conte em inglês o que cada projeto faz (pelo menos 40 palavras).\"\n            )\n        if \"github.com/\" not in texto or \"YOUR_USER\" in texto:\n            problemas.append(\n                \"❌ Ponha o link do seu GitHub de verdade no post (github.com/seu_usuario).\"\n            )\n    return problemas\n\n\ntry:\n    problemas = conferir()\nexcept Exception as erro:  # noqa: BLE001 - qualquer falha vira um aviso para o jogador\n    problemas = [f\"❌ Não consegui conferir: {erro}\"]\nif problemas:\n    for p in problemas:\n        print(p)\n    print(\"Arrume o que faltou e rode de novo.\")\n    sys.exit(1)\nprint(\"✅ Tudo certo no seu PC!\")\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W10-08|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n",
+    "seal_script": "import hashlib\n\nnome = input(\"Seu nome: \").strip()\nprint(\"🔏 Selo da Terra:\")\nprint(hashlib.sha256((\"W10-08|\" + nome.lower()).encode()).hexdigest()[:8].upper())\n"
+  },
+  "rewards": {
+    "tips": 300,
+    "xp": 300,
+    "manual_pages": [
+      "portfolio"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lumi",
+      "pt": "Three projects, tests, English READMEs and a post. Send me the link: I know a few teams hiring remote support engineers."
+    }
+  ]
+}

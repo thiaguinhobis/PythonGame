@@ -1,0 +1,221 @@
+{
+  "id": "W10-05",
+  "world": 10,
+  "type": "concept",
+  "icon": "🚪",
+  "title": "Context managers",
+  "concepts": [
+    "context-managers"
+  ],
+  "requires_missions": [
+    "W10-04"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Ontem um portal ficou aberto a noite inteira porque o programa deu erro no meio. Metade dos pacotes de Nym foi parar no vácuo."
+    },
+    {
+      "npc": "pip",
+      "pt": "Lembra do with open(...)? Ele fecha o arquivo mesmo se der erro. Hoje você cria o SEU with: um portal que sempre fecha."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "context manager",
+      "pt": "gerenciador de contexto (o que vai no with)"
+    },
+    {
+      "en": "enter / exit",
+      "pt": "entrar / sair"
+    },
+    {
+      "en": "cleanup",
+      "pt": "limpeza (fechar, liberar)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "__enter__ e __exit__",
+      "body_pt": "with X() as v: chama X().__enter__() na entrada (o que ele devolve vira v) e __exit__ na saída, SEMPRE, com ou sem erro. Se deu erro, __exit__ recebe o tipo do erro (senão None). Devolver False deixa o erro continuar subindo.",
+      "example": "class Door:\n    def __enter__(self):\n        print(\"abre\")\n        return \"🚪\"\n    def __exit__(self, exc_type, exc, tb):\n        print(\"fecha, erro =\", exc_type)\n        return False\n\nwith Door() as d:\n    print(\"passando\", d)",
+      "runnable": true,
+      "expect_output": "abre\npassando 🚪\nfecha, erro = None"
+    },
+    {
+      "title": "Com erro no meio",
+      "body_pt": "Mesmo com raise dentro do with, o __exit__ roda antes de o erro sair. É por isso que o with é a forma segura de abrir e fechar coisas (arquivos, conexões, portais).",
+      "example": "class Door:\n    def __enter__(self):\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        print(\"fechou mesmo assim:\", exc_type.__name__)\n        return False\n\ntry:\n    with Door():\n        raise KeyError(\"x\")\nexcept KeyError:\n    print(\"erro tratado fora\")",
+      "runnable": true,
+      "expect_output": "fechou mesmo assim: KeyError\nerro tratado fora"
+    },
+    {
+      "title": "contextlib.contextmanager",
+      "body_pt": "Atalho com gerador (Mundo 9): o que vem antes do yield é a entrada, o valor do yield vira o as, e o finally é a saída garantida.",
+      "example": "import contextlib\n\n@contextlib.contextmanager\ndef shift(name):\n    print(\"começa\", name)\n    try:\n        yield name.upper()\n    finally:\n        print(\"termina\", name)\n\nwith shift(\"pip\") as n:\n    print(\"trabalhando:\", n)",
+      "runnable": true,
+      "expect_output": "começa pip\ntrabalhando: PIP\ntermina pip"
+    }
+  ],
+  "predict": [
+    {
+      "code": "class T:\n    def __enter__(self):\n        print(\"A\")\n        return 5\n    def __exit__(self, *erro):\n        print(\"C\")\n        return False\n\nwith T() as x:\n    print(\"B\", x)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "A\nB 5\nC",
+        "B 5\nA\nC",
+        "A\nC\nB 5"
+      ],
+      "answer": "A\nB 5\nC",
+      "explain_pt": "Entrada (A), o corpo com x = 5 (B 5) e a saída (C)."
+    },
+    {
+      "code": "class T:\n    def __enter__(self):\n        return self\n    def __exit__(self, *erro):\n        print(\"saiu\")\n        return False\n\ntry:\n    with T():\n        print(1 / 0)\nexcept ZeroDivisionError:\n    print(\"pegou\")",
+      "question_pt": "E aqui?",
+      "choices": [
+        "saiu\npegou",
+        "pegou",
+        "pegou\nsaiu"
+      ],
+      "answer": "saiu\npegou",
+      "explain_pt": "O __exit__ roda primeiro (saiu); como devolve False, o erro sobe e o except pega."
+    }
+  ],
+  "investigate": {
+    "code": "class Portal:\n    def __init__(self, name, log):\n        self.name = name\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(\"abre \" + self.name)\n        return self\n\n    def __exit__(self, exc_type, exc, tb):\n        self.log.append(\"fecha \" + self.name)\n        return False\n\n\nlog = []\nwith Portal(\"Vela\", log) as p:\n    dentro = list(log)\ndepois = list(log)\ntry:\n    with Portal(\"Nym\", log):\n        int(\"x\")\nexcept ValueError:\n    pass\nfinal = list(log)\n",
+    "probes": [
+      "dentro",
+      "depois",
+      "final"
+    ],
+    "note_pt": "Passo a passo: veja o int(\"x\") explodir e a execução pular para o __exit__ antes do except."
+  },
+  "modify": {
+    "starter_code": "class Lamp:\n    def __enter__(self):\n        print(\"liga\")\n        return self\n\n    def __exit__(self, exc_type, exc, tb):\n        return False\n\n\nwith Lamp():\n    print(\"trabalhando\")\n",
+    "task_pt": "A lâmpada liga mas nunca desliga. Faça o __exit__ mostrar \"desliga\".",
+    "task_en": "The lamp turns on but never turns off. Make __exit__ print \"desliga\".",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "liga\ntrabalhando\ndesliga",
+        "visible": true,
+        "label_pt": "liga, trabalhando, desliga"
+      }
+    ],
+    "reference_solution": "class Lamp:\n    def __enter__(self):\n        print(\"liga\")\n        return self\n\n    def __exit__(self, exc_type, exc, tb):\n        print(\"desliga\")\n        return False\n\n\nwith Lamp():\n    print(\"trabalhando\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport contextlib\n",
+    "task_pt": "Crie a classe Portal(name, log): __enter__ põe \"abre NOME\" no log e devolve o portal; __exit__ põe \"erro: TipoDoErro\" (se teve erro) e depois \"fecha NOME\", e devolve False. Crie maintenance(station, log) com @contextlib.contextmanager: põe \"manutenção: station\", entrega station.upper() no yield e, num finally, põe \"liberado: station\". Use: portal Vela normal, portal Nym com raise ValueError(\"tempestade\") tratado fora (\"tempestade tratada\"), maintenance(\"orun\") e mostre o log linha por linha.",
+    "task_en": "Create the Portal(name, log) class: __enter__ appends \"abre NAME\" to the log and returns the portal; __exit__ appends \"erro: ErrorType\" (if there was an error) and then \"fecha NAME\", and returns False. Create maintenance(station, log) with @contextlib.contextmanager: appends \"manutenção: station\", yields station.upper() and, in a finally, appends \"liberado: station\". Use: portal Vela normally, portal Nym with raise ValueError(\"tempestade\") handled outside (\"tempestade tratada\"), maintenance(\"orun\") and print the log line by line.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "mesmo se",
+          "sempre",
+          "finally"
+        ],
+        [
+          "nao esconde",
+          "continua subindo",
+          "return false",
+          "propaga"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "abre Vela\npacote passa por Vela\nfecha Vela\nabre Nym\nerro: ValueError\nfecha Nym\ntempestade tratada\nmanutenção: orun\ncódigo ORUN\nliberado: orun",
+        "visible": true,
+        "label_pt": "o registro dos portais"
+      },
+      {
+        "kind": "call",
+        "call": "[log := [], p := Portal(\"A\", log), p.__enter__(), p.__exit__(None, None, None), log][-1]",
+        "expect": [
+          "abre A",
+          "fecha A"
+        ],
+        "visible": true,
+        "label_pt": "abre e fecha"
+      },
+      {
+        "kind": "call",
+        "call": "[log := [], p := Portal(\"A\", log), p.__enter__(), p.__exit__(KeyError, KeyError(\"x\"), None), log][-1]",
+        "expect": [
+          "abre A",
+          "erro: KeyError",
+          "fecha A"
+        ],
+        "visible": false,
+        "label_pt": "com erro: registra e fecha mesmo assim",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "bool(Portal(\"A\", []).__exit__(KeyError, KeyError(\"x\"), None))",
+        "expect": false,
+        "visible": false,
+        "label_pt": "não esconde o erro (devolve False)",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "[log := [], cm := maintenance(\"nym\", log), cm.__enter__(), cm.__exit__(ValueError, ValueError(\"x\"), None), log][-1]",
+        "expect": [
+          "manutenção: nym",
+          "liberado: nym"
+        ],
+        "visible": true,
+        "label_pt": "maintenance libera mesmo com erro"
+      },
+      {
+        "kind": "ast",
+        "rule": "defines_class",
+        "label_pt": "cria a classe Portal",
+        "visible": true,
+        "name": "Portal"
+      }
+    ],
+    "two_star": {
+      "max_lines": 40
+    },
+    "reference_solution": "# ENTRADA: nome do portal e uma lista de registro (log)\n# FAZER: abrir e fechar portais com segurança usando with\n# RESTRIÇÕES: o portal fecha mesmo se der erro dentro do with; o erro não é escondido (continua subindo)\n# RESULTADO: Portal (classe) e maintenance (contextlib) escrevem no log ao entrar e ao sair\n# PASSOS: __enter__ e __exit__; return False; @contextlib.contextmanager com try/finally e yield\nimport contextlib\n\n\nclass Portal:\n    def __init__(self, name, log):\n        self.name = name\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(f\"abre {self.name}\")\n        return self\n\n    def __exit__(self, exc_type, exc, tb):\n        if exc_type is not None:\n            self.log.append(f\"erro: {exc_type.__name__}\")\n        self.log.append(f\"fecha {self.name}\")\n        return False\n\n\n@contextlib.contextmanager\ndef maintenance(station, log):\n    log.append(f\"manutenção: {station}\")\n    try:\n        yield station.upper()\n    finally:\n        log.append(f\"liberado: {station}\")\n\n\nlog = []\nwith Portal(\"Vela\", log) as p:\n    log.append(f\"pacote passa por {p.name}\")\ntry:\n    with Portal(\"Nym\", log):\n        raise ValueError(\"tempestade\")\nexcept ValueError:\n    log.append(\"tempestade tratada\")\nwith maintenance(\"orun\", log) as code:\n    log.append(f\"código {code}\")\nfor line in log:\n    print(line)\n"
+  },
+  "hints": [
+    "def __exit__(self, exc_type, exc, tb): if exc_type is not None: self.log.append(f\"erro: {exc_type.__name__}\")",
+    "No fim do __exit__: return False (o erro continua subindo)",
+    "@contextlib.contextmanager\\ndef maintenance(station, log):\\n    log.append(...)\\n    try:\\n        yield station.upper()\\n    finally:"
+  ],
+  "rewards": {
+    "tips": 120,
+    "xp": 130,
+    "manual_pages": [
+      "context-managers"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Portal com tempestade: fechado. Pacotes de Nym: a salvo. Pode dormir tranquila hoje, a Estação."
+    }
+  ]
+}

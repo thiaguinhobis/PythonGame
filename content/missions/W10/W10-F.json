@@ -1,0 +1,181 @@
+{
+  "id": "W10-F",
+  "world": 10,
+  "type": "final",
+  "icon": "🌌",
+  "title": "A escolha",
+  "concepts": [],
+  "requires_missions": [
+    "W10-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold",
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "matriz",
+      "pt": "I can reconnect every world now. Option one: central. I decide the same rules for everyone. Efficient. Predictable."
+    },
+    {
+      "npc": "marga",
+      "pt": "Opção dois: federado. Cada mundo recebe as suas soluções, mas com os parâmetros próprios: Tarsis fala espanhol, Vela carrega mais peso, Nym gasta mais combustível."
+    },
+    {
+      "npc": "pip",
+      "pt": "O federado só funciona se as suas soluções forem adaptáveis: o Índice de Adaptabilidade (as melhorias dos projetos do Mundo 9) precisa estar na meta. Senão a MATRIZ assume. Nenhuma opção é \"errada\": é uma escolha com custos."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "central",
+      "pt": "centralizado (uma regra para todos)"
+    },
+    {
+      "en": "federated",
+      "pt": "federado (cada um com os próprios parâmetros)"
+    },
+    {
+      "en": "default",
+      "pt": "padrão"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Copiar e completar um dicionário",
+      "body_pt": "dict(DEFAULT) cria uma CÓPIA: mexer nela não muda o DEFAULT. .update(outro) copia as chaves do outro por cima: o que o mundo tem de próprio troca o padrão, o resto fica. (Sem a cópia, todos os mundos dividiriam o mesmo dicionário, a armadilha da mutabilidade do Mundo 6.)",
+      "example": "DEFAULT = {\"lang\": \"pt\", \"fuel\": 2}\nconfig = dict(DEFAULT)\nconfig.update({\"lang\": \"es\"})\nprint(config, DEFAULT)",
+      "runnable": true,
+      "expect_output": "{'lang': 'es', 'fuel': 2} {'lang': 'pt', 'fuel': 2}"
+    },
+    {
+      "title": "A escolha é em código",
+      "body_pt": "A última linha do programa é a sua decisão: MODE = \"federated\" ou MODE = \"central\". Na entrega, o botão 🌌 mostra o que acontece com a Trama.",
+      "example": "MODE = \"central\"\nprint(\"Você escolheu:\", MODE)",
+      "runnable": true,
+      "expect_output": "Você escolheu: central"
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nDEFAULT = {\"fuel_rate\": 2, \"max_weight\": 10, \"language\": \"pt\"}\nWORLDS = {\n    \"Tarsis\": {\"language\": \"es\"},\n    \"Vela\": {\"max_weight\": 25},\n    \"Nym\": {\"fuel_rate\": 3, \"language\": \"en\"},\n    \"Orun\": {},\n}\n\n\n# crie reconnect_trama(worlds, mode) aqui\n\n\n# a sua escolha (a última linha do programa): \"federated\" ou \"central\"\nMODE = \"\"\n",
+    "task_pt": "Crie reconnect_trama(worlds, mode): devolve um dicionário mundo → configuração. \"central\": cada mundo recebe uma cópia do DEFAULT (todos iguais). \"federated\": cada mundo recebe uma cópia do DEFAULT completada (update) com os seus parâmetros. Outro modo: raise ValueError(\"modo desconhecido: X\"). Mostre os dois modos (\"== modo ==\" e uma linha por mundo) e, na última linha, escreva a sua escolha: MODE = \"federated\" ou MODE = \"central\".",
+    "task_en": "Create reconnect_trama(worlds, mode): returns a dict world → config. \"central\": each world gets a copy of DEFAULT (all the same). \"federated\": each world gets a copy of DEFAULT updated with its own parameters. Any other mode: raise ValueError(\"modo desconhecido: X\"). Print both modes (\"== mode ==\" and one line per world) and, on the last line, write your choice: MODE = \"federated\" or MODE = \"central\".",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "desconhecido",
+          "valueerror",
+          "invalido"
+        ],
+        [
+          "copia",
+          "nunca muda",
+          "default"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "== central ==\nTarsis {'fuel_rate': 2, 'max_weight': 10, 'language': 'pt'}\nVela {'fuel_rate': 2, 'max_weight': 10, 'language': 'pt'}\nNym {'fuel_rate': 2, 'max_weight': 10, 'language': 'pt'}\nOrun {'fuel_rate': 2, 'max_weight': 10, 'language': 'pt'}\n== federated ==\nTarsis {'fuel_rate': 2, 'max_weight': 10, 'language': 'es'}\nVela {'fuel_rate': 2, 'max_weight': 25, 'language': 'pt'}\nNym {'fuel_rate': 3, 'max_weight': 10, 'language': 'en'}\nOrun {'fuel_rate': 2, 'max_weight': 10, 'language': 'pt'}",
+        "visible": true,
+        "label_pt": "os dois modos"
+      },
+      {
+        "kind": "call",
+        "call": "reconnect_trama({\"A\": {\"language\": \"es\"}}, \"federated\")",
+        "expect": {
+          "A": {
+            "fuel_rate": 2,
+            "max_weight": 10,
+            "language": "es"
+          }
+        },
+        "visible": true,
+        "label_pt": "federado: o parâmetro do mundo vale"
+      },
+      {
+        "kind": "call",
+        "call": "reconnect_trama({\"A\": {\"language\": \"es\"}}, \"central\")",
+        "expect": {
+          "A": {
+            "fuel_rate": 2,
+            "max_weight": 10,
+            "language": "pt"
+          }
+        },
+        "visible": true,
+        "label_pt": "central: todos com o padrão"
+      },
+      {
+        "kind": "call",
+        "call": "reconnect_trama(WORLDS, \"anarquia\")",
+        "expect": null,
+        "expect_error": "ValueError",
+        "visible": false,
+        "label_pt": "modo desconhecido",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "[reconnect_trama({\"A\": {\"fuel_rate\": 9}}, \"federated\"), DEFAULT][-1]",
+        "expect": {
+          "fuel_rate": 2,
+          "max_weight": 10,
+          "language": "pt"
+        },
+        "visible": false,
+        "label_pt": "o DEFAULT não muda",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "[cfg := reconnect_trama({\"A\": {}, \"B\": {}}, \"central\"), cfg[\"A\"] is cfg[\"B\"]][-1]",
+        "expect": false,
+        "visible": false,
+        "label_pt": "cada mundo tem a própria cópia",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "MODE in (\"federated\", \"central\")",
+        "expect": true,
+        "visible": true,
+        "label_pt": "você fez a sua escolha (MODE)"
+      }
+    ],
+    "two_star": {
+      "max_lines": 26
+    },
+    "reference_solution": "# ENTRADA: os mundos com os parâmetros próprios de cada um e o modo\n# FAZER: reconectar a Trama no modo escolhido\n# RESTRIÇÕES: modo desconhecido dá ValueError; o DEFAULT nunca muda e cada mundo recebe a própria cópia\n# RESULTADO: dicionário mundo → configuração; central = todos iguais ao DEFAULT; federated = DEFAULT + o que é do mundo\n# PASSOS: conferir o modo; dict(DEFAULT) para copiar; update com o que é de cada mundo; escolher o MODE no fim\nDEFAULT = {\"fuel_rate\": 2, \"max_weight\": 10, \"language\": \"pt\"}\nWORLDS = {\n    \"Tarsis\": {\"language\": \"es\"},\n    \"Vela\": {\"max_weight\": 25},\n    \"Nym\": {\"fuel_rate\": 3, \"language\": \"en\"},\n    \"Orun\": {},\n}\n\n\ndef reconnect_trama(worlds, mode):\n    result = {}\n    for name, own in worlds.items():\n        if mode == \"central\":\n            config = dict(DEFAULT)\n        elif mode == \"federated\":\n            config = dict(DEFAULT)\n            config.update(own)\n        else:\n            raise ValueError(f\"modo desconhecido: {mode}\")\n        result[name] = config\n    return result\n\n\nfor mode in [\"central\", \"federated\"]:\n    print(f\"== {mode} ==\")\n    for name, config in reconnect_trama(WORLDS, mode).items():\n        print(name, config)\n\nMODE = \"federated\"\n"
+  },
+  "hints": [
+    "for name, own in worlds.items(): config = dict(DEFAULT)",
+    "federated: config.update(own); outro modo: raise ValueError(f\"modo desconhecido: {mode}\")",
+    "Última linha: MODE = \"federated\" (ou \"central\")"
+  ],
+  "rewards": {
+    "tips": 500,
+    "xp": 500,
+    "manual_pages": []
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Está feito. Aperte o botão 🌌 e veja a Trama que você escolheu."
+    }
+  ]
+}
