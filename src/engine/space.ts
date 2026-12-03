@@ -25,7 +25,7 @@ export class Stage {
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: !opts.lowPower, powerPreference: "high-performance" }));
     r.setPixelRatio(Math.min(window.devicePixelRatio, opts.lowPower ? 1.5 : 2));
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMappingExposure = 0.95;
     r.shadowMap.enabled = !opts.lowPower;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.domElement.style.display = "block";
@@ -41,7 +41,7 @@ export class Stage {
     if (!opts.lowPower) {
       this.composer = new EffectComposer(r);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.75, 0.5, 0.62);
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.3, 0.9) // força, raio, limiar: só o que é bem claro brilha, sem estourar;
       this.composer.addPass(this.bloom);
       this.composer.addPass(new OutputPass());
     }
@@ -169,11 +169,11 @@ export function makeRingedPlanet(radius: number, colorA: string, colorB: string)
   const g = new THREE.Group();
   const tex = bandTexture([colorA, colorB, colorA, "#ffffff"], 7);
   const planet = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32),
-    new THREE.MeshStandardMaterial({ map: tex, emissive: new THREE.Color(colorA), emissiveIntensity: 0.55, emissiveMap: tex, roughness: 0.9 }));
+    new THREE.MeshStandardMaterial({ map: tex, emissive: new THREE.Color(colorA), emissiveIntensity: 0.3, emissiveMap: tex, roughness: 0.9 }));
   g.add(planet);
   const ringTex = ringTexture();
   const ring = new THREE.Mesh(new THREE.RingGeometry(radius * 1.35, radius * 2.3, 96, 1),
-    new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+    new THREE.MeshBasicMaterial({ map: ringTex, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 }));
   // UVs radiais para o degradê do anel
   const pos = ring.geometry.attributes.position as THREE.BufferAttribute;
   const uv = ring.geometry.attributes.uv as THREE.BufferAttribute;

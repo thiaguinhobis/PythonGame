@@ -16,7 +16,9 @@ export function rng(seed: number) {
 
 const std = (color: number | string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...o });
-const glow = (color: number, intensity = 2) => std(color, { emissive: color, emissiveIntensity: intensity, roughness: 0.4 });
+// GLOW_SCALE: as intensidades foram pensadas com um bloom forte; 0.55 evita que as luzes estourem em branco
+const GLOW_SCALE = 0.55;
+const glow = (color: number, intensity = 2) => std(color, { emissive: color, emissiveIntensity: intensity * GLOW_SCALE, roughness: 0.4 });
 const rbox = (w: number, h: number, d: number, r = 0.05, seg = 3) => new RoundedBoxGeometry(w, h, d, seg, r);
 
 function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) {
@@ -247,7 +249,7 @@ export function makeCounter(): THREE.Group {
   g.add(mesh(rbox(0.9, 0.05, 0.02, 0.01), glow(PALETTE.cyan, 2), 0, 0.42, 0.405));
   // tela holográfica
   const holo = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26),
-    new THREE.MeshBasicMaterial({ color: 0x5ff3ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    new THREE.MeshBasicMaterial({ color: 0x5ff3ff, transparent: true, opacity: 0.2, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
   holo.position.set(-0.22, 0.9, 0.2);
   holo.rotation.y = 0.3;
   holo.name = "holo";
@@ -364,7 +366,7 @@ export function makeCrystal(seed: number): THREE.Group {
 /** A nave Pardal: pequena, redonda, com cabine de vidro e motores acesos. */
 export function makeShip(): THREE.Group {
   const g = new THREE.Group();
-  const hull = new THREE.MeshPhysicalMaterial({ color: 0xf2f4fa, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  const hull = new THREE.MeshPhysicalMaterial({ color: 0xd9dde8, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3 });
   const body = mesh(new THREE.CapsuleGeometry(0.32, 0.9, 10, 20), hull);
   body.rotation.z = Math.PI / 2;
   g.add(body);
@@ -373,7 +375,7 @@ export function makeShip(): THREE.Group {
     band.rotation.y = Math.PI / 2;
     g.add(band);
   }
-  const glass = new THREE.MeshPhysicalMaterial({ color: 0x7fe9ff, roughness: 0.05, metalness: 0.1, transmission: 0, clearcoat: 1, emissive: 0x1a6f8a, emissiveIntensity: 0.6 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x7fe9ff, roughness: 0.05, metalness: 0.1, transmission: 0, clearcoat: 1, emissive: 0x1a6f8a, emissiveIntensity: 0.25 });
   g.add(mesh(new THREE.SphereGeometry(0.22, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass, 0.35, 0.18, 0));
   // asas
   const wing = new THREE.Shape();

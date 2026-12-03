@@ -94,7 +94,7 @@ export class StarMap {
     this.controls.screenSpacePanning = false;
 
     scene.add(new THREE.HemisphereLight(0xc9d4ff, 0x2a1838, 1.0));
-    const sun = new THREE.PointLight(0xfff0d8, 600, 0, 1.6);
+    const sun = new THREE.PointLight(0xfff0d8, 430, 0, 1.6);
     sun.position.set(-10, 14, 12);
     scene.add(sun);
     scene.add(makeStars(opts.lowPower ? 900 : 2000, 160, 1.6, 21), makeStars(opts.lowPower ? 150 : 350, 160, 2.8, 22));
@@ -125,7 +125,7 @@ export class StarMap {
     const pts = ids.map((id) => this.position(id).add(new THREE.Vector3(0, 0.9, 0)));
     const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.2);
     const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40 * ids.length, 0.09, 8),
-      new THREE.MeshStandardMaterial({ color: PALETTE.yellow, emissive: 0xffb020, emissiveIntensity: 2.5 }));
+      new THREE.MeshStandardMaterial({ color: PALETTE.yellow, emissive: 0xffb020, emissiveIntensity: 1.2 }));
     tube.name = "route";
     this.stage.scene.add(tube);
     const runner = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
@@ -159,7 +159,7 @@ export class StarMap {
       const mid = points[i].clone().lerp(points[i + 1], 0.5).add(new THREE.Vector3(0, 0.8, 0));
       const curve = new THREE.QuadraticBezierCurve3(points[i], mid, points[i + 1]);
       const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, lit ? 0.045 : 0.025, 6),
-        lit ? new THREE.MeshStandardMaterial({ color: PALETTE.cyan, emissive: PALETTE.cyan, emissiveIntensity: 2 })
+        lit ? new THREE.MeshStandardMaterial({ color: PALETTE.cyan, emissive: PALETTE.cyan, emissiveIntensity: 0.7 })
           : new THREE.MeshBasicMaterial({ color: 0x5a5f80, transparent: true, opacity: 0.35 }));
       scene.add(tube);
     }
@@ -196,7 +196,7 @@ export class StarMap {
         g.add(spoke);
       }
       const core = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 0.38, 1),
-        new THREE.MeshStandardMaterial({ color: dim("#a46bff"), emissive: locked ? 0x221133 : 0xa46bff, emissiveIntensity: 1.5, flatShading: true }));
+        new THREE.MeshStandardMaterial({ color: dim("#a46bff"), emissive: locked ? 0x221133 : 0xa46bff, emissiveIntensity: 0.6, flatShading: true }));
       core.name = "spin";
       g.add(core);
     } else {
@@ -229,7 +229,7 @@ export class StarMap {
     }
     // atmosfera (brilho em volta)
     const atmo = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: this.glowTex, color: locked ? 0x333344 : accent, transparent: true, opacity: locked ? 0.25 : 0.55,
+      map: this.glowTex, color: locked ? 0x333344 : accent, transparent: true, opacity: locked ? 0.18 : 0.22,
       blending: THREE.AdditiveBlending, depthWrite: false,
     }));
     atmo.scale.setScalar(r * 3.4);
@@ -256,7 +256,7 @@ export class StarMap {
     // plataforma de pouso onde a nave e o entregador esperam
     const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, 0.12, 32), new THREE.MeshStandardMaterial({ color: PALETTE.metal, metalness: 0.6, roughness: 0.3 }));
     pad.position.copy(this.shipHome).add(new THREE.Vector3(0.2, -0.42, 0.2));
-    const padRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.03, 8, 40), new THREE.MeshStandardMaterial({ color: PALETTE.cyan, emissive: PALETTE.cyan, emissiveIntensity: 2.5 }));
+    const padRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.03, 8, 40), new THREE.MeshStandardMaterial({ color: PALETTE.cyan, emissive: PALETTE.cyan, emissiveIntensity: 1.2 }));
     padRing.rotation.x = Math.PI / 2;
     padRing.position.copy(pad.position).add(new THREE.Vector3(0, 0.07, 0));
     this.stage.scene.add(this.ship, this.courier.group, pad, padRing);

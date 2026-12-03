@@ -59,7 +59,7 @@ export class GameScene {
 
     // luz: céu frio + chão quente, sol com sombra e um contorno roxo por trás
     scene.add(new THREE.HemisphereLight(0xb9c6ff, 0x4a2a3a, 1.1));
-    this.sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+    this.sun = new THREE.DirectionalLight(0xfff1dc, 2.0);
     this.sun.position.set(6, 12, 7);
     this.sun.castShadow = !opts.lowPower;
     this.sun.shadow.mapSize.set(2048, 2048);
