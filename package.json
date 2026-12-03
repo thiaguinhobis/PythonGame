@@ -16,7 +16,8 @@
     "test:review": "node scripts/test-review.mjs",
     "check": "npm run typecheck && npm run test:py && npm run test:review && npm run validate",
     "test:pwa": "node scripts/e2e-pwa.mjs",
-    "test:contracts": "node scripts/e2e-contracts.mjs"
+    "test:contracts": "node scripts/e2e-contracts.mjs",
+    "test:cloud": "node scripts/e2e-cloud.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
