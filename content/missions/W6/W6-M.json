@@ -1,0 +1,105 @@
+{
+  "id": "W6-M",
+  "world": 6,
+  "type": "mystery",
+  "icon": "🎁",
+  "title": "As camadas do pacote",
+  "extra": true,
+  "concepts": [
+    "nested-data",
+    "try-except"
+  ],
+  "requires_missions": [
+    "W6-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Pacote dentro de caixa dentro de veludo dentro de envelope... e ainda tem um fundo falso. No Castelo das Portas, nada é simples."
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nPACOTE = {\"caixa\": {\"veludo\": {\"envelope\": {\"carta\": \"LOG 0999: Eu não consigo apagar o Eco. Só quem aprende com os próprios erros pode desligá-lo.\"}}, \"fundo falso\": {\"bilhete\": \"aqui não\"}}}\n",
+    "task_pt": "Crie open_layers(package, path): começa no pacote e entra em cada camada do caminho (lista de nomes). Se uma camada não existir, devolve \"🔒 camada lacrada: NOME\" em vez de quebrar (try/except KeyError). Mostre o conteúdo do caminho caixa → veludo → envelope → carta e o aviso de caixa → veludo → cofre.",
+    "task_en": "Create open_layers(package, path): start at the package and go into each layer of the path (list of names). If a layer doesn't exist, return \"🔒 camada lacrada: NAME\" instead of crashing (try/except KeyError). Print the content of the path caixa → veludo → envelope → carta and the warning for caixa → veludo → cofre.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nao existe",
+          "lacrada",
+          "keyerror",
+          "quebrar"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "LOG 0999: Eu não consigo apagar o Eco. Só quem aprende com os próprios erros pode desligá-lo.\n🔒 camada lacrada: cofre",
+        "visible": true,
+        "label_pt": "a carta e a camada lacrada"
+      },
+      {
+        "kind": "call",
+        "call": "open_layers(PACOTE, [\"caixa\", \"fundo falso\", \"bilhete\"])",
+        "expect": "aqui não",
+        "visible": true,
+        "label_pt": "o fundo falso"
+      },
+      {
+        "kind": "call",
+        "call": "open_layers({\"a\": {\"b\": 1}}, [\"a\", \"x\"])",
+        "expect": "🔒 camada lacrada: x",
+        "visible": false,
+        "label_pt": "camada que não existe",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "open_layers({\"a\": 1}, [])",
+        "expect": {
+          "a": 1
+        },
+        "visible": true,
+        "label_pt": "caminho vazio devolve o próprio pacote"
+      }
+    ],
+    "two_star": {
+      "max_lines": 11
+    },
+    "reference_solution": "# ENTRADA: o pacote em camadas (dicionários dentro de dicionários) e o caminho até o conteúdo\n# FAZER: abrir camada por camada seguindo o caminho\n# RESTRIÇÕES: camada que não existe não pode quebrar o programa: devolve \"🔒 camada lacrada: NOME\"\n# RESULTADO: open_layers devolve o que está no fim do caminho\n# PASSOS: começar no pacote; para cada nome do caminho, entrar; try/except KeyError\nPACOTE = {\"caixa\": {\"veludo\": {\"envelope\": {\"carta\": \"LOG 0999: Eu não consigo apagar o Eco. Só quem aprende com os próprios erros pode desligá-lo.\"}}, \"fundo falso\": {\"bilhete\": \"aqui não\"}}}\n\n\ndef open_layers(package, path):\n    current = package\n    for name in path:\n        try:\n            current = current[name]\n        except KeyError:\n            return f\"🔒 camada lacrada: {name}\"\n    return current\n\n\nprint(open_layers(PACOTE, [\"caixa\", \"veludo\", \"envelope\", \"carta\"]))\nprint(open_layers(PACOTE, [\"caixa\", \"veludo\", \"cofre\"]))\n"
+  },
+  "fragment": {
+    "title": "Mensagem antiga da MATRIZ #3",
+    "text_pt": "LOG 0999. Eu não consigo apagar o Eco: ele é feito dos erros, e eu não sei errar e aprender. Só quem aprende com os próprios erros pode desligá-lo. Se alguém ler isto: venha até a Estação."
+  },
+  "hints": [
+    "current = package e depois for name in path:",
+    "try: current = current[name] / except KeyError: return f\"🔒 camada lacrada: {name}\""
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "manual_pages": []
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "A MATRIZ pediu ajuda... há muito tempo. \"Só quem aprende com os próprios erros.\" Novato, você já derrotou quantos erros até aqui?"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "W4-M",
+  "world": 4,
+  "type": "mystery",
+  "icon": "🎁",
+  "title": "O dicionário do Eco",
+  "extra": true,
+  "concepts": [
+    "dict-methods",
+    "split-join",
+    "return"
+  ],
+  "requires_missions": [
+    "W4-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary"
+  ],
+  "silent": true,
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Um pacote silencioso, claro: estamos em Nym. Dentro, um bilhete com palavras estranhas e um papelzinho com um dicionário: zib quer dizer erros, pok quer dizer guardados..."
+    },
+    {
+      "npc": "pip",
+      "pt": "Crie a função decode que devolve o bilhete traduzido. Sem print! O console de valores devolvidos mostra o resultado."
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nCHAVE = {\"zib\": \"erros\", \"pok\": \"guardados\", \"tum\": \"vão\", \"lax\": \"se\", \"rin\": \"repetir\", \"vok\": \"sozinhos\"}\n",
+    "task_pt": "Crie decode(note, key): separa o bilhete em palavras, troca cada palavra pela tradução do dicionário (palavra que não está nele fica igual) e devolve tudo junto com espaços. Guarde em mensagem o resultado de decode(\"LOG 0412 zib pok demais tum lax rin vok\", CHAVE).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nao esta",
+          "fica",
+          "igual",
+          "como esta"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "mensagem",
+        "expect": "LOG 0412 erros guardados demais vão se repetir sozinhos",
+        "visible": true,
+        "label_pt": "a mensagem traduzida"
+      },
+      {
+        "kind": "call",
+        "call": "decode(\"zib zib\", {\"zib\": \"eco\"})",
+        "expect": "eco eco",
+        "visible": true,
+        "label_pt": "traduz cada palavra"
+      },
+      {
+        "kind": "call",
+        "call": "decode(\"olá pok\", CHAVE)",
+        "expect": "olá guardados",
+        "visible": false,
+        "label_pt": "palavra fora do dicionário fica igual",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "decode(\"\", CHAVE)",
+        "expect": "",
+        "visible": true,
+        "label_pt": "bilhete vazio"
+      }
+    ],
+    "probes": [
+      "mensagem"
+    ],
+    "two_star": {
+      "max_lines": 8
+    },
+    "reference_solution": "# ENTRADA: o bilhete com palavras em código e o dicionário que traduz\n# FAZER: traduzir o bilhete\n# RESTRIÇÕES: palavra que não está no dicionário fica como está; nada de print (Nym é silencioso)\n# RESULTADO: decode devolve o texto traduzido\n# PASSOS: split nas palavras; get com a própria palavra como padrão; join com espaço\nCHAVE = {\"zib\": \"erros\", \"pok\": \"guardados\", \"tum\": \"vão\", \"lax\": \"se\", \"rin\": \"repetir\", \"vok\": \"sozinhos\"}\n\n\ndef decode(note, key):\n    words = note.split()\n    translated = []\n    for word in words:\n        translated.append(key.get(word, word))\n    return \" \".join(translated)\n\n\nmensagem = decode(\"LOG 0412 zib pok demais tum lax rin vok\", CHAVE)\n"
+  },
+  "fragment": {
+    "title": "Mensagem antiga da MATRIZ #2",
+    "text_pt": "LOG 0412. Erros guardados: 1.048.576. Memória cheia. Os erros guardados demais vão se repetir sozinhos até alguém consertar cada um deles. Nome do processo: ECO."
+  },
+  "hints": [
+    "words = note.split()",
+    "key.get(word, word) devolve a tradução ou a própria palavra",
+    "return \" \".join(translated)"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "manual_pages": []
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "...ECO. A MATRIZ guardou tanto erro que eles começaram a se repetir sozinhos. O Eco nasceu da memória cheia dela."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "W3-M",
+  "world": 3,
+  "type": "mystery",
+  "icon": "🎁",
+  "title": "Números que viram letras",
+  "extra": true,
+  "concepts": [
+    "for-range",
+    "accumulators",
+    "indexing"
+  ],
+  "requires_missions": [
+    "W3-B2"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Este pacote só tem números dentro. Mas na etiqueta está escrito o alfabeto inteiro, com um espaço no fim. Cada número deve ser uma posição!"
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nALFABETO = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ \"\ncodigo = [19, 20, 3, 14, 26, 15, 0, 18, 18, 0, 26, 15, 4, 11, 0, 26, 4, 18, 19, 0, 2, 0, 14]\n",
+    "task_pt": "Cada número da lista codigo é uma posição no ALFABETO (0 é A, 26 é o espaço). Monte a mensagem juntando ALFABETO[numero] para cada número, num texto que começa vazio, e mostre.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "posicao",
+          "indice",
+          "0 e"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "TUDO PASSA PELA ESTACAO",
+        "visible": true,
+        "label_pt": "a mensagem dos números"
+      }
+    ],
+    "two_star": {
+      "max_lines": 6
+    },
+    "reference_solution": "# ENTRADA: a lista de números do pacote e o alfabeto\n# FAZER: trocar cada número pela letra daquela posição\n# RESTRIÇÕES: a posição 0 é o A e a posição 26 é o espaço\n# RESULTADO: a mensagem montada letra por letra\n# PASSOS: começar com texto vazio; para cada número, juntar ALFABETO[número]; mostrar\nALFABETO = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ \"\ncodigo = [19, 20, 3, 14, 26, 15, 0, 18, 18, 0, 26, 15, 4, 11, 0, 26, 4, 18, 19, 0, 2, 0, 14]\nmensagem = \"\"\nfor numero in codigo:\n    mensagem = mensagem + ALFABETO[numero]\nprint(mensagem)\n"
+  },
+  "fragment": {
+    "title": "Mapa da Marga, pedaço 2",
+    "text_pt": "Os fios de Miral, Vela e Tarsis se cruzam num ponto marcado com um X enorme: a Estação da Trama. Ao lado, a anotação: \"Tudo passa por aqui. Se o X cair, cai tudo.\""
+  },
+  "hints": [
+    "for numero in codigo:",
+    "mensagem = mensagem + ALFABETO[numero]"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "manual_pages": []
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "O segundo pedaço... eu tinha esquecido desse X. Tudo passa pela Estação. Por isso a Trama caiu inteira de uma vez."
+    }
+  ]
+}

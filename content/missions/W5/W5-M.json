@@ -1,0 +1,96 @@
+{
+  "id": "W5-M",
+  "world": 5,
+  "type": "mystery",
+  "icon": "🎁",
+  "title": "Os pedaços fora de ordem",
+  "extra": true,
+  "concepts": [
+    "tuples",
+    "sorting-key",
+    "list-comprehension"
+  ],
+  "requires_missions": [
+    "W5-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Um pacote rasgado! Os pedaços vieram como tuplas (ordem, palavra), todos misturados. E alguém colocou pedaços falsos, com ordem -1, para confundir."
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nPIECES = [(3, \"riscados:\"), (-1, \"xxx\"), (1, \"de\"), (0, \"Lista\"), (2, \"nomes\"), (5, \"chegou.\"), (4, \"ninguém\"), (-1, \"zzz\")]\n",
+    "task_pt": "Crie assemble(pieces): tira os pedaços falsos (ordem negativa) com uma compreensão de lista, ordena pela ordem e devolve as palavras juntas com espaço. Mostre assemble(PIECES).",
+    "task_en": "Create assemble(pieces): remove the fake pieces (negative order) with a list comprehension, sort by order and return the words joined with spaces. Print assemble(PIECES).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "negativ",
+          "falso",
+          "-1"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Lista de nomes riscados: ninguém chegou.",
+        "visible": true,
+        "label_pt": "a frase remontada"
+      },
+      {
+        "kind": "call",
+        "call": "assemble([(1, \"B\"), (0, \"A\")])",
+        "expect": "A B",
+        "visible": true,
+        "label_pt": "ordena pela ordem"
+      },
+      {
+        "kind": "call",
+        "call": "assemble([(-1, \"x\"), (0, \"ok\"), (-5, \"y\")])",
+        "expect": "ok",
+        "visible": false,
+        "label_pt": "pedaços falsos ficam de fora",
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 5
+    },
+    "reference_solution": "# ENTRADA: pedaços (ordem, palavra) misturados, com pedaços falsos de ordem -1\n# FAZER: remontar a frase na ordem certa\n# RESTRIÇÕES: pedaço com ordem negativa é falso e fica de fora\n# RESULTADO: assemble devolve a frase com as palavras separadas por espaço\n# PASSOS: compreensão que tira os falsos; sorted pela ordem; join\nPIECES = [(3, \"riscados:\"), (-1, \"xxx\"), (1, \"de\"), (0, \"Lista\"), (2, \"nomes\"), (5, \"chegou.\"), (4, \"ninguém\"), (-1, \"zzz\")]\n\n\ndef assemble(pieces):\n    real = [p for p in pieces if p[0] >= 0]\n    return \" \".join(word for _, word in sorted(real))\n\n\nprint(assemble(PIECES))\n"
+  },
+  "fragment": {
+    "title": "Mapa da Marga, pedaço 3",
+    "text_pt": "No verso do mapa, uma lista de nomes riscados: entregadores que tentaram chegar à Estação depois da queda. Nenhum chegou. Embaixo do último risco, um espaço em branco e uma palavra a lápis: \"Novato?\""
+  },
+  "hints": [
+    "real = [p for p in pieces if p[0] >= 0]",
+    "sorted(real) ordena pelas tuplas: primeiro pela ordem",
+    "\" \".join(word for _, word in sorted(real))"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "manual_pages": []
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Eu escrevi \"Novato?\" antes de você chegar na Agência. Eu já sabia que ia precisar de alguém que aprendesse do zero... e que não desistisse."
+    }
+  ]
+}

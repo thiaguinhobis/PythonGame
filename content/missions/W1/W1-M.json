@@ -1,0 +1,74 @@
+{
+  "id": "W1-M",
+  "world": 1,
+  "type": "mystery",
+  "icon": "🎁",
+  "title": "O bilhete dos pares",
+  "extra": true,
+  "concepts": [
+    "step-slicing",
+    "string-methods"
+  ],
+  "requires_missions": [
+    "W1-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Um pacote lacrado sem remetente! Dentro, um bilhete que parece ter sido escrito por um gato andando no teclado."
+    },
+    {
+      "npc": "pip",
+      "pt": "Mas olha: uma letra sim, outra não... as de verdade estão nas posições pares. Lembra da fatia com passo?"
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nbilhete = \"cxoqmzekcvew ypjexlqozsk vfwiyojsx qczukrvtwoysj\"\n",
+    "task_pt": "As letras de verdade do bilhete estão nas posições pares (0, 2, 4...). Use uma fatia com passo 2 para pegar só elas e mostre a mensagem em MAIÚSCULAS.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "par",
+          "passo"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "COMECE PELOS FIOS CURTOS",
+        "visible": true,
+        "label_pt": "a mensagem revelada"
+      }
+    ],
+    "two_star": {
+      "max_lines": 3
+    },
+    "reference_solution": "# ENTRADA: o bilhete embaralhado do pacote\n# FAZER: revelar a mensagem escondida\n# RESTRIÇÕES: as letras de verdade estão só nas posições pares (0, 2, 4...)\n# RESULTADO: a mensagem em letras maiúsculas\n# PASSOS: fatiar com passo 2; upper; mostrar\nbilhete = \"cxoqmzekcvew ypjexlqozsk vfwiyojsx qczukrvtwoysj\"\nmensagem = bilhete[::2]\nprint(mensagem.upper())\n"
+  },
+  "fragment": {
+    "title": "Mapa da Marga, pedaço 1",
+    "text_pt": "Um desenho a lápis: a Agência no centro e fios saindo para todos os lados. No canto, a letra apressada da Chefe Marga: \"Se a Trama cair, comece pelos fios mais curtos.\""
+  },
+  "hints": [
+    "bilhete[::2] pega as posições 0, 2, 4...",
+    "Depois é só .upper()"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "manual_pages": []
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Onde você achou isso?! É a minha letra... eu desenhei esse mapa antes da Trama cair. Guarde bem: tem mais pedaços por aí."
+    }
+  ]
+}

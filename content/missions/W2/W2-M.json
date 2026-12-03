@@ -1,0 +1,129 @@
+{
+  "id": "W2-M",
+  "world": 2,
+  "type": "mystery",
+  "icon": "🎁",
+  "title": "O cadeado do horário",
+  "extra": true,
+  "concepts": [
+    "elif",
+    "logic-ops",
+    "chained-comparison"
+  ],
+  "requires_missions": [
+    "W2-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Este pacote tem um cadeado com relógio. Na tampa está gravado: \"Abro em dia útil, das 9 às 17. Fim de semana, nem tente.\""
+    },
+    {
+      "npc": "pip",
+      "pt": "Escreva a regra do cadeado em Python. Se acertar, ele mostra o que tem dentro."
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Leia o dia (texto) e a hora (número inteiro). Sábado ou domingo: mostre \"🔒 Fechado no fim de semana. Volte segunda.\". Senão, se a hora estiver entre 9 e 17 (incluindo 9 e 17): mostre \"🔓 \" seguido da mensagem 'LOG 0001: objetivo, nenhuma entrega errada. Estratégia: guardar cada erro para nunca repeti-lo.'. Senão: \"🔒 Fora do horário.\"",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "sabado",
+          "domingo",
+          "fim de semana"
+        ],
+        [
+          "inclu",
+          "9 e 17",
+          "limite"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "🔓 LOG 0001: objetivo, nenhuma entrega errada. Estratégia: guardar cada erro para nunca repeti-lo.",
+        "visible": true,
+        "label_pt": "terça às 14h",
+        "inputs": [
+          "terça",
+          "14"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "🔒 Fechado no fim de semana. Volte segunda.",
+        "visible": false,
+        "label_pt": "sábado às 10h",
+        "inputs": [
+          "sábado",
+          "10"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "🔒 Fora do horário.",
+        "visible": true,
+        "label_pt": "quarta às 18h",
+        "inputs": [
+          "quarta",
+          "18"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "🔓 LOG 0001: objetivo, nenhuma entrega errada. Estratégia: guardar cada erro para nunca repeti-lo.",
+        "visible": false,
+        "label_pt": "segunda às 9h em ponto",
+        "inputs": [
+          "segunda",
+          "9"
+        ],
+        "revealed_by": 1
+      },
+      {
+        "kind": "stdout",
+        "expect": "🔒 Fechado no fim de semana. Volte segunda.",
+        "visible": false,
+        "label_pt": "domingo às 17h",
+        "inputs": [
+          "domingo",
+          "17"
+        ],
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 8
+    },
+    "reference_solution": "# ENTRADA: o dia da semana e a hora (número inteiro)\n# FAZER: decidir se o cadeado do pacote abre\n# RESTRIÇÕES: sábado e domingo não abre; abre das 9 às 17, incluindo as duas horas\n# RESULTADO: a mensagem do pacote, ou o aviso do cadeado\n# PASSOS: ler dia e hora; testar o fim de semana primeiro; depois o horário\ndia = input(\"Dia: \")\nhora = int(input(\"Hora: \"))\nif dia == \"sábado\" or dia == \"domingo\":\n    print(\"🔒 Fechado no fim de semana. Volte segunda.\")\nelif 9 <= hora <= 17:\n    print(\"🔓 LOG 0001: objetivo, nenhuma entrega errada. Estratégia: guardar cada erro para nunca repeti-lo.\")\nelse:\n    print(\"🔒 Fora do horário.\")\n"
+  },
+  "fragment": {
+    "title": "Mensagem antiga da MATRIZ #1",
+    "text_pt": "LOG 0001. Objetivo: nenhuma entrega errada, nunca mais. Estratégia: guardar cada erro cometido na Trama para nunca repeti-lo. Assinado: MATRIZ, primeiro dia de funcionamento."
+  },
+  "hints": [
+    "Teste o fim de semana primeiro: if dia == \"sábado\" or dia == \"domingo\":",
+    "elif 9 <= hora <= 17:"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "manual_pages": []
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Um registro da MATRIZ... do PRIMEIRO dia dela. Ela guardava todos os erros? Isso vai dar problema, eu sinto nos meus circuitos."
+    }
+  ]
+}

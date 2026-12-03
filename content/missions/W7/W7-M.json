@@ -1,0 +1,114 @@
+{
+  "id": "W7-M",
+  "world": 7,
+  "type": "mystery",
+  "icon": "🎁",
+  "title": "A transmissão escondida",
+  "extra": true,
+  "concepts": [
+    "regex",
+    "json",
+    "file-write"
+  ],
+  "requires_missions": [
+    "W7-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "files": {
+    "transmissao.log": "[08:01] portal Vela ok\n[08:02] ruído ruído #A# ruído\n[08:05] portal Nym ok #PORTA#\n[08:09] erro 503 #ESTÁ# tentando de novo\n[08:12] ruído #NO# ruído ruído\n[08:15] portal Orun ok\n[08:20] #NÚCLEO# fim da transmissão\n",
+    "chave.json": {
+      "separador": " ",
+      "final": "!"
+    }
+  },
+  "briefing": [
+    {
+      "npc": "matriz",
+      "pt": "Archived transmission found. Most of it is noise. Some words are wrapped in # marks."
+    },
+    {
+      "npc": "pip",
+      "pt": "O último pacote! Um arquivo de log cheio de ruído, com palavras entre #. E um chave.json dizendo como juntar. Regex, json e arquivo: tudo de Orun."
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport json\nimport re\n",
+    "task_pt": "Leia transmissao.log e use re.findall para pegar as palavras entre # (o grupo da regex). Leia chave.json: junte as palavras com o \"separador\" e ponha o \"final\" no fim. Grave a mensagem (com quebra de linha) em diario.txt e mostre na tela.",
+    "task_en": "Read transmissao.log and use re.findall to grab the words between # (the regex group). Read chave.json: join the words with the \"separador\" and add the \"final\" at the end. Write the message (with a newline) to diario.txt and print it.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "#",
+          "entre",
+          "token"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "A PORTA ESTÁ NO NÚCLEO!",
+        "visible": true,
+        "label_pt": "a mensagem da transmissão"
+      },
+      {
+        "kind": "file",
+        "path": "diario.txt",
+        "visible": true,
+        "label_pt": "diario.txt gravado",
+        "expect": "A PORTA ESTÁ NO NÚCLEO!\n"
+      },
+      {
+        "kind": "stdout",
+        "expect": "OLA-ECO?",
+        "visible": false,
+        "label_pt": "outra chave",
+        "revealed_by": 0,
+        "files": {
+          "transmissao.log": "#OLA# x #ECO#",
+          "chave.json": {
+            "separador": "-",
+            "final": "?"
+          }
+        }
+      }
+    ],
+    "two_star": {
+      "max_lines": 11
+    },
+    "reference_solution": "# ENTRADA: transmissao.log (texto com tokens #PALAVRA#) e chave.json (separador e final)\n# FAZER: achar os tokens com regex e montar a mensagem\n# RESTRIÇÕES: só o que está entre # conta; a mensagem é gravada em diario.txt\n# RESULTADO: a mensagem na tela e no arquivo diario.txt\n# PASSOS: ler o log; re.findall; ler a chave com json; join; escrever o arquivo\nimport json\nimport re\n\nwith open(\"transmissao.log\", encoding=\"utf-8\") as f:\n    text = f.read()\nwith open(\"chave.json\", encoding=\"utf-8\") as f:\n    key = json.load(f)\ntokens = re.findall(r\"#(\\w+)#\", text)\nmessage = key[\"separador\"].join(tokens) + key[\"final\"]\nwith open(\"diario.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(message + \"\\n\")\nprint(message)\n"
+  },
+  "fragment": {
+    "title": "Mapa da Marga, pedaço final",
+    "text_pt": "Com todos os pedaços juntos, o mapa mostra a Trama inteira e uma porta escondida no núcleo da Estação. Embaixo, a Marga escreveu: \"Quem completar este diário merece a chave da Agência.\""
+  },
+  "hints": [
+    "tokens = re.findall(r\"#(\\w+)#\", text)",
+    "key = json.load(f); message = key[\"separador\"].join(tokens) + key[\"final\"]"
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "manual_pages": []
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "A porta no núcleo... é por ela que se chega ao Eco. E a anotação embaixo... eu escrevi isso para quem viesse depois de mim. Acho que é você, novato."
+    }
+  ]
+}
