@@ -8,6 +8,7 @@ import contextlib
 import io
 import math
 import re
+import tokenize
 
 import aio
 import seals
@@ -260,6 +261,113 @@ def _check_call(test, res):
     return False, f"Em \"{_label(test)}\", sua função devolveu {got!r}."
 
 
+def _test_names(res):
+    """Funções de teste do jogador: def test_...(): no nível de cima do código."""
+    if res.tree is None:
+        return []
+    return [n.name for n in res.tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
+
+
+def _run_player_tests(ns, names):
+    """Roda cada test_ do jogador; devolve [(nome, erro)] dos que falharam."""
+    failures = []
+    tracer = Tracer(max_steps=200_000)
+    tracer.start()
+    try:
+        for name in names:
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), aio.installed():
+                    ns[name]()
+            except BaseException as e:  # noqa: BLE001 - assert que falha, erro ou laço infinito: o teste reprova
+                failures.append((name, e))
+    finally:
+        tracer.stop()
+    return failures
+
+
+def _why(e):
+    if isinstance(e, AssertionError):
+        return f"assert falhou{': ' + str(e) if str(e) else ''}"
+    return f"{type(e).__name__}: {e}"
+
+
+def _check_tests_vs(test, res):
+    """Contratos: os testes do jogador rodam contra uma versão da função.
+    expect "pass": todos passam (a solução do jogador, ou a solução certa escondida em "impl").
+    expect "fail": pelo menos um reprova (uma versão com bug escondida em "impl", ou outra função do código em "impl_name")."""
+    ns = res.namespace
+    names = _test_names(res)
+    need = test.get("min_tests", 1)
+    if len(names) < need:
+        return False, (f"Crie pelo menos {need} função(ões) de teste: def test_alguma_coisa(): com assert dentro. "
+                       f"Encontrei {len(names)}.")
+    func = test["func"]
+    original = ns.get(func, None)
+    if "impl" in test:
+        box = {"__builtins__": __builtins__}
+        exec(compile(test["impl"], "<versão escondida>", "exec"), box)
+        version = box[func]
+    elif "impl_name" in test:
+        version = ns.get(test["impl_name"])
+        if version is None:
+            return False, f"Não achei {test['impl_name']} no código (não apague as respostas da IA)."
+    else:
+        version = original
+        if version is None:
+            return False, f"Era para criar a função {func}()."
+    ns[func] = version
+    try:
+        failures = _run_player_tests(ns, names)
+    finally:
+        if original is None:
+            ns.pop(func, None)
+        else:
+            ns[func] = original
+    who = test.get("who_pt") or ("a sua solução" if "impl" not in test and "impl_name" not in test else "a versão testada")
+    if test.get("expect", "pass") == "pass":
+        if not failures:
+            return True, ""
+        name, e = failures[0]
+        hint = test.get("hint_pt", "")
+        return False, f"O teste {name} reprovou {who} ({_why(e)}).{(' ' + hint) if hint else ''}"
+    if failures:
+        return True, ""
+    if test.get("visible", True):
+        return False, (f"{who[:1].upper() + who[1:]} passou nos seus {len(names)} teste(s), mas ela tem um bug. "
+                       f"Que caso ela erra? Escreva um teste para esse caso.")
+    return False, f"Seus testes não pegaram: \"{_label(test)}\"."
+
+
+def _comments(code):
+    out = []
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(code).readline):
+            if tok.type == tokenize.COMMENT:
+                out.append(tok.string.lstrip("#").strip())
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        out = [line.split("#", 1)[1] for line in code.splitlines() if "#" in line]
+    return out
+
+
+def _check_comment_keywords(test, code):
+    """Contratos: a explicação escrita nos comentários (# ...) fala de cada ponto pedido.
+    groups: cada grupo é uma lista de palavras; basta uma de cada grupo (sem acento e sem maiúsculas)."""
+    from ritual import fold
+    lines = _comments(code)
+    skip = re.compile(r"^(entrada|fazer|restricoes|resultado|passos)\s*:", re.I)
+    text = fold(" ".join(l for l in lines if not skip.match(fold(l))))
+    words = len(re.findall(r"\w+", text))
+    if words < test.get("min_words", 0):
+        return False, (f"Sua explicação nos comentários tem {words} palavra(s); escreva pelo menos {test['min_words']} "
+                       f"(comece as linhas com #).")
+    labels = test.get("group_labels") or []
+    missing = [labels[i] if i < len(labels) else " / ".join(g) for i, g in enumerate(test["groups"])
+               if not any(fold(k) in text for k in g)]
+    if missing:
+        return False, "Sua explicação (nos comentários #) ainda não fala de: " + "; ".join(missing) + "."
+    return True, ""
+
+
 def run_one(code, test, common):
     scene = common.get("scene")
     if "variant" in test and scene:
@@ -297,6 +405,10 @@ def evaluate(code, test, res):
         return _check_same_as(test, res)
     if kind == "file":
         return _check_file(test, res)
+    if kind == "tests_vs":
+        return _check_tests_vs(test, res)
+    if kind == "comment_keywords":
+        return _check_comment_keywords(test, code)
     if kind == "steps":
         return res.steps <= test["max"], f"Seu programa executou {res.steps} passos; o limite é {test['max']}."
     return False, f"Tipo de teste desconhecido: {kind}"

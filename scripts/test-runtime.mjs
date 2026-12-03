@@ -298,5 +298,32 @@ r = rt.run({ code: 'import asyncio\nasync def f():\n    raise ValueError("portal
 check("asyncio: return_exceptions guarda o erro na lista", !r.error && r.stdout.includes("ValueError('portal caiu')") && r.stdout.includes("'ok'"), r.error ?? r.stdout);
 r = rt.run({ code: 'import asyncio\nasync def f(x):\n    await asyncio.sleep(0.5)\n    return x * 2', mode: "test", seals: W10, tests: [{ kind: "call", call: "asyncio.run(f(21))", expect: 42 }] });
 check("teste de função chama asyncio.run (o shim também vale nos testes)", r.tests[0].passed, r.tests);
+
+// ---------- F9: contratos (testes do jogador contra versões escondidas e explicação escrita) ----------
+const DOBRO_OK = "def dobro(x):\n    return x * 2\n";
+const DOBRO_BUG = "def dobro(x):\n    return x + 2\n";
+const VS = (extra) => ({ kind: "tests_vs", func: "dobro", label_pt: "t", ...extra });
+const playerCode = DOBRO_OK + "\ndef test_dois():\n    assert dobro(2) == 4\n\ndef test_tres():\n    assert dobro(3) == 6\n";
+r = rt.run({ code: playerCode, mode: "test", seals: ALL, tests: [VS({ min_tests: 2 }), VS({ impl: DOBRO_OK }), VS({ impl: DOBRO_BUG, expect: "fail" }),
+  VS({ impl: "def dobro(x):\n    return x + x\n", expect: "fail", visible: false })] });
+check("tests_vs: passa na própria, passa na certa, pega o bug (+2 só erra no 3)", r.tests[0].passed && r.tests[1].passed && r.tests[2].passed && !r.tests[3].passed, r.tests);
+r = rt.run({ code: DOBRO_OK + "\ndef test_dois():\n    assert dobro(2) == 4\n", mode: "test", seals: ALL, tests: [VS({ impl: DOBRO_BUG, expect: "fail", who_pt: "a versão da GERA-9" })] });
+check("tests_vs: teste fraco deixa o bug passar e a mensagem pede um caso novo", !r.tests[0].passed && r.tests[0].message.startsWith("A versão da GERA-9 passou"), r.tests);
+r = rt.run({ code: DOBRO_OK + "\ndef test_errado():\n    assert dobro(2) == 5\n", mode: "test", seals: ALL, tests: [VS({}), VS({ impl: DOBRO_OK, who_pt: "a solução certa" })] });
+check("tests_vs: assert com valor esperado errado reprova a própria e a certa", !r.tests[0].passed && r.tests[1].message.includes("test_errado reprovou a solução certa"), r.tests);
+r = rt.run({ code: DOBRO_OK, mode: "test", seals: ALL, tests: [VS({ min_tests: 1 })] });
+check("tests_vs: sem nenhuma função test_ pede para criar", !r.tests[0].passed && r.tests[0].message.includes("def test_"), r.tests);
+r = rt.run({ code: DOBRO_OK + "\ndef test_loop():\n    while True:\n        pass\n", mode: "test", seals: ALL, tests: [VS({ impl: DOBRO_BUG, expect: "fail" }), VS({})] });
+check("tests_vs: teste com laço infinito não trava (conta como falha)", r.status === "tested" && !r.tests[1].passed, r.tests);
+r = rt.run({ code: "def a(x):\n    return x\ndef b(x):\n    return x + 1\ndobro = a\ndef test_um():\n    assert dobro(1) == 2\n", mode: "test", seals: ALL,
+  tests: [VS({ impl_name: "b" }), VS({ impl_name: "a", expect: "fail" })] });
+check("tests_vs: impl_name testa outra função do próprio código (A × B)", r.tests[0].passed && r.tests[1].passed, r.tests);
+const KW = { kind: "comment_keywords", label_pt: "explicação", min_words: 6, groups: [["divisão por zero", "zerodivision"], ["primeira"]], group_labels: ["a divisão por zero", "a primeira leitura"] };
+r = rt.run({ code: "# O range pulava a PRIMEIRA leitura e havia Divisao por zero na lista vazia.\nx = 1\ns = '# primeira'\n", mode: "test", seals: ALL, tests: [KW] });
+check("comment_keywords: acha as palavras sem acento e sem maiúsculas", r.tests[0].passed, r.tests);
+r = rt.run({ code: "x = 1\ns = '# primeira divisão por zero, em string não vale'\n# curta\n", mode: "test", seals: ALL, tests: [{ ...KW, min_words: 0 }] });
+check("comment_keywords: texto dentro de string não conta como comentário", !r.tests[0].passed && r.tests[0].message.includes("a divisão por zero"), r.tests);
+r = rt.run({ code: "# ENTRADA: primeira divisão por zero\n# ok\n", mode: "test", seals: ALL, tests: [{ ...KW, min_words: 0 }] });
+check("comment_keywords: linhas do Mapa 5Qs não valem como explicação", !r.tests[0].passed, r.tests);
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);
