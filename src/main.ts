@@ -2,6 +2,7 @@
 // Também: Desafio do Dia / Treino livre e o Painel da Licença.
 // Atalhos para testes: ?m=ID abre uma missão direto (?m=W6-EX abre o Exame de Licença); ?w=N abre o mapa do mundo N; ?d=1 abre o Desafio do Dia.
 import "./styles.css";
+import { setupPwa } from "./pwa";
 import type { Mission } from "./game/mission";
 import { backfillMastery, missionLock, missionStars } from "./game/progress";
 import type { DailyTemplate } from "./game/daily.ts";
@@ -57,6 +58,7 @@ const bossesBeaten = () => realMissions.filter((m) => m.type === "boss" && missi
 const panel = () => openPanel(save, { concepts: CONCEPTS, pcepWeights: conceptsData.pcep_weights, worlds: WORLDS, missions: realMissions });
 const bridge = new PythonBridge();
 const app = document.getElementById("app")!;
+setupPwa();
 const lowPower = matchMedia("(max-width: 820px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4;
 
 let current: { dispose(): void } | null = null;

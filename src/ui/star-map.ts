@@ -6,6 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CourierModel, makeShip, PALETTE, type Appearance } from "../engine/models";
 import { Asteroids, glowTexture, makeStars, planetTexture, Stage } from "../engine/space";
 import { clear, h } from "./dom";
+import { canInstall, install, onInstallChange } from "../pwa";
 
 export interface World {
   id: number;
@@ -51,6 +52,8 @@ export class StarMap {
   private layer: HTMLElement;
   private card: HTMLElement;
   private skipBtn: HTMLButtonElement;
+  private installBtn: HTMLButtonElement;
+  private offInstall: () => void;
   private host: HTMLElement;
   private traveling = false;
   private skip = false;
@@ -62,12 +65,16 @@ export class StarMap {
     this.layer = h("div", { class: "planet-labels" });
     this.card = h("div", { class: "planet-card", hidden: true, role: "dialog", "aria-label": "Detalhes do planeta" });
     this.skipBtn = h("button", { class: "btn skip-btn", hidden: true, onclick: () => (this.skip = true) }, "Pular ⏭");
+    // F8: "📲 Instalar" só aparece quando o navegador deixa instalar (Android/Chrome)
+    this.installBtn = h("button", { class: "btn small install-btn", hidden: !canInstall(), title: "Pôr o jogo na tela inicial (funciona offline)", onclick: () => install() }, "📲 Instalar");
+    this.offInstall = onInstallChange(() => { this.installBtn.hidden = !canInstall(); });
     const top = h("header", { class: "topbar" },
       h("div", { class: "brand" }, h("span", { class: "logo" }, "📦"), h("span", {}, "Correio da Trama")),
       h("div", { class: "mission-title" }, "🗺️ Mapa da Trama"),
       h("div", { class: "pills" },
         opts.onDaily ? h("button", { class: "btn small daily-btn", onclick: () => opts.onDaily!() }, `📅 Desafio${opts.due ? ` (${opts.due})` : ""}`) : null,
         opts.onPanel ? h("button", { class: "btn small panel-btn", onclick: () => opts.onPanel!() }, "🪪 Painel") : null,
+        this.installBtn,
         h("span", { class: "pill" }, `🪙 ${opts.tips}`)));
     const hint = h("div", { class: "map-hint" }, "👩‍💼 ", h("b", {}, "Marga: "), "Novato! Toque num planeta para ver o problema de lá. O seu primeiro destino é a Agência Central.");
     const screen = h("div", { class: "starmap" }, this.host, this.layer, hint, this.card, this.skipBtn);
@@ -462,6 +469,7 @@ export class StarMap {
   }
 
   dispose() {
+    this.offInstall();
     this.traveling = true; // para os laços de animação pendentes
     this.stage.dispose();
     clear(this.root);

@@ -522,3 +522,4 @@ button { font: inherit; color: inherit; }
 /* Mundo 10: o Eco mostra os erros mais repetidos do jogador */
 .echo-box { margin: 10px 0; padding: 10px 12px; border: 1px dashed #a46bff; border-radius: 10px; background: rgba(164, 107, 255, 0.08); }
 .echo-box ul { margin: 6px 0 0; padding-left: 20px; }
+.install-btn[hidden] { display: none; }
