@@ -20,6 +20,7 @@ import shutil
 import sys
 import tempfile
 
+import aio
 import errors
 import seals
 from tracer import PLAYER_FILE, StepLimit, Tracer, snapshot
@@ -241,7 +242,7 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
     if files is not None:
         _enter_sandbox(files, modules)
 
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), aio.installed():
         tracer.start()
         try:
             exec(compiled, ns)
@@ -282,7 +283,7 @@ def _run_probes(probes, ns, code):
     for call in probes:
         tracer = Tracer(max_steps=200_000)
         sink = io.StringIO()
-        with contextlib.redirect_stdout(sink):
+        with contextlib.redirect_stdout(sink), aio.installed():
             tracer.start()
             try:
                 value = eval(compile(call, "<sonda>", "eval"), ns)

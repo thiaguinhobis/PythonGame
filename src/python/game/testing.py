@@ -7,6 +7,7 @@ import ast
 import math
 import re
 
+import aio
 import seals
 from runtime import execute
 from tracer import Tracer
@@ -208,6 +209,14 @@ def _check_ast(test, res, code):
     if rule == "defines_function":
         names = {n.name for n in ast.walk(tree) if type(n).__name__ == "FunctionDef"}
         return test["name"] in names, f"Era para criar a função {test['name']}()."
+    if rule == "defines_class":
+        names = {n.name for n in ast.walk(tree) if isinstance(n, ast.ClassDef)}
+        return test["name"] in names, f"Era para criar a classe {test['name']}."
+    if rule == "uses_name":
+        # um nome em qualquer lugar: @property, @dataclass, super(), bag.count()...
+        found = any((isinstance(n, ast.Name) and n.id == test["name"]) or (isinstance(n, ast.Attribute) and n.attr == test["name"])
+                    for n in ast.walk(tree))
+        return found, f"Era para usar {test['name']}."
     if rule == "has_comment":
         has = any(line.strip().startswith("#") and len(line.strip()) > 2 for line in code.splitlines())
         return has, "Faltou um comentário: uma linha começando com # explicando o código."
@@ -226,7 +235,8 @@ def _check_call(test, res):
     tracer.start()
     want_err = test.get("expect_error")
     try:
-        got = eval(compile(test["call"], "<teste>", "eval"), ns)
+        with aio.installed():
+            got = eval(compile(test["call"], "<teste>", "eval"), ns)
     except BaseException as e:  # noqa: BLE001 - qualquer erro reprova o teste (ou é o erro esperado)
         tracer.stop()
         if want_err and type(e).__name__ == want_err:
