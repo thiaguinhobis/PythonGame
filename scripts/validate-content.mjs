@@ -50,6 +50,8 @@ function checkSchema({ m, path }) {
     if (!(m.terra.steps ?? []).length) bad(id, "missão da Terra sem passos");
     if (!m.terra.script?.includes("input(")) bad(id, "o script da Terra precisa pedir o nome com input()");
     if (!m.extra) bad(id, "missões da Terra são opcionais: marque extra: true");
+  } else if (m.exam) {
+    if (m.type !== "exam") bad(id, "missão com exam: true precisa do type \"exam\"");
   } else if (!codeStages(m).some(([part]) => part !== "modify")) bad(id, "a missão não tem etapa Criar (create, parts ou boss.phases)");
   checkRitual(m);
 }
@@ -305,6 +307,63 @@ function checkDaily(entries) {
   console.log(`Desafio do Dia: ${n} template(s), ${runs} execuções conferidas.`);
 }
 
+// 8. (F5) Banco do Exame de Licença: tamanho, blocos do PCEP, formato, conceitos já ensinados antes do exame,
+// e as questões de prever/completar rodam no runner do jogo com as respostas conferidas.
+export const EXAM_RULES = { questions: 35, minutes: 50, pass: 70, perBlock: { fund: 6, flow: 10, coll: 9, func: 10 } };
+const examOption = (r) => (r.error ? `Erro (${r.error.type})` : r.stdout.trimEnd() || "(nada)");
+function checkExam(entries) {
+  const exams = entries.filter(({ m }) => m.exam);
+  if (!exams.length) return;
+  const examMission = exams[0].m;
+  const taught = new Set();
+  const seals = new Set(["badge"]);
+  for (const { m, dir } of entries) {
+    if (dir === "dev") continue;
+    if (m.id === examMission.id) break;
+    for (const c of m.concepts ?? []) taught.add(c);
+    for (const s of [...(m.seals_required ?? []), ...(m.unlocks_seals ?? [])]) seals.add(s);
+  }
+  const files = existsSync("content/exam") ? readdirSync("content/exam").filter((f) => f.endsWith(".json")) : [];
+  const qs = files.flatMap((f) => JSON.parse(readFileSync(join("content/exam", f), "utf8")).questions);
+  const total = Object.values(EXAM_RULES.perBlock).reduce((a, b) => a + b, 0);
+  if (total !== EXAM_RULES.questions) bad("exame", `a soma por bloco (${total}) não dá ${EXAM_RULES.questions}`);
+  if (qs.length < 150) bad("exame", `o banco tem ${qs.length} questões (mínimo 150)`);
+  const ids = new Set();
+  const count = {};
+  let runs = 0;
+  for (const q of qs) {
+    const id = `exame ${q.id}`;
+    if (ids.has(q.id)) bad(id, "id repetido");
+    ids.add(q.id);
+    count[q.bloco] = (count[q.bloco] ?? 0) + 1;
+    if (!EXAM_RULES.perBlock[q.bloco]) bad(id, `bloco desconhecido "${q.bloco}"`);
+    for (const k of ["enunciado", "opcoes", "explicacao_pt", "explicacao_en", "conceito", "tipo"]) if (!q[k]) bad(id, `falta "${k}"`);
+    if (!taught.has(q.conceito)) bad(id, `conceito "${q.conceito}" ainda não foi ensinado antes do exame`);
+    const opts = q.opcoes ?? [];
+    if (opts.length < 3 || new Set(opts).size !== opts.length) bad(id, "precisa de 3+ alternativas diferentes");
+    const answers = Array.isArray(q.resposta) ? q.resposta : [q.resposta];
+    if (answers.some((a) => !Number.isInteger(a) || a < 0 || a >= opts.length)) { bad(id, "resposta fora das alternativas"); continue; }
+    if ((q.tipo === "multi") !== Array.isArray(q.resposta) || (q.tipo === "multi" && answers.length < 2)) bad(id, "multi precisa de uma lista com 2+ respostas (e só multi usa lista)");
+    const run = (code) => { runs++; return rt.run({ code, mode: "run", seals: [...seals], inputs: [] }); };
+    if (q.tipo === "predict") {
+      const got = examOption(run(q.codigo));
+      if (got !== opts[q.resposta]) bad(id, `o código mostra ${JSON.stringify(got)}, mas a resposta marcada é ${JSON.stringify(opts[q.resposta])}`);
+      for (const [i, o] of opts.entries()) if (i !== q.resposta && o === got) bad(id, "alternativa errada igual à saída");
+    } else if (q.tipo === "complete") {
+      if ((q.codigo ?? "").split("___").length !== 2) { bad(id, "o código precisa de exatamente uma lacuna ___"); continue; }
+      const right = run(q.codigo.replace("___", opts[q.resposta]));
+      if (right.error || right.stdout.trimEnd() !== q.saida) bad(id, `com a resposta certa o programa mostra ${JSON.stringify(examOption(right))}, não ${JSON.stringify(q.saida)}`);
+      for (const [i, o] of opts.entries()) {
+        if (i === q.resposta) continue;
+        const r = run(q.codigo.replace("___", o));
+        if (!r.error && r.stdout.trimEnd() === q.saida) bad(id, `a alternativa errada ${JSON.stringify(o)} também mostra a saída pedida`);
+      }
+    } else if (!["single", "multi"].includes(q.tipo)) bad(id, `tipo desconhecido "${q.tipo}"`);
+  }
+  for (const [b, need] of Object.entries(EXAM_RULES.perBlock)) if ((count[b] ?? 0) < need * 3) bad("exame", `bloco ${b}: ${count[b] ?? 0} questões (mínimo ${need * 3} para sortear com variedade)`);
+  console.log(`Exame de Licença: ${qs.length} questões (${Object.entries(count).map(([b, n]) => `${b} ${n}`).join(", ")}), ${runs} execuções conferidas.`);
+}
+
 const entries = loadMissions();
 // ordem do currículo: W0 antes de W1..., e dentro do mundo pela ordem do id
 entries.sort((a, b) => (a.m.world - b.m.world) || String(a.m.order ?? a.m.id).localeCompare(String(b.m.order ?? b.m.id), "en", { numeric: true }));
@@ -329,6 +388,7 @@ checkConcepts(entries);
 checkSealOrder(entries);
 checkManual(entries);
 checkDaily(entries);
+checkExam(entries);
 coverageReport(entries);
 
 console.log(`Validador: ${checked} missão(ões) verificada(s).`);

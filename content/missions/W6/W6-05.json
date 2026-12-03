@@ -68,10 +68,10 @@
     },
     {
       "title": "A hierarquia: Exception pega quase tudo",
-      "body_pt": "Os erros são uma família: except Exception pega quase todos. Mas cuidado: pegar tudo esconde bugs. Prefira os tipos específicos.",
-      "example": "try:\n    [1, 2][5]\nexcept Exception as e:\n    print(type(e).__name__, \"-\", e)",
+      "body_pt": "Os erros são uma família: KeyError e IndexError são filhos de LookupError (erros de procurar); ZeroDivisionError é filho de ArithmeticError; quase todos são filhos de Exception. except Pai pega os filhos. Pegar tudo esconde bugs: prefira os tipos específicos e deixe Exception por último. except (A, B) pega dois tipos.",
+      "example": "for tenta in [lambda: [1, 2][5], lambda: {}[\"x\"]]:\n    try:\n        tenta()\n    except LookupError as e:\n        print(type(e).__name__, \"é um LookupError\")",
       "runnable": true,
-      "expect_output": "IndexError - list index out of range"
+      "expect_output": "IndexError é um LookupError\nKeyError é um LookupError"
     }
   ],
   "predict": [

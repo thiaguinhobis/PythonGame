@@ -1,0 +1,3169 @@
+{
+ "_doc": "Banco do Exame de Licença (simulado PCEP-30-03, blocos 1 a 4). Gerado; prever e completar foram conferidos rodando o código.",
+ "blocos": {
+  "fund": "Fundamentos (PCEP bloco 1)",
+  "flow": "Controle de fluxo (bloco 2)",
+  "coll": "Coleções (bloco 3)",
+  "func": "Funções e exceções (bloco 4)"
+ },
+ "questions": [
+  {
+   "id": "fund-001",
+   "bloco": "fund",
+   "tipo": "single",
+   "conceito": "program",
+   "enunciado": "O que o interpretador Python faz com o seu programa?",
+   "explicacao_pt": "O interpretador lê o código-fonte e executa cada instrução na ordem.",
+   "explicacao_en": "The interpreter reads the source code and runs each instruction in order.",
+   "opcoes": [
+    "Desenha o programa na tela sem executar",
+    "Só confere a ortografia dos comentários",
+    "Traduz o programa inteiro para português",
+    "Lê e executa as instruções, uma por uma, de cima para baixo"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-002",
+   "bloco": "fund",
+   "tipo": "single",
+   "conceito": "comments",
+   "enunciado": "Qual linha é um comentário em Python?",
+   "explicacao_pt": "Em Python, comentário começa com #. O resto da linha é ignorado.",
+   "explicacao_en": "In Python a comment starts with #; the rest of the line is ignored.",
+   "opcoes": [
+    "# calcula o frete",
+    "<!-- calcula o frete -->",
+    "// calcula o frete",
+    "/* calcula o frete */"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-003",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "print",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(\"A\")\nprint()\nprint(\"B\")",
+   "explicacao_pt": "print() vazio mostra uma linha em branco.",
+   "explicacao_en": "An empty print() outputs a blank line.",
+   "opcoes": [
+    "A B",
+    "AB",
+    "A\nB",
+    "A\n\nB"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-004",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "print-sep-end",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(1, 2, 3, sep=\"\")",
+   "explicacao_pt": "sep=\"\" junta os itens sem espaço.",
+   "explicacao_en": "sep=\"\" joins the items with no space.",
+   "opcoes": [
+    "123",
+    "6",
+    "1,2,3",
+    "1 2 3"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-005",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "print-sep-end",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(\"a\", end=\"\")\nprint(\"b\", end=\"-\")\nprint(\"c\")",
+   "explicacao_pt": "end troca o fim de linha: tudo sai na mesma linha.",
+   "explicacao_en": "end replaces the newline, so everything stays on one line.",
+   "opcoes": [
+    "a b- c",
+    "ab-c-",
+    "ab-c",
+    "a\nb-\nc"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-006",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "escape-chars",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(\"a\\tb\")",
+   "explicacao_pt": "\\t é uma tabulação (TAB).",
+   "explicacao_en": "\\t is a tab character.",
+   "opcoes": [
+    "a\\tb",
+    "a\tb",
+    "a b c",
+    "atb"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "fund-007",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "escape-chars",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(\"1\\n2\")",
+   "explicacao_pt": "\\n quebra a linha.",
+   "explicacao_en": "\\n is a line break.",
+   "opcoes": [
+    "12",
+    "1 2",
+    "1\\n2",
+    "1\n2"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-008",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "quotes",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print('Ele disse \"oi\"')",
+   "explicacao_pt": "Aspas duplas dentro de aspas simples funcionam normalmente.",
+   "explicacao_en": "Double quotes inside single quotes are fine.",
+   "opcoes": [
+    "Ele disse \"oi\"",
+    "Erro (SyntaxError)",
+    "'Ele disse \"oi\"'",
+    "Ele disse oi"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-009",
+   "bloco": "fund",
+   "tipo": "single",
+   "conceito": "naming",
+   "enunciado": "Qual destes NÃO é um nome de variável válido?",
+   "explicacao_pt": "Nome de variável não pode começar com número.",
+   "explicacao_en": "A variable name cannot start with a digit.",
+   "opcoes": [
+    "lugar_2",
+    "_lugar",
+    "Lugar",
+    "2lugar"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-010",
+   "bloco": "fund",
+   "tipo": "single",
+   "conceito": "naming",
+   "enunciado": "Qual destes NÃO pode ser nome de variável porque é palavra reservada?",
+   "explicacao_pt": "for é palavra reservada (keyword) do Python.",
+   "explicacao_en": "for is a Python keyword.",
+   "opcoes": [
+    "For_",
+    "for",
+    "fore",
+    "formato"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "fund-011",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "types",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(type(7 / 7))",
+   "explicacao_pt": "A divisão / sempre devolve float.",
+   "explicacao_en": "True division / always returns a float.",
+   "opcoes": [
+    "<class 'int'>",
+    "1",
+    "<class 'float'>",
+    "<class 'str'>"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-012",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "types",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(type(\"7\"))",
+   "explicacao_pt": "Entre aspas é texto (str).",
+   "explicacao_en": "Anything in quotes is a string (str).",
+   "opcoes": [
+    "<class 'str'>",
+    "7",
+    "<class 'float'>",
+    "<class 'int'>"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-013",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "int-division",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(7 // 2, 7 % 2)",
+   "explicacao_pt": "// é divisão inteira (3) e % é o resto (1).",
+   "explicacao_en": "// is floor division (3), % is the remainder (1).",
+   "opcoes": [
+    "4 1",
+    "3 1",
+    "3.5 1",
+    "3 1.5"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "fund-014",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "int-division",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(-7 // 2)",
+   "explicacao_pt": "// arredonda para baixo (em direção ao menos infinito): -3.5 vira -4.",
+   "explicacao_en": "// floors toward negative infinity: -3.5 becomes -4.",
+   "opcoes": [
+    "-3.5",
+    "3",
+    "-4",
+    "-3"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-015",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "modulo",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(-7 % 3)",
+   "explicacao_pt": "O resto acompanha o sinal do divisor: -7 = 3 × (-3) + 2.",
+   "explicacao_en": "The remainder takes the divisor's sign: -7 = 3 × (-3) + 2.",
+   "opcoes": [
+    "-1",
+    "1",
+    "2",
+    "-2"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-016",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "power",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(2 ** -1)",
+   "explicacao_pt": "Expoente negativo: 2 ** -1 = 1 / 2 = 0.5.",
+   "explicacao_en": "A negative exponent: 2 ** -1 = 1 / 2 = 0.5.",
+   "opcoes": [
+    "0.5",
+    "-2",
+    "Erro (TypeError)",
+    "0"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-017",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "precedence",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(2 + 3 * 4 ** 2)",
+   "explicacao_pt": "Primeiro **, depois *, depois +: 4 ** 2 = 16, 3 × 16 = 48, 2 + 48 = 50.",
+   "explicacao_en": "First **, then *, then +: 16, 48, 50.",
+   "opcoes": [
+    "400",
+    "194",
+    "50",
+    "52"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-018",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "precedence",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print((2 + 3) * 4 // 3)",
+   "explicacao_pt": "Parênteses primeiro: 5 × 4 = 20; 20 // 3 = 6.",
+   "explicacao_en": "Parentheses first: 20 // 3 = 6.",
+   "opcoes": [
+    "8",
+    "7.0",
+    "5",
+    "6"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-019",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "augmented-assignment",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 10\nx -= 3\nx *= 2\nprint(x)",
+   "explicacao_pt": "10 - 3 = 7; 7 × 2 = 14.",
+   "explicacao_en": "10 - 3 = 7; 7 * 2 = 14.",
+   "opcoes": [
+    "4",
+    "17",
+    "14",
+    "10"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-020",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "string-ops",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(\"ab\" * 3)",
+   "explicacao_pt": "Texto * número repete o texto.",
+   "explicacao_en": "String * int repeats the string.",
+   "opcoes": [
+    "ababab",
+    "ab3",
+    "ab ab ab",
+    "Erro (TypeError)"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-021",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "string-ops",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(\"5\" + 5)",
+   "explicacao_pt": "Não dá para somar texto com número: TypeError.",
+   "explicacao_en": "You cannot add a str and an int: TypeError.",
+   "opcoes": [
+    "10",
+    "55",
+    "Erro (TypeError)",
+    "5 5"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-022",
+   "bloco": "fund",
+   "tipo": "single",
+   "conceito": "input",
+   "enunciado": "x = input(\"Idade: \") e o usuário digita 20. Qual é o tipo de x?",
+   "explicacao_pt": "input() sempre devolve texto, mesmo que a pessoa digite um número.",
+   "explicacao_en": "input() always returns a string, even if the user types digits.",
+   "opcoes": [
+    "bool",
+    "int",
+    "str",
+    "float"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-023",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "conversion",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(int(\"12\") + float(\"1.5\"))",
+   "explicacao_pt": "12 + 1.5 = 13.5 (int + float dá float).",
+   "explicacao_en": "12 + 1.5 = 13.5 (int + float gives a float).",
+   "opcoes": [
+    "121.5",
+    "13",
+    "13.5",
+    "Erro (TypeError)"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-024",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "conversion",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(int(\"3.0\"))",
+   "explicacao_pt": "int() não converte texto com ponto decimal: ValueError.",
+   "explicacao_en": "int() can't parse a string with a decimal point: ValueError.",
+   "opcoes": [
+    "Erro (TypeError)",
+    "Erro (ValueError)",
+    "3.0",
+    "3"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "fund-025",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "conversion",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(int(7.9))",
+   "explicacao_pt": "int() de um float corta a parte decimal (não arredonda).",
+   "explicacao_en": "int() of a float truncates the decimal part.",
+   "opcoes": [
+    "8",
+    "Erro (ValueError)",
+    "7.9",
+    "7"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-026",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "round",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(round(2.5), round(3.5))",
+   "explicacao_pt": "round arredonda o .5 para o par mais próximo: 2 e 4.",
+   "explicacao_en": "round() sends .5 to the nearest even number: 2 and 4.",
+   "opcoes": [
+    "2 4",
+    "2 3",
+    "3 4",
+    "3 3"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-027",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "literals",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(0b11 + 0o10 + 0x10)",
+   "explicacao_pt": "3 + 8 + 16 = 27.",
+   "explicacao_en": "3 + 8 + 16 = 27.",
+   "opcoes": [
+    "27",
+    "37",
+    "0b110",
+    "21"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-028",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "literals",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(2e2)",
+   "explicacao_pt": "Notação científica dá float: 200.0.",
+   "explicacao_en": "Scientific notation gives a float: 200.0.",
+   "opcoes": [
+    "200",
+    "4",
+    "2e2",
+    "200.0"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-029",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "bitwise",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(5 & 1, 5 | 2, 5 ^ 5)",
+   "explicacao_pt": "101 & 001 = 1; 101 | 010 = 111 = 7; x ^ x = 0.",
+   "explicacao_en": "101 & 001 = 1; 101 | 010 = 7; x ^ x = 0.",
+   "opcoes": [
+    "1 7 0",
+    "1 3 0",
+    "1 7 1",
+    "0 7 0"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-030",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "bitwise",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(~0, 3 << 2)",
+   "explicacao_pt": "~0 = -1; 3 << 2 = 3 × 4 = 12.",
+   "explicacao_en": "~0 = -1; 3 << 2 = 12.",
+   "opcoes": [
+    "0 6",
+    "-1 6",
+    "1 12",
+    "-1 12"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-031",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "comparisons",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(3 == 3.0, \"3\" == 3)",
+   "explicacao_pt": "3 == 3.0 é True (mesmo valor); texto nunca é igual a número.",
+   "explicacao_en": "3 == 3.0 is True; a string never equals a number.",
+   "opcoes": [
+    "False False",
+    "True False",
+    "False True",
+    "True True"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "fund-032",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "logic-ops",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(True or False and False)",
+   "explicacao_pt": "and vem antes de or: True or (False and False) = True.",
+   "explicacao_en": "and binds tighter than or: True or False = True.",
+   "opcoes": [
+    "None",
+    "Erro (TypeError)",
+    "False",
+    "True"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-033",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "chained-comparison",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 5\nprint(1 < x < 4)",
+   "explicacao_pt": "1 < 5 é True, mas 5 < 4 é False: o resultado é False.",
+   "explicacao_en": "1 < 5 is True but 5 < 4 is False, so False.",
+   "opcoes": [
+    "False",
+    "Erro (TypeError)",
+    "True",
+    "4"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "fund-034",
+   "bloco": "fund",
+   "tipo": "predict",
+   "conceito": "float-round",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(0.1 + 0.2 == 0.3)",
+   "explicacao_pt": "Floats têm erros minúsculos de representação: 0.1 + 0.2 dá 0.30000000000000004.",
+   "explicacao_en": "Floats have tiny representation errors: 0.30000000000000004.",
+   "opcoes": [
+    "True",
+    "Erro (TypeError)",
+    "0.3",
+    "False"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-035",
+   "bloco": "fund",
+   "tipo": "single",
+   "conceito": "syntax-errors",
+   "enunciado": "Qual destes programas dá SyntaxError antes de rodar qualquer linha?",
+   "explicacao_pt": "Parêntese aberto sem fechar é erro de sintaxe: o Python nem começa a executar.",
+   "explicacao_en": "An unclosed parenthesis is a syntax error; nothing runs.",
+   "opcoes": [
+    "print(\"a\", \"b\")",
+    "x = 1 + 2",
+    "print(\"oi\")",
+    "print(\"oi\""
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "fund-036",
+   "bloco": "fund",
+   "tipo": "multi",
+   "conceito": "bool",
+   "enunciado": "Quais expressões valem True? (marque 2)",
+   "opcoes": [
+    "bool(\"\")",
+    "bool(-1)",
+    "bool(0.0)",
+    "bool(\"False\")"
+   ],
+   "resposta": [
+    1,
+    3
+   ],
+   "explicacao_pt": "Texto não vazio e qualquer número diferente de zero são verdadeiros.",
+   "explicacao_en": "Non-empty strings and non-zero numbers are truthy."
+  },
+  {
+   "id": "fund-037",
+   "bloco": "fund",
+   "tipo": "complete",
+   "conceito": "print-sep-end",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\nx+y+z",
+   "codigo": "print(\"x\", \"y\", \"z\", ___)",
+   "saida": "x+y+z",
+   "explicacao_pt": "sep vai entre os itens.",
+   "explicacao_en": "sep goes between the items.",
+   "opcoes": [
+    "end=\"+\"",
+    "sep=\"\"",
+    "sep=\"+\""
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "fund-038",
+   "bloco": "fund",
+   "tipo": "complete",
+   "conceito": "arithmetic",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n2",
+   "codigo": "print(17 ___ 5)",
+   "saida": "2",
+   "explicacao_pt": "17 % 5 é o resto: 2.",
+   "explicacao_en": "17 % 5 is the remainder: 2.",
+   "opcoes": [
+    "%",
+    "//",
+    "/"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-001",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "if",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 0\nif x:\n    print(\"A\")\nelse:\n    print(\"B\")",
+   "explicacao_pt": "0 é falso, então roda o else.",
+   "explicacao_en": "0 is falsy, so the else runs.",
+   "opcoes": [
+    "A\nB",
+    "A",
+    "(nada)",
+    "B"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "flow-002",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "elif",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "n = 15\nif n > 10:\n    print(\"grande\")\nelif n > 5:\n    print(\"médio\")\nelse:\n    print(\"pequeno\")",
+   "explicacao_pt": "Só o primeiro bloco verdadeiro roda.",
+   "explicacao_en": "Only the first true branch runs.",
+   "opcoes": [
+    "grande",
+    "pequeno",
+    "médio",
+    "grande\nmédio"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-003",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "if",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "n = 7\nif n > 5:\n    print(\"A\")\nif n > 3:\n    print(\"B\")",
+   "explicacao_pt": "Dois if separados: os dois são testados.",
+   "explicacao_en": "Two separate ifs: both are checked.",
+   "opcoes": [
+    "A",
+    "(nada)",
+    "A\nB",
+    "B"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-004",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "nested-if",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a, b = 3, 8\nif a > 2:\n    if b < 5:\n        print(\"X\")\n    else:\n        print(\"Y\")\nelse:\n    print(\"Z\")",
+   "explicacao_pt": "a > 2 é True; b < 5 é False: else interno.",
+   "explicacao_en": "a > 2 is True; b < 5 is False: the inner else runs.",
+   "opcoes": [
+    "Y",
+    "Y\nZ",
+    "X",
+    "Z"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-005",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "ternary",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 4\nprint(\"par\" if x % 2 == 0 else \"ímpar\")",
+   "explicacao_pt": "O if de uma linha escolhe \"par\".",
+   "explicacao_en": "The conditional expression picks \"par\".",
+   "opcoes": [
+    "par",
+    "par ímpar",
+    "ímpar",
+    "True"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-006",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "truthiness",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "nome = \"\"\nif not nome:\n    print(\"vazio\")\nelse:\n    print(nome)",
+   "explicacao_pt": "Texto vazio é falso; not \"\" é True.",
+   "explicacao_en": "An empty string is falsy, so not \"\" is True.",
+   "opcoes": [
+    "vazio",
+    "Erro (TypeError)",
+    "(nada)",
+    "\"\""
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-007",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "indentation",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 1\nif x > 5:\n    print(\"A\")\nprint(\"B\")",
+   "explicacao_pt": "print(\"B\") está fora do if (sem recuo): sempre roda.",
+   "explicacao_en": "print(\"B\") is outside the if, so it always runs.",
+   "opcoes": [
+    "A\nB",
+    "A",
+    "B",
+    "(nada)"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-008",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "indentation",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "if True:\nprint(\"oi\")",
+   "explicacao_pt": "O bloco do if precisa de recuo: IndentationError.",
+   "explicacao_en": "The if block needs indentation: IndentationError.",
+   "opcoes": [
+    "Erro (SyntaxError)",
+    "oi",
+    "(nada)",
+    "Erro (IndentationError)"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "flow-009",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "match-case",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "cmd = \"sul\"\nmatch cmd:\n    case \"norte\":\n        print(1)\n    case \"sul\" | \"leste\":\n        print(2)\n    case _:\n        print(3)",
+   "explicacao_pt": "\"sul\" combina com o segundo case; o _ só pega se nenhum outro pegar.",
+   "explicacao_en": "\"sul\" matches the second case; _ is the fallback.",
+   "opcoes": [
+    "2",
+    "1",
+    "2\n3",
+    "3"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-010",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "while",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "i = 0\nwhile i < 3:\n    i += 1\nprint(i)",
+   "explicacao_pt": "O while para quando i chega a 3.",
+   "explicacao_en": "The loop stops when i reaches 3.",
+   "opcoes": [
+    "4",
+    "2",
+    "3",
+    "0"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-011",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "while",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "n = 10\nc = 0\nwhile n > 1:\n    n //= 2\n    c += 1\nprint(c)",
+   "explicacao_pt": "10 → 5 → 2 → 1: três divisões.",
+   "explicacao_en": "10 → 5 → 2 → 1: three halvings.",
+   "opcoes": [
+    "3",
+    "5",
+    "4",
+    "10"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-012",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "while",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 5\nwhile x > 5:\n    print(x)\nprint(\"fim\")",
+   "explicacao_pt": "A condição já começa falsa: o corpo nunca roda.",
+   "explicacao_en": "The condition starts false, so the body never runs.",
+   "opcoes": [
+    "fim",
+    "5\nfim",
+    "5",
+    "(nada)"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-013",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "for-range",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for i in range(3):\n    print(i, end=\" \")",
+   "explicacao_pt": "range(3) é 0, 1, 2.",
+   "explicacao_en": "range(3) is 0, 1, 2.",
+   "opcoes": [
+    "0, 1, 2",
+    "0 1 2",
+    "1 2 3",
+    "0 1 2 3"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "flow-014",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "for-range",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(list(range(2, 10, 3)))",
+   "explicacao_pt": "Começa em 2, pula de 3 e para antes de 10.",
+   "explicacao_en": "Starts at 2, step 3, stops before 10.",
+   "opcoes": [
+    "[3, 6, 9]",
+    "[2, 5, 8]",
+    "[2, 5, 8, 11]",
+    "[2, 3, 4]"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "flow-015",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "for-range",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(list(range(5, 0, -2)))",
+   "explicacao_pt": "Passo negativo conta para trás: 5, 3, 1.",
+   "explicacao_en": "A negative step counts down: 5, 3, 1.",
+   "opcoes": [
+    "[5, 4, 3, 2, 1]",
+    "[]",
+    "[5, 3, 1, 0]",
+    "[5, 3, 1]"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "flow-016",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "for-range",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(len(range(1, 10)))",
+   "explicacao_pt": "De 1 a 9: nove números.",
+   "explicacao_en": "1 through 9: nine numbers.",
+   "opcoes": [
+    "8",
+    "1",
+    "9",
+    "10"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-017",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "for-range",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for i in range(3, 3):\n    print(i)\nprint(\"ok\")",
+   "explicacao_pt": "range(3, 3) é vazio: o for não roda.",
+   "explicacao_en": "range(3, 3) is empty, so the loop body never runs.",
+   "opcoes": [
+    "Erro (ValueError)",
+    "3",
+    "3\nok",
+    "ok"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "flow-018",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "break-continue",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for i in range(5):\n    if i == 3:\n        break\n    print(i, end=\"\")",
+   "explicacao_pt": "break sai do laço no 3.",
+   "explicacao_en": "break exits the loop at 3.",
+   "opcoes": [
+    "3",
+    "01234",
+    "012",
+    "0123"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-019",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "break-continue",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for i in range(5):\n    if i % 2 == 0:\n        continue\n    print(i, end=\"\")",
+   "explicacao_pt": "continue pula os pares.",
+   "explicacao_en": "continue skips the even numbers.",
+   "opcoes": [
+    "024",
+    "(nada)",
+    "01234",
+    "13"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "flow-020",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "break-continue",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "i = 0\nwhile True:\n    i += 2\n    if i > 5:\n        break\nprint(i)",
+   "explicacao_pt": "2, 4, 6: em 6 o break sai.",
+   "explicacao_en": "2, 4, 6: at 6 the loop breaks.",
+   "opcoes": [
+    "6",
+    "4",
+    "5",
+    "2"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-021",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "loop-else",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for i in range(3):\n    pass\nelse:\n    print(\"fim\", i)",
+   "explicacao_pt": "Sem break, o else do for roda; i ficou com o último valor, 2.",
+   "explicacao_en": "With no break, the for's else runs; i keeps its last value, 2.",
+   "opcoes": [
+    "fim 2",
+    "(nada)",
+    "Erro (TypeError)",
+    "fim 3"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-022",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "loop-else",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for c in \"abc\":\n    if c == \"b\":\n        break\nelse:\n    print(\"sem b\")\nprint(c)",
+   "explicacao_pt": "O break pula o else; c ficou \"b\".",
+   "explicacao_en": "break skips the else; c is still \"b\".",
+   "opcoes": [
+    "sem b\nc",
+    "c",
+    "sem b\nb",
+    "b"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "flow-023",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "loop-else",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "n = 0\nwhile n < 2:\n    n += 1\nelse:\n    print(\"else\", n)",
+   "explicacao_pt": "O while terminou sem break: o else roda com n = 2.",
+   "explicacao_en": "The while ended without break, so its else runs with n = 2.",
+   "opcoes": [
+    "else 2",
+    "else 3",
+    "else 1",
+    "(nada)"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-024",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "nested-loops",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for i in range(2):\n    for j in range(3):\n        print(i * j, end=\"\")",
+   "explicacao_pt": "i = 0 dá 000; i = 1 dá 012.",
+   "explicacao_en": "i = 0 gives 000; i = 1 gives 012.",
+   "opcoes": [
+    "000111",
+    "000012",
+    "012",
+    "0123"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "flow-025",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "nested-loops",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "c = 0\nfor i in range(3):\n    for j in range(i):\n        c += 1\nprint(c)",
+   "explicacao_pt": "0 + 1 + 2 = 3 voltas no total.",
+   "explicacao_en": "0 + 1 + 2 = 3 inner iterations.",
+   "opcoes": [
+    "9",
+    "3",
+    "6",
+    "0"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "flow-026",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "nested-loops",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for i in range(3):\n    for j in range(3):\n        if j == 1:\n            break\n        print(i, end=\"\")",
+   "explicacao_pt": "O break só sai do laço de dentro.",
+   "explicacao_en": "break only exits the inner loop.",
+   "opcoes": [
+    "(nada)",
+    "000111222",
+    "012",
+    "0"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-027",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "accumulators",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "total = 0\nfor n in [3, 4, 5]:\n    total += n\nprint(total)",
+   "explicacao_pt": "3 + 4 + 5 = 12.",
+   "explicacao_en": "3 + 4 + 5 = 12.",
+   "opcoes": [
+    "3",
+    "12",
+    "5",
+    "345"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "flow-028",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "accumulators",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "maior = 0\nfor n in [-3, -1, -7]:\n    if n > maior:\n        maior = n\nprint(maior)",
+   "explicacao_pt": "Pegadinha: começando em 0, nenhum negativo é maior. O certo seria começar com o primeiro item.",
+   "explicacao_en": "Trap: starting at 0, no negative is larger. Start with the first item instead.",
+   "opcoes": [
+    "-1",
+    "-3",
+    "-7",
+    "0"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "flow-029",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "accumulators",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "txt = \"\"\nfor c in \"abc\":\n    txt = c + txt\nprint(txt)",
+   "explicacao_pt": "Cada letra entra na frente: o texto fica ao contrário.",
+   "explicacao_en": "Each letter goes in front, reversing the string.",
+   "opcoes": [
+    "a",
+    "abc",
+    "cba",
+    "cba "
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-030",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "for-range",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for c in \"oi\":\n    print(c * 2, end=\"|\")",
+   "explicacao_pt": "O for percorre as letras: \"oo|\" e \"ii|\".",
+   "explicacao_en": "The loop goes over the letters: \"oo|\" then \"ii|\".",
+   "opcoes": [
+    "o|i|",
+    "oioi|",
+    "oo|ii|",
+    "oi|oi|"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-031",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "while",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 3\nwhile x:\n    print(x, end=\"\")\n    x -= 1",
+   "explicacao_pt": "Quando x chega a 0 (falso), o laço para.",
+   "explicacao_en": "When x reaches 0 (falsy) the loop stops.",
+   "opcoes": [
+    "3",
+    "321",
+    "123",
+    "3210"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "flow-032",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "sensor-decisions",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "t = 31\nu = 20\nif t > 30 and u < 30:\n    print(\"irrigar\")\nelif t > 30:\n    print(\"sombra\")\nelse:\n    print(\"ok\")",
+   "explicacao_pt": "As duas condições do and são verdadeiras.",
+   "explicacao_en": "Both and conditions are true.",
+   "opcoes": [
+    "ok",
+    "irrigar",
+    "sombra",
+    "irrigar\nsombra"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "flow-033",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "logic-ops",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 0\nprint(x != 0 and 10 / x > 1)",
+   "explicacao_pt": "Curto-circuito: x != 0 é False, então o and nem calcula a divisão.",
+   "explicacao_en": "Short-circuit: x != 0 is False, so the division never runs.",
+   "opcoes": [
+    "True",
+    "Erro (ZeroDivisionError)",
+    "False",
+    "Erro (TypeError)"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-034",
+   "bloco": "flow",
+   "tipo": "predict",
+   "conceito": "logic-ops",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(not (3 > 2 or 1 / 0))",
+   "explicacao_pt": "3 > 2 já é True: o or nem olha o 1 / 0; not True = False.",
+   "explicacao_en": "3 > 2 is True so or short-circuits; not True = False.",
+   "opcoes": [
+    "None",
+    "True",
+    "Erro (ZeroDivisionError)",
+    "False"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "flow-035",
+   "bloco": "flow",
+   "tipo": "single",
+   "conceito": "break-continue",
+   "enunciado": "O que faz continue dentro de um laço?",
+   "explicacao_pt": "continue pula para a próxima repetição; break sai do laço.",
+   "explicacao_en": "continue jumps to the next iteration; break leaves the loop.",
+   "opcoes": [
+    "Para o programa inteiro",
+    "Pula o resto desta volta e vai para a próxima",
+    "Repete a mesma volta",
+    "Sai do laço de vez"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "flow-036",
+   "bloco": "flow",
+   "tipo": "single",
+   "conceito": "loop-else",
+   "enunciado": "Quando o else de um for roda?",
+   "explicacao_pt": "O else do laço roda se ele terminar normalmente (sem break), inclusive se não rodou nenhuma vez.",
+   "explicacao_en": "A loop's else runs when it ends without break, including zero iterations.",
+   "opcoes": [
+    "Quando o laço termina sem passar por um break",
+    "Nunca: for não tem else",
+    "Quando acontece um break",
+    "Quando o laço não roda nenhuma vez, só nesse caso"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-037",
+   "bloco": "flow",
+   "tipo": "single",
+   "conceito": "while",
+   "enunciado": "Qual laço roda para sempre?",
+   "explicacao_pt": "Se i nunca muda, a condição i < 5 nunca fica falsa.",
+   "explicacao_en": "If i never changes, i < 5 never becomes false.",
+   "opcoes": [
+    "i = 0\nwhile i < 5:\n    i += 1",
+    "for i in range(5):\n    print(i)",
+    "i = 0\nwhile i < 5:\n    print(i)",
+    "i = 9\nwhile i < 5:\n    print(i)"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-038",
+   "bloco": "flow",
+   "tipo": "single",
+   "conceito": "for-range",
+   "enunciado": "Quantas vezes o corpo roda?",
+   "explicacao_pt": "range(2, 10, 2) é 2, 4, 6, 8.",
+   "explicacao_en": "range(2, 10, 2) is 2, 4, 6, 8.",
+   "codigo": "for i in range(2, 10, 2):\n    print(i)",
+   "opcoes": [
+    "3",
+    "6",
+    "4",
+    "5"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-039",
+   "bloco": "flow",
+   "tipo": "multi",
+   "conceito": "truthiness",
+   "enunciado": "Quais condições fazem o if rodar? (marque 2)",
+   "opcoes": [
+    "if None:",
+    "if [0]:",
+    "if \" \":",
+    "if []:"
+   ],
+   "resposta": [
+    1,
+    2
+   ],
+   "explicacao_pt": "Lista com um item (mesmo 0) e texto com um espaço não estão vazios.",
+   "explicacao_en": "A one-item list and a one-space string are not empty."
+  },
+  {
+   "id": "flow-040",
+   "bloco": "flow",
+   "tipo": "multi",
+   "conceito": "elif",
+   "enunciado": "Sobre if / elif / else, quais frases são verdadeiras? (marque 2)",
+   "opcoes": [
+    "Mais de um bloco pode rodar",
+    "O elif pode vir depois do else",
+    "O else é opcional",
+    "Pode haver vários elif"
+   ],
+   "resposta": [
+    2,
+    3
+   ],
+   "explicacao_pt": "Vários elif são permitidos, o else é opcional e só um bloco roda.",
+   "explicacao_en": "Many elifs are allowed, else is optional, only one branch runs."
+  },
+  {
+   "id": "flow-041",
+   "bloco": "flow",
+   "tipo": "complete",
+   "conceito": "for-range",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n1 4 7",
+   "codigo": "for i in range(___):\n    print(i, end=\" \")",
+   "saida": "1 4 7",
+   "explicacao_pt": "range(1, 8, 3) é 1, 4, 7.",
+   "explicacao_en": "range(1, 8, 3) is 1, 4, 7.",
+   "opcoes": [
+    "1, 7, 3",
+    "1, 8, 3",
+    "0, 8, 3",
+    "1, 8, 2"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "flow-042",
+   "bloco": "flow",
+   "tipo": "complete",
+   "conceito": "break-continue",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n4\n2",
+   "codigo": "for n in [4, 7, 9, 2]:\n    if n % 2 == 1:\n        ___\n    print(n)",
+   "saida": "4\n2",
+   "explicacao_pt": "continue pula só os ímpares.",
+   "explicacao_en": "continue skips only the odd numbers.",
+   "opcoes": [
+    "pass",
+    "break",
+    "continue"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "flow-043",
+   "bloco": "flow",
+   "tipo": "complete",
+   "conceito": "while",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n27",
+   "codigo": "i = 1\nwhile i ___ 20:\n    i *= 3\nprint(i)",
+   "saida": "27",
+   "explicacao_pt": "1 → 3 → 9 → 27: para quando passa de 20.",
+   "explicacao_en": "1 → 3 → 9 → 27: stops after passing 20.",
+   "opcoes": [
+    "<",
+    "==",
+    ">"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-044",
+   "bloco": "flow",
+   "tipo": "complete",
+   "conceito": "elif",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\nrecuperação",
+   "codigo": "nota = 6\nif nota >= 7:\n    print(\"aprovado\")\n___ nota >= 5:\n    print(\"recuperação\")",
+   "saida": "recuperação",
+   "explicacao_pt": "elif é o \"senão, se\".",
+   "explicacao_en": "elif means \"else if\".",
+   "opcoes": [
+    "elif",
+    "else",
+    "for"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-045",
+   "bloco": "flow",
+   "tipo": "complete",
+   "conceito": "loop-else",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\nnenhum par",
+   "codigo": "for x in [1, 3, 5]:\n    if x % 2 == 0:\n        print(\"achei par\")\n        break\n___:\n    print(\"nenhum par\")",
+   "saida": "nenhum par",
+   "explicacao_pt": "O else do for roda quando não houve break.",
+   "explicacao_en": "The for's else runs when there was no break.",
+   "opcoes": [
+    "else",
+    "finally",
+    "except"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "flow-046",
+   "bloco": "flow",
+   "tipo": "complete",
+   "conceito": "nested-loops",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n1 2 2 4",
+   "codigo": "for i in range(1, 3):\n    for j in range(1, 3):\n        print(___, end=\" \")",
+   "saida": "1 2 2 4",
+   "explicacao_pt": "1 2 2 4: é a tabuada.",
+   "explicacao_en": "1 2 2 4: a times table.",
+   "opcoes": [
+    "i * j",
+    "i + j",
+    "j"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-001",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "indexing",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = \"Python\"\nprint(s[1], s[-1])",
+   "explicacao_pt": "Índice começa no 0; -1 é o último.",
+   "explicacao_en": "Indexes start at 0; -1 is the last.",
+   "opcoes": [
+    "y n",
+    "P o",
+    "P n",
+    "y o"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-002",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "slicing",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = \"abcdef\"\nprint(s[1:4])",
+   "explicacao_pt": "Do índice 1 até antes do 4.",
+   "explicacao_en": "From index 1 up to (not including) 4.",
+   "opcoes": [
+    "abcd",
+    "bcde",
+    "bcd",
+    "abc"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "coll-003",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "step-slicing",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = \"abcdef\"\nprint(s[::2], s[::-1])",
+   "explicacao_pt": "::2 pula de 2; ::-1 inverte.",
+   "explicacao_en": "::2 takes every second; ::-1 reverses.",
+   "opcoes": [
+    "ace abcdef",
+    "abc fed",
+    "bdf fedcba",
+    "ace fedcba"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-004",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "slicing",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = \"abc\"\nprint(s[5:])",
+   "explicacao_pt": "Fatia fora do tamanho não dá erro: devolve texto vazio.",
+   "explicacao_en": "An out-of-range slice returns an empty string, no error.",
+   "opcoes": [
+    "(nada)",
+    "None",
+    "Erro (IndexError)",
+    "c"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-005",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "index-error",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = \"abc\"\nprint(s[3])",
+   "explicacao_pt": "Índice fora do texto dá IndexError (fatia não dá).",
+   "explicacao_en": "An out-of-range index raises IndexError (a slice wouldn't).",
+   "opcoes": [
+    "(nada)",
+    "Erro (IndexError)",
+    "c",
+    "None"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-006",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "immutability",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = \"gato\"\ns[0] = \"p\"\nprint(s)",
+   "explicacao_pt": "Texto é imutável: não dá para trocar uma letra.",
+   "explicacao_en": "Strings are immutable: you can't assign to an index.",
+   "opcoes": [
+    "gato",
+    "Erro (IndexError)",
+    "pato",
+    "Erro (TypeError)"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-007",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "string-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = \"  Oi Mundo  \"\nprint(s.strip().lower())",
+   "explicacao_pt": "strip tira os espaços das pontas; lower deixa minúsculo.",
+   "explicacao_en": "strip removes outer spaces; lower lowercases.",
+   "opcoes": [
+    "oi mundo",
+    "oimundo",
+    "Oi Mundo",
+    "  oi mundo  "
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-008",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "string-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = \"banana\"\nprint(s.replace(\"a\", \"o\", 2))",
+   "explicacao_pt": "O 2 limita a duas trocas: bonona.",
+   "explicacao_en": "The 2 limits it to two replacements: bonona.",
+   "opcoes": [
+    "bonona",
+    "bonono",
+    "bonana",
+    "banana"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-009",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "find-count",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = \"banana\"\nprint(s.find(\"n\"), s.count(\"an\"), s.find(\"x\"))",
+   "explicacao_pt": "find dá a primeira posição (2) ou -1; count conta (2).",
+   "explicacao_en": "find gives the first index (2) or -1; count counts (2).",
+   "opcoes": [
+    "3 2 -1",
+    "2 2 0",
+    "2 2 -1",
+    "2 3 -1"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "coll-010",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "in-operator",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(\"ana\" in \"banana\", \"Ban\" in \"banana\")",
+   "explicacao_pt": "in diferencia maiúsculas: \"Ban\" não está.",
+   "explicacao_en": "in is case-sensitive: \"Ban\" isn't there.",
+   "opcoes": [
+    "True False",
+    "False False",
+    "True True",
+    "False True"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-011",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "len",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(len(\"a b\\n\"))",
+   "explicacao_pt": "a, espaço, b e a quebra de linha: 4 caracteres.",
+   "explicacao_en": "a, space, b and the newline: 4 characters.",
+   "opcoes": [
+    "5",
+    "3",
+    "2",
+    "4"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-012",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "split-join",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(\"-\".join(\"a,b,c\".split(\",\")))",
+   "explicacao_pt": "split separa na vírgula; join junta com -.",
+   "explicacao_en": "split on comma, join with -.",
+   "opcoes": [
+    "['a', 'b', 'c']",
+    "a-b-c",
+    "abc",
+    "a,b,c"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-013",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "split-join",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(\"  um  dois \".split())",
+   "explicacao_pt": "split() sem argumento separa em qualquer espaço e ignora sobras.",
+   "explicacao_en": "split() with no argument splits on any whitespace and drops empties.",
+   "opcoes": [
+    "['um dois']",
+    "['', 'um', '', 'dois', '']",
+    "['um', 'dois']",
+    "['  um  dois ']"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "coll-014",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "f-strings",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 3.14159\nprint(f\"{x:.2f}|{7:>3}|\")",
+   "explicacao_pt": ":.2f arredonda a 2 casas; :>3 alinha à direita em 3 espaços.",
+   "explicacao_en": ":.2f rounds to 2 places; :>3 right-aligns in width 3.",
+   "opcoes": [
+    "3.14| 7|",
+    "3.1|  7|",
+    "3.14159|7|",
+    "3.14|  7|"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-015",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "lists",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [1, 2, 3]\na[1] = 9\nprint(a)",
+   "explicacao_pt": "Lista é mutável: dá para trocar um item.",
+   "explicacao_en": "Lists are mutable: you can replace an item.",
+   "opcoes": [
+    "[1, 2, 3]",
+    "[9, 2, 3]",
+    "Erro (TypeError)",
+    "[1, 9, 3]"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-016",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "list-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [3, 1, 2]\na.append(4)\na.insert(0, 0)\nprint(a)",
+   "explicacao_pt": "append põe no fim; insert(0, ...) põe no começo.",
+   "explicacao_en": "append adds to the end; insert(0, ...) at the start.",
+   "opcoes": [
+    "[0, 1, 2, 3, 4]",
+    "[0, 3, 1, 2, 4]",
+    "[0, 3, 1, 2]",
+    "[3, 1, 2, 4, 0]"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-017",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "list-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [5, 6, 7]\nx = a.pop()\ny = a.pop(0)\nprint(x, y, a)",
+   "explicacao_pt": "pop() tira o último; pop(0) tira o primeiro.",
+   "explicacao_en": "pop() removes the last; pop(0) the first.",
+   "opcoes": [
+    "5 7 [6]",
+    "7 6 [5]",
+    "7 5 []",
+    "7 5 [6]"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-018",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "list-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [3, 1, 2]\nb = a.sort()\nprint(b)",
+   "explicacao_pt": "sort() ordena a própria lista e devolve None.",
+   "explicacao_en": "sort() sorts in place and returns None.",
+   "opcoes": [
+    "[1, 2, 3]",
+    "None",
+    "Erro (TypeError)",
+    "[3, 1, 2]"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-019",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "list-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [1, 2, 3, 2]\na.remove(2)\nprint(a)",
+   "explicacao_pt": "remove tira só a primeira ocorrência.",
+   "explicacao_en": "remove deletes only the first occurrence.",
+   "opcoes": [
+    "[1, 3, 2]",
+    "[1, 3]",
+    "[1, 3, 2, 2]",
+    "[1, 2, 3]"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-020",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "list-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [1, 2]\na.remove(5)",
+   "explicacao_pt": "remove de um item que não existe dá ValueError.",
+   "explicacao_en": "Removing a missing item raises ValueError.",
+   "opcoes": [
+    "Erro (IndexError)",
+    "(nada)",
+    "[1, 2]",
+    "Erro (ValueError)"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-021",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "list-slicing",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [0, 1, 2, 3, 4]\nprint(a[-2:], a[:2])",
+   "explicacao_pt": "a[-2:] são os dois últimos; a[:2] os dois primeiros.",
+   "explicacao_en": "a[-2:] is the last two; a[:2] the first two.",
+   "opcoes": [
+    "[3] [0, 1, 2]",
+    "[4, 3] [0, 1]",
+    "[3, 4] [1, 2]",
+    "[3, 4] [0, 1]"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-022",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "list-slicing",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [1, 2, 3]\nb = a\nc = a[:]\na.append(4)\nprint(len(b), len(c))",
+   "explicacao_pt": "b é o mesmo objeto (4 itens); c é uma cópia (3).",
+   "explicacao_en": "b is the same object (4 items); c is a copy (3).",
+   "opcoes": [
+    "4 3",
+    "3 4",
+    "4 4",
+    "3 3"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-023",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "lists",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [[0] * 2] * 2\na[0][0] = 1\nprint(a)",
+   "explicacao_pt": "* 2 repete a MESMA lista interna: mudar uma muda as duas.",
+   "explicacao_en": "* 2 repeats the SAME inner list, so both change.",
+   "opcoes": [
+    "[[1, 0], [0, 0]]",
+    "[[1, 0], [1, 0]]",
+    "Erro (TypeError)",
+    "[[1, 1], [1, 1]]"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-024",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "lists",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [1, [2, 3]]\nprint(len(a), a[1][0])",
+   "explicacao_pt": "a tem 2 itens; a[1] é [2, 3] e [0] é 2.",
+   "explicacao_en": "a has 2 items; a[1][0] is 2.",
+   "opcoes": [
+    "3 2",
+    "3 1",
+    "2 [2, 3]",
+    "2 2"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-025",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "enumerate-zip",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "for i, c in enumerate(\"ab\", 1):\n    print(i, c, end=\" \")",
+   "explicacao_pt": "enumerate(..., 1) começa a contar do 1.",
+   "explicacao_en": "enumerate(..., 1) starts counting at 1.",
+   "opcoes": [
+    "0 a 1 b ",
+    "a 1 b 2 ",
+    "1 2 ",
+    "1 a 2 b"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-026",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "enumerate-zip",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(list(zip([1, 2, 3], \"ab\")))",
+   "explicacao_pt": "zip para no menor: dois pares.",
+   "explicacao_en": "zip stops at the shortest: two pairs.",
+   "opcoes": [
+    "Erro (TypeError)",
+    "[(1, 'a'), (2, 'b'), (3, None)]",
+    "[1, 'a', 2, 'b']",
+    "[(1, 'a'), (2, 'b')]"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-027",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "list-comprehension",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print([x * 2 for x in range(4) if x % 2])",
+   "explicacao_pt": "Só os ímpares (1 e 3), dobrados.",
+   "explicacao_en": "Only the odd ones (1 and 3), doubled.",
+   "opcoes": [
+    "[2, 6]",
+    "[0, 4]",
+    "[0, 2, 4, 6]",
+    "[1, 3]"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-028",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "list-comprehension",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print([c.upper() for c in \"abc\" if c != \"b\"])",
+   "explicacao_pt": "Filtra o b e põe em maiúscula.",
+   "explicacao_en": "Filters out b and uppercases.",
+   "opcoes": [
+    "['a', 'c']",
+    "AC",
+    "['A', 'B', 'C']",
+    "['A', 'C']"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-029",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "tuples",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "t = (1, 2, 3)\nt[0] = 9",
+   "explicacao_pt": "Tupla é imutável: TypeError.",
+   "explicacao_en": "Tuples are immutable: TypeError.",
+   "opcoes": [
+    "(1, 2, 3)",
+    "(9, 2, 3)",
+    "Erro (TypeError)",
+    "Erro (IndexError)"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "coll-030",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "tuples",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "t = (5)\nu = (5,)\nprint(type(t).__name__, type(u).__name__)",
+   "explicacao_pt": "Sem vírgula, (5) é só o número 5.",
+   "explicacao_en": "Without a comma, (5) is just the int 5.",
+   "opcoes": [
+    "tuple tuple",
+    "int tuple",
+    "int int",
+    "tuple int"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-031",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "tuples",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a, b, c = (1, 2, 3)\na, c = c, a\nprint(a, b, c)",
+   "explicacao_pt": "Desempacota e troca a e c.",
+   "explicacao_en": "Unpacks, then swaps a and c.",
+   "opcoes": [
+    "3 2 1",
+    "3 1 2",
+    "2 3 1",
+    "1 2 3"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-032",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "dicts",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "d = {\"a\": 1, \"b\": 2}\nd[\"a\"] = 5\nd[\"c\"] = 3\nprint(d)",
+   "explicacao_pt": "Chave que existe é atualizada; chave nova é criada.",
+   "explicacao_en": "An existing key is updated; a new key is added.",
+   "opcoes": [
+    "{'a': 5, 'b': 2, 'c': 3}",
+    "{'a': 1, 'b': 2, 'c': 3}",
+    "Erro (TypeError)",
+    "{'a': 5, 'b': 2}"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-033",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "dicts",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "d = {\"a\": 1}\nprint(d[\"b\"])",
+   "explicacao_pt": "Chave que não existe com [ ] dá KeyError.",
+   "explicacao_en": "A missing key with [] raises KeyError.",
+   "opcoes": [
+    "Erro (KeyError)",
+    "Erro (IndexError)",
+    "None",
+    "0"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-034",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "dict-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "d = {\"a\": 1}\nprint(d.get(\"b\"), d.get(\"b\", 0))",
+   "explicacao_pt": "get devolve None ou o padrão, sem erro.",
+   "explicacao_en": "get returns None or the default, no error.",
+   "opcoes": [
+    "0 0",
+    "None None",
+    "Erro (KeyError)",
+    "None 0"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-035",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "dict-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "d = {\"x\": 1, \"y\": 2}\nprint(list(d.keys()), sum(d.values()))",
+   "explicacao_pt": "keys dá as chaves; values dá os valores (1 + 2 = 3).",
+   "explicacao_en": "keys gives the keys; values the values (sum 3).",
+   "opcoes": [
+    "['x', 'y'] xy",
+    "[1, 2] 3",
+    "['x', 'y'] 2",
+    "['x', 'y'] 3"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-036",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "dict-methods",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "d = {\"a\": 1, \"b\": 2}\nfor k, v in d.items():\n    print(k * v, end=\" \")",
+   "explicacao_pt": "items dá pares (chave, valor): \"a\" * 1 e \"b\" * 2.",
+   "explicacao_en": "items gives (key, value) pairs: \"a\" * 1 and \"b\" * 2.",
+   "opcoes": [
+    "1 2 ",
+    "a bb",
+    "Erro (TypeError)",
+    "a b "
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-037",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "dicts",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "d = {\"a\": 1, \"b\": 2}\ndel d[\"a\"]\nprint(len(d), \"a\" in d)",
+   "explicacao_pt": "del apaga a chave; in pergunta pelas chaves.",
+   "explicacao_en": "del removes the key; in checks the keys.",
+   "opcoes": [
+    "Erro (KeyError)",
+    "1 True",
+    "1 False",
+    "2 True"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "coll-038",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "dicts",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "d = {1: \"um\", True: \"sim\"}\nprint(len(d))",
+   "explicacao_pt": "Pegadinha: True == 1, então é a mesma chave: 1 item.",
+   "explicacao_en": "Trap: True == 1, so it's the same key: 1 item.",
+   "opcoes": [
+    "1",
+    "Erro (TypeError)",
+    "0",
+    "2"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-039",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "sets",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "s = {1, 2, 2, 3}\ns.add(1)\nprint(len(s))",
+   "explicacao_pt": "Set não guarda repetidos: {1, 2, 3}.",
+   "explicacao_en": "Sets drop duplicates: {1, 2, 3}.",
+   "opcoes": [
+    "5",
+    "3",
+    "4",
+    "2"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-040",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "sets",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(sorted({1, 2, 3} - {2, 4}), sorted({1, 2} | {2, 5}))",
+   "explicacao_pt": "- é diferença; | é união.",
+   "explicacao_en": "- is difference; | is union.",
+   "opcoes": [
+    "[1, 3] [1, 2, 2, 5]",
+    "[1, 3] [1, 2, 5]",
+    "[1, 3, 4] [2]",
+    "[2] [1, 2, 5]"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-041",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "sorting-key",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(sorted([\"bb\", \"a\", \"ccc\"], key=len, reverse=True))",
+   "explicacao_pt": "Ordena pelo tamanho, do maior para o menor.",
+   "explicacao_en": "Sorted by length, longest first.",
+   "opcoes": [
+    "['ccc', 'a', 'bb']",
+    "['a', 'bb', 'ccc']",
+    "['bb', 'a', 'ccc']",
+    "['ccc', 'bb', 'a']"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-042",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "mutability",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "a = [1]\nb = a\nb += [2]\nprint(a, a is b)",
+   "explicacao_pt": "+= numa lista muda o próprio objeto; a e b são o mesmo.",
+   "explicacao_en": "+= on a list mutates it; a and b are the same object.",
+   "opcoes": [
+    "[1, 2] False",
+    "[1] True",
+    "[1, 2] True",
+    "[1] False"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "coll-043",
+   "bloco": "coll",
+   "tipo": "predict",
+   "conceito": "nested-data",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "dados = {\"sala\": [{\"n\": \"Ana\"}, {\"n\": \"Zé\"}]}\nprint(dados[\"sala\"][1][\"n\"])",
+   "explicacao_pt": "dados[\"sala\"] é a lista; [1] o segundo dicionário; [\"n\"] o nome.",
+   "explicacao_en": "Walk one level at a time: list, then dict, then name.",
+   "opcoes": [
+    "Erro (KeyError)",
+    "{'n': 'Zé'}",
+    "Zé",
+    "Ana"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "coll-044",
+   "bloco": "coll",
+   "tipo": "single",
+   "conceito": "immutability",
+   "enunciado": "Qual destes tipos é MUTÁVEL?",
+   "explicacao_pt": "Listas mudam no lugar; textos, tuplas e números não.",
+   "explicacao_en": "Lists can change in place; str, tuple and int can't.",
+   "opcoes": [
+    "int",
+    "list",
+    "tuple",
+    "str"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-045",
+   "bloco": "coll",
+   "tipo": "single",
+   "conceito": "dicts",
+   "enunciado": "O que pode ser chave de dicionário?",
+   "explicacao_pt": "Chaves precisam ser imutáveis (hashable): tupla sim, lista não.",
+   "explicacao_en": "Keys must be immutable (hashable): a tuple yes, a list no.",
+   "opcoes": [
+    "Um dicionário",
+    "Um set",
+    "Uma lista, como [1, 2]",
+    "Uma tupla de números, como (1, 2)"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "coll-046",
+   "bloco": "coll",
+   "tipo": "single",
+   "conceito": "list-methods",
+   "enunciado": "Qual é a diferença entre lista.sort() e sorted(lista)?",
+   "explicacao_pt": "sort() ordena no lugar; sorted() cria uma nova e não mexe na original.",
+   "explicacao_en": "sort() sorts in place; sorted() returns a new list.",
+   "opcoes": [
+    "sorted() muda a lista; sort() devolve uma nova",
+    "Nenhuma",
+    "sort() muda a lista e devolve None; sorted() devolve uma lista nova",
+    "sort() só funciona com números"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "coll-047",
+   "bloco": "coll",
+   "tipo": "multi",
+   "conceito": "slicing",
+   "enunciado": "Quais expressões dão \"cd\" para s = \"abcdef\"? (marque 2)",
+   "opcoes": [
+    "s[2:4]",
+    "s[2:3]",
+    "s[3:5]",
+    "s[-4:-2]"
+   ],
+   "resposta": [
+    0,
+    3
+   ],
+   "explicacao_pt": "s[2:4] e s[-4:-2] pegam os índices 2 e 3.",
+   "explicacao_en": "s[2:4] and s[-4:-2] both take indexes 2 and 3."
+  },
+  {
+   "id": "coll-048",
+   "bloco": "coll",
+   "tipo": "multi",
+   "conceito": "lists",
+   "enunciado": "Quais linhas criam uma lista com 3 itens? (marque 2)",
+   "opcoes": [
+    "list(3)",
+    "[0] * 3",
+    "list(\"abc\")",
+    "[\"abc\"]"
+   ],
+   "resposta": [
+    1,
+    2
+   ],
+   "explicacao_pt": "list(\"abc\") separa as letras; [0] * 3 repete. [\"abc\"] tem 1 item e list(3) dá erro.",
+   "explicacao_en": "list(\"abc\") splits letters; [0] * 3 repeats."
+  },
+  {
+   "id": "coll-049",
+   "bloco": "coll",
+   "tipo": "complete",
+   "conceito": "list-methods",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n[1, 2, 3, 4]",
+   "codigo": "a = [1, 2, 3]\na.___(4)\nprint(a)",
+   "saida": "[1, 2, 3, 4]",
+   "explicacao_pt": "append põe no fim.",
+   "explicacao_en": "append adds to the end.",
+   "opcoes": [
+    "append",
+    "pop",
+    "remove"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-050",
+   "bloco": "coll",
+   "tipo": "complete",
+   "conceito": "step-slicing",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\nbeh",
+   "codigo": "s = \"abcdefgh\"\nprint(s[___])",
+   "saida": "beh",
+   "explicacao_pt": "Do índice 1, pulando de 3: b, e, h.",
+   "explicacao_en": "From index 1, every third: b, e, h.",
+   "opcoes": [
+    "1::3",
+    "1:3",
+    "::3"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-051",
+   "bloco": "coll",
+   "tipo": "complete",
+   "conceito": "dict-methods",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n{'a': 2, 'b': 1, 'c': 1}",
+   "codigo": "cont = {}\nfor c in \"abca\":\n    cont[c] = cont.___(c, 0) + 1\nprint(cont)",
+   "saida": "{'a': 2, 'b': 1, 'c': 1}",
+   "explicacao_pt": "O contador clássico usa get(c, 0).",
+   "explicacao_en": "The classic counter uses get(c, 0).",
+   "opcoes": [
+    "get",
+    "pop",
+    "count"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-052",
+   "bloco": "coll",
+   "tipo": "complete",
+   "conceito": "split-join",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n2026/12/03",
+   "codigo": "print(___.join([\"2026\", \"12\", \"03\"]))",
+   "saida": "2026/12/03",
+   "explicacao_pt": "join junta com o separador escolhido.",
+   "explicacao_en": "join glues with the chosen separator.",
+   "opcoes": [
+    "\"/\"",
+    "\"-\"",
+    "\"\""
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "coll-053",
+   "bloco": "coll",
+   "tipo": "complete",
+   "conceito": "list-comprehension",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n[1, 4, 9, 16]",
+   "codigo": "print([___ for n in range(1, 5)])",
+   "saida": "[1, 4, 9, 16]",
+   "explicacao_pt": "Os quadrados: 1, 4, 9, 16.",
+   "explicacao_en": "The squares: 1, 4, 9, 16.",
+   "opcoes": [
+    "n + n",
+    "n ** 2",
+    "n * 2"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "coll-054",
+   "bloco": "coll",
+   "tipo": "complete",
+   "conceito": "tuples",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n7 3",
+   "codigo": "ponto = (3, 7)\nx, y = ___\nprint(y, x)",
+   "saida": "7 3",
+   "explicacao_pt": "Desempacotar a tupla em x e y.",
+   "explicacao_en": "Unpack the tuple into x and y.",
+   "opcoes": [
+    "ponto",
+    "ponto[0]",
+    "(7, 3)"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-001",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "def",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f():\n    print(\"A\")\n\nprint(\"B\")",
+   "explicacao_pt": "Definir não executa: f nunca foi chamada.",
+   "explicacao_en": "Defining doesn't run it: f is never called.",
+   "opcoes": [
+    "B",
+    "B\nA",
+    "A\nB",
+    "A"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-002",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "return",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(x):\n    return x * 2\n    print(\"depois\")\n\nprint(f(3))",
+   "explicacao_pt": "O return encerra a função: a linha de baixo nunca roda.",
+   "explicacao_en": "return ends the function; the next line never runs.",
+   "opcoes": [
+    "depois\n6",
+    "6",
+    "3",
+    "6\ndepois"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-003",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "none",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(x):\n    print(x)\n\ny = f(5)\nprint(y)",
+   "explicacao_pt": "Função sem return devolve None.",
+   "explicacao_en": "A function without return returns None.",
+   "opcoes": [
+    "5",
+    "None",
+    "5\n5",
+    "5\nNone"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-004",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "none",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f():\n    return\n\nprint(f() is None)",
+   "explicacao_pt": "return sozinho devolve None.",
+   "explicacao_en": "A bare return returns None.",
+   "opcoes": [
+    "Erro (TypeError)",
+    "(nada)",
+    "True",
+    "False"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-005",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "parameters",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(a, b):\n    return a - b\n\nprint(f(b=1, a=5))",
+   "explicacao_pt": "Argumentos nomeados podem vir em qualquer ordem: 5 - 1.",
+   "explicacao_en": "Keyword arguments can come in any order: 5 - 1.",
+   "opcoes": [
+    "-4",
+    "Erro (TypeError)",
+    "1",
+    "4"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-006",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "parameters",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(a, b):\n    return a + b\n\nprint(f(1))",
+   "explicacao_pt": "Faltou um argumento: TypeError.",
+   "explicacao_en": "A missing argument raises TypeError.",
+   "opcoes": [
+    "Erro (NameError)",
+    "1",
+    "None",
+    "Erro (TypeError)"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-007",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "default-args",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(a, b=10):\n    return a + b\n\nprint(f(1), f(1, 2))",
+   "explicacao_pt": "b usa o padrão 10 quando não é passado.",
+   "explicacao_en": "b uses its default 10 when omitted.",
+   "opcoes": [
+    "1 3",
+    "11 3",
+    "11 11",
+    "Erro (TypeError)"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-008",
+   "bloco": "func",
+   "tipo": "single",
+   "conceito": "default-args",
+   "enunciado": "Qual definição dá SyntaxError?",
+   "explicacao_pt": "Parâmetro sem padrão não pode vir depois de um com padrão.",
+   "explicacao_en": "A non-default parameter can't follow a default one.",
+   "opcoes": [
+    "def f(a=1, b=2):",
+    "def f(a=1, b):",
+    "def f(a, b):",
+    "def f(a, b=1):"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-009",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "default-args",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(x, lista=[]):\n    lista.append(x)\n    return lista\n\nf(1)\nprint(f(2))",
+   "explicacao_pt": "Pegadinha: o padrão [] é criado uma vez só e é reaproveitado.",
+   "explicacao_en": "Trap: the default [] is created once and reused.",
+   "opcoes": [
+    "[2]",
+    "Erro (TypeError)",
+    "[1]",
+    "[1, 2]"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-010",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "scope",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 1\ndef f():\n    x = 2\n\nf()\nprint(x)",
+   "explicacao_pt": "O x de dentro é local: o de fora não muda.",
+   "explicacao_en": "The inner x is local; the outer x is untouched.",
+   "opcoes": [
+    "None",
+    "1",
+    "2",
+    "Erro (TypeError)"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-011",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "scope",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 1\ndef f():\n    print(x)\n\nf()",
+   "explicacao_pt": "A função pode LER a variável de fora.",
+   "explicacao_en": "A function can read a global variable.",
+   "opcoes": [
+    "Erro (NameError)",
+    "1",
+    "None",
+    "(nada)"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-012",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "scope",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "x = 1\ndef f():\n    x += 1\n\nf()\nprint(x)",
+   "explicacao_pt": "Atribuir x dentro da função torna x local; ler antes de atribuir dá UnboundLocalError.",
+   "explicacao_en": "Assigning makes x local; reading it first raises UnboundLocalError.",
+   "opcoes": [
+    "Erro (UnboundLocalError)",
+    "1",
+    "Erro (NameError)",
+    "2"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-013",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "scope",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f():\n    y = 5\n\nf()\nprint(y)",
+   "explicacao_pt": "y só existe dentro da função: NameError fora dela.",
+   "explicacao_en": "y only exists inside the function: NameError outside.",
+   "opcoes": [
+    "Erro (NameError)",
+    "None",
+    "5",
+    "(nada)"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-014",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "return",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f():\n    return 1, 2\n\na = f()\nprint(type(a).__name__, a[1])",
+   "explicacao_pt": "return 1, 2 devolve uma tupla.",
+   "explicacao_en": "return 1, 2 returns a tuple.",
+   "opcoes": [
+    "int 2",
+    "list 2",
+    "Erro (TypeError)",
+    "tuple 2"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-015",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "recursion",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n\nprint(f(4))",
+   "explicacao_pt": "4 + 3 + 2 + 1 + 0 = 10.",
+   "explicacao_en": "4 + 3 + 2 + 1 + 0 = 10.",
+   "opcoes": [
+    "0",
+    "4",
+    "24",
+    "10"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-016",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "recursion",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(n):\n    if n <= 1:\n        return 1\n    return n * f(n - 2)\n\nprint(f(5))",
+   "explicacao_pt": "5 × 3 × 1 = 15.",
+   "explicacao_en": "5 * 3 * 1 = 15.",
+   "opcoes": [
+    "120",
+    "5",
+    "15",
+    "8"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-017",
+   "bloco": "func",
+   "tipo": "single",
+   "conceito": "recursion",
+   "enunciado": "O que acontece com uma função recursiva sem caso base?",
+   "explicacao_pt": "Sem caso base a recursão nunca para e o Python levanta RecursionError.",
+   "explicacao_en": "Without a base case the recursion never stops: RecursionError.",
+   "opcoes": [
+    "RecursionError: ela se chama até estourar o limite",
+    "Devolve None",
+    "O Python adivinha o caso base",
+    "Roda uma vez só"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-018",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "args-kwargs",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(*args):\n    return len(args), args[0]\n\nprint(f(4, 5, 6))",
+   "explicacao_pt": "args é uma tupla (4, 5, 6).",
+   "explicacao_en": "args is the tuple (4, 5, 6).",
+   "opcoes": [
+    "Erro (TypeError)",
+    "(3, 4)",
+    "3 4",
+    "3"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-019",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "args-kwargs",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(**kw):\n    return sorted(kw)\n\nprint(f(b=1, a=2))",
+   "explicacao_pt": "kw é um dicionário; sorted dá as chaves em ordem.",
+   "explicacao_en": "kw is a dict; sorted gives its keys in order.",
+   "opcoes": [
+    "[1, 2]",
+    "['a', 'b']",
+    "['b', 'a']",
+    "Erro (TypeError)"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-020",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "higher-order",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def dobro(x):\n    return x * 2\n\ndef aplica(f, v):\n    return f(v)\n\nprint(aplica(dobro, 7))",
+   "explicacao_pt": "A função é passada como valor e chamada lá dentro.",
+   "explicacao_en": "The function is passed as a value and called inside.",
+   "opcoes": [
+    "7",
+    "dobro",
+    "14",
+    "Erro (TypeError)"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-021",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "higher-order",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "f = lambda x, y: x * y\nprint(f(3, 4))",
+   "explicacao_pt": "lambda cria uma função de uma linha: 3 × 4.",
+   "explicacao_en": "lambda makes a one-line function: 3 * 4.",
+   "opcoes": [
+    "12",
+    "Erro (TypeError)",
+    "lambda",
+    "7"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-022",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "higher-order",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(any([0, \"\", None]), all([1, \"a\"]))",
+   "explicacao_pt": "any: nenhum é verdadeiro; all: todos são.",
+   "explicacao_en": "any: none is truthy; all: all are.",
+   "opcoes": [
+    "False False",
+    "True True",
+    "True False",
+    "False True"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-023",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "function-call",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(x):\n    return x + 1\n\nprint(f(f(1)))",
+   "explicacao_pt": "f(1) = 2; f(2) = 3.",
+   "explicacao_en": "f(1) = 2; f(2) = 3.",
+   "opcoes": [
+    "f(2)",
+    "Erro (TypeError)",
+    "2",
+    "3"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-024",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "builtins-return",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "print(max([3, 9, 2]), min(\"bca\"), abs(-4))",
+   "explicacao_pt": "max, min (em texto, a menor letra) e abs.",
+   "explicacao_en": "max, min (alphabetical for strings) and abs.",
+   "opcoes": [
+    "9 c 4",
+    "3 a -4",
+    "9 a 4",
+    "Erro (TypeError)"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-025",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "try-except",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "try:\n    x = int(\"a\")\n    print(\"A\")\nexcept ValueError:\n    print(\"B\")",
+   "explicacao_pt": "O erro pula direto para o except: A não aparece.",
+   "explicacao_en": "The error jumps straight to except; A is skipped.",
+   "opcoes": [
+    "Erro (ValueError)",
+    "A",
+    "B",
+    "A\nB"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-026",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "try-except",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "try:\n    print(\"1\")\nexcept ValueError:\n    print(\"2\")\nelse:\n    print(\"3\")\nfinally:\n    print(\"4\")",
+   "explicacao_pt": "Sem erro: try, else e finally.",
+   "explicacao_en": "No error: try, else and finally.",
+   "opcoes": [
+    "1\n4",
+    "1\n3",
+    "1\n3\n4",
+    "1\n2\n4"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-027",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "try-except",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "try:\n    1 / 0\nexcept ZeroDivisionError:\n    print(\"zero\")\nfinally:\n    print(\"fim\")",
+   "explicacao_pt": "O except trata e o finally roda sempre.",
+   "explicacao_en": "except handles it and finally always runs.",
+   "opcoes": [
+    "zero",
+    "fim",
+    "Erro (ZeroDivisionError)",
+    "zero\nfim"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-028",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "exception-types",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "try:\n    [1, 2][2]\nexcept KeyError:\n    print(\"K\")\nexcept IndexError:\n    print(\"I\")\nexcept Exception:\n    print(\"E\")",
+   "explicacao_pt": "IndexError combina no segundo except; só um except roda.",
+   "explicacao_en": "IndexError matches the second except; only one except runs.",
+   "opcoes": [
+    "K",
+    "I\nE",
+    "E",
+    "I"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-029",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "exception-types",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "try:\n    {}[\"x\"]\nexcept LookupError:\n    print(\"L\")",
+   "explicacao_pt": "KeyError é filho de LookupError na hierarquia: o except pega.",
+   "explicacao_en": "KeyError is a subclass of LookupError, so it's caught.",
+   "opcoes": [
+    "(nada)",
+    "x",
+    "L",
+    "Erro (KeyError)"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-030",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "exception-types",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "try:\n    int(\"x\")\nexcept (TypeError, ValueError) as e:\n    print(type(e).__name__)",
+   "explicacao_pt": "Uma tupla de tipos num except pega qualquer um deles.",
+   "explicacao_en": "A tuple of exception types catches any of them.",
+   "opcoes": [
+    "ValueError",
+    "Erro (ValueError)",
+    "TypeError",
+    "x"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-031",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "exception-types",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "try:\n    \"a\" + 1\nexcept ValueError:\n    print(\"V\")\nprint(\"fim\")",
+   "explicacao_pt": "É TypeError: o except ValueError não pega e o programa quebra.",
+   "explicacao_en": "It's a TypeError, so except ValueError doesn't catch it.",
+   "opcoes": [
+    "V",
+    "Erro (TypeError)",
+    "V\nfim",
+    "fim"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-032",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "raise",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f(x):\n    if x < 0:\n        raise ValueError(\"neg\")\n    return x\n\ntry:\n    f(-1)\nexcept ValueError as e:\n    print(\"pego:\", e)",
+   "explicacao_pt": "O raise sobe até o except de quem chamou.",
+   "explicacao_en": "The raise propagates to the caller's except.",
+   "opcoes": [
+    "pego: neg",
+    "neg",
+    "Erro (ValueError)",
+    "-1"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-033",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "raise",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "try:\n    raise KeyError(\"k\")\nexcept ValueError:\n    print(\"V\")\nexcept Exception:\n    print(\"E\")",
+   "explicacao_pt": "KeyError não é ValueError, mas é Exception.",
+   "explicacao_en": "KeyError isn't a ValueError, but it is an Exception.",
+   "opcoes": [
+    "V",
+    "k",
+    "Erro (KeyError)",
+    "E"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-034",
+   "bloco": "func",
+   "tipo": "predict",
+   "conceito": "raise",
+   "enunciado": "O que o programa mostra?",
+   "codigo": "def f():\n    try:\n        return 1\n    finally:\n        print(\"fim\")\n\nprint(f())",
+   "explicacao_pt": "O finally roda antes de a função realmente devolver.",
+   "explicacao_en": "finally runs before the function actually returns.",
+   "opcoes": [
+    "fim\n1",
+    "fim",
+    "1",
+    "1\nfim"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-035",
+   "bloco": "func",
+   "tipo": "single",
+   "conceito": "exception-types",
+   "enunciado": "Qual é a ordem certa dos except?",
+   "explicacao_pt": "O Python usa o primeiro except que combina; se Exception vier antes, os outros nunca rodam.",
+   "explicacao_en": "Python uses the first matching except; put Exception last.",
+   "opcoes": [
+    "Do mais geral para o mais específico",
+    "Exception sempre primeiro",
+    "Tanto faz",
+    "Do mais específico para o mais geral (Exception por último)"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-036",
+   "bloco": "func",
+   "tipo": "single",
+   "conceito": "try-except",
+   "enunciado": "Quando o bloco finally roda?",
+   "explicacao_pt": "finally roda sempre: ótimo para limpar ou registrar.",
+   "explicacao_en": "finally always runs: good for cleanup.",
+   "opcoes": [
+    "Só quando não dá erro",
+    "Só se tiver else",
+    "Só quando dá erro",
+    "Sempre, com erro ou sem erro"
+   ],
+   "resposta": 3
+  },
+  {
+   "id": "func-037",
+   "bloco": "func",
+   "tipo": "single",
+   "conceito": "exception-types",
+   "enunciado": "Qual erro aparece em int(\"dez\")?",
+   "explicacao_pt": "O tipo (texto) está certo, mas o valor não é um número: ValueError.",
+   "explicacao_en": "The type (str) is right but the value isn't numeric: ValueError.",
+   "opcoes": [
+    "NameError",
+    "ValueError",
+    "SyntaxError",
+    "TypeError"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-038",
+   "bloco": "func",
+   "tipo": "single",
+   "conceito": "exception-types",
+   "enunciado": "Qual erro aparece em len(5)?",
+   "explicacao_pt": "len não funciona com números: tipo errado.",
+   "explicacao_en": "len() doesn't work on ints: wrong type.",
+   "opcoes": [
+    "KeyError",
+    "TypeError",
+    "IndexError",
+    "ValueError"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-039",
+   "bloco": "func",
+   "tipo": "single",
+   "conceito": "debugging",
+   "enunciado": "O que faz assert x > 0, \"x precisa ser positivo\" quando x é -1?",
+   "explicacao_pt": "assert confere uma suposição; se for falsa, levanta AssertionError.",
+   "explicacao_en": "assert checks an assumption; if false it raises AssertionError.",
+   "opcoes": [
+    "Mostra a mensagem e continua",
+    "Não faz nada",
+    "Levanta AssertionError com a mensagem",
+    "Troca x para 1"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-040",
+   "bloco": "func",
+   "tipo": "multi",
+   "conceito": "def",
+   "enunciado": "Sobre funções, quais frases são verdadeiras? (marque 2)",
+   "opcoes": [
+    "Parâmetros são variáveis locais",
+    "def executa a função na hora",
+    "Uma função precisa ter return",
+    "Uma função pode devolver mais de um valor numa tupla"
+   ],
+   "resposta": [
+    0,
+    3
+   ],
+   "explicacao_pt": "return é opcional (devolve None) e def só define.",
+   "explicacao_en": "return is optional (gives None) and def only defines."
+  },
+  {
+   "id": "func-041",
+   "bloco": "func",
+   "tipo": "multi",
+   "conceito": "exception-types",
+   "enunciado": "Quais são subclasses de LookupError? (marque 2)",
+   "opcoes": [
+    "ZeroDivisionError",
+    "ValueError",
+    "IndexError",
+    "KeyError"
+   ],
+   "resposta": [
+    2,
+    3
+   ],
+   "explicacao_pt": "KeyError e IndexError são erros de \"procurar\" (LookupError). ZeroDivisionError é ArithmeticError.",
+   "explicacao_en": "KeyError and IndexError are LookupErrors; ZeroDivisionError is an ArithmeticError."
+  },
+  {
+   "id": "func-042",
+   "bloco": "func",
+   "tipo": "complete",
+   "conceito": "return",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n6.0",
+   "codigo": "def area(b, h):\n    ___ b * h / 2\n\nprint(area(4, 3))",
+   "saida": "6.0",
+   "explicacao_pt": "return devolve o valor para quem chamou.",
+   "explicacao_en": "return gives the value back to the caller.",
+   "opcoes": [
+    "pass;",
+    "return",
+    "print"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-043",
+   "bloco": "func",
+   "tipo": "complete",
+   "conceito": "default-args",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\nOi, Ana!",
+   "codigo": "def saudacao(nome, sinal=___):\n    return \"Oi, \" + nome + sinal\n\nprint(saudacao(\"Ana\"))",
+   "saida": "Oi, Ana!",
+   "explicacao_pt": "O padrão é usado quando o argumento não vem.",
+   "explicacao_en": "The default is used when the argument is omitted.",
+   "opcoes": [
+    "\"?\"",
+    "\"\"",
+    "\"!\""
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-044",
+   "bloco": "func",
+   "tipo": "complete",
+   "conceito": "try-except",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\ndivisão por zero",
+   "codigo": "try:\n    print(10 / 0)\nexcept ___:\n    print(\"divisão por zero\")",
+   "saida": "divisão por zero",
+   "explicacao_pt": "10 / 0 levanta ZeroDivisionError.",
+   "explicacao_en": "10 / 0 raises ZeroDivisionError.",
+   "opcoes": [
+    "ValueError",
+    "KeyError",
+    "ZeroDivisionError"
+   ],
+   "resposta": 2
+  },
+  {
+   "id": "func-045",
+   "bloco": "func",
+   "tipo": "complete",
+   "conceito": "raise",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\nnegativa",
+   "codigo": "def idade(n):\n    if n < 0:\n        ___ ValueError(\"negativa\")\n    return n\n\ntry:\n    idade(-2)\nexcept ValueError as e:\n    print(e)",
+   "saida": "negativa",
+   "explicacao_pt": "raise levanta o erro.",
+   "explicacao_en": "raise throws the error.",
+   "opcoes": [
+    "print",
+    "raise",
+    "return"
+   ],
+   "resposta": 1
+  },
+  {
+   "id": "func-046",
+   "bloco": "func",
+   "tipo": "complete",
+   "conceito": "recursion",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n24",
+   "codigo": "def fat(n):\n    if n <= 1:\n        return ___\n    return n * fat(n - 1)\n\nprint(fat(4))",
+   "saida": "24",
+   "explicacao_pt": "O caso base precisa devolver 1 para o produto dar 24.",
+   "explicacao_en": "The base case must return 1 so the product is 24.",
+   "opcoes": [
+    "1",
+    "n * 0",
+    "0"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-047",
+   "bloco": "func",
+   "tipo": "complete",
+   "conceito": "args-kwargs",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n6",
+   "codigo": "def soma(___):\n    return sum(nums)\n\nprint(soma(1, 2, 3))",
+   "saida": "6",
+   "explicacao_pt": "*nums junta os argumentos numa tupla.",
+   "explicacao_en": "*nums gathers the arguments into a tuple.",
+   "opcoes": [
+    "*nums",
+    "nums",
+    "**nums"
+   ],
+   "resposta": 0
+  },
+  {
+   "id": "func-048",
+   "bloco": "func",
+   "tipo": "complete",
+   "conceito": "scope",
+   "enunciado": "Complete a lacuna ___ para o programa mostrar:\n7",
+   "codigo": "total = 0\ndef soma(x):\n    ___ total\n    total += x\n\nsoma(5)\nsoma(2)\nprint(total)",
+   "saida": "7",
+   "explicacao_pt": "global deixa a função mudar a variável de fora.",
+   "explicacao_en": "global lets the function modify the outer variable.",
+   "opcoes": [
+    "del",
+    "return",
+    "global"
+   ],
+   "resposta": 2
+  }
+ ]
+}

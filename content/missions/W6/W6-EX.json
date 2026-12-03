@@ -1,0 +1,17 @@
+{
+ "id": "W6-EX",
+ "world": 6,
+ "type": "exam",
+ "exam": true,
+ "order": "W6-Z",
+ "icon": "🎓",
+ "title": "Exame de Licença",
+ "concepts": [],
+ "requires_missions": ["W6-B"],
+ "seals_required": ["badge", "voice", "label", "choice", "persistence", "repetition", "box", "silence", "dictionary", "organization", "shield"],
+ "briefing": [
+  {"npc": "vespera", "pt": "Chegou a hora, entregador. O Exame de Licença: 35 questões, 50 minutos, 70% para passar. É o mesmo formato da prova PCEP-30-03 de verdade."},
+  {"npc": "pip", "pt": "Dicas de prova: leia o código linha por linha, desconfie de pegadinhas (^ não é potência!) e marque 🚩 para voltar depois. Errou? Cada questão tem a explicação no fim."}
+ ],
+ "rewards": {"tips": 300, "xp": 400, "rank": "Entregador Licenciado", "cosmetic": "Crachá Licenciado 🎓"}
+}

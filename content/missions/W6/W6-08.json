@@ -78,6 +78,13 @@
       "example": "print(2 ** 3 ** 2, -2 ** 2)\nprint(bool(\"False\"), bool(0))\nprint(\"a\", \"b\", sep=\"-\", end=\"!\\n\")",
       "runnable": true,
       "expect_output": "512 -4\nTrue False\na-b!"
+    },
+    {
+      "title": "pass: o bloco que não faz nada",
+      "body_pt": "Todo if, for, while e def precisa de pelo menos uma linha dentro. pass é uma linha que não faz nada: serve para guardar o lugar enquanto você ainda não escreveu o bloco.",
+      "example": "for i in range(3):\n    pass\nprint(\"o for rodou sem fazer nada; i =\", i)\n\ndef depois():\n    pass\n\nprint(depois())",
+      "runnable": true,
+      "expect_output": "o for rodou sem fazer nada; i = 2\nNone"
     }
   ],
   "predict": [
