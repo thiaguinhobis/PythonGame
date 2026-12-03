@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "test:py": "node scripts/test-runtime.mjs",
     "copy-pyodide": "node scripts/copy-pyodide.mjs",
-    "postinstall": "node scripts/copy-pyodide.mjs"
+    "postinstall": "node scripts/copy-pyodide.mjs",
+    "validate": "node scripts/validate-content.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "check": "npm run typecheck && npm run test:py && npm run validate"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

@@ -32,9 +32,9 @@
 
 ### 🏗️ Bloco 1: Começar (semanas 1 a 4)
 **Semana 1 · 07/12 → 13/12**
-- Construção: ☐ **F1: Motor** (cena 3D, editor, Pyodide no worker, API do entregador, passo a passo, tradutor de erros, testes, selos, save)
+- Construção: ☑ **F1: Motor** (cena 3D, editor, Pyodide no worker, API do entregador, passo a passo, tradutor de erros, testes, selos, save)
 - Estudo: ☐ Assistir à parte de **lógica** do curso de Lógica de Programação 2.0 (método 5Qs + os 4 pilares), cerca de 2h, pode ser em 1.5x
-- Concluído em: ____
+- Concluído em: F1 em 03/12/2026 (adiantada; estudo da semana pendente)
 
 **Semana 2 · 14/12 → 20/12**
 - Construção: ☐ **F2: Mundo 0 completo** (W0-01 a W0-09 + boss Pacote-Mímico, crachá 3D, Mapa 5Qs, lojinha, Manual)
@@ -163,7 +163,7 @@
 | Indicador | Meta | Atual |
 |---|---|---|
 | Semana do roadmap | — | 1 |
-| Fase de construção concluída | F8 | — |
+| Fase de construção concluída | F8 | F1 |
 | Último mundo vencido | 10 | — |
 | Domínio médio no Painel da Licença | ≥ 80 | — |
 | Prontidão PCEP (painel do jogo) | ≥ 85% | — |
@@ -173,4 +173,5 @@
 ## Ajustes
 | Data | O que mudou | Por quê |
 |---|---|---|
-| 03/12/2026 | F1 (Motor) começou antes da Semana 1 | Sobrou tempo antes de 07/12; adiantar o motor dá folga para a F2 |
+| 03/12/2026 | F1 (Motor) feita antes da Semana 1 (começou e terminou em 03/12) | Sobrou tempo antes de 07/12; adiantar o motor dá folga para a F2 |
+| 03/12/2026 | `input()` usa reexecução com fila de respostas (alternativa da seção 11.5), não SharedArrayBuffer | Funciona no GitHub Pages e no celular sem cabeçalhos COOP/COEP nem service worker |
