@@ -45,7 +45,7 @@ Abra http://localhost:5173 no Chrome.
 npm run check
 ```
 
-Roda 3 coisas: checagem de tipos do TypeScript, 104 testes do runtime Python e o validador de conteúdo (seção 13 do GDD).
+Roda 4 coisas: checagem de tipos do TypeScript, os testes do runtime Python, os testes da revisão/projetos e o validador de conteúdo (seção 13 do GDD), que roda todas as missões, exemplos do Manual e templates do Desafio do Dia.
 
 Teste no navegador (desktop + Android emulado), com o jogo já compilado:
 
@@ -54,7 +54,21 @@ npm run build
 npx vite preview --port 4173
 ```
 
-E, em outro PowerShell: `npm run test:e2e` (precisa do Playwright: `npx playwright install chromium`).
+E, em outro PowerShell: `npm run test:e2e` (joga os Mundos 0 a 10 no desktop e no Android) e `npm run test:pwa` (confere que o jogo instala e roda sem internet). Precisa do Playwright: `npx playwright install chromium`.
+
+## Jogar pelo link (GitHub Pages) e instalar no celular
+
+O workflow `.github/workflows/deploy.yml` publica o jogo a cada push na `main`:
+
+1. No GitHub: **Settings → Pages → Source: GitHub Actions** (uma vez só).
+2. Junte este branch na `main` (pull request) ou rode o workflow à mão em **Actions → Publicar no GitHub Pages → Run workflow**.
+3. O link fica `https://thiaguinhobis.github.io/PythonGame/`.
+
+**No celular (Android, Chrome):** abra o link, espere o Python carregar uma vez e toque em **📲 Instalar** no topo do mapa (ou menu ⋮ → *Instalar app*). O jogo vira um ícone na tela inicial e abre sem internet: o service worker guarda o jogo e o Python no aparelho. Os pacotes grandes do Mundo 7 (pandas) ficam guardados depois da primeira vez que você os usar com internet.
+
+**No iPhone (Safari):** botão Compartilhar → *Adicionar à Tela de Início*.
+
+O progresso fica salvo no navegador de cada aparelho; use **Painel → Exportar save** para levar de um aparelho para o outro.
 
 ## Como o código está organizado
 
@@ -66,5 +80,6 @@ E, em outro PowerShell: `npm run test:e2e` (precisa do Playwright: `npx playwrig
 | `src/editor/` | Editor CodeMirror 6 e a barra de símbolos do celular |
 | `src/ui/` | Tela de Missão (console, variáveis, testes, passo a passo) |
 | `src/state/` | Save no `localStorage`, com versão e migração |
+| `src/pwa.ts` + `scripts/build-sw.mjs` | App instalável: registra o service worker gerado no build (lista de arquivos para jogar offline) e o botão 📲 Instalar |
 | `content/` | Conteúdo do jogo em JSON: missões, cenas, traduções de erro |
 | `scripts/` | Testes do runtime, validador de conteúdo e teste no navegador |
