@@ -34,15 +34,16 @@ async function session(label, contextOpts, mobile) {
   ok(`[${label}] cinemática começa (botão Pular visível)`, await page.isVisible(".skip-btn"));
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-viagem.png` });
   await page.click(".skip-btn");
-  await page.waitForSelector("main.mission", { timeout: 10000 });
-  ok(`[${label}] viagem termina na missão do planeta`, await page.isVisible(".back-btn"));
+  await page.waitForSelector(".mission-path .node", { timeout: 10000 });
+  ok(`[${label}] viagem termina no mapa do Mundo 0`, await page.isVisible(".back-btn"));
   await page.click(".back-btn");
   await page.waitForSelector(".planet-label");
-  ok(`[${label}] botão Mapa volta ao mapa estelar`, (await page.locator("main.mission").count()) === 0);
+  ok(`[${label}] botão Trama volta ao mapa estelar`, (await page.locator(".mission-path").count()) === 0);
 
   // daqui para frente: a oficina do motor aberta direto
   await page.goto(URL_ + "?m=F1-SANDBOX");
   await page.waitForSelector(".py-status.ok", { timeout: 60000 });
+  await page.evaluate(() => window.__game.go("create")); // pula o briefing: a oficina testa o motor
   ok(`[${label}] Python carregou`, true);
 
   const tab = async (t) => { if (mobile) await page.click(`.mobile-tabs [data-tab="${t}"]`); };

@@ -71,7 +71,7 @@ export class MissionScreen {
       ...tabs.map(([id, label]) => h("button", { role: "tab", "data-tab": id, onclick: () => this.showTab(id) }, label)));
 
     this.els.pyStatus = h("span", { class: "pill py-status" }, "🐍 Carregando o Python…");
-    this.els.fuel = h("span", { class: "pill", title: "Combustível gasto" }, "⛽ 0");
+    this.els.fuel = h("span", { class: "pill", title: "Combustível gasto", hidden: !this.mission.scene }, "⛽ 0");
     this.els.stars = h("span", { class: "pill", title: "Estrelas" }, starText(s.stars[this.mission.id] ?? 0));
     this.els.tips = h("span", { class: "pill", title: "Gorjetas" }, `🪙 ${s.tips}`);
     const top = h("header", { class: "topbar" },
@@ -196,6 +196,9 @@ export class MissionScreen {
     if (save) storeSave(this.save);
     this.cardIndex = 0;
     this.predictIndex = 0;
+    if (step !== "deliver") this.lastAward = null;
+    clear(this.els.tests); // resultados da etapa anterior não valem para esta
+    this.showOut("console");
     this.els.pip.hidden = true;
     this.sameErrorCount = 0;
     this.hintLevel = 0;
@@ -700,6 +703,11 @@ export class MissionScreen {
     }
     storeSave(this.save, true);
     this.renderStep();
+    // atalho: o botão de seguir também aparece embaixo dos testes (no celular a aba Missão fica escondida)
+    if (this.stagePassed()) {
+      const isLast = this.steps[this.steps.indexOf(this.step) + 1] === "deliver";
+      T.append(h("button", { class: "btn primary continue-btn tests-continue", onclick: () => this.nextStep() }, isLast ? "📦 Entregar ▶" : "Continuar ▶"));
+    }
   }
 
   private skipMap() {

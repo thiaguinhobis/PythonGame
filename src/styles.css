@@ -316,3 +316,6 @@ button { font: inherit; color: inherit; }
   .flow-steps li.current .t { display: inline; }
   .task-strip { font-size: 13px; }
 }
+.btn.choice:disabled { opacity: 0.8; }
+.btn.choice:disabled:not(.right):not(.wrong) { opacity: 0.45; }
+.tests-continue { margin-top: 8px; width: 100%; }
