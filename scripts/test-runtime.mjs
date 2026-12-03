@@ -1,0 +1,171 @@
+// Testes automáticos do runtime Python (rodam o mesmo Pyodide do jogo, no Node).
+// Uso: npm run test:py
+import { createRuntime, loadScene } from "./lib/pyrun.mjs";
+import { readFileSync } from "node:fs";
+
+const rt = await createRuntime();
+const scene = loadScene("agency_hall");
+const ALL = ["badge", "voice", "label", "choice", "persistence", "repetition", "box", "silence",
+  "dictionary", "organization", "shield", "file", "mold"];
+
+let pass = 0, fail = 0;
+function check(name, cond, info) {
+  if (cond) { pass++; }
+  else { fail++; console.log(`❌ ${name}`, info !== undefined ? JSON.stringify(info, null, 1).slice(0, 900) : ""); }
+}
+const run = (code, extra = {}) => rt.run({ code, mode: "run", seals: ALL, scene, ...extra });
+const errOf = (code, extra) => run(code, extra).error;
+
+// ---------- critérios de aceite da F1 ----------
+let r = run("courier.walk(3)");
+check("walk(3) gera 3 ações de andar", r.actions.filter((a) => a.type === "walk").length === 3, r.actions);
+check("walk(3) termina em (3,0,2)", JSON.stringify(r.world.courier.pos) === "[3,0,2]", r.world);
+check("ações têm a linha", r.actions.every((a) => a.line === 1));
+
+const t0 = Date.now();
+r = run("x = 0\nwhile True:\n    x = x + 1\n");
+check("loop infinito vira Carrossel Infinito", r.error?.type === "InfiniteLoop" && r.error.monster.includes("Carrossel"), r.error);
+check("loop infinito para rápido (< 5 s)", Date.now() - t0 < 5000, Date.now() - t0);
+r = run("while True:\n    try:\n        pass\n    except Exception:\n        pass\n");
+check("except Exception não engole o Carrossel", r.error?.type === "InfiniteLoop", r.error);
+
+let e = errOf('print("Olá, Trama!)');
+check("aspas sem fechar traduzidas", e?.rule === "syntax-unterminated" && e.line === 1 && e.pt.includes("aspas"), e);
+
+// ---------- saída, input, passo a passo ----------
+r = run('print("Pacote 1")\nprint("Pacote 2")');
+check("print em ordem", r.stdout === "Pacote 1\nPacote 2\n", r.stdout);
+r = run('nome = input("Seu nome: ")\nprint(f"Olá, {nome}!")');
+check("input sem resposta pede input", r.status === "need_input" && r.prompt === "Seu nome: ", r);
+r = run('nome = input("Seu nome: ")\nprint(f"Olá, {nome}!")', { inputs: ["Ana"] });
+check("input com resposta", r.stdout === "Seu nome: Ana\nOlá, Ana!\n", r.stdout);
+r = rt.run({ code: 'x = "A"\nx = "B"\nprint(x)', mode: "step", seals: ALL, scene });
+check("passo a passo grava 3 linhas + fim", r.history.length === 4 && r.history.map((h) => h.line).join() === "1,2,3,", r.history);
+check("painel de variáveis mostra x", JSON.stringify(r.history[1].vars.global) === JSON.stringify([["x", "str", "'A'"]]), r.history[1]);
+check("saída gravada por passo", r.history[3].out === 2, r.history[3]);
+r = rt.run({ code: "def dobro(n):\n    return n * 2\nprint(dobro(4))", mode: "step", seals: ALL, scene });
+check("variáveis locais dentro de função", r.history.some((h) => h.vars.function === "dobro" && h.vars.local[0][0] === "n"), r.history);
+check("funções aparecem como função", r.final_vars.global.some((v) => v[1] === "function"), r.final_vars);
+check("courier não aparece nas variáveis", !r.final_vars.global.some((v) => v[0] === "courier"));
+
+// ---------- selos ----------
+const W0 = ["badge"];
+e = errOf("for i in range(3):\n    print(i)", { seals: W0 });
+check("for bloqueado sem selo", e?.type === "SealError" && e.pt.includes("Repetição") && e.line === 1, e);
+e = errOf('nome = input("x")', { seals: W0 });
+check("input bloqueado sem Voz", e?.type === "SealError" && e.pt.includes("Voz"), e);
+check("input liberado com Voz", errOf('nome = input("x")', { seals: ["badge", "voice"], inputs: ["a"] }) === null);
+e = errOf('"abc".upper()', { seals: ["badge", "voice"] });
+check("método de string exige Etiqueta", e?.pt.includes("Etiqueta"), e);
+check("courier.walk não exige Etiqueta", errOf("courier.walk(1)", { seals: W0 }) === null);
+e = errOf("height = 1,78", { seals: W0 });
+check("1,78 explica o ponto decimal", e?.type === "DecimalComma" && e.pt.includes("1.78"), e);
+e = errOf("x = 1\nif x > 0:\n    print(x)", { seals: W0 });
+check("if bloqueado sem Escolha", e?.pt.includes("Escolha") && e.line === 2, e);
+
+// ---------- avisos ----------
+r = run("courier.walk\ncourier.walk(1)");
+check("courier.walk sem () gera aviso", r.warnings[0]?.pt.includes("Faltou o ()"), r.warnings);
+
+// ---------- tradutor: lista mínima da seção 2.6 ----------
+const cases = [
+  ['print("oi"', "syntax-never-closed"],
+  ["x = 1\nif x > 3\n    print(x)", "syntax-colon"],
+  ["x = 1\nif x = 3:\n    print(x)", "syntax-eq"],
+  ['courier name = "Thiago"', "syntax-name-space"],
+  ["2nome = 3", "syntax-name-starts-digit"],
+  ['print("Caixa "frágil"")', "syntax-same-quotes"],
+  ['print("oi"))', "syntax-unmatched"],
+  ["print “oi”", "syntax-invalid-char"],
+  ["x = 1\n    y = 2", "indent-unexpected"],
+  ["if True:\nprint(1)", "indent-expected"],
+  ["print(nome)\nnome = 1", "name-before-assign"],
+  ["name = 'a'\nprint(nme)", "name-typo"],
+  ["has_cap = true", "name-bool-case"],
+  ['Print("oi")', "name-case"],
+  ["print(Olá)", "name-not-quoted"],
+  ["print(xyz)", "name-undefined"],
+  ['print("idade: " + 23)', "type-concat"],
+  ['ano = "2000"\nprint(2026 - ano)', "type-operand"],
+  ["def f(x):\n    return x\nf(1, 2)", "type-too-many-args"],
+  ["def f(x):\n    return x\nf()", "type-missing-args"],
+  ["def f():\n    pass\nf()()", "type-none-call"],
+  ['int("abc")', "value-int"],
+  ['int("2.5")', "value-int-decimal"],
+  ['float("1,78")', "value-float-comma"],
+  ["print(10 / 0)", "zero-division"],
+  ['"abc"[5]', "index-string"],
+  ["[1, 2][5]", "index-list"],
+  ['{"a": 1}["b"]', "key-error"],
+  ["[].push(1)", "attr-error"],
+  ['open("nao_existe.txt")', "file-not-found"],
+  ["def f():\n    return f()\nf()", "recursion"],
+  ["x = 1\ndef f():\n    print(x)\n    x = 2\nf()", "unbound-local"],
+];
+for (const [code, rule] of cases) {
+  const err = errOf(code);
+  check(`tradutor ${rule}`, err?.rule === rule && typeof err.pt === "string" && !err.pt.includes("{"), { code, err });
+  check(`linha do erro ${rule}`, err?.line >= 1, { code, line: err?.line });
+}
+e = errOf("[].push(1)");
+check("push sugere append", e?.pt.includes("append"), e);
+e = errOf("name = 'a'\nprint(nme)");
+check("original em inglês com traceback", e?.original.includes("NameError") && e.original.includes('File "main.py", line 2'), e);
+check("traceback sem frames internos", !e?.original.includes("runtime.py"), e);
+
+// ---------- erros do mundo ----------
+e = errOf("courier.walk(9)");
+check("bater na parede para o mundo", e?.kind === "bump" && e.line === 1, e);
+r = run("courier.walk(9)");
+check("batida vira ação bump", r.actions.at(-1)?.type === "bump", r.actions.at(-1));
+e = errOf('courier.turn("esquerda")');
+check("turn em PT explica a API em inglês", e?.pt.includes('"left"'), e);
+e = errOf('courier.walk("3")');
+check('walk("3") explica as aspas', e?.pt.includes("Tire as aspas"), e);
+e = errOf("courier.deliver()");
+check("entregar sem pacote", e?.kind === "deliver", e);
+
+// ---------- runner de testes ----------
+const mission = JSON.parse(readFileSync("content/missions/dev/F1-SANDBOX.json", "utf8"));
+const testReq = (code) => rt.run({ code, mode: "test", seals: ALL, scene, tests: mission.create.tests, two_star: mission.create.two_star });
+r = testReq(mission.create.reference_solution);
+check("solução de referência passa com 3 estrelas", r.star_count === 3 && r.tests.every((t) => t.passed), r);
+r = testReq("courier.walk(3)");
+check("solução incompleta falha", r.star_count === 0 && !r.tests[0].passed && r.tests[0].message.includes("0 de 1"), r);
+r = rt.run({
+  code: 'peso = float(input("Peso: "))\nprint(f"Frete: R$ {5 + peso * 2:.2f}")', mode: "test", seals: ["badge", "voice"],
+  tests: [
+    { kind: "stdout", inputs: ["2"], expect: "Frete: R$ 9.00", visible: true },
+    { kind: "stdout", inputs: ["1.25"], expect: "Frete: R$ 7.50", visible: false, label_pt: "peso decimal" },
+  ],
+  two_star: { max_lines: 2 },
+});
+check("teste stdout ignora prompt do input", r.star_count === 3, r);
+r = rt.run({
+  code: 'peso = int(input("Peso: "))\nprint(f"Frete: R$ {5 + peso * 2:.2f}")', mode: "test", seals: ["badge", "voice"],
+  tests: [
+    { kind: "stdout", inputs: ["2"], expect: "Frete: R$ 9.00", visible: true },
+    { kind: "stdout", inputs: ["1.25"], expect: "Frete: R$ 7.50", visible: false, label_pt: "peso decimal" },
+  ],
+});
+check("escondido falha sem revelar a resposta", r.star_count === 2 && !r.tests[1].passed && !r.tests[1].message.includes("7.50"), r.tests[1]);
+r = rt.run({
+  code: "pacotes = 47\ncapacidade = 6\nprint(pacotes // capacidade)", mode: "test", seals: W0,
+  tests: [{ kind: "stdout", expect: "8", inject: { pacotes: 48 }, visible: false, label_pt: "outros valores" }],
+});
+check("injeção de variáveis do topo", r.tests[0].passed, r);
+r = rt.run({
+  code: 'age = 23\nheight = 1.78', mode: "test", seals: W0,
+  tests: [{ kind: "variables", var: "age", type: "int" }, { kind: "variables", var: "height", min: 1.2, max: 2.3 }],
+});
+check("teste de variáveis", r.tests.every((t) => t.passed), r);
+r = rt.run({
+  code: 'print("a")\nprint("b")', mode: "test", seals: W0,
+  tests: [{ kind: "ast", rule: "max_calls", func: "print", max: 1 }],
+});
+check("teste ast max_calls", !r.tests[0].passed, r);
+r = rt.run({ code: 'print("oi', mode: "test", seals: W0, tests: [{ kind: "stdout", expect: "oi" }] });
+check("erro de sintaxe bloqueia os testes", r.status === "error" && r.error.rule === "syntax-unterminated", r);
+
+console.log(`\n${pass} ok, ${fail} falharam`);
+process.exit(fail ? 1 : 0);

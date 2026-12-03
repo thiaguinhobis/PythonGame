@@ -1,0 +1,20 @@
+{
+  "id": "F1-SANDBOX",
+  "world": 0,
+  "type": "scene",
+  "title": "Oficina do motor (teste da F1)",
+  "scene": "agency_hall",
+  "seals_required": ["badge", "voice"],
+  "briefing": [
+    {"npc": "pip", "pt": "Bip! Esta é a oficina de testes do motor. Leve o pacote da esteira até o balcão da Marga."}
+  ],
+  "create": {
+    "starter_code": "# Leve o pacote até o balcão da Marga\ncourier.walk(3)\n",
+    "task_pt": "Pegue o pacote na esteira e entregue no balcão.",
+    "tests": [
+      {"kind": "world", "check": "all_delivered", "visible": true, "label_pt": "pacote entregue"}
+    ],
+    "two_star": {"max_fuel": 14},
+    "reference_solution": "courier.walk(3)\ncourier.turn(\"left\")\ncourier.walk(1)\ncourier.pick_up()\ncourier.turn(\"right\")\ncourier.walk(3)\ncourier.turn(\"right\")\ncourier.walk(2)\ncourier.deliver()\n"
+  }
+}

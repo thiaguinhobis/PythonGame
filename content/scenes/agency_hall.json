@@ -1,0 +1,23 @@
+{
+  "id": "agency_hall",
+  "name_pt": "Salão da Agência",
+  "_legenda": ". chão | # pilha de caixas | ~ vão | = esteira. Linha 0 = norte. x cresce para o leste, z para o sul.",
+  "map": [
+    "====....",
+    "........",
+    "........",
+    "...#....",
+    "........",
+    "........"
+  ],
+  "start": {"at": [0, 2], "facing": "east"},
+  "objects": [
+    {"id": "pkg1", "type": "package", "at": [3, 0], "to": "marga"},
+    {"id": "marga", "type": "counter", "at": [6, 4], "label": "Balcão da Marga"}
+  ],
+  "decor": [
+    {"type": "portal", "at": [7, 0]},
+    {"type": "crates", "at": [0, 5]}
+  ],
+  "variants": []
+}

@@ -1,0 +1,241 @@
+"""Pip, o testador: roda o código do jogador contra os testes da missão.
+
+Cada teste roda o programa do zero (mundo novo, respostas de input do teste).
+Testes visíveis mostram o esperado; testes escondidos só dizem a situação.
+"""
+import ast
+import math
+import re
+
+import seals
+from runtime import execute
+from tracer import Tracer
+
+
+def _norm(text):
+    return "\n".join(line.rstrip() for line in str(text).strip("\n").splitlines()).strip()
+
+
+def _same(a, b):
+    if isinstance(a, float) or isinstance(b, float):
+        try:
+            return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=1e-6)
+        except (TypeError, ValueError):
+            return False
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def _label(test):
+    return test.get("label_pt") or ""
+
+
+def _check_stdout(test, res):
+    out = _norm(res.stdout)
+    if "expect" in test:
+        ok = out == _norm(test["expect"])
+        want = test["expect"]
+    elif "expect_regex" in test:
+        ok = re.search(test["expect_regex"], out, re.M) is not None
+        want = f"(padrão) {test['expect_regex']}"
+    elif "expect_contains" in test:
+        items = test["expect_contains"]
+        items = items if isinstance(items, list) else [items]
+        ok = all(str(i) in res.stdout for i in items)
+        want = " e ".join(repr(str(i)) for i in items)
+    else:
+        return True, ""
+    if ok:
+        return True, ""
+    shown = out if out else "(nada)"
+    if test.get("visible", True):
+        return False, f"Esperado:\n{want}\n\nSeu programa mostrou:\n{shown}"
+    return False, f"Quando testamos \"{_label(test)}\", seu programa mostrou:\n{shown}\nO cliente esperava outra coisa."
+
+
+def _check_variables(test, res):
+    ns = res.namespace
+    name = test["var"]
+    if name not in ns:
+        return False, f"A variável {name} não foi criada."
+    value = ns[name]
+    if "type" in test and type(value).__name__ != test["type"]:
+        return False, (f"{name} deveria ser do tipo {test['type']}, mas é {type(value).__name__} "
+                       f"(valor: {value!r}).")
+    if "equals" in test and not _same(value, test["equals"]):
+        return False, f"{name} vale {value!r}, mas deveria valer {test['equals']!r}." if test.get(
+            "visible", True) else f"{name} não tem o valor esperado em \"{_label(test)}\"."
+    if test.get("nonempty") and (value is None or (isinstance(value, str) and not value.strip())):
+        return False, f"{name} está vazia."
+    if "min" in test and not (isinstance(value, (int, float)) and value >= test["min"]):
+        return False, f"{name} = {value!r} está abaixo de {test['min']} ({_label(test)})."
+    if "max" in test and not (isinstance(value, (int, float)) and value <= test["max"]):
+        return False, f"{name} = {value!r} está acima de {test['max']} ({_label(test)})."
+    if "in" in test:
+        ok = value in test["in"] or (test.get("allow_hex") and isinstance(value, str)
+                                     and re.fullmatch(r"#[0-9a-fA-F]{6}", value))
+        if not ok:
+            return False, f"{name} = {value!r} não é um valor aceito ({_label(test)})."
+    if "regex" in test and not (isinstance(value, str) and re.fullmatch(test["regex"], value)):
+        return False, f"{name} = {value!r} não está no formato esperado."
+    return True, ""
+
+
+def _check_world(test, res):
+    w = res.world
+    check = test.get("check")
+    c = w.courier
+    if check == "all_delivered":
+        if w.all_delivered():
+            return True, ""
+        return False, f"Entregas feitas: {len(w.delivered)} de {w.packages_total}."
+    if check == "courier_at":
+        want = tuple(test["args"])
+        return (c.position == want, f"O entregador terminou em {c.position}, e o destino era {want}.")
+    if check == "facing":
+        return (c.facing == test["args"][0], f"O entregador terminou olhando para {c.facing!r}.")
+    if check == "max_fuel":
+        return (w.fuel_used <= test["args"][0], f"Gastou {w.fuel_used} de combustível (limite {test['args'][0]}).")
+    if check == "machine_on":
+        m = test["args"][0]
+        return (w.machines.get(m, False), f"A máquina {m!r} não foi ligada.")
+    return False, f"Verificação de mundo desconhecida: {check}"
+
+
+def _check_ast(test, res, code):
+    tree = res.tree
+    rule = test.get("rule")
+    if rule == "max_calls":
+        n = seals.count_calls(tree, test["func"])
+        return n <= test["max"], f"Você usou {test['func']}() {n} vezes; o limite é {test['max']}."
+    if rule == "min_calls":
+        n = seals.count_calls(tree, test["func"])
+        return n >= test["min"], f"Era para usar {test['func']}() pelo menos {test['min']} vez(es)."
+    if rule in ("uses", "not_uses"):
+        found = any(type(n).__name__ == test["node"] for n in ast.walk(tree))
+        if rule == "uses":
+            return found, f"Era para usar {test.get('label_pt', test['node'])}."
+        return not found, f"Esta missão não pode usar {test.get('label_pt', test['node'])}."
+    if rule == "defines_function":
+        names = {n.name for n in ast.walk(tree) if type(n).__name__ == "FunctionDef"}
+        return test["name"] in names, f"Era para criar a função {test['name']}()."
+    if rule == "max_lines":
+        n = seals.code_lines(code)
+        return n <= test["max"], f"Seu código tem {n} linhas; o limite é {test['max']}."
+    return False, f"Regra de ast desconhecida: {rule}"
+
+
+def _check_call(test, res):
+    ns = res.namespace
+    tracer = Tracer(max_steps=200_000)
+    tracer.start()
+    try:
+        got = eval(compile(test["call"], "<teste>", "eval"), ns)
+    except BaseException as e:  # noqa: BLE001 - qualquer erro reprova o teste
+        tracer.stop()
+        return False, f"Chamando {test['call']} deu erro: {type(e).__name__}: {e}"
+    tracer.stop()
+    if _same(got, test["expect"]):
+        return True, ""
+    if test.get("visible", True):
+        return False, f"{test['call']} devolveu {got!r}, mas o esperado era {test['expect']!r}."
+    return False, f"Em \"{_label(test)}\", sua função devolveu {got!r}."
+
+
+def run_one(code, test, common):
+    scene = common.get("scene")
+    if "variant" in test and scene:
+        variant = scene.get("variants", [])[test["variant"]]
+        scene = {**scene, **variant}
+    params = dict(common, scene=scene)
+    res = execute(code, inputs=test.get("inputs", []), echo=False, record=False,
+                  inject=test.get("inject"), **params)
+    return res
+
+
+def evaluate(code, test, res):
+    kind = test.get("kind", "stdout")
+    if res.status == "need_input":
+        return False, (f"Seu programa pediu mais respostas de input() do que o teste digitou "
+                       f"({len(test.get('inputs', []))}). Pergunta extra: {res.prompt!r}")
+    if res.error and kind not in ("ast",):
+        return False, f"Seu programa deu erro: {res.error['pt']}"
+    if kind == "stdout":
+        return _check_stdout(test, res)
+    if kind == "variables":
+        return _check_variables(test, res)
+    if kind == "world":
+        return _check_world(test, res)
+    if kind == "no_print":
+        return (res.stdout == "" and seals.count_calls(res.tree, "print") == 0,
+                "Silêncio! Seu programa mostrou algo no console.")
+    if kind == "ast":
+        return _check_ast(test, res, code)
+    if kind == "call":
+        return _check_call(test, res)
+    if kind == "steps":
+        return res.steps <= test["max"], f"Seu programa executou {res.steps} passos; o limite é {test['max']}."
+    return False, f"Tipo de teste desconhecido: {kind}"
+
+
+def _two_star(spec, code, res):
+    """Critério de ⭐⭐ (eficiência). Devolve (ok, explicação)."""
+    if not spec:
+        return True, "sem critério de prazo"
+    notes, ok = [], True
+    if "max_lines" in spec:
+        n = seals.code_lines(code)
+        ok &= n <= spec["max_lines"]
+        notes.append(f"{n}/{spec['max_lines']} linhas")
+    if "max_fuel" in spec and res and res.world:
+        ok &= res.world.fuel_used <= spec["max_fuel"]
+        notes.append(f"⛽ {res.world.fuel_used}/{spec['max_fuel']}")
+    if "max_steps" in spec and res:
+        ok &= res.steps <= spec["max_steps"]
+        notes.append(f"{res.steps}/{spec['max_steps']} passos")
+    for func, limit in spec.get("max_calls", {}).items():
+        n = seals.count_calls(res.tree, func) if res and res.tree else 0
+        ok &= n <= limit
+        notes.append(f"{func}(): {n}/{limit}")
+    return bool(ok), ", ".join(notes)
+
+
+def run_tests(code, tests, two_star, revealed, common):
+    results = []
+    first_res = None
+    blocking = None
+    for i, test in enumerate(tests):
+        res = run_one(code, test, common)
+        if first_res is None:
+            first_res = res
+        if res.error and res.error.get("phase") in ("syntax", "seal"):
+            blocking = res.error
+            break
+        passed, message = evaluate(code, test, res)
+        visible = test.get("visible", True)
+        results.append({
+            "index": i, "visible": visible, "passed": bool(passed),
+            "label": _label(test) or (f"Teste {i + 1}" if visible else "Teste escondido"),
+            "revealed": visible or test.get("revealed_by") in revealed,
+            "message": "" if passed else message,
+            "inputs": test.get("inputs", []) if visible else None,
+            "kind": test.get("kind", "stdout"),
+        })
+    if blocking:
+        return {"status": "error", "error": blocking, "tests": [], "stars": [False, False, False], "star_count": 0}
+    vis = [r for r in results if r["visible"]]
+    hid = [r for r in results if not r["visible"]]
+    s1 = all(r["passed"] for r in vis) and bool(results)
+    s2_ok, s2_note = _two_star(two_star, code, first_res)
+    s2 = s1 and s2_ok
+    s3 = s1 and all(r["passed"] for r in hid)
+    stars = [s1, s2, s3]
+    return {
+        "status": "tested", "tests": results, "stars": stars,
+        "star_count": sum(stars) if s1 else 0, "two_star_note": s2_note,
+        "stdout": first_res.stdout if first_res else "",
+        "actions": first_res.actions if first_res else [],
+        "world": first_res.world.summary() if first_res and first_res.world else None,
+        "error": None,
+    }
