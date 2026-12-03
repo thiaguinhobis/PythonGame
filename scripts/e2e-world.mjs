@@ -249,7 +249,9 @@ async function journey(label, contextOpts, mobile, seed = WORLD > 0 ? seedSave(W
         await page.click('.tools-main .btn:has-text("Testar")');
         await page.waitForSelector(".tests-continue", { timeout: 30000 }).catch(() => {});
         const tests = await page.textContent(".tests");
-        if (s !== "modify") ok(`[${label}] ${m.id} ${s}: ⭐⭐⭐`, tests.includes("⭐⭐⭐"), tests.slice(0, 300));
+        // só o placar conta: a legenda "⭐⭐⭐ sem avarias" aparece sempre
+        const placar = (await page.textContent(".tests .big-stars").catch(() => "")).trim();
+        if (s !== "modify") ok(`[${label}] ${m.id} ${s}: ⭐⭐⭐`, placar === "⭐⭐⭐", tests.slice(0, 300));
         else if (!(await page.isVisible(".tests-continue"))) ok(`[${label}] ${m.id} modificar passa`, false, tests.slice(0, 300));
         if (m.id === "W0-B" && s === "phase0") await shot("boss-fase1");
         await page.click(".tests-continue");
@@ -277,7 +279,8 @@ async function journey(label, contextOpts, mobile, seed = WORLD > 0 ? seedSave(W
       if (s === "deliver") {
         await tab("lesson");
         const txt = await page.textContent(".deliver");
-        ok(`[${label}] ${m.id} entregue com 3 estrelas (${steps.length} etapas, ${((Date.now() - t0) / 1000).toFixed(1)} s)`, txt.includes("⭐⭐⭐"), txt);
+        const entregue = (await page.textContent(".deliver .big-stars")).trim();
+        ok(`[${label}] ${m.id} entregue com 3 estrelas (${steps.length} etapas, ${((Date.now() - t0) / 1000).toFixed(1)} s)`, entregue === "⭐⭐⭐", `${entregue} ${txt}`);
         if (m.id === "W0-06" || m.id === "W0-B") await shot(`${m.id}-entrega`);
         if (m.id === "W0-B") ok(`[${label}] boss dá o cargo de Entregador e reconecta o Mundo 1`, txt.includes("Entregador") && txt.includes("Mundo 1"), txt);
         else if (m.type === "boss" && m.reconnects !== false) ok(`[${label}] boss reconecta o Mundo ${WORLD + 1}`, txt.includes(`Mundo ${WORLD + 1}`), txt);

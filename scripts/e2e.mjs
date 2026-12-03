@@ -120,7 +120,7 @@ async function session(label, contextOpts, mobile) {
   await run(sol, "test");
   await waitIdle();
   await tab("console");
-  ok(`[${label}] testes dão 3 estrelas`, (await page.textContent(".tests")).includes("⭐⭐⭐"));
+  ok(`[${label}] testes dão 3 estrelas`, (await page.textContent(".tests .big-stars")).trim() === "⭐⭐⭐");
   if (SHOTS) { await page.screenshot({ path: `${SHOTS}/${label}-testes.png` }); await tab("scene"); await page.screenshot({ path: `${SHOTS}/${label}-entregue.png` }); }
 
   // 7. save: o código continua lá depois de recarregar
