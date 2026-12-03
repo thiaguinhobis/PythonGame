@@ -55,7 +55,9 @@ function checkSchema({ m, path }) {
   if (m.terra) {
     if (!(m.terra.steps ?? []).length) bad(id, "missão da Terra sem passos");
     if (!m.terra.script?.includes("input(")) bad(id, "o script da Terra precisa pedir o nome com input()");
-    if (!m.extra) bad(id, "missões da Terra são opcionais: marque extra: true");
+    // antes do Mundo 8 a Terra é opcional; no Mundo 8 ela é o caminho principal
+    if (!m.extra && m.world !== 8) bad(id, "missões da Terra são opcionais antes do Mundo 8: marque extra: true");
+    if (m.terra.seal_script && !m.terra.seal_script.includes("input(")) bad(id, "o seal_script precisa pedir o nome com input()");
   } else if (m.exam) {
     if (m.type !== "exam") bad(id, "missão com exam: true precisa do type \"exam\"");
   } else if (!codeStages(m).some(([part]) => part !== "modify")) bad(id, "a missão não tem etapa Criar (create, parts ou boss.phases)");
@@ -383,10 +385,19 @@ for (const e of entries) {
   for (const s of [...(e.m.seals_required ?? []), ...(e.m.unlocks_seals ?? [])]) ownedAt.add(s);
   if (e.m.terra) {
     const names = ["Thiago", "Ana Lu", "Zé"];
-    const outs = names.map((n) => rt.run({ code: e.m.terra.script, mode: "run", seals: [...ownedAt], inputs: [n] }));
+    const sealCode = e.m.terra.seal_script ?? e.m.terra.script;
+    const outs = names.map((n) => rt.run({ code: sealCode, mode: "run", seals: [...ownedAt], inputs: [n] }));
     for (const r of outs) if (r.error) bad(e.m.id, `o script da Terra deu erro (ou usa selo que o jogador ainda não tem): ${r.error.pt}`);
     const codes = outs.map((r) => r.stdout.trim().split("\n").pop());
     if (new Set(codes).size < names.length) bad(e.m.id, `o script da Terra gera o mesmo código para nomes diferentes: ${codes.join(", ")}`);
+    // Mundo 8: o script completo confere o PC. Aqui no jogo as conferências falham: ele não pode quebrar nem vazar o selo
+    if (e.m.terra.seal_script) {
+      if (!e.m.terra.script.includes(e.m.terra.seal_script.trim().split("\n").pop())) bad(e.m.id, "o script completo da Terra precisa terminar com o mesmo cálculo do seal_script");
+      const full = rt.run({ code: e.m.terra.script, mode: "run", seals: [...ownedAt], inputs: [names[0]] });
+      if (full.error && full.error.phase === "syntax") bad(e.m.id, `o script completo da Terra tem erro de sintaxe: ${full.error.pt}`);
+      if (full.stdout.includes(codes[0])) bad(e.m.id, "o script completo mostrou o selo sem o PC passar nas conferências");
+      if (!full.stdout.includes("❌")) bad(e.m.id, "o script completo deveria dizer (com ❌) o que faltou no PC");
+    }
   }
   checkSchema(e);
   checkSolutions(e);

@@ -331,7 +331,8 @@ export class MissionScreen {
 
   /** Roda o script da Terra aqui no jogo com o nome dado: a última linha que ele mostra é o código esperado. */
   private async terraExpected(name: string): Promise<string> {
-    const res = await this.bridge.run({ code: this.mission.terra!.script, mode: "run", inputs: [name], seals: ALL_SEALS, scene: null });
+    const t = this.mission.terra!;
+    const res = await this.bridge.run({ code: t.seal_script ?? t.script, mode: "run", inputs: [name], seals: ALL_SEALS, scene: null });
     const lines = res.stdout.split("\n").map((l) => l.trim()).filter(Boolean);
     return lines[lines.length - 1] ?? "";
   }
@@ -341,6 +342,10 @@ export class MissionScreen {
     const t = this.mission.terra!;
     B.append(h("ol", { class: "terra-steps" }, ...t.steps.map((st) => h("li", {}, h("b", {}, st.title), h("p", {}, st.body_pt),
       st.code ? h("div", { class: "copy-row" }, h("pre", { class: "code-sample" }, st.code), this.copyBtn(st.code)) : null))));
+    if (t.download) {
+      const url = URL.createObjectURL(new Blob([t.download.content], { type: "text/plain;charset=utf-8" }));
+      B.append(h("p", {}, h("a", { class: "btn terra-download", href: url, download: t.download.name }, `⬇️ Baixar ${t.download.name}`)));
+    }
     B.append(h("p", {}, h("b", {}, `🔏 O script do selo${t.file ? ` (${t.file})` : ""}:`)),
       h("div", { class: "copy-row" }, h("pre", { class: "code-sample terra-script" }, t.script), this.copyBtn(t.script)));
     const name = h("input", { class: "terra-name", value: String(this.save.appearance?.name ?? ""), autocomplete: "off" }) as HTMLInputElement;

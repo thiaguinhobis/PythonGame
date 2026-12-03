@@ -35,7 +35,8 @@ export function awardMission(save: SaveData, m: Mission, prog: MissionProgress):
     if (r.cosmetic) lines.push(`🎁 Cosmético: ${r.cosmetic}`);
     if (r.rank) { save.rank = r.rank; lines.push(`🎖️ Novo cargo: ${r.rank}`); }
     // o boss reconecta o próximo mundo; no Mundo 6 quem reconecta é o Exame de Licença
-    if (((m.type === "boss" && m.reconnects !== false) || m.type === "exam") && !save.unlockedWorlds.includes(m.world + 1)) {
+    // no Mundo 8 (Terra) não há boss: a última missão tem reconnects: true
+    if (((m.type === "boss" && m.reconnects !== false) || m.type === "exam" || m.reconnects === true) && !save.unlockedWorlds.includes(m.world + 1)) {
       save.unlockedWorlds.push(m.world + 1);
       lines.push(`🌌 O Mundo ${m.world + 1} se reconectou à Trama! O Pardal pode voar até lá.`);
     }

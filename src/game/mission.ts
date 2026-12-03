@@ -56,7 +56,7 @@ export interface Mission {
   type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra" | "exam";
   order?: string;                // posição no caminho do mundo (padrão: o id). Ex.: T-01 vem depois do boss
   extra?: boolean;               // ⭐extra: opcional, não conta para liberar o boss
-  reconnects?: boolean;          // boss: false = não reconecta o próximo mundo (o 1º boss de um mundo com 2)
+  reconnects?: boolean;          // boss: false = não reconecta o próximo mundo (o 1º boss de um mundo com 2); true numa missão comum = reconecta (Mundo 8)
   terra?: TerraTask;             // missão na Terra (no computador do jogador)
   silent?: boolean;              // regra de Nym: print e courier.say proibidos (a informação sai por return)
   exam?: boolean;                // Exame de Licença (abre a tela do simulado)
@@ -88,6 +88,10 @@ export interface TerraTask {
   steps: { title: string; body_pt: string; code?: string }[];
   script: string;               // o jogador digita/cola e roda no PC; input() pede o nome
   file?: string;                // nome sugerido do arquivo
+  // Mundo 8: o script confere o PC do jogador (venv, git, pytest...) e só então mostra o selo.
+  // O jogo não consegue rodar essas conferências; ele calcula o selo esperado com este trecho (só o nome entra).
+  seal_script?: string;
+  download?: { name: string; content: string };  // arquivo que o jogador baixa do jogo (ex.: um CSV)
 }
 
 export type StepId = "briefing" | "lesson" | "predict" | "investigate" | "modify" | "map" | "create" | "terra" | `phase${number}` | "deliver";
@@ -110,7 +114,7 @@ export function phasesOf(m: Mission): CodeStage[] | null {
 
 /** Etapas desta missão, na ordem (missões de prática pulam a aula; expedições vão direto ao mapa). */
 export function stepsOf(m: Mission): StepId[] {
-  if (m.terra) return ["briefing", "terra", "deliver"];
+  if (m.terra) return m.lesson_cards?.length ? ["briefing", "lesson", "terra", "deliver"] : ["briefing", "terra", "deliver"];
   const s: StepId[] = ["briefing"];
   if (m.lesson_cards?.length) s.push("lesson");
   if (m.predict?.length) s.push("predict");
