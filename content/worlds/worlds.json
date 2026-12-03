@@ -178,7 +178,8 @@
         "#4a5263"
       ],
       "first_mission": null,
-      "missions_planned": 13
+      "missions_planned": 18,
+      "scene": "hangar"
     },
     {
       "id": 10,
@@ -195,7 +196,8 @@
         "#4ff3ff"
       ],
       "first_mission": null,
-      "missions_planned": 10
+      "missions_planned": 11,
+      "scene": "station_core"
     }
   ]
 }

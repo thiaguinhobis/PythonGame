@@ -1,0 +1,195 @@
+{
+  "id": "W9-02",
+  "world": 9,
+  "type": "concept",
+  "icon": "🎒",
+  "title": "Métodos que mudam o objeto",
+  "concepts": [
+    "methods"
+  ],
+  "requires_missions": [
+    "W9-01"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "A sua mochila vive estourando. Quero uma Bag que saiba a própria capacidade e RECUSE pacote demais."
+    },
+    {
+      "npc": "pip",
+      "pt": "Métodos podem mudar o estado do objeto: a lista de pacotes cresce com add e diminui com remove. O objeto lembra de tudo entre uma chamada e outra."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "method",
+      "pt": "método"
+    },
+    {
+      "en": "state",
+      "pt": "estado (os dados do objeto agora)"
+    },
+    {
+      "en": "capacity",
+      "pt": "capacidade"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "O objeto guarda estado",
+      "body_pt": "self.packages = [] no __init__ cria uma lista que pertence ao objeto. Cada método que mexe em self.packages muda o estado, e a mudança fica lá para o próximo método.",
+      "example": "class Counter:\n    def __init__(self):\n        self.n = 0\n\n    def tick(self):\n        self.n += 1\n\nc = Counter()\nc.tick()\nc.tick()\nprint(c.n)",
+      "runnable": true,
+      "expect_output": "2"
+    },
+    {
+      "title": "Métodos que conferem e devolvem",
+      "body_pt": "Um método pode recusar uma mudança e avisar com o return: True deu certo, False não. Um método pode chamar outro do mesmo objeto com self.outro().",
+      "example": "class Wallet:\n    def __init__(self, money):\n        self.money = money\n\n    def pay(self, value):\n        if value > self.money:\n            return False\n        self.money -= value\n        return True\n\nw = Wallet(10)\nprint(w.pay(7), w.pay(7), w.money)",
+      "runnable": true,
+      "expect_output": "True False 3"
+    }
+  ],
+  "predict": [
+    {
+      "code": "class Stack:\n    def __init__(self):\n        self.items = []\n\n    def push(self, x):\n        self.items.append(x)\n\ns = Stack()\ns.push(1)\nt = Stack()\nt.push(2)\ns.push(3)\nprint(s.items, t.items)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "[1, 3] [2]",
+        "[1, 2, 3] [1, 2, 3]",
+        "[1, 3] [1, 3]"
+      ],
+      "answer": "[1, 3] [2]",
+      "explain_pt": "Cada objeto tem a própria lista, criada no __init__."
+    },
+    {
+      "code": "class Lamp:\n    def __init__(self):\n        self.on = False\n\n    def switch(self):\n        self.on = not self.on\n\nl = Lamp()\nl.switch()\nl.switch()\nl.switch()\nprint(l.on)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "True",
+        "False",
+        "None"
+      ],
+      "answer": "True",
+      "explain_pt": "Três trocas a partir de False: True, False, True."
+    }
+  ],
+  "investigate": {
+    "code": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\nclass Bag:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.packages = []\n\n    def add(self, package):\n        self.packages.append(package)\n\n    def count(self):\n        return len(self.packages)\n\n\nbag = Bag(10)\nbag.add(Package(\"A\", 4))\nbag.add(Package(\"B\", 5))\nprint(bag.count(), \"pacotes\")\n",
+    "probes": [
+      "bag.capacity",
+      "len(bag.packages)",
+      "bag.packages[0].id"
+    ],
+    "note_pt": "Passo a passo: entre no add e veja self.packages crescer a cada chamada."
+  },
+  "modify": {
+    "starter_code": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\nclass Bag:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.packages = []\n\n    def add(self, package):\n        self.packages.append(package)\n\n\nbag = Bag(10)\nbag.add(Package(\"A\", 4))\nbag.add(Package(\"B\", 5))\nprint(len(bag.packages), \"pacotes\")\n",
+    "task_pt": "Crie o método count() na Bag, que devolve quantos pacotes ela tem, e use bag.count() no print no lugar de len(bag.packages).",
+    "task_en": "Create a count() method in Bag that returns how many packages it holds, and use bag.count() in the print instead of len(bag.packages).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "2 pacotes",
+        "visible": true,
+        "label_pt": "2 pacotes"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses_name",
+        "label_pt": "usa bag.count()",
+        "visible": true,
+        "name": "count"
+      }
+    ],
+    "reference_solution": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\nclass Bag:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.packages = []\n\n    def add(self, package):\n        self.packages.append(package)\n\n    def count(self):\n        return len(self.packages)\n\n\nbag = Bag(10)\nbag.add(Package(\"A\", 4))\nbag.add(Package(\"B\", 5))\nprint(bag.count(), \"pacotes\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nclass Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\n",
+    "task_pt": "Crie a classe Bag(capacity) com a lista packages. total_weight() devolve a soma dos pesos. add(package) guarda e devolve True, mas se passar da capacidade NÃO guarda e devolve False. remove(id) tira o pacote com esse id e devolve True (False se não achar). Teste com Bag(10): add A(4), B(5), C(3); total; remove A e Z; total.",
+    "task_en": "Create the Bag(capacity) class with a packages list. total_weight() returns the sum of weights. add(package) stores it and returns True, but if it would exceed the capacity it does NOT store it and returns False. remove(id) removes the package with that id and returns True (False if not found). Test with Bag(10): add A(4), B(5), C(3); total; remove A and Z; total.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "capacidade",
+          "passar",
+          "recusa"
+        ],
+        [
+          "inexistente",
+          "nao achar",
+          "nao existe"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "True True False\n9 kg\nTrue False\n5 kg",
+        "visible": true,
+        "label_pt": "a sequência do teste"
+      },
+      {
+        "kind": "call",
+        "call": "[b := Bag(5), b.add(Package(\"X\", 5)), b.total_weight()][-1]",
+        "expect": 5,
+        "visible": true,
+        "label_pt": "cabe exatamente na capacidade"
+      },
+      {
+        "kind": "call",
+        "call": "[b := Bag(5), b.add(Package(\"X\", 3)), b.add(Package(\"Y\", 3)), len(b.packages)][-1]",
+        "expect": 1,
+        "visible": false,
+        "label_pt": "o pacote recusado não entra",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "Bag(5).remove(\"NADA\")",
+        "expect": false,
+        "visible": false,
+        "label_pt": "remover o que não existe",
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 36
+    },
+    "reference_solution": "# ENTRADA: a capacidade da mochila (kg) e os pacotes\n# FAZER: mochila que guarda pacotes e soma o peso\n# RESTRIÇÕES: add recusa o pacote que passaria da capacidade (devolve False e não guarda); remove de id inexistente devolve False\n# RESULTADO: add/remove devolvem True ou False; total_weight() devolve a soma\n# PASSOS: lista de pacotes no __init__; add confere a capacidade; remove procura pelo id; total soma os pesos\nclass Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\nclass Bag:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.packages = []\n\n    def total_weight(self):\n        return sum(p.weight for p in self.packages)\n\n    def add(self, package):\n        if self.total_weight() + package.weight > self.capacity:\n            return False\n        self.packages.append(package)\n        return True\n\n    def remove(self, id):\n        for p in self.packages:\n            if p.id == id:\n                self.packages.remove(p)\n                return True\n        return False\n\n\nbag = Bag(10)\nprint(bag.add(Package(\"A\", 4)), bag.add(Package(\"B\", 5)), bag.add(Package(\"C\", 3)))\nprint(bag.total_weight(), \"kg\")\nprint(bag.remove(\"A\"), bag.remove(\"Z\"))\nprint(bag.total_weight(), \"kg\")\n"
+  },
+  "hints": [
+    "self.packages = [] no __init__",
+    "if self.total_weight() + package.weight > self.capacity: return False",
+    "for p in self.packages: if p.id == id: ..."
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 110,
+    "manual_pages": [
+      "metodos"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Uma mochila que diz NÃO. Era isso que faltava no Correio."
+    }
+  ]
+}

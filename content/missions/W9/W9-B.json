@@ -1,0 +1,252 @@
+{
+  "id": "W9-B",
+  "world": 9,
+  "type": "boss",
+  "icon": "⚙️",
+  "title": "Colosso da Rota",
+  "concepts": [
+    "classes",
+    "dijkstra",
+    "custom-exceptions"
+  ],
+  "requires_missions": [
+    "W9-P5"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "unlocks_seals": [
+    "autoroute"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "O Colosso da Rota acordou no fundo do hangar. É uma máquina feita de portais: cada vez que alguém calcula uma rota errada, ela cresce."
+    },
+    {
+      "npc": "pip",
+      "pt": "Três fases, e cada uma começa com o seu código da anterior: modelar a rede com classes, calcular a rota mais barata e, por fim, rotas seguras com portais fechados e tanque limitado."
+    }
+  ],
+  "boss": {
+    "name": "⚙️ Colosso da Rota",
+    "intro": [
+      {
+        "npc": "colosso",
+        "pt": "PORTAL PARA SI MESMO: ACEITO. COMBUSTÍVEL NEGATIVO: ACEITO. ROTA PELO PORTAL FECHADO: ACEITA. EU ACEITO TUDO. EU SOU A ROTA."
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "ele mesmo",
+          "mesmo mundo"
+        ],
+        [
+          "negativo",
+          "zero",
+          "combustivel invalido"
+        ]
+      ]
+    },
+    "victory": [
+      {
+        "npc": "colosso",
+        "pt": "Rota... recalculada. Portal fechado... evitado. Tanque... respeitado. Eu não sou a rota. Eu sou só uma rede."
+      },
+      {
+        "npc": "marga",
+        "pt": "Novato, a Estação da Trama se reconectou. É lá que o Eco nasce. E a Tia Nanda tem um selo que ela guardava para este dia."
+      }
+    ],
+    "phases": [
+      {
+        "title": "Modelar a rede",
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport heapq\n\n\n# crie a classe Network aqui\n\n\nnet = Network()\nfor a, b, fuel in [(\"Agência\", \"Vela\", 2), (\"Vela\", \"Nym\", 3), (\"Agência\", \"Terra\", 9), (\"Terra\", \"Estação\", 6),\n                   (\"Nym\", \"Orun\", 2), (\"Orun\", \"Estação\", 4), (\"Vela\", \"Tarsis\", 1), (\"Tarsis\", \"Orun\", 6)]:\n    net.add_link(a, b, fuel)\nprint(net.worlds())\nprint(net.neighbors(\"Vela\"))\n",
+        "task_pt": "Crie a classe Network: add_link(a, b, fuel) guarda a ligação nos dois sentidos (dicionário de dicionários em self.links), neighbors(world) devolve um dicionário {vizinho: combustível} (vazio se não conhece) e worlds() a lista ordenada dos mundos. Portal para o próprio mundo ou combustível ≤ 0 dá ValueError.",
+        "task_en": "Create the Network class: add_link(a, b, fuel) stores the link both ways (dict of dicts in self.links), neighbors(world) returns a dict {neighbor: fuel} (empty if unknown) and worlds() the sorted list of worlds. A portal to the same world or fuel ≤ 0 raises ValueError.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "['Agência', 'Estação', 'Nym', 'Orun', 'Tarsis', 'Terra', 'Vela']\n{'Agência': 2, 'Nym': 3, 'Tarsis': 1}",
+            "visible": true,
+            "label_pt": "mundos e vizinhos de Vela"
+          },
+          {
+            "kind": "call",
+            "call": "[n := Network(), n.add_link(\"A\", \"B\", 5), n.neighbors(\"B\")][-1]",
+            "expect": {
+              "A": 5
+            },
+            "visible": true,
+            "label_pt": "a ligação vale nos dois sentidos"
+          },
+          {
+            "kind": "call",
+            "call": "Network().neighbors(\"Plutão\")",
+            "expect": {},
+            "visible": true,
+            "label_pt": "mundo desconhecido: vazio"
+          },
+          {
+            "kind": "call",
+            "call": "Network().add_link(\"A\", \"A\", 3)",
+            "expect": null,
+            "expect_error": "ValueError",
+            "visible": false,
+            "label_pt": "portal para si mesmo",
+            "revealed_by": 0
+          },
+          {
+            "kind": "call",
+            "call": "Network().add_link(\"A\", \"B\", -2)",
+            "expect": null,
+            "expect_error": "ValueError",
+            "visible": false,
+            "label_pt": "combustível negativo",
+            "revealed_by": 1
+          }
+        ],
+        "two_star": {
+          "max_lines": 30
+        },
+        "reference_solution": "# ENTRADA: ligações entre mundos com o custo de combustível\n# FAZER: modelar a rede de portais com uma classe\n# RESTRIÇÕES: portal de um mundo para ele mesmo dá ValueError; combustível zero ou negativo dá ValueError\n# RESULTADO: Network com add_link(a, b, fuel) nos dois sentidos, neighbors(world) e worlds()\n# PASSOS: dicionário de dicionários no __init__; setdefault; validar antes de guardar\nimport heapq\n\n\nclass Network:\n    def __init__(self):\n        self.links = {}\n\n    def add_link(self, a, b, fuel):\n        if a == b:\n            raise ValueError(f\"portal de {a} para ele mesmo\")\n        if fuel <= 0:\n            raise ValueError(f\"combustível inválido: {fuel}\")\n        self.links.setdefault(a, {})[b] = fuel\n        self.links.setdefault(b, {})[a] = fuel\n\n    def neighbors(self, world):\n        return dict(self.links.get(world, {}))\n\n    def worlds(self):\n        return sorted(self.links)\n\n\nnet = Network()\nfor a, b, fuel in [(\"Agência\", \"Vela\", 2), (\"Vela\", \"Nym\", 3), (\"Agência\", \"Terra\", 9), (\"Terra\", \"Estação\", 6),\n                   (\"Nym\", \"Orun\", 2), (\"Orun\", \"Estação\", 4), (\"Vela\", \"Tarsis\", 1), (\"Tarsis\", \"Orun\", 6)]:\n    net.add_link(a, b, fuel)\nprint(net.worlds())\nprint(net.neighbors(\"Vela\"))\n"
+      },
+      {
+        "title": "Calcular rotas",
+        "carry": true,
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport heapq\n",
+        "task_pt": "Acrescente o método route(start, goal) na Network: Dijkstra com heapq, devolvendo (custo, caminho). Mundo desconhecido ou sem caminho devolve (None, []).",
+        "task_en": "Add the route(start, goal) method to Network: Dijkstra with heapq, returning (cost, path). Unknown world or no path returns (None, []).",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "(11, ['Agência', 'Vela', 'Nym', 'Orun', 'Estação'])\n(12, ['Tarsis', 'Vela', 'Agência', 'Terra'])",
+            "visible": true,
+            "label_pt": "rotas da Agência e de Tarsis"
+          },
+          {
+            "kind": "call",
+            "call": "net.route(\"Nym\", \"Nym\")",
+            "expect": [
+              0,
+              [
+                "Nym"
+              ]
+            ],
+            "visible": true,
+            "label_pt": "já está no destino"
+          },
+          {
+            "kind": "call",
+            "call": "net.route(\"Vela\", \"Atlântida\")",
+            "expect": [
+              null,
+              []
+            ],
+            "visible": true,
+            "label_pt": "mundo desconhecido"
+          },
+          {
+            "kind": "call",
+            "call": "[n := Network(), n.add_link(\"A\", \"B\", 1), n.add_link(\"C\", \"D\", 1), n.route(\"A\", \"D\")][-1]",
+            "expect": [
+              null,
+              []
+            ],
+            "visible": true,
+            "label_pt": "redes separadas: sem caminho"
+          }
+        ],
+        "two_star": {
+          "max_lines": 52
+        },
+        "reference_solution": "# ENTRADA: ligações entre mundos com o custo de combustível\n# FAZER: modelar a rede e calcular a rota mais barata\n# RESTRIÇÕES: portal de um mundo para ele mesmo dá ValueError; combustível zero ou negativo dá ValueError\n# RESULTADO: Network.route(start, goal) devolve (custo, caminho); mundo desconhecido devolve (None, [])\n# PASSOS: dicionário de dicionários no __init__; setdefault; validar antes de guardar\nimport heapq\n\n\nclass Network:\n    def __init__(self):\n        self.links = {}\n\n    def add_link(self, a, b, fuel):\n        if a == b:\n            raise ValueError(f\"portal de {a} para ele mesmo\")\n        if fuel <= 0:\n            raise ValueError(f\"combustível inválido: {fuel}\")\n        self.links.setdefault(a, {})[b] = fuel\n        self.links.setdefault(b, {})[a] = fuel\n\n    def neighbors(self, world):\n        return dict(self.links.get(world, {}))\n\n    def worlds(self):\n        return sorted(self.links)\n\n    def route(self, start, goal):\n        if start not in self.links or goal not in self.links:\n            return (None, [])\n        best = {start: 0}\n        came_from = {start: None}\n        heap = [(0, start)]\n        while heap:\n            cost, world = heapq.heappop(heap)\n            if world == goal:\n                path = []\n                while world is not None:\n                    path.append(world)\n                    world = came_from[world]\n                return (cost, path[::-1])\n            if cost > best[world]:\n                continue\n            for neighbor, fuel in self.links[world].items():\n                if cost + fuel < best.get(neighbor, float(\"inf\")):\n                    best[neighbor] = cost + fuel\n                    came_from[neighbor] = world\n                    heapq.heappush(heap, (cost + fuel, neighbor))\n        return (None, [])\n\n\nnet = Network()\nfor a, b, fuel in [(\"Agência\", \"Vela\", 2), (\"Vela\", \"Nym\", 3), (\"Agência\", \"Terra\", 9), (\"Terra\", \"Estação\", 6),\n                   (\"Nym\", \"Orun\", 2), (\"Orun\", \"Estação\", 4), (\"Vela\", \"Tarsis\", 1), (\"Tarsis\", \"Orun\", 6)]:\n    net.add_link(a, b, fuel)\nprint(net.route(\"Agência\", \"Estação\"))\nprint(net.route(\"Tarsis\", \"Terra\"))\n"
+      },
+      {
+        "title": "Otimizar sob restrições",
+        "carry": true,
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport heapq\n",
+        "task_pt": "Crie OutOfFuelError(Exception) e o método safe_route(start, goal, tank, closed=()): a rota mais barata sem passar por nenhum mundo de closed. Origem ou destino fechado dá ValueError; sem caminho devolve (None, []); se o custo passar de tank, raise OutOfFuelError(\"a rota custa C, o tanque tem T\"). Mostre as rotas com tanque 20 (sem fechar nada e fechando Nym) e o ⛽ com Nym e Tarsis fechados e tanque 10.",
+        "task_en": "Create OutOfFuelError(Exception) and the method safe_route(start, goal, tank, closed=()): the cheapest route avoiding every world in closed. A closed start or goal raises ValueError; no path returns (None, []); if the cost exceeds tank, raise OutOfFuelError(\"a rota custa C, o tanque tem T\"). Print the routes with tank 20 (nothing closed and Nym closed) and the ⛽ with Nym and Tarsis closed and tank 10.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "(11, ['Agência', 'Vela', 'Nym', 'Orun', 'Estação'])\n(13, ['Agência', 'Vela', 'Tarsis', 'Orun', 'Estação'])\n⛽ a rota custa 15, o tanque tem 10",
+            "visible": true,
+            "label_pt": "rotas seguras"
+          },
+          {
+            "kind": "call",
+            "call": "net.safe_route(\"Vela\", \"Orun\", 99, closed={\"Nym\"})",
+            "expect": [
+              7,
+              [
+                "Vela",
+                "Tarsis",
+                "Orun"
+              ]
+            ],
+            "visible": true,
+            "label_pt": "desvia de Nym"
+          },
+          {
+            "kind": "call",
+            "call": "net.safe_route(\"Agência\", \"Estação\", 5)",
+            "expect": null,
+            "expect_error": "OutOfFuelError",
+            "visible": true,
+            "label_pt": "tanque pequeno demais",
+            "expect_message": "o tanque tem 5"
+          },
+          {
+            "kind": "call",
+            "call": "net.safe_route(\"Nym\", \"Orun\", 99, closed={\"Nym\"})",
+            "expect": null,
+            "expect_error": "ValueError",
+            "visible": true,
+            "label_pt": "origem fechada"
+          },
+          {
+            "kind": "call",
+            "call": "net.safe_route(\"Agência\", \"Estação\", 99, closed={\"Vela\", \"Terra\"})",
+            "expect": [
+              null,
+              []
+            ],
+            "visible": true,
+            "label_pt": "todos os caminhos fechados"
+          }
+        ],
+        "two_star": {
+          "max_lines": 70
+        },
+        "reference_solution": "# ENTRADA: ligações entre mundos com o custo de combustível\n# FAZER: rota segura sob restrições (portais fechados e tanque limitado)\n# RESTRIÇÕES: mundos fechados ficam fora da rota; origem ou destino fechado dá ValueError; rota acima do tanque dá OutOfFuelError\n# RESULTADO: safe_route(start, goal, tank, closed) devolve (custo, caminho), ou (None, []) sem caminho\n# PASSOS: dicionário de dicionários no __init__; setdefault; validar antes de guardar\nimport heapq\n\n\nclass OutOfFuelError(Exception):\n    pass\n\n\nclass Network:\n    def __init__(self):\n        self.links = {}\n\n    def add_link(self, a, b, fuel):\n        if a == b:\n            raise ValueError(f\"portal de {a} para ele mesmo\")\n        if fuel <= 0:\n            raise ValueError(f\"combustível inválido: {fuel}\")\n        self.links.setdefault(a, {})[b] = fuel\n        self.links.setdefault(b, {})[a] = fuel\n\n    def neighbors(self, world):\n        return dict(self.links.get(world, {}))\n\n    def worlds(self):\n        return sorted(self.links)\n\n    def route(self, start, goal):\n        if start not in self.links or goal not in self.links:\n            return (None, [])\n        best = {start: 0}\n        came_from = {start: None}\n        heap = [(0, start)]\n        while heap:\n            cost, world = heapq.heappop(heap)\n            if world == goal:\n                path = []\n                while world is not None:\n                    path.append(world)\n                    world = came_from[world]\n                return (cost, path[::-1])\n            if cost > best[world]:\n                continue\n            for neighbor, fuel in self.links[world].items():\n                if cost + fuel < best.get(neighbor, float(\"inf\")):\n                    best[neighbor] = cost + fuel\n                    came_from[neighbor] = world\n                    heapq.heappush(heap, (cost + fuel, neighbor))\n        return (None, [])\n\n    def safe_route(self, start, goal, tank, closed=()):\n        \"\"\"Rota mais barata evitando os mundos fechados; erro se o tanque não aguenta.\"\"\"\n        if start in closed or goal in closed:\n            raise ValueError(\"origem ou destino fechado\")\n        open_net = Network()\n        for a, links in self.links.items():\n            for b, fuel in links.items():\n                if a not in closed and b not in closed:\n                    open_net.links.setdefault(a, {})[b] = fuel\n        cost, path = open_net.route(start, goal)\n        if cost is None:\n            return (None, [])\n        if cost > tank:\n            raise OutOfFuelError(f\"a rota custa {cost}, o tanque tem {tank}\")\n        return (cost, path)\n\n\nnet = Network()\nfor a, b, fuel in [(\"Agência\", \"Vela\", 2), (\"Vela\", \"Nym\", 3), (\"Agência\", \"Terra\", 9), (\"Terra\", \"Estação\", 6),\n                   (\"Nym\", \"Orun\", 2), (\"Orun\", \"Estação\", 4), (\"Vela\", \"Tarsis\", 1), (\"Tarsis\", \"Orun\", 6)]:\n    net.add_link(a, b, fuel)\nprint(net.safe_route(\"Agência\", \"Estação\", 20))\nprint(net.safe_route(\"Agência\", \"Estação\", 20, closed={\"Nym\"}))\ntry:\n    net.safe_route(\"Agência\", \"Estação\", 10, closed={\"Nym\", \"Tarsis\"})\nexcept OutOfFuelError as e:\n    print(\"⛽\", e)\n"
+      }
+    ]
+  },
+  "hints": [
+    "self.links.setdefault(a, {})[b] = fuel e o mesmo de b para a",
+    "route: o mesmo Dijkstra da W9-12, usando self.links[world].items()",
+    "safe_route: monte uma Network nova só com as ligações abertas e chame route nela."
+  ],
+  "rewards": {
+    "tips": 250,
+    "xp": 300,
+    "manual_pages": [],
+    "rank": "Arquiteto de Rotas"
+  }
+}

@@ -648,6 +648,132 @@
    "name_pt": "pandas (read_csv, groupby)",
    "world": 7,
    "pcep": null
+  },
+  {
+   "id": "classes",
+   "name_pt": "class, __init__ e self",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "methods",
+   "name_pt": "métodos que mudam o estado",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "dunder",
+   "name_pt": "__str__, __repr__ e __eq__",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "inheritance",
+   "name_pt": "herança e super()",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "composition-property",
+   "name_pt": "composição e @property",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "dataclass",
+   "name_pt": "dataclasses e type hints",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "custom-exceptions",
+   "name_pt": "exceções próprias",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "testing-tdd",
+   "name_pt": "testes com assert e TDD",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "generators",
+   "name_pt": "geradores e yield",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "search-sort",
+   "name_pt": "busca binária e ordenação",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "graph-bfs",
+   "name_pt": "grafos e busca em largura",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "dijkstra",
+   "name_pt": "menor caminho (Dijkstra)",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "stats-basics",
+   "name_pt": "média e desvio padrão",
+   "world": 9,
+   "pcep": null
+  },
+  {
+   "id": "ai-review",
+   "name_pt": "revisar código de IA",
+   "world": 10,
+   "pcep": null
+  },
+  {
+   "id": "prompt-spec",
+   "name_pt": "o 5Qs como prompt",
+   "world": 10,
+   "pcep": null
+  },
+  {
+   "id": "api-json",
+   "name_pt": "APIs, HTTP e JSON",
+   "world": 10,
+   "pcep": null
+  },
+  {
+   "id": "decorators",
+   "name_pt": "decoradores e closures",
+   "world": 10,
+   "pcep": null
+  },
+  {
+   "id": "context-managers",
+   "name_pt": "context managers",
+   "world": 10,
+   "pcep": null
+  },
+  {
+   "id": "refactoring",
+   "name_pt": "refatorar com testes verdes",
+   "world": 10,
+   "pcep": null
+  },
+  {
+   "id": "agents",
+   "name_pt": "mini-agente (observar, decidir, agir)",
+   "world": 10,
+   "pcep": null
+  },
+  {
+   "id": "async",
+   "name_pt": "async e await",
+   "world": 10,
+   "pcep": null
   }
  ]
 }

@@ -1,0 +1,16 @@
+{
+ "id": "hangar",
+ "name_pt": "Hangar das Encomendas Especiais",
+ "_legenda": "Mundo 9: hangar de projetos com a nave, pilhas de caixas e portais para os clientes de todos os mundos (cena de ambiente).",
+ "theme": "hangar",
+ "map": [".....", ".....", "....."],
+ "start": {"at": [2, 2], "facing": "north"},
+ "objects": [],
+ "decor": [
+  {"type": "ship", "at": [-1, 0]},
+  {"type": "crates", "at": [1, -1]},
+  {"type": "crates", "at": [4, -1]},
+  {"type": "portal", "at": [5, 1]},
+  {"type": "lamp", "at": [3, -1]}
+ ]
+}

@@ -1,0 +1,217 @@
+{
+  "id": "W9-10",
+  "world": 9,
+  "type": "concept",
+  "icon": "🔎",
+  "title": "Buscar e ordenar",
+  "concepts": [
+    "search-sort"
+  ],
+  "requires_missions": [
+    "W9-09"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Dez mil pacotes no depósito, numerados em ordem. Procurar um por um levaria a tarde inteira."
+    },
+    {
+      "npc": "pip",
+      "pt": "Se a lista está ORDENADA, olhe o meio: o pacote está à esquerda ou à direita. Cada olhada descarta metade. Dez mil viram uns 14 passos."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "linear search",
+      "pt": "busca linear (um por um)"
+    },
+    {
+      "en": "binary search",
+      "pt": "busca binária (pela metade)"
+    },
+    {
+      "en": "sorted",
+      "pt": "ordenado"
+    },
+    {
+      "en": "efficiency",
+      "pt": "eficiência"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Linear × binária",
+      "body_pt": "A busca linear olha um por um: no pior caso, n passos. A binária só funciona em lista ordenada: olha o meio e descarta metade a cada passo; para 10.000 itens, no máximo 14 passos (2¹⁴ = 16.384).",
+      "example": "ids = list(range(1, 17))\nlow, high, steps = 0, len(ids) - 1, 0\nwhile low <= high:\n    steps += 1\n    mid = (low + high) // 2\n    print(\"olhei\", ids[mid])\n    if ids[mid] == 11:\n        break\n    if ids[mid] < 11:\n        low = mid + 1\n    else:\n        high = mid - 1\nprint(steps, \"passos\")",
+      "runnable": true,
+      "expect_output": "olhei 8\nolhei 12\nolhei 10\nolhei 11\n4 passos"
+    },
+    {
+      "title": "Ordenar por seleção",
+      "body_pt": "sorted() já resolve no dia a dia. Mas entender um algoritmo simples ajuda: ache o menor, troque com a primeira posição; ache o menor do resto, troque com a segunda... São dois for: n² comparações. Os algoritmos de verdade fazem bem menos.",
+      "example": "items = [5, 2, 9, 1]\nfor i in range(len(items)):\n    m = i\n    for j in range(i + 1, len(items)):\n        if items[j] < items[m]:\n            m = j\n    items[i], items[m] = items[m], items[i]\n    print(items)",
+      "runnable": true,
+      "expect_output": "[1, 2, 9, 5]\n[1, 2, 9, 5]\n[1, 2, 5, 9]\n[1, 2, 5, 9]"
+    }
+  ],
+  "predict": [
+    {
+      "code": "ids = [3, 8, 15, 21, 40]\nmid = (0 + len(ids) - 1) // 2\nprint(ids[mid])",
+      "question_pt": "Qual é o primeiro número que a busca binária olha?",
+      "choices": [
+        "15",
+        "8",
+        "21"
+      ],
+      "answer": "15",
+      "explain_pt": "O meio de 0..4 é a posição 2: o 15."
+    },
+    {
+      "code": "a = [3, 1, 2]\nb = sorted(a)\nprint(a, b)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "[3, 1, 2] [1, 2, 3]",
+        "[1, 2, 3] [1, 2, 3]",
+        "[3, 1, 2] None"
+      ],
+      "answer": "[3, 1, 2] [1, 2, 3]",
+      "explain_pt": "sorted devolve uma lista nova; a original fica igual."
+    }
+  ],
+  "investigate": {
+    "code": "def linear_search(items, target):\n    steps = 0\n    for i, x in enumerate(items):\n        steps += 1\n        if x == target:\n            return (i, steps)\n    return (-1, steps)\n\n\nids = list(range(0, 20000, 2))\nachado = linear_search(ids, 13570)\nfaltando = linear_search(ids, 7)\n",
+    "probes": [
+      "achado",
+      "faltando"
+    ],
+    "note_pt": "6.786 passos para achar um pacote, e 10.000 para descobrir que um não existe. Dá para fazer melhor."
+  },
+  "modify": {
+    "starter_code": "def linear_search(items, target):\n    for i, x in enumerate(items):\n        if x == target:\n            return i\n    return -1\n\n\nids = list(range(0, 20000, 2))\nprint(linear_search(ids, 13570))\nprint(linear_search(ids, 7))\n",
+    "task_pt": "Conte os passos: faça a função devolver a tupla (posição, passos), também quando não achar.",
+    "task_en": "Count the steps: make the function return the tuple (position, steps), also when not found.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "(6785, 6786)\n(-1, 10000)",
+        "visible": true,
+        "label_pt": "posição e passos"
+      }
+    ],
+    "reference_solution": "def linear_search(items, target):\n    steps = 0\n    for i, x in enumerate(items):\n        steps += 1\n        if x == target:\n            return (i, steps)\n    return (-1, steps)\n\n\nids = list(range(0, 20000, 2))\nprint(linear_search(ids, 13570))\nprint(linear_search(ids, 7))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie binary_search(ids, target) para uma lista ORDENADA: devolve (posição, passos), ou (-1, passos) se não existir (lista vazia também). Cada olhada no meio conta 1 passo. Crie selection_sort(items), que devolve uma lista NOVA ordenada por seleção (sem usar sort nem sorted). Teste com ids = list(range(0, 20000, 2)) buscando 13570 e 13571, e ordene [42, 7, 19, 3, 7].",
+    "task_en": "Create binary_search(ids, target) for a SORTED list: returns (position, steps), or (-1, steps) if missing (also for an empty list). Each look at the middle counts 1 step. Create selection_sort(items), returning a NEW list sorted by selection (without sort or sorted). Test with ids = list(range(0, 20000, 2)) searching 13570 and 13571, and sort [42, 7, 19, 3, 7].",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nao existe",
+          "-1",
+          "vazia"
+        ],
+        [
+          "original",
+          "lista nova"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "(6785, 10)\n(-1, 13)\n[3, 7, 7, 19, 42]",
+        "visible": true,
+        "label_pt": "buscas e ordenação"
+      },
+      {
+        "kind": "call",
+        "call": "binary_search(list(range(0, 20000, 2)), 13570)[1] <= 14",
+        "expect": true,
+        "visible": true,
+        "label_pt": "no máximo 14 passos em 10.000 ids"
+      },
+      {
+        "kind": "call",
+        "call": "binary_search([], 5)",
+        "expect": [
+          -1,
+          0
+        ],
+        "visible": false,
+        "label_pt": "lista vazia",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "[a := [3, 1, 2], selection_sort(a), a][-1]",
+        "expect": [
+          3,
+          1,
+          2
+        ],
+        "visible": false,
+        "label_pt": "a lista original não muda",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "selection_sort([5, -1, 5, 0])",
+        "expect": [
+          -1,
+          0,
+          5,
+          5
+        ],
+        "visible": true,
+        "label_pt": "negativos e repetidos"
+      },
+      {
+        "kind": "ast",
+        "rule": "max_calls",
+        "label_pt": "sem sorted()",
+        "visible": true,
+        "func": "sorted",
+        "max": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 26
+    },
+    "reference_solution": "# ENTRADA: uma lista de ids ORDENADA e o id procurado; uma lista bagunçada para ordenar\n# FAZER: busca binária contando os passos; ordenação por seleção\n# RESTRIÇÕES: id que não existe devolve -1; lista vazia também; a ordenação não pode mexer na lista original\n# RESULTADO: binary_search devolve (posição, passos); selection_sort devolve uma lista nova ordenada\n# PASSOS: low e high; olhar o meio; descartar a metade errada; contar passos. Seleção: achar o menor e trocar\ndef binary_search(ids, target):\n    low, high = 0, len(ids) - 1\n    steps = 0\n    while low <= high:\n        steps += 1\n        mid = (low + high) // 2\n        if ids[mid] == target:\n            return (mid, steps)\n        if ids[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return (-1, steps)\n\n\ndef selection_sort(items):\n    result = list(items)\n    for i in range(len(result)):\n        smallest = i\n        for j in range(i + 1, len(result)):\n            if result[j] < result[smallest]:\n                smallest = j\n        result[i], result[smallest] = result[smallest], result[i]\n    return result\n\n\nids = list(range(0, 20000, 2))\nprint(binary_search(ids, 13570))\nprint(binary_search(ids, 13571))\nprint(selection_sort([42, 7, 19, 3, 7]))\n"
+  },
+  "hints": [
+    "low, high = 0, len(ids) - 1 e while low <= high:",
+    "mid = (low + high) // 2; se ids[mid] < target: low = mid + 1",
+    "selection_sort: result = list(items) e depois dois for trocando o menor."
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 110,
+    "manual_pages": [
+      "busca-binaria"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nox",
+      "pt": "Catorze passos para achar um entre dez mil. Os arquivos de Orun teriam adorado isso."
+    }
+  ]
+}

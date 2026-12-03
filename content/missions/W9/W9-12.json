@@ -1,0 +1,215 @@
+{
+  "id": "W9-12",
+  "world": 9,
+  "type": "scene",
+  "icon": "⛽",
+  "title": "Menor caminho com custos",
+  "concepts": [
+    "dijkstra"
+  ],
+  "requires_missions": [
+    "W9-11"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "route_call": "cheapest_route(PORTALS, \"Agência Central\", \"Estação da Trama\")[1]",
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Pela Terra são só 3 saltos, mas o portal da Terra gasta 9 de combustível! O Pardal quer a rota MAIS BARATA, não a mais curta."
+    },
+    {
+      "npc": "bento",
+      "pt": "Na minha época, a gente chamava isso de 'ir pelo caminho que não cansa'. Tem nome de gente: algoritmo de Dijkstra."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "weighted graph",
+      "pt": "grafo com pesos (custos)"
+    },
+    {
+      "en": "priority queue / heap",
+      "pt": "fila de prioridade"
+    },
+    {
+      "en": "shortest path",
+      "pt": "menor caminho"
+    },
+    {
+      "en": "fuel",
+      "pt": "combustível"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "heapq: sempre o menor primeiro",
+      "body_pt": "heapq transforma uma lista numa fila de prioridade: heappop tira SEMPRE o menor item. Com tuplas (custo, mundo), o menor custo sai primeiro.",
+      "example": "import heapq\nq = []\nheapq.heappush(q, (7, \"Orun\"))\nheapq.heappush(q, (2, \"Vela\"))\nheapq.heappush(q, (5, \"Nym\"))\nprint(heapq.heappop(q))\nprint(heapq.heappop(q))",
+      "runnable": true,
+      "expect_output": "(2, 'Vela')\n(5, 'Nym')"
+    },
+    {
+      "title": "A ideia do Dijkstra",
+      "body_pt": "É a BFS com custos: em vez de uma fila comum, um heap. Tire o mundo mais barato até agora; para cada vizinho, se chegar por aqui ficar mais barato que o melhor conhecido (best), anote o novo custo e de onde veio. O primeiro a sair do heap como destino é o caminho mais barato.",
+      "example": "import heapq\nG = {\"A\": {\"B\": 5, \"C\": 1}, \"C\": {\"B\": 1}, \"B\": {}}\nbest = {\"A\": 0}\nheap = [(0, \"A\")]\nwhile heap:\n    cost, w = heapq.heappop(heap)\n    for n, c in G[w].items():\n        if cost + c < best.get(n, 999):\n            best[n] = cost + c\n            heapq.heappush(heap, (cost + c, n))\nprint(best)",
+      "runnable": true,
+      "expect_output": "{'A': 0, 'B': 2, 'C': 1}"
+    }
+  ],
+  "predict": [
+    {
+      "code": "import heapq\nq = [(4, \"x\"), (1, \"y\"), (3, \"z\")]\nheapq.heapify(q)\nprint(heapq.heappop(q)[1])",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "y",
+        "x",
+        "z"
+      ],
+      "answer": "y",
+      "explain_pt": "O menor custo (1) sai primeiro."
+    },
+    {
+      "code": "best = {\"A\": 0}\nprint(best.get(\"B\", float(\"inf\")) > 100)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "True",
+        "False",
+        "Erro"
+      ],
+      "answer": "True",
+      "explain_pt": "Quem ainda não foi visto vale infinito: maior que qualquer custo."
+    }
+  ],
+  "investigate": {
+    "code": "import heapq\n\njobs = [(5, \"Nym\"), (1, \"Vela\"), (3, \"Orun\")]\nheapq.heapify(jobs)\nheapq.heappush(jobs, (2, \"Terra\"))\nfirst = heapq.heappop(jobs)\nsecond = heapq.heappop(jobs)\n",
+    "probes": [
+      "first",
+      "second",
+      "jobs[0]"
+    ],
+    "note_pt": "Repare: a lista do heap não fica toda em ordem, mas o menor está sempre na posição 0."
+  },
+  "modify": {
+    "starter_code": "import heapq\n\njobs = [(5, \"Nym\"), (1, \"Vela\"), (3, \"Orun\")]\nheapq.heapify(jobs)\nwhile jobs:\n    cost, world = heapq.heappop(jobs)\n    print(cost, world)\n",
+    "task_pt": "Antes do while, coloque na fila (heappush) a entrega (2, \"Terra\").",
+    "task_en": "Before the while, push the job (2, \"Terra\") into the queue (heappush).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "1 Vela\n2 Terra\n3 Orun\n5 Nym",
+        "visible": true,
+        "label_pt": "a fila em ordem de custo"
+      }
+    ],
+    "reference_solution": "import heapq\n\njobs = [(5, \"Nym\"), (1, \"Vela\"), (3, \"Orun\")]\nheapq.heapify(jobs)\nheapq.heappush(jobs, (2, \"Terra\"))\nwhile jobs:\n    cost, world = heapq.heappop(jobs)\n    print(cost, world)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport heapq\n\nPORTALS = {\n    \"Agência Central\": {\"Tarsis\": 3, \"Vela\": 2, \"Terra\": 9},\n    \"Tarsis\": {\"Agência Central\": 3, \"Vela\": 1, \"Miral\": 4},\n    \"Vela\": {\"Agência Central\": 2, \"Tarsis\": 1, \"Nym\": 3},\n    \"Miral\": {\"Tarsis\": 4, \"Nym\": 2, \"Caligo\": 3},\n    \"Nym\": {\"Vela\": 3, \"Miral\": 2, \"Orun\": 2},\n    \"Caligo\": {\"Miral\": 3, \"Castelo das Portas\": 2},\n    \"Castelo das Portas\": {\"Caligo\": 2, \"Orun\": 4, \"Estação da Trama\": 5},\n    \"Orun\": {\"Nym\": 2, \"Castelo das Portas\": 4, \"Encomendas Especiais\": 3},\n    \"Terra\": {\"Agência Central\": 9, \"Encomendas Especiais\": 6},\n    \"Encomendas Especiais\": {\"Terra\": 6, \"Orun\": 3, \"Estação da Trama\": 4},\n    \"Estação da Trama\": {\"Castelo das Portas\": 5, \"Encomendas Especiais\": 4},\n}\n",
+    "task_pt": "Crie cheapest_route(graph, start, goal) com Dijkstra (heapq): devolve (custo total, lista de mundos) da rota de menor combustível. Mundo desconhecido ou destino inalcançável devolve (None, []). Mostre a rota da Agência Central até a Estação da Trama (\" → \") e o combustível. Compare com a W9-11: menos saltos não é o mesmo que mais barato!",
+    "task_en": "Create cheapest_route(graph, start, goal) using Dijkstra (heapq): returns (total cost, list of worlds) for the lowest-fuel route. An unknown world or unreachable goal returns (None, []). Print the route from Agência Central to Estação da Trama (\" → \") and the fuel. Compare with W9-11: fewer jumps is not the same as cheaper!",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "inalcancavel",
+          "desconhecido",
+          "none"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Agência Central → Vela → Nym → Orun → Encomendas Especiais → Estação da Trama\ncombustível: 14",
+        "visible": true,
+        "label_pt": "rota mais barata"
+      },
+      {
+        "kind": "call",
+        "call": "cheapest_route(PORTALS, \"Terra\", \"Caligo\")",
+        "expect": [
+          15,
+          [
+            "Terra",
+            "Encomendas Especiais",
+            "Orun",
+            "Castelo das Portas",
+            "Caligo"
+          ]
+        ],
+        "visible": true,
+        "label_pt": "da Terra até Caligo"
+      },
+      {
+        "kind": "call",
+        "call": "cheapest_route(PORTALS, \"Vela\", \"Vela\")",
+        "expect": [
+          0,
+          [
+            "Vela"
+          ]
+        ],
+        "visible": true,
+        "label_pt": "já está no destino"
+      },
+      {
+        "kind": "call",
+        "call": "cheapest_route({\"A\": {\"B\": 1}, \"B\": {}, \"C\": {}}, \"A\", \"C\")",
+        "expect": [
+          null,
+          []
+        ],
+        "visible": false,
+        "label_pt": "destino inalcançável",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "cheapest_route(PORTALS, \"Nym\", \"Atlântida\")",
+        "expect": [
+          null,
+          []
+        ],
+        "visible": false,
+        "label_pt": "mundo desconhecido",
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 40
+    },
+    "reference_solution": "# ENTRADA: os portais com o custo de combustível de cada salto, a origem e o destino\n# FAZER: achar a rota de MENOR combustível (Dijkstra)\n# RESTRIÇÕES: destino inalcançável ou mundo desconhecido devolve (None, []); o caminho mais curto em saltos nem sempre é o mais barato\n# RESULTADO: cheapest_route devolve (custo total, lista de mundos)\n# PASSOS: heap com (custo, mundo); tirar sempre o mais barato; relaxar os vizinhos guardando came_from; montar a rota no fim\nimport heapq\n\nPORTALS = {\n    \"Agência Central\": {\"Tarsis\": 3, \"Vela\": 2, \"Terra\": 9},\n    \"Tarsis\": {\"Agência Central\": 3, \"Vela\": 1, \"Miral\": 4},\n    \"Vela\": {\"Agência Central\": 2, \"Tarsis\": 1, \"Nym\": 3},\n    \"Miral\": {\"Tarsis\": 4, \"Nym\": 2, \"Caligo\": 3},\n    \"Nym\": {\"Vela\": 3, \"Miral\": 2, \"Orun\": 2},\n    \"Caligo\": {\"Miral\": 3, \"Castelo das Portas\": 2},\n    \"Castelo das Portas\": {\"Caligo\": 2, \"Orun\": 4, \"Estação da Trama\": 5},\n    \"Orun\": {\"Nym\": 2, \"Castelo das Portas\": 4, \"Encomendas Especiais\": 3},\n    \"Terra\": {\"Agência Central\": 9, \"Encomendas Especiais\": 6},\n    \"Encomendas Especiais\": {\"Terra\": 6, \"Orun\": 3, \"Estação da Trama\": 4},\n    \"Estação da Trama\": {\"Castelo das Portas\": 5, \"Encomendas Especiais\": 4},\n}\n\n\ndef cheapest_route(graph, start, goal):\n    if start not in graph or goal not in graph:\n        return (None, [])\n    best = {start: 0}\n    came_from = {start: None}\n    heap = [(0, start)]\n    while heap:\n        cost, world = heapq.heappop(heap)\n        if world == goal:\n            route = []\n            while world is not None:\n                route.append(world)\n                world = came_from[world]\n            return (cost, route[::-1])\n        if cost > best[world]:\n            continue\n        for neighbor, fuel in graph[world].items():\n            new_cost = cost + fuel\n            if new_cost < best.get(neighbor, float(\"inf\")):\n                best[neighbor] = new_cost\n                came_from[neighbor] = world\n                heapq.heappush(heap, (new_cost, neighbor))\n    return (None, [])\n\n\ncost, route = cheapest_route(PORTALS, \"Agência Central\", \"Estação da Trama\")\nprint(\" → \".join(route))\nprint(\"combustível:\", cost)\n"
+  },
+  "hints": [
+    "best = {start: 0}, came_from = {start: None}, heap = [(0, start)]",
+    "for neighbor, fuel in graph[world].items(): new_cost = cost + fuel",
+    "if new_cost < best.get(neighbor, float(\"inf\")): anote e faça heappush"
+  ],
+  "rewards": {
+    "tips": 110,
+    "xp": 120,
+    "manual_pages": [
+      "dijkstra"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "14 de combustível em vez de 19. Cinco saltos, mas o Pardal chega descansado. Quer ver no mapa? 🗺️"
+    }
+  ]
+}

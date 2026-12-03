@@ -1,0 +1,309 @@
+{
+  "id": "W9-P5",
+  "world": 9,
+  "type": "project",
+  "icon": "🚚",
+  "title": "Otimizador de entregas",
+  "client": "marga",
+  "concepts": [
+    "dijkstra",
+    "search-sort"
+  ],
+  "requires_missions": [
+    "W9-P4"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "O último pedido é do próprio Correio. Todo dia sobram pacotes e falta combustível. Quero um plano: quais pacotes cabem na mochila e em que ordem visitar os destinos."
+    },
+    {
+      "npc": "pip",
+      "pt": "Junta tudo do Mundo 9: escolher pacotes com sorted e key (Parte A) e, na Parte B, o Dijkstra da W9-12 para ir sempre ao destino mais barato a partir de onde você está."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "greedy",
+      "pt": "guloso (escolhe o melhor agora)"
+    },
+    {
+      "en": "nearest neighbor",
+      "pt": "vizinho mais próximo"
+    },
+    {
+      "en": "priority",
+      "pt": "prioridade"
+    }
+  ],
+  "acceptance": [
+    "pick_packages(packages, capacity): maior prioridade primeiro, empate pelo mais leve; quem não cabe é pulado",
+    "cheapest_route(graph, start, goal) devolve (custo, rota) com Dijkstra",
+    "plan_day(graph, start, packages, capacity) devolve (ids, paradas, combustível)",
+    "As paradas seguem sempre o destino mais barato a partir do lugar atual (empate: ordem alfabética); destino repetido é visitado uma vez"
+  ],
+  "parts": [
+    {
+      "title": "Parte A: escolher os pacotes",
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport heapq\n\nPORTALS = {\n    \"Agência Central\": {\"Tarsis\": 3, \"Vela\": 2, \"Terra\": 9},\n    \"Tarsis\": {\"Agência Central\": 3, \"Vela\": 1, \"Miral\": 4},\n    \"Vela\": {\"Agência Central\": 2, \"Tarsis\": 1, \"Nym\": 3},\n    \"Miral\": {\"Tarsis\": 4, \"Nym\": 2, \"Caligo\": 3},\n    \"Nym\": {\"Vela\": 3, \"Miral\": 2, \"Orun\": 2},\n    \"Caligo\": {\"Miral\": 3, \"Castelo das Portas\": 2},\n    \"Castelo das Portas\": {\"Caligo\": 2, \"Orun\": 4, \"Estação da Trama\": 5},\n    \"Orun\": {\"Nym\": 2, \"Castelo das Portas\": 4, \"Encomendas Especiais\": 3},\n    \"Terra\": {\"Agência Central\": 9, \"Encomendas Especiais\": 6},\n    \"Encomendas Especiais\": {\"Terra\": 6, \"Orun\": 3, \"Estação da Trama\": 4},\n    \"Estação da Trama\": {\"Castelo das Portas\": 5, \"Encomendas Especiais\": 4},\n}\n\nTODAY = [\n    {\"id\": \"P1\", \"weight\": 4, \"priority\": 3, \"destination\": \"Nym\"},\n    {\"id\": \"P2\", \"weight\": 6, \"priority\": 1, \"destination\": \"Terra\"},\n    {\"id\": \"P3\", \"weight\": 3, \"priority\": 2, \"destination\": \"Caligo\"},\n    {\"id\": \"P4\", \"weight\": 5, \"priority\": 3, \"destination\": \"Tarsis\"},\n    {\"id\": \"P5\", \"weight\": 2, \"priority\": 1, \"destination\": \"Orun\"},\n]\n",
+      "task_pt": "Crie pick_packages(packages, capacity) conforme os critérios. Mostre a escolha para capacidade 12 e para 20.",
+      "task_en": "Create pick_packages(packages, capacity) according to the criteria. Print the choice for capacity 12 and for 20.",
+      "ritual": {
+        "mode": "comments",
+        "restriction_keywords": [
+          [
+            "empate",
+            "mais leve"
+          ],
+          [
+            "pulado",
+            "nao cabe",
+            "seguintes"
+          ]
+        ]
+      },
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "['P1', 'P4', 'P3']\n['P1', 'P4', 'P3', 'P5', 'P2']",
+          "visible": true,
+          "label_pt": "escolhas para 12 e 20"
+        },
+        {
+          "kind": "call",
+          "call": "pick_packages([{\"id\": \"A\", \"weight\": 1, \"priority\": 2, \"destination\": \"X\"}, {\"id\": \"B\", \"weight\": 1, \"priority\": 3, \"destination\": \"X\"}], 5)",
+          "expect": [
+            "B",
+            "A"
+          ],
+          "visible": true,
+          "label_pt": "prioridade maior primeiro"
+        },
+        {
+          "kind": "call",
+          "call": "pick_packages([{\"id\": \"A\", \"weight\": 3, \"priority\": 2, \"destination\": \"X\"}, {\"id\": \"B\", \"weight\": 1, \"priority\": 2, \"destination\": \"X\"}], 5)",
+          "expect": [
+            "B",
+            "A"
+          ],
+          "visible": false,
+          "label_pt": "empate: o mais leve",
+          "revealed_by": 0
+        },
+        {
+          "kind": "call",
+          "call": "pick_packages([{\"id\": \"G\", \"weight\": 9, \"priority\": 3, \"destination\": \"X\"}, {\"id\": \"S\", \"weight\": 2, \"priority\": 1, \"destination\": \"X\"}], 5)",
+          "expect": [
+            "S"
+          ],
+          "visible": false,
+          "label_pt": "o grande não cabe, o pequeno sim",
+          "revealed_by": 1
+        }
+      ],
+      "two_star": {
+        "max_lines": 40
+      },
+      "reference_solution": "# ENTRADA: os pacotes do dia (id, peso, prioridade 1 a 3, destino) e a capacidade da mochila\n# FAZER: escolher quais pacotes levar\n# RESTRIÇÕES: maior prioridade primeiro; empate: o mais leve primeiro; pacote que não cabe é pulado, mas os seguintes ainda podem caber\n# RESULTADO: pick_packages devolve a lista dos ids escolhidos, na ordem em que entraram\n# PASSOS: sorted com key (-prioridade, peso); somar o peso; pular o que não cabe\nimport heapq\n\nPORTALS = {\n    \"Agência Central\": {\"Tarsis\": 3, \"Vela\": 2, \"Terra\": 9},\n    \"Tarsis\": {\"Agência Central\": 3, \"Vela\": 1, \"Miral\": 4},\n    \"Vela\": {\"Agência Central\": 2, \"Tarsis\": 1, \"Nym\": 3},\n    \"Miral\": {\"Tarsis\": 4, \"Nym\": 2, \"Caligo\": 3},\n    \"Nym\": {\"Vela\": 3, \"Miral\": 2, \"Orun\": 2},\n    \"Caligo\": {\"Miral\": 3, \"Castelo das Portas\": 2},\n    \"Castelo das Portas\": {\"Caligo\": 2, \"Orun\": 4, \"Estação da Trama\": 5},\n    \"Orun\": {\"Nym\": 2, \"Castelo das Portas\": 4, \"Encomendas Especiais\": 3},\n    \"Terra\": {\"Agência Central\": 9, \"Encomendas Especiais\": 6},\n    \"Encomendas Especiais\": {\"Terra\": 6, \"Orun\": 3, \"Estação da Trama\": 4},\n    \"Estação da Trama\": {\"Castelo das Portas\": 5, \"Encomendas Especiais\": 4},\n}\n\nTODAY = [\n    {\"id\": \"P1\", \"weight\": 4, \"priority\": 3, \"destination\": \"Nym\"},\n    {\"id\": \"P2\", \"weight\": 6, \"priority\": 1, \"destination\": \"Terra\"},\n    {\"id\": \"P3\", \"weight\": 3, \"priority\": 2, \"destination\": \"Caligo\"},\n    {\"id\": \"P4\", \"weight\": 5, \"priority\": 3, \"destination\": \"Tarsis\"},\n    {\"id\": \"P5\", \"weight\": 2, \"priority\": 1, \"destination\": \"Orun\"},\n]\n\n\ndef pick_packages(packages, capacity):\n    chosen = []\n    load = 0\n    for p in sorted(packages, key=lambda p: (-p[\"priority\"], p[\"weight\"])):\n        if load + p[\"weight\"] <= capacity:\n            chosen.append(p[\"id\"])\n            load += p[\"weight\"]\n    return chosen\n\n\nprint(pick_packages(TODAY, 12))\nprint(pick_packages(TODAY, 20))\n"
+    },
+    {
+      "title": "Parte B: planejar a rota",
+      "carry": true,
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport heapq\n\nPORTALS = {\n    \"Agência Central\": {\"Tarsis\": 3, \"Vela\": 2, \"Terra\": 9},\n    \"Tarsis\": {\"Agência Central\": 3, \"Vela\": 1, \"Miral\": 4},\n    \"Vela\": {\"Agência Central\": 2, \"Tarsis\": 1, \"Nym\": 3},\n    \"Miral\": {\"Tarsis\": 4, \"Nym\": 2, \"Caligo\": 3},\n    \"Nym\": {\"Vela\": 3, \"Miral\": 2, \"Orun\": 2},\n    \"Caligo\": {\"Miral\": 3, \"Castelo das Portas\": 2},\n    \"Castelo das Portas\": {\"Caligo\": 2, \"Orun\": 4, \"Estação da Trama\": 5},\n    \"Orun\": {\"Nym\": 2, \"Castelo das Portas\": 4, \"Encomendas Especiais\": 3},\n    \"Terra\": {\"Agência Central\": 9, \"Encomendas Especiais\": 6},\n    \"Encomendas Especiais\": {\"Terra\": 6, \"Orun\": 3, \"Estação da Trama\": 4},\n    \"Estação da Trama\": {\"Castelo das Portas\": 5, \"Encomendas Especiais\": 4},\n}\n\nTODAY = [\n    {\"id\": \"P1\", \"weight\": 4, \"priority\": 3, \"destination\": \"Nym\"},\n    {\"id\": \"P2\", \"weight\": 6, \"priority\": 1, \"destination\": \"Terra\"},\n    {\"id\": \"P3\", \"weight\": 3, \"priority\": 2, \"destination\": \"Caligo\"},\n    {\"id\": \"P4\", \"weight\": 5, \"priority\": 3, \"destination\": \"Tarsis\"},\n    {\"id\": \"P5\", \"weight\": 2, \"priority\": 1, \"destination\": \"Orun\"},\n]\n",
+      "task_pt": "Continue o projeto: traga o cheapest_route da W9-12 e crie plan_day(graph, start, packages, capacity). Saindo de start, vá sempre ao destino pendente mais barato a partir de onde você está, somando o combustível. Mostre os pacotes, as paradas (\" → \") e o combustível para capacidade 12.",
+      "task_en": "Continue the project: bring cheapest_route from W9-12 and create plan_day(graph, start, packages, capacity). From start, always go to the cheapest pending destination from where you are, adding up the fuel. Print the packages, the stops (\" → \") and the fuel for capacity 12.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "pacotes: ['P1', 'P4', 'P3']\nparadas: Tarsis → Nym → Caligo\ncombustível: 12",
+          "visible": true,
+          "label_pt": "plano do dia"
+        },
+        {
+          "kind": "call",
+          "call": "plan_day(PORTALS, \"Agência Central\", TODAY, 20)",
+          "expect": [
+            [
+              "P1",
+              "P4",
+              "P3",
+              "P5",
+              "P2"
+            ],
+            [
+              "Tarsis",
+              "Nym",
+              "Orun",
+              "Caligo",
+              "Terra"
+            ],
+            30
+          ],
+          "visible": true,
+          "label_pt": "mochila grande"
+        },
+        {
+          "kind": "call",
+          "call": "plan_day(PORTALS, \"Orun\", [{\"id\": \"A\", \"weight\": 1, \"priority\": 1, \"destination\": \"Nym\"}, {\"id\": \"B\", \"weight\": 1, \"priority\": 1, \"destination\": \"Nym\"}], 5)",
+          "expect": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "Nym"
+            ],
+            2
+          ],
+          "visible": true,
+          "label_pt": "destino repetido, uma parada"
+        }
+      ],
+      "two_star": {
+        "max_lines": 75
+      },
+      "reference_solution": "# ENTRADA: os pacotes do dia (id, peso, prioridade 1 a 3, destino) e a capacidade da mochila\n# FAZER: escolher quais pacotes levar\n# RESTRIÇÕES: maior prioridade primeiro; empate: o mais leve primeiro; pacote que não cabe é pulado, mas os seguintes ainda podem caber\n# RESULTADO: pick_packages devolve a lista dos ids escolhidos, na ordem em que entraram\n# PASSOS: sorted com key (-prioridade, peso); somar o peso; pular o que não cabe\nimport heapq\n\nPORTALS = {\n    \"Agência Central\": {\"Tarsis\": 3, \"Vela\": 2, \"Terra\": 9},\n    \"Tarsis\": {\"Agência Central\": 3, \"Vela\": 1, \"Miral\": 4},\n    \"Vela\": {\"Agência Central\": 2, \"Tarsis\": 1, \"Nym\": 3},\n    \"Miral\": {\"Tarsis\": 4, \"Nym\": 2, \"Caligo\": 3},\n    \"Nym\": {\"Vela\": 3, \"Miral\": 2, \"Orun\": 2},\n    \"Caligo\": {\"Miral\": 3, \"Castelo das Portas\": 2},\n    \"Castelo das Portas\": {\"Caligo\": 2, \"Orun\": 4, \"Estação da Trama\": 5},\n    \"Orun\": {\"Nym\": 2, \"Castelo das Portas\": 4, \"Encomendas Especiais\": 3},\n    \"Terra\": {\"Agência Central\": 9, \"Encomendas Especiais\": 6},\n    \"Encomendas Especiais\": {\"Terra\": 6, \"Orun\": 3, \"Estação da Trama\": 4},\n    \"Estação da Trama\": {\"Castelo das Portas\": 5, \"Encomendas Especiais\": 4},\n}\n\nTODAY = [\n    {\"id\": \"P1\", \"weight\": 4, \"priority\": 3, \"destination\": \"Nym\"},\n    {\"id\": \"P2\", \"weight\": 6, \"priority\": 1, \"destination\": \"Terra\"},\n    {\"id\": \"P3\", \"weight\": 3, \"priority\": 2, \"destination\": \"Caligo\"},\n    {\"id\": \"P4\", \"weight\": 5, \"priority\": 3, \"destination\": \"Tarsis\"},\n    {\"id\": \"P5\", \"weight\": 2, \"priority\": 1, \"destination\": \"Orun\"},\n]\n\n\ndef pick_packages(packages, capacity):\n    chosen = []\n    load = 0\n    for p in sorted(packages, key=lambda p: (-p[\"priority\"], p[\"weight\"])):\n        if load + p[\"weight\"] <= capacity:\n            chosen.append(p[\"id\"])\n            load += p[\"weight\"]\n    return chosen\n\n\ndef cheapest_route(graph, start, goal):\n    best = {start: 0}\n    came_from = {start: None}\n    heap = [(0, start)]\n    while heap:\n        cost, world = heapq.heappop(heap)\n        if world == goal:\n            route = []\n            while world is not None:\n                route.append(world)\n                world = came_from[world]\n            return (cost, route[::-1])\n        if cost > best[world]:\n            continue\n        for neighbor, fuel in graph[world].items():\n            if cost + fuel < best.get(neighbor, float(\"inf\")):\n                best[neighbor] = cost + fuel\n                came_from[neighbor] = world\n                heapq.heappush(heap, (cost + fuel, neighbor))\n    return (None, [])\n\n\ndef plan_day(graph, start, packages, capacity):\n    ids = pick_packages(packages, capacity)\n    pending = []\n    for p in packages:\n        if p[\"id\"] in ids and p[\"destination\"] not in pending:\n            pending.append(p[\"destination\"])\n    here, stops, fuel = start, [], 0\n    while pending:\n        nearest = min(pending, key=lambda d: (cheapest_route(graph, here, d)[0], d))\n        fuel += cheapest_route(graph, here, nearest)[0]\n        stops.append(nearest)\n        pending.remove(nearest)\n        here = nearest\n    return (ids, stops, fuel)\n\n\nids, stops, fuel = plan_day(PORTALS, \"Agência Central\", TODAY, 12)\nprint(\"pacotes:\", ids)\nprint(\"paradas:\", \" → \".join(stops))\nprint(\"combustível:\", fuel)\n"
+    }
+  ],
+  "improvements": [
+    {
+      "title": "Voltar para a base",
+      "why_pt": "O Pardal dorme na Agência. Um parâmetro return_home=False soma a volta sem mudar quem não precisa dela.",
+      "starter_code": "",
+      "task_pt": "Acrescente return_home=False em plan_day: se True, soma o caminho de volta até start e coloca start no fim das paradas.",
+      "task_en": "Add return_home=False to plan_day: if True, add the way back to start and put start at the end of the stops.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "pacotes: ['P1', 'P4', 'P3']\nparadas: Tarsis → Nym → Caligo → Agência Central\ncombustível: 22",
+          "visible": true,
+          "label_pt": "plano com volta"
+        },
+        {
+          "kind": "call",
+          "call": "plan_day(PORTALS, \"Agência Central\", TODAY, 12)",
+          "expect": [
+            [
+              "P1",
+              "P4",
+              "P3"
+            ],
+            [
+              "Tarsis",
+              "Nym",
+              "Caligo"
+            ],
+            12
+          ],
+          "visible": true,
+          "label_pt": "sem volta continua igual"
+        }
+      ],
+      "two_star": {
+        "max_lines": 80
+      },
+      "reference_solution": "# ENTRADA: os pacotes do dia (id, peso, prioridade 1 a 3, destino) e a capacidade da mochila\n# FAZER: escolher quais pacotes levar\n# RESTRIÇÕES: maior prioridade primeiro; empate: o mais leve primeiro; pacote que não cabe é pulado, mas os seguintes ainda podem caber\n# RESULTADO: pick_packages devolve a lista dos ids escolhidos, na ordem em que entraram\n# PASSOS: sorted com key (-prioridade, peso); somar o peso; pular o que não cabe\nimport heapq\n\nPORTALS = {\n    \"Agência Central\": {\"Tarsis\": 3, \"Vela\": 2, \"Terra\": 9},\n    \"Tarsis\": {\"Agência Central\": 3, \"Vela\": 1, \"Miral\": 4},\n    \"Vela\": {\"Agência Central\": 2, \"Tarsis\": 1, \"Nym\": 3},\n    \"Miral\": {\"Tarsis\": 4, \"Nym\": 2, \"Caligo\": 3},\n    \"Nym\": {\"Vela\": 3, \"Miral\": 2, \"Orun\": 2},\n    \"Caligo\": {\"Miral\": 3, \"Castelo das Portas\": 2},\n    \"Castelo das Portas\": {\"Caligo\": 2, \"Orun\": 4, \"Estação da Trama\": 5},\n    \"Orun\": {\"Nym\": 2, \"Castelo das Portas\": 4, \"Encomendas Especiais\": 3},\n    \"Terra\": {\"Agência Central\": 9, \"Encomendas Especiais\": 6},\n    \"Encomendas Especiais\": {\"Terra\": 6, \"Orun\": 3, \"Estação da Trama\": 4},\n    \"Estação da Trama\": {\"Castelo das Portas\": 5, \"Encomendas Especiais\": 4},\n}\n\nTODAY = [\n    {\"id\": \"P1\", \"weight\": 4, \"priority\": 3, \"destination\": \"Nym\"},\n    {\"id\": \"P2\", \"weight\": 6, \"priority\": 1, \"destination\": \"Terra\"},\n    {\"id\": \"P3\", \"weight\": 3, \"priority\": 2, \"destination\": \"Caligo\"},\n    {\"id\": \"P4\", \"weight\": 5, \"priority\": 3, \"destination\": \"Tarsis\"},\n    {\"id\": \"P5\", \"weight\": 2, \"priority\": 1, \"destination\": \"Orun\"},\n]\n\n\ndef pick_packages(packages, capacity):\n    chosen = []\n    load = 0\n    for p in sorted(packages, key=lambda p: (-p[\"priority\"], p[\"weight\"])):\n        if load + p[\"weight\"] <= capacity:\n            chosen.append(p[\"id\"])\n            load += p[\"weight\"]\n    return chosen\n\n\ndef cheapest_route(graph, start, goal):\n    best = {start: 0}\n    came_from = {start: None}\n    heap = [(0, start)]\n    while heap:\n        cost, world = heapq.heappop(heap)\n        if world == goal:\n            route = []\n            while world is not None:\n                route.append(world)\n                world = came_from[world]\n            return (cost, route[::-1])\n        if cost > best[world]:\n            continue\n        for neighbor, fuel in graph[world].items():\n            if cost + fuel < best.get(neighbor, float(\"inf\")):\n                best[neighbor] = cost + fuel\n                came_from[neighbor] = world\n                heapq.heappush(heap, (cost + fuel, neighbor))\n    return (None, [])\n\n\ndef plan_day(graph, start, packages, capacity, return_home=False):\n    ids = pick_packages(packages, capacity)\n    pending = []\n    for p in packages:\n        if p[\"id\"] in ids and p[\"destination\"] not in pending:\n            pending.append(p[\"destination\"])\n    here, stops, fuel = start, [], 0\n    while pending:\n        nearest = min(pending, key=lambda d: (cheapest_route(graph, here, d)[0], d))\n        fuel += cheapest_route(graph, here, nearest)[0]\n        stops.append(nearest)\n        pending.remove(nearest)\n        here = nearest\n    if return_home and stops:\n        fuel += cheapest_route(graph, here, start)[0]\n        stops.append(start)\n    return (ids, stops, fuel)\n\n\nids, stops, fuel = plan_day(PORTALS, \"Agência Central\", TODAY, 12, return_home=True)\nprint(\"pacotes:\", ids)\nprint(\"paradas:\", \" → \".join(stops))\nprint(\"combustível:\", fuel)\n"
+    },
+    {
+      "title": "Limite de combustível",
+      "why_pt": "O tanque tem fundo. Com max_fuel, o plano para antes de ficar sem combustível no meio do espaço.",
+      "starter_code": "",
+      "task_pt": "Acrescente max_fuel=None em plan_day: se a próxima perna passaria do limite, o plano para ali.",
+      "task_en": "Add max_fuel=None to plan_day: if the next leg would exceed the limit, the plan stops there.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "pacotes: ['P1', 'P4', 'P3', 'P5', 'P2']\nparadas: Tarsis → Nym → Orun\ncombustível: 9",
+          "visible": true,
+          "label_pt": "plano com tanque de 12"
+        },
+        {
+          "kind": "call",
+          "call": "plan_day(PORTALS, \"Agência Central\", TODAY, 12)",
+          "expect": [
+            [
+              "P1",
+              "P4",
+              "P3"
+            ],
+            [
+              "Tarsis",
+              "Nym",
+              "Caligo"
+            ],
+            12
+          ],
+          "visible": true,
+          "label_pt": "sem limite continua igual"
+        }
+      ],
+      "two_star": {
+        "max_lines": 80
+      },
+      "reference_solution": "# ENTRADA: os pacotes do dia (id, peso, prioridade 1 a 3, destino) e a capacidade da mochila\n# FAZER: escolher quais pacotes levar\n# RESTRIÇÕES: maior prioridade primeiro; empate: o mais leve primeiro; pacote que não cabe é pulado, mas os seguintes ainda podem caber\n# RESULTADO: pick_packages devolve a lista dos ids escolhidos, na ordem em que entraram\n# PASSOS: sorted com key (-prioridade, peso); somar o peso; pular o que não cabe\nimport heapq\n\nPORTALS = {\n    \"Agência Central\": {\"Tarsis\": 3, \"Vela\": 2, \"Terra\": 9},\n    \"Tarsis\": {\"Agência Central\": 3, \"Vela\": 1, \"Miral\": 4},\n    \"Vela\": {\"Agência Central\": 2, \"Tarsis\": 1, \"Nym\": 3},\n    \"Miral\": {\"Tarsis\": 4, \"Nym\": 2, \"Caligo\": 3},\n    \"Nym\": {\"Vela\": 3, \"Miral\": 2, \"Orun\": 2},\n    \"Caligo\": {\"Miral\": 3, \"Castelo das Portas\": 2},\n    \"Castelo das Portas\": {\"Caligo\": 2, \"Orun\": 4, \"Estação da Trama\": 5},\n    \"Orun\": {\"Nym\": 2, \"Castelo das Portas\": 4, \"Encomendas Especiais\": 3},\n    \"Terra\": {\"Agência Central\": 9, \"Encomendas Especiais\": 6},\n    \"Encomendas Especiais\": {\"Terra\": 6, \"Orun\": 3, \"Estação da Trama\": 4},\n    \"Estação da Trama\": {\"Castelo das Portas\": 5, \"Encomendas Especiais\": 4},\n}\n\nTODAY = [\n    {\"id\": \"P1\", \"weight\": 4, \"priority\": 3, \"destination\": \"Nym\"},\n    {\"id\": \"P2\", \"weight\": 6, \"priority\": 1, \"destination\": \"Terra\"},\n    {\"id\": \"P3\", \"weight\": 3, \"priority\": 2, \"destination\": \"Caligo\"},\n    {\"id\": \"P4\", \"weight\": 5, \"priority\": 3, \"destination\": \"Tarsis\"},\n    {\"id\": \"P5\", \"weight\": 2, \"priority\": 1, \"destination\": \"Orun\"},\n]\n\n\ndef pick_packages(packages, capacity):\n    chosen = []\n    load = 0\n    for p in sorted(packages, key=lambda p: (-p[\"priority\"], p[\"weight\"])):\n        if load + p[\"weight\"] <= capacity:\n            chosen.append(p[\"id\"])\n            load += p[\"weight\"]\n    return chosen\n\n\ndef cheapest_route(graph, start, goal):\n    best = {start: 0}\n    came_from = {start: None}\n    heap = [(0, start)]\n    while heap:\n        cost, world = heapq.heappop(heap)\n        if world == goal:\n            route = []\n            while world is not None:\n                route.append(world)\n                world = came_from[world]\n            return (cost, route[::-1])\n        if cost > best[world]:\n            continue\n        for neighbor, fuel in graph[world].items():\n            if cost + fuel < best.get(neighbor, float(\"inf\")):\n                best[neighbor] = cost + fuel\n                came_from[neighbor] = world\n                heapq.heappush(heap, (cost + fuel, neighbor))\n    return (None, [])\n\n\ndef plan_day(graph, start, packages, capacity, max_fuel=None):\n    ids = pick_packages(packages, capacity)\n    pending = []\n    for p in packages:\n        if p[\"id\"] in ids and p[\"destination\"] not in pending:\n            pending.append(p[\"destination\"])\n    here, stops, fuel = start, [], 0\n    while pending:\n        nearest = min(pending, key=lambda d: (cheapest_route(graph, here, d)[0], d))\n        leg = cheapest_route(graph, here, nearest)[0]\n        if max_fuel is not None and fuel + leg > max_fuel:\n            break\n        fuel += leg\n        stops.append(nearest)\n        pending.remove(nearest)\n        here = nearest\n    return (ids, stops, fuel)\n\n\nids, stops, fuel = plan_day(PORTALS, \"Agência Central\", TODAY, 20, max_fuel=12)\nprint(\"pacotes:\", ids)\nprint(\"paradas:\", \" → \".join(stops))\nprint(\"combustível:\", fuel)\n"
+    },
+    {
+      "title": "Urgentes primeiro",
+      "why_pt": "Pacote de prioridade 3 não pode esperar o caminho mais barato. A rota visita primeiro os destinos mais urgentes e só desempata pelo custo.",
+      "starter_code": "",
+      "task_pt": "Mude plan_day: visite primeiro os destinos de maior prioridade (a maior entre os pacotes daquele destino) e, entre eles, o mais barato. Mostre o plano para capacidade 20.",
+      "task_en": "Change plan_day: visit first the destinations with the highest priority (the highest among that destination's packages) and, among them, the cheapest. Print the plan for capacity 20.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "pacotes: ['P1', 'P4', 'P3', 'P5', 'P2']\nparadas: Tarsis → Nym → Caligo → Orun → Terra\ncombustível: 27",
+          "visible": true,
+          "label_pt": "plano por urgência"
+        },
+        {
+          "kind": "call",
+          "call": "plan_day(PORTALS, \"Agência Central\", TODAY, 12)[1]",
+          "expect": [
+            "Tarsis",
+            "Nym",
+            "Caligo"
+          ],
+          "visible": true,
+          "label_pt": "paradas para capacidade 12"
+        }
+      ],
+      "two_star": {
+        "max_lines": 80
+      },
+      "reference_solution": "# ENTRADA: os pacotes do dia (id, peso, prioridade 1 a 3, destino) e a capacidade da mochila\n# FAZER: escolher quais pacotes levar\n# RESTRIÇÕES: maior prioridade primeiro; empate: o mais leve primeiro; pacote que não cabe é pulado, mas os seguintes ainda podem caber\n# RESULTADO: pick_packages devolve a lista dos ids escolhidos, na ordem em que entraram\n# PASSOS: sorted com key (-prioridade, peso); somar o peso; pular o que não cabe\nimport heapq\n\nPORTALS = {\n    \"Agência Central\": {\"Tarsis\": 3, \"Vela\": 2, \"Terra\": 9},\n    \"Tarsis\": {\"Agência Central\": 3, \"Vela\": 1, \"Miral\": 4},\n    \"Vela\": {\"Agência Central\": 2, \"Tarsis\": 1, \"Nym\": 3},\n    \"Miral\": {\"Tarsis\": 4, \"Nym\": 2, \"Caligo\": 3},\n    \"Nym\": {\"Vela\": 3, \"Miral\": 2, \"Orun\": 2},\n    \"Caligo\": {\"Miral\": 3, \"Castelo das Portas\": 2},\n    \"Castelo das Portas\": {\"Caligo\": 2, \"Orun\": 4, \"Estação da Trama\": 5},\n    \"Orun\": {\"Nym\": 2, \"Castelo das Portas\": 4, \"Encomendas Especiais\": 3},\n    \"Terra\": {\"Agência Central\": 9, \"Encomendas Especiais\": 6},\n    \"Encomendas Especiais\": {\"Terra\": 6, \"Orun\": 3, \"Estação da Trama\": 4},\n    \"Estação da Trama\": {\"Castelo das Portas\": 5, \"Encomendas Especiais\": 4},\n}\n\nTODAY = [\n    {\"id\": \"P1\", \"weight\": 4, \"priority\": 3, \"destination\": \"Nym\"},\n    {\"id\": \"P2\", \"weight\": 6, \"priority\": 1, \"destination\": \"Terra\"},\n    {\"id\": \"P3\", \"weight\": 3, \"priority\": 2, \"destination\": \"Caligo\"},\n    {\"id\": \"P4\", \"weight\": 5, \"priority\": 3, \"destination\": \"Tarsis\"},\n    {\"id\": \"P5\", \"weight\": 2, \"priority\": 1, \"destination\": \"Orun\"},\n]\n\n\ndef pick_packages(packages, capacity):\n    chosen = []\n    load = 0\n    for p in sorted(packages, key=lambda p: (-p[\"priority\"], p[\"weight\"])):\n        if load + p[\"weight\"] <= capacity:\n            chosen.append(p[\"id\"])\n            load += p[\"weight\"]\n    return chosen\n\n\ndef cheapest_route(graph, start, goal):\n    best = {start: 0}\n    came_from = {start: None}\n    heap = [(0, start)]\n    while heap:\n        cost, world = heapq.heappop(heap)\n        if world == goal:\n            route = []\n            while world is not None:\n                route.append(world)\n                world = came_from[world]\n            return (cost, route[::-1])\n        if cost > best[world]:\n            continue\n        for neighbor, fuel in graph[world].items():\n            if cost + fuel < best.get(neighbor, float(\"inf\")):\n                best[neighbor] = cost + fuel\n                came_from[neighbor] = world\n                heapq.heappush(heap, (cost + fuel, neighbor))\n    return (None, [])\n\n\ndef plan_day(graph, start, packages, capacity):\n    ids = pick_packages(packages, capacity)\n    urgency = {}\n    for p in packages:\n        if p[\"id\"] in ids:\n            urgency[p[\"destination\"]] = max(urgency.get(p[\"destination\"], 0), p[\"priority\"])\n    pending = list(urgency)\n    here, stops, fuel = start, [], 0\n    while pending:\n        top = max(urgency[d] for d in pending)\n        nearest = min((d for d in pending if urgency[d] == top), key=lambda d: (cheapest_route(graph, here, d)[0], d))\n        fuel += cheapest_route(graph, here, nearest)[0]\n        stops.append(nearest)\n        pending.remove(nearest)\n        here = nearest\n    return (ids, stops, fuel)\n\n\nids, stops, fuel = plan_day(PORTALS, \"Agência Central\", TODAY, 20)\nprint(\"pacotes:\", ids)\nprint(\"paradas:\", \" → \".join(stops))\nprint(\"combustível:\", fuel)\n"
+    }
+  ],
+  "hints": [
+    "sorted(packages, key=lambda p: (-p[\"priority\"], p[\"weight\"]))",
+    "nearest = min(pending, key=lambda d: (cheapest_route(graph, here, d)[0], d))",
+    "Depois de ir: fuel += custo, stops.append(nearest), pending.remove(nearest), here = nearest"
+  ],
+  "rewards": {
+    "tips": 160,
+    "xp": 180,
+    "manual_pages": [
+      "projetos"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Pacotes urgentes na mochila e a rota mais barata no painel do Pardal. Agora sim, novato: o Colosso da Rota está esperando no fim do hangar."
+    }
+  ]
+}

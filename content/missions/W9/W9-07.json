@@ -1,0 +1,206 @@
+{
+  "id": "W9-07",
+  "world": 9,
+  "type": "concept",
+  "icon": "🚨",
+  "title": "Exceções próprias",
+  "concepts": [
+    "custom-exceptions"
+  ],
+  "requires_missions": [
+    "W9-06"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "brasa",
+      "pt": "Quando a mochila estoura, quero um alarme que diga EXATAMENTE o problema. ValueError genérico não ajuda a equipe de resgate."
+    },
+    {
+      "npc": "pip",
+      "pt": "Você pode criar o seu tipo de erro: class OverweightError(Exception). Ele é uma classe como qualquer outra, herdando de Exception."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "overweight",
+      "pt": "acima do peso"
+    },
+    {
+      "en": "raise",
+      "pt": "levantar (lançar) um erro"
+    },
+    {
+      "en": "custom exception",
+      "pt": "exceção personalizada"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Seu próprio erro",
+      "body_pt": "class MeuErro(Exception): pass já basta. raise MeuErro(\"mensagem\") lança, e except MeuErro as e: pega só ele. Quem usa o seu código sabe exatamente o que deu errado.",
+      "example": "class LowFuelError(Exception):\n    pass\n\ndef fly(fuel):\n    if fuel < 10:\n        raise LowFuelError(f\"só {fuel} de combustível\")\n    return \"voando\"\n\ntry:\n    fly(3)\nexcept LowFuelError as e:\n    print(\"pouso forçado:\", e)",
+      "runnable": true,
+      "expect_output": "pouso forçado: só 3 de combustível"
+    },
+    {
+      "title": "Hierarquia",
+      "body_pt": "Como a sua exceção herda de Exception, um except Exception também pega ela. Pegue primeiro os erros específicos e depois os gerais, cada um no seu except.",
+      "example": "class LowFuelError(Exception):\n    pass\n\nfor err in [LowFuelError(\"pouco\"), ValueError(\"ruim\")]:\n    try:\n        raise err\n    except LowFuelError:\n        print(\"combustível\")\n    except Exception as e:\n        print(\"outro:\", type(e).__name__)",
+      "runnable": true,
+      "expect_output": "combustível\noutro: ValueError"
+    }
+  ],
+  "predict": [
+    {
+      "code": "class E(Exception):\n    pass\n\ntry:\n    raise E(\"x\")\nexcept Exception as e:\n    print(type(e).__name__, e)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "E x",
+        "Exception x",
+        "Erro"
+      ],
+      "answer": "E x",
+      "explain_pt": "E herda de Exception, então o except Exception pega; o tipo continua sendo E."
+    },
+    {
+      "code": "class E(Exception):\n    pass\n\ntry:\n    raise ValueError(\"v\")\nexcept E:\n    print(\"E\")\nexcept ValueError:\n    print(\"V\")",
+      "question_pt": "E aqui?",
+      "choices": [
+        "V",
+        "E",
+        "Erro"
+      ],
+      "answer": "V",
+      "explain_pt": "O except E não serve para ValueError; o próximo except pega."
+    }
+  ],
+  "investigate": {
+    "code": "class EmptyAddressError(Exception):\n    pass\n\n\ndef deliver(address):\n    if address == \"\":\n        raise EmptyAddressError(\"endereço vazio\")\n    return f\"entregue em {address}\"\n\n\nok = deliver(\"Vela\")\ntry:\n    deliver(\"\")\nexcept EmptyAddressError as e:\n    caught = str(e)\n",
+    "probes": [
+      "ok",
+      "caught",
+      "issubclass(EmptyAddressError, Exception)"
+    ],
+    "note_pt": "Passo a passo: o raise pula direto para o except, sem passar pelo return."
+  },
+  "modify": {
+    "starter_code": "def deliver(address):\n    if address == \"\":\n        raise ValueError(\"endereço vazio\")\n    return f\"entregue em {address}\"\n\n\ntry:\n    print(deliver(\"Vela\"))\n    print(deliver(\"\"))\nexcept ValueError as e:\n    print(\"erro:\", e)\n",
+    "task_pt": "Crie a exceção EmptyAddressError e use-a no lugar do ValueError (no raise e no except).",
+    "task_en": "Create the EmptyAddressError exception and use it instead of ValueError (in the raise and in the except).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "entregue em Vela\nerro: endereço vazio",
+        "visible": true,
+        "label_pt": "erro com nome próprio"
+      },
+      {
+        "kind": "ast",
+        "rule": "defines_class",
+        "label_pt": "cria EmptyAddressError",
+        "visible": true,
+        "name": "EmptyAddressError"
+      }
+    ],
+    "reference_solution": "class EmptyAddressError(Exception):\n    pass\n\n\ndef deliver(address):\n    if address == \"\":\n        raise EmptyAddressError(\"endereço vazio\")\n    return f\"entregue em {address}\"\n\n\ntry:\n    print(deliver(\"Vela\"))\n    print(deliver(\"\"))\nexcept EmptyAddressError as e:\n    print(\"erro:\", e)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Package:\n    id: str\n    weight: float\n\n",
+    "task_pt": "Crie OverweightError(Exception) e a classe Bag(capacity) com packages e total(). add(package) faz raise OverweightError(\"ID passaria de CAP kg (faltam N kg)\") quando não cabe, e ValueError(\"peso inválido: P\") se o peso for zero ou negativo. Crie load_all(bag, packages): tenta adicionar cada pacote, mostra \"⚠️ mensagem\" (Overweight) ou \"❌ mensagem\" (ValueError) e devolve a lista de ids recusados. Teste com Bag(10) e A(6), B(5), C(0), D(4).",
+    "task_en": "Create OverweightError(Exception) and the Bag(capacity) class with packages and total(). add(package) raises OverweightError(\"ID passaria de CAP kg (faltam N kg)\") when it doesn't fit, and ValueError(\"peso inválido: P\") if the weight is zero or negative. Create load_all(bag, packages): tries to add each package, prints \"⚠️ message\" (Overweight) or \"❌ message\" (ValueError) and returns the list of refused ids. Test with Bag(10) and A(6), B(5), C(0), D(4).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "zero",
+          "negativo",
+          "valueerror"
+        ],
+        [
+          "nao entra",
+          "recusado"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "⚠️ B passaria de 10 kg (faltam 4 kg)\n❌ peso inválido: 0\n['B', 'C']\n10 kg",
+        "visible": true,
+        "label_pt": "carregamento com recusas"
+      },
+      {
+        "kind": "call",
+        "call": "Bag(3).add(Package(\"X\", 4))",
+        "expect": null,
+        "expect_error": "OverweightError",
+        "visible": true,
+        "label_pt": "não cabe: OverweightError",
+        "expect_message": "faltam 3 kg"
+      },
+      {
+        "kind": "call",
+        "call": "Bag(3).add(Package(\"X\", -1))",
+        "expect": null,
+        "expect_error": "ValueError",
+        "visible": false,
+        "label_pt": "peso negativo: ValueError",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "load_all(Bag(5), [Package(\"A\", 5), Package(\"B\", 1)])",
+        "expect": [
+          "B"
+        ],
+        "visible": false,
+        "label_pt": "lotou na primeira",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "issubclass(OverweightError, Exception)",
+        "expect": true,
+        "visible": true,
+        "label_pt": "herda de Exception"
+      }
+    ],
+    "two_star": {
+      "max_lines": 42
+    },
+    "reference_solution": "# ENTRADA: pacotes para a mochila de capacidade 10 kg\n# FAZER: a mochila avisa com um erro PRÓPRIO quando passa da capacidade\n# RESTRIÇÕES: peso zero ou negativo é outro erro (ValueError); o pacote recusado não entra\n# RESULTADO: OverweightError com a mensagem \"PKG-X passaria de 10 kg (faltam N kg)\"; load_all devolve os ids recusados\n# PASSOS: class OverweightError(Exception); add confere e faz raise; load_all usa try/except para cada pacote\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Package:\n    id: str\n    weight: float\n\n\nclass OverweightError(Exception):\n    pass\n\n\nclass Bag:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.packages = []\n\n    def total(self):\n        return sum(p.weight for p in self.packages)\n\n    def add(self, package):\n        if package.weight <= 0:\n            raise ValueError(f\"peso inválido: {package.weight}\")\n        free = self.capacity - self.total()\n        if package.weight > free:\n            raise OverweightError(f\"{package.id} passaria de {self.capacity} kg (faltam {free} kg)\")\n        self.packages.append(package)\n\n\ndef load_all(bag, packages):\n    refused = []\n    for p in packages:\n        try:\n            bag.add(p)\n        except OverweightError as e:\n            print(\"⚠️\", e)\n            refused.append(p.id)\n        except ValueError as e:\n            print(\"❌\", e)\n            refused.append(p.id)\n    return refused\n\n\nbag = Bag(10)\nprint(load_all(bag, [Package(\"A\", 6), Package(\"B\", 5), Package(\"C\", 0), Package(\"D\", 4)]))\nprint(bag.total(), \"kg\")\n"
+  },
+  "hints": [
+    "class OverweightError(Exception):\\n    pass",
+    "raise OverweightError(f\"{package.id} passaria de {self.capacity} kg (faltam {free} kg)\")",
+    "No load_all: try: bag.add(p) except OverweightError as e: ... except ValueError as e: ..."
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 110,
+    "manual_pages": [
+      "excecoes-proprias"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "brasa",
+      "pt": "OverweightError: PKG-B passaria de 10 kg. Isso é um alarme que a equipe entende!"
+    }
+  ]
+}

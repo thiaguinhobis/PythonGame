@@ -1,0 +1,16 @@
+{
+ "id": "station_core",
+ "name_pt": "Núcleo da Estação da Trama",
+ "_legenda": "Mundo 10: o centro da rede, com os portais de todos os mundos e o núcleo da MATRIZ (cena de ambiente).",
+ "theme": "core",
+ "map": [".....", ".....", "....."],
+ "start": {"at": [2, 2], "facing": "north"},
+ "objects": [],
+ "decor": [
+  {"type": "portal", "at": [-1, 0]},
+  {"type": "portal", "at": [5, 0]},
+  {"type": "vault", "at": [2, -1]},
+  {"type": "pole", "at": [0, -1]},
+  {"type": "pole", "at": [4, -1]}
+ ]
+}

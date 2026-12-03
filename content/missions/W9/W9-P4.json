@@ -1,0 +1,292 @@
+{
+  "id": "W9-P4",
+  "world": 9,
+  "type": "project",
+  "icon": "❤️",
+  "title": "Health score de clientes",
+  "client": "marga",
+  "concepts": [
+    "dataclass",
+    "json"
+  ],
+  "requires_missions": [
+    "W9-P3"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "files": {
+    "clientes.json": "{\n  \"clientes\": [\n    {\"nome\": \"Tarsis Águas\", \"uso\": 85, \"dias_sem_contato\": 3, \"satisfacao\": 5,\n     \"interacoes\": [{\"tipo\": \"abriu\", \"dia\": 2}, {\"tipo\": \"fechou\", \"dia\": 3}]},\n    {\"nome\": \"Cooperativa Vela\", \"uso\": 40, \"dias_sem_contato\": 20, \"satisfacao\": 3,\n     \"interacoes\": [{\"tipo\": \"abriu\", \"dia\": 1}, {\"tipo\": \"abriu\", \"dia\": 5}]},\n    {\"nome\": \"Porto de Nym\", \"uso\": 70, \"dias_sem_contato\": 9, \"satisfacao\": 2,\n     \"interacoes\": [{\"tipo\": \"abriu\", \"dia\": 4}, {\"tipo\": \"abriu\", \"dia\": 6}, {\"tipo\": \"fechou\", \"dia\": 7}]},\n    {\"nome\": \"Arquivo de Orun\", \"uso\": 95, \"dias_sem_contato\": 1, \"satisfacao\": 4, \"interacoes\": []}\n  ]\n}\n"
+  },
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Novato, o Correio tem clientes grandes, e alguns estão sumindo sem avisar. Quero um health score: um número de 0 a 100 que diga quem está bem e quem vai cancelar (churn)."
+    },
+    {
+      "npc": "marga",
+      "pt": "Minhas regras: começa em 100; −10 por chamado aberto (no máximo −40); −1 por dia sem contato depois de 7 dias (no máximo −30); −20 se o uso está abaixo de 50%; e satisfação: (nota − 3) × 5. Nunca abaixo de 0 nem acima de 100."
+    },
+    {
+      "npc": "pip",
+      "pt": "Classes Client e Interaction (dataclasses!), um score por regras e um ranking com alertas. É exatamente o que times de Customer Success fazem."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "health score",
+      "pt": "nota de saúde do cliente"
+    },
+    {
+      "en": "churn",
+      "pt": "cancelamento"
+    },
+    {
+      "en": "at risk",
+      "pt": "em risco"
+    },
+    {
+      "en": "usage",
+      "pt": "uso"
+    }
+  ],
+  "acceptance": [
+    "Interaction(kind, day) e Client(name, usage, days_without_contact, satisfaction, interactions) como dataclasses",
+    "Client.open_tickets (property): \"abriu\" − \"fechou\", nunca negativo",
+    "Client.score() segue as regras da Marga e fica entre 0 e 100",
+    "load_clients(path) lê clientes.json e devolve a lista de Client",
+    "rank(clients) do menor score para o maior; alerts(clients, limit=60) → \"⚠️ Nome: score N\"",
+    "export_json(clients, path) grava saude.json com nome, score e risco"
+  ],
+  "parts": [
+    {
+      "title": "Parte A: modelar e pontuar",
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport json\nfrom dataclasses import dataclass, field\n",
+      "task_pt": "Crie as dataclasses Interaction e Client (com a property open_tickets e o método score()) e load_clients(path). O programa principal mostra \"Nome: score (N chamado(s) aberto(s))\" para cada cliente.",
+      "task_en": "Create the Interaction and Client dataclasses (with the open_tickets property and the score() method) and load_clients(path). The main program prints \"Name: score (N chamado(s) aberto(s))\" for each client.",
+      "ritual": {
+        "mode": "comments",
+        "restriction_keywords": [
+          [
+            "entre 0 e 100",
+            "0 e 100",
+            "limitar"
+          ],
+          [
+            "nunca negativo",
+            "abriu",
+            "fechou"
+          ]
+        ]
+      },
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "Tarsis Águas: 100 (0 chamado(s) aberto(s))\nCooperativa Vela: 47 (2 chamado(s) aberto(s))\nPorto de Nym: 83 (1 chamado(s) aberto(s))\nArquivo de Orun: 100 (0 chamado(s) aberto(s))",
+          "visible": true,
+          "label_pt": "scores dos 4 clientes"
+        },
+        {
+          "kind": "call",
+          "call": "Client(\"X\", 80, 10, 4).score()",
+          "expect": 100,
+          "visible": true,
+          "label_pt": "3 dias além do limite, satisfação 4"
+        },
+        {
+          "kind": "call",
+          "call": "Client(\"X\", 10, 99, 1, [Interaction(\"abriu\", d) for d in range(9)]).score()",
+          "expect": 0,
+          "visible": false,
+          "label_pt": "nunca abaixo de 0",
+          "revealed_by": 0
+        },
+        {
+          "kind": "call",
+          "call": "Client(\"X\", 80, 0, 3, [Interaction(\"fechou\", 1)]).open_tickets",
+          "expect": 0,
+          "visible": false,
+          "label_pt": "fechou sem abrir: 0",
+          "revealed_by": 1
+        }
+      ],
+      "two_star": {
+        "max_lines": 44
+      },
+      "reference_solution": "# ENTRADA: clientes.json com uso (%), dias sem contato, satisfação (1 a 5) e as interações (abriu/fechou chamado)\n# FAZER: classes Client e Interaction e o health score de cada cliente\n# RESTRIÇÕES: o score fica entre 0 e 100; chamados abertos = abriu − fechou (nunca negativo)\n# RESULTADO: Client.score() com as regras da Marga; load_clients devolve a lista de clientes\n# PASSOS: dataclasses; property open_tickets; regras uma por linha; limitar com min e max\nimport json\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Interaction:\n    kind: str\n    day: int\n\n\n@dataclass\nclass Client:\n    name: str\n    usage: int\n    days_without_contact: int\n    satisfaction: int\n    interactions: list[Interaction] = field(default_factory=list)\n\n    @property\n    def open_tickets(self):\n        opened = sum(1 for i in self.interactions if i.kind == \"abriu\")\n        closed = sum(1 for i in self.interactions if i.kind == \"fechou\")\n        return max(0, opened - closed)\n\n    def score(self):\n        s = 100\n        s -= min(40, 10 * self.open_tickets)\n        s -= min(30, max(0, self.days_without_contact - 7))\n        if self.usage < 50:\n            s -= 20\n        s += (self.satisfaction - 3) * 5\n        return max(0, min(100, s))\n\n\ndef load_clients(path):\n    with open(path, encoding=\"utf-8\") as f:\n        data = json.load(f)\n    return [\n        Client(c[\"nome\"], c[\"uso\"], c[\"dias_sem_contato\"], c[\"satisfacao\"],\n               [Interaction(i[\"tipo\"], i[\"dia\"]) for i in c[\"interacoes\"]])\n        for c in data[\"clientes\"]\n    ]\n\n\nif __name__ == \"__main__\":\n    for c in load_clients(\"clientes.json\"):\n        print(f\"{c.name}: {c.score()} ({c.open_tickets} chamado(s) aberto(s))\")\n"
+    },
+    {
+      "title": "Parte B: ranking, alertas e exportação",
+      "carry": true,
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport json\nfrom dataclasses import dataclass, field\n",
+      "task_pt": "Continue o projeto: crie rank(clients), alerts(clients, limit=60) e export_json(clients, path=\"saude.json\") (lista com nome, score e risco = score < 60, na ordem do ranking). O programa principal mostra o ranking (score com 3 espaços e o nome), os alertas e grava saude.json.",
+      "task_en": "Continue the project: create rank(clients), alerts(clients, limit=60) and export_json(clients, path=\"saude.json\") (list with nome, score and risco = score < 60, in ranking order). The main program prints the ranking (score padded to 3 and the name), the alerts and writes saude.json.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": " 47 Cooperativa Vela\n 83 Porto de Nym\n100 Tarsis Águas\n100 Arquivo de Orun\n⚠️ Cooperativa Vela: score 47",
+          "visible": true,
+          "label_pt": "ranking e alertas"
+        },
+        {
+          "kind": "file",
+          "path": "saude.json",
+          "visible": true,
+          "label_pt": "saude.json gravado",
+          "expect_json": [
+            {
+              "nome": "Cooperativa Vela",
+              "score": 47,
+              "risco": true
+            },
+            {
+              "nome": "Porto de Nym",
+              "score": 83,
+              "risco": false
+            },
+            {
+              "nome": "Tarsis Águas",
+              "score": 100,
+              "risco": false
+            },
+            {
+              "nome": "Arquivo de Orun",
+              "score": 100,
+              "risco": false
+            }
+          ]
+        },
+        {
+          "kind": "call",
+          "call": "alerts([Client(\"A\", 80, 0, 3), Client(\"B\", 10, 40, 3)], 80)",
+          "expect": [
+            "⚠️ B: score 50"
+          ],
+          "visible": true,
+          "label_pt": "limite de alerta 80"
+        }
+      ],
+      "two_star": {
+        "max_lines": 62
+      },
+      "reference_solution": "# ENTRADA: clientes.json com uso (%), dias sem contato, satisfação (1 a 5) e as interações (abriu/fechou chamado)\n# FAZER: classes Client e Interaction e o health score de cada cliente\n# RESTRIÇÕES: o score fica entre 0 e 100; chamados abertos = abriu − fechou (nunca negativo)\n# RESULTADO: Client.score() com as regras da Marga; load_clients devolve a lista de clientes\n# PASSOS: dataclasses; property open_tickets; regras uma por linha; limitar com min e max\nimport json\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Interaction:\n    kind: str\n    day: int\n\n\n@dataclass\nclass Client:\n    name: str\n    usage: int\n    days_without_contact: int\n    satisfaction: int\n    interactions: list[Interaction] = field(default_factory=list)\n\n    @property\n    def open_tickets(self):\n        opened = sum(1 for i in self.interactions if i.kind == \"abriu\")\n        closed = sum(1 for i in self.interactions if i.kind == \"fechou\")\n        return max(0, opened - closed)\n\n    def score(self):\n        s = 100\n        s -= min(40, 10 * self.open_tickets)\n        s -= min(30, max(0, self.days_without_contact - 7))\n        if self.usage < 50:\n            s -= 20\n        s += (self.satisfaction - 3) * 5\n        return max(0, min(100, s))\n\n\ndef load_clients(path):\n    with open(path, encoding=\"utf-8\") as f:\n        data = json.load(f)\n    return [\n        Client(c[\"nome\"], c[\"uso\"], c[\"dias_sem_contato\"], c[\"satisfacao\"],\n               [Interaction(i[\"tipo\"], i[\"dia\"]) for i in c[\"interacoes\"]])\n        for c in data[\"clientes\"]\n    ]\n\n\ndef rank(clients):\n    return sorted(clients, key=lambda c: c.score())\n\n\ndef alerts(clients, limit=60):\n    return [f\"⚠️ {c.name}: score {c.score()}\" for c in rank(clients) if c.score() < limit]\n\n\ndef export_json(clients, path=\"saude.json\"):\n    data = [{\"nome\": c.name, \"score\": c.score(), \"risco\": c.score() < 60} for c in rank(clients)]\n    with open(path, \"w\", encoding=\"utf-8\") as f:\n        json.dump(data, f, ensure_ascii=False, indent=2)\n\n\nif __name__ == \"__main__\":\n    clients = load_clients(\"clientes.json\")\n    for c in rank(clients):\n        print(f\"{c.score():3} {c.name}\")\n    for line in alerts(clients):\n        print(line)\n    export_json(clients)\n"
+    }
+  ],
+  "improvements": [
+    {
+      "title": "Pesos configuráveis",
+      "why_pt": "Cada empresa pesa diferente um chamado ou um dia sem contato. Com weights como parâmetro (e um padrão no topo), a regra deixa de ser número mágico.",
+      "starter_code": "",
+      "task_pt": "Crie DEFAULT_WEIGHTS = {\"ticket\": 10, \"day\": 1, \"low_usage\": 20, \"satisfaction\": 5} e faça score(weights=None) usar os pesos (os que não vierem usam o padrão).",
+      "task_en": "Create DEFAULT_WEIGHTS = {\"ticket\": 10, \"day\": 1, \"low_usage\": 20, \"satisfaction\": 5} and make score(weights=None) use them (missing ones use the default).",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": " 47 Cooperativa Vela\n 83 Porto de Nym\n100 Tarsis Águas\n100 Arquivo de Orun\n⚠️ Cooperativa Vela: score 47",
+          "visible": true,
+          "label_pt": "o ranking continua igual"
+        },
+        {
+          "kind": "call",
+          "call": "Client(\"X\", 30, 0, 3).score({\"low_usage\": 50})",
+          "expect": 50,
+          "visible": true,
+          "label_pt": "uso baixo pesando 50"
+        }
+      ],
+      "two_star": {
+        "max_lines": 66
+      },
+      "reference_solution": "# ENTRADA: clientes.json com uso (%), dias sem contato, satisfação (1 a 5) e as interações (abriu/fechou chamado)\n# FAZER: classes Client e Interaction e o health score de cada cliente\n# RESTRIÇÕES: o score fica entre 0 e 100; chamados abertos = abriu − fechou (nunca negativo)\n# RESULTADO: Client.score() com as regras da Marga; load_clients devolve a lista de clientes\n# PASSOS: dataclasses; property open_tickets; regras uma por linha; limitar com min e max\nimport json\nfrom dataclasses import dataclass, field\n\n\nDEFAULT_WEIGHTS = {\"ticket\": 10, \"day\": 1, \"low_usage\": 20, \"satisfaction\": 5}\n\n\n@dataclass\nclass Interaction:\n    kind: str\n    day: int\n\n\n@dataclass\nclass Client:\n    name: str\n    usage: int\n    days_without_contact: int\n    satisfaction: int\n    interactions: list[Interaction] = field(default_factory=list)\n\n    @property\n    def open_tickets(self):\n        opened = sum(1 for i in self.interactions if i.kind == \"abriu\")\n        closed = sum(1 for i in self.interactions if i.kind == \"fechou\")\n        return max(0, opened - closed)\n\n    def score(self, weights=None):\n        w = {**DEFAULT_WEIGHTS, **(weights or {})}\n        s = 100\n        s -= min(40, w[\"ticket\"] * self.open_tickets)\n        s -= min(30, max(0, self.days_without_contact - 7) * w[\"day\"])\n        if self.usage < 50:\n            s -= w[\"low_usage\"]\n        s += (self.satisfaction - 3) * w[\"satisfaction\"]\n        return max(0, min(100, s))\n\n\ndef load_clients(path):\n    with open(path, encoding=\"utf-8\") as f:\n        data = json.load(f)\n    return [\n        Client(c[\"nome\"], c[\"uso\"], c[\"dias_sem_contato\"], c[\"satisfacao\"],\n               [Interaction(i[\"tipo\"], i[\"dia\"]) for i in c[\"interacoes\"]])\n        for c in data[\"clientes\"]\n    ]\n\n\ndef rank(clients):\n    return sorted(clients, key=lambda c: c.score())\n\n\ndef alerts(clients, limit=60):\n    return [f\"⚠️ {c.name}: score {c.score()}\" for c in rank(clients) if c.score() < limit]\n\n\ndef export_json(clients, path=\"saude.json\"):\n    data = [{\"nome\": c.name, \"score\": c.score(), \"risco\": c.score() < 60} for c in rank(clients)]\n    with open(path, \"w\", encoding=\"utf-8\") as f:\n        json.dump(data, f, ensure_ascii=False, indent=2)\n\n\nif __name__ == \"__main__\":\n    clients = load_clients(\"clientes.json\")\n    for c in rank(clients):\n        print(f\"{c.score():3} {c.name}\")\n    for line in alerts(clients):\n        print(line)\n    export_json(clients)\n"
+    },
+    {
+      "title": "Exportar também em CSV",
+      "why_pt": "A diretoria abre tudo no Excel. Um export_csv ao lado do JSON atende os dois públicos.",
+      "starter_code": "",
+      "task_pt": "Crie export_csv(clients, path=\"saude.csv\") com nome, score e risco (sim/nao) na ordem do ranking, e chame-o no programa principal.",
+      "task_en": "Create export_csv(clients, path=\"saude.csv\") with nome, score and risco (sim/nao) in ranking order, and call it in the main program.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": " 47 Cooperativa Vela\n 83 Porto de Nym\n100 Tarsis Águas\n100 Arquivo de Orun\n⚠️ Cooperativa Vela: score 47",
+          "visible": true,
+          "label_pt": "o ranking continua igual"
+        },
+        {
+          "kind": "file",
+          "path": "saude.csv",
+          "visible": true,
+          "label_pt": "saude.csv gravado",
+          "expect": "nome,score,risco\nCooperativa Vela,47,sim\nPorto de Nym,83,nao\nTarsis Águas,100,nao\nArquivo de Orun,100,nao\n"
+        }
+      ],
+      "two_star": {
+        "max_lines": 72
+      },
+      "reference_solution": "# ENTRADA: clientes.json com uso (%), dias sem contato, satisfação (1 a 5) e as interações (abriu/fechou chamado)\n# FAZER: classes Client e Interaction e o health score de cada cliente\n# RESTRIÇÕES: o score fica entre 0 e 100; chamados abertos = abriu − fechou (nunca negativo)\n# RESULTADO: Client.score() com as regras da Marga; load_clients devolve a lista de clientes\n# PASSOS: dataclasses; property open_tickets; regras uma por linha; limitar com min e max\nimport csv\nimport json\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Interaction:\n    kind: str\n    day: int\n\n\n@dataclass\nclass Client:\n    name: str\n    usage: int\n    days_without_contact: int\n    satisfaction: int\n    interactions: list[Interaction] = field(default_factory=list)\n\n    @property\n    def open_tickets(self):\n        opened = sum(1 for i in self.interactions if i.kind == \"abriu\")\n        closed = sum(1 for i in self.interactions if i.kind == \"fechou\")\n        return max(0, opened - closed)\n\n    def score(self):\n        s = 100\n        s -= min(40, 10 * self.open_tickets)\n        s -= min(30, max(0, self.days_without_contact - 7))\n        if self.usage < 50:\n            s -= 20\n        s += (self.satisfaction - 3) * 5\n        return max(0, min(100, s))\n\n\ndef load_clients(path):\n    with open(path, encoding=\"utf-8\") as f:\n        data = json.load(f)\n    return [\n        Client(c[\"nome\"], c[\"uso\"], c[\"dias_sem_contato\"], c[\"satisfacao\"],\n               [Interaction(i[\"tipo\"], i[\"dia\"]) for i in c[\"interacoes\"]])\n        for c in data[\"clientes\"]\n    ]\n\n\ndef rank(clients):\n    return sorted(clients, key=lambda c: c.score())\n\n\ndef alerts(clients, limit=60):\n    return [f\"⚠️ {c.name}: score {c.score()}\" for c in rank(clients) if c.score() < limit]\n\n\ndef export_json(clients, path=\"saude.json\"):\n    data = [{\"nome\": c.name, \"score\": c.score(), \"risco\": c.score() < 60} for c in rank(clients)]\n    with open(path, \"w\", encoding=\"utf-8\") as f:\n        json.dump(data, f, ensure_ascii=False, indent=2)\n\n\ndef export_csv(clients, path=\"saude.csv\"):\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.writer(f)\n        writer.writerow([\"nome\", \"score\", \"risco\"])\n        for c in rank(clients):\n            writer.writerow([c.name, c.score(), \"sim\" if c.score() < 60 else \"nao\"])\n\n\nif __name__ == \"__main__\":\n    clients = load_clients(\"clientes.json\")\n    for c in rank(clients):\n        print(f\"{c.score():3} {c.name}\")\n    for line in alerts(clients):\n        print(line)\n    export_json(clients)\n    export_csv(clients)\n"
+    },
+    {
+      "title": "Faixas de saúde",
+      "why_pt": "Um número sozinho não diz o que fazer. Faixas (saudável / atenção / risco) com limites como parâmetro orientam a equipe.",
+      "starter_code": "",
+      "task_pt": "Crie o método level(healthy=80, attention=60): \"saudável\", \"atenção\" ou \"risco\". Mostre a faixa entre colchetes no ranking.",
+      "task_en": "Create the method level(healthy=80, attention=60): \"saudável\", \"atenção\" or \"risco\". Show the level in brackets in the ranking.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": " 47 Cooperativa Vela [risco]\n 83 Porto de Nym [saudável]\n100 Tarsis Águas [saudável]\n100 Arquivo de Orun [saudável]\n⚠️ Cooperativa Vela: score 47",
+          "visible": true,
+          "label_pt": "ranking com faixas"
+        },
+        {
+          "kind": "call",
+          "call": "Client(\"X\", 80, 0, 3).level(95, 90)",
+          "expect": "saudável",
+          "visible": true,
+          "label_pt": "limites diferentes"
+        }
+      ],
+      "two_star": {
+        "max_lines": 70
+      },
+      "reference_solution": "# ENTRADA: clientes.json com uso (%), dias sem contato, satisfação (1 a 5) e as interações (abriu/fechou chamado)\n# FAZER: classes Client e Interaction e o health score de cada cliente\n# RESTRIÇÕES: o score fica entre 0 e 100; chamados abertos = abriu − fechou (nunca negativo)\n# RESULTADO: Client.score() com as regras da Marga; load_clients devolve a lista de clientes\n# PASSOS: dataclasses; property open_tickets; regras uma por linha; limitar com min e max\nimport json\nfrom dataclasses import dataclass, field\n\n\n@dataclass\nclass Interaction:\n    kind: str\n    day: int\n\n\n@dataclass\nclass Client:\n    name: str\n    usage: int\n    days_without_contact: int\n    satisfaction: int\n    interactions: list[Interaction] = field(default_factory=list)\n\n    @property\n    def open_tickets(self):\n        opened = sum(1 for i in self.interactions if i.kind == \"abriu\")\n        closed = sum(1 for i in self.interactions if i.kind == \"fechou\")\n        return max(0, opened - closed)\n\n    def score(self):\n        s = 100\n        s -= min(40, 10 * self.open_tickets)\n        s -= min(30, max(0, self.days_without_contact - 7))\n        if self.usage < 50:\n            s -= 20\n        s += (self.satisfaction - 3) * 5\n        return max(0, min(100, s))\n\n    def level(self, healthy=80, attention=60):\n        s = self.score()\n        if s >= healthy:\n            return \"saudável\"\n        if s >= attention:\n            return \"atenção\"\n        return \"risco\"\n\n\ndef load_clients(path):\n    with open(path, encoding=\"utf-8\") as f:\n        data = json.load(f)\n    return [\n        Client(c[\"nome\"], c[\"uso\"], c[\"dias_sem_contato\"], c[\"satisfacao\"],\n               [Interaction(i[\"tipo\"], i[\"dia\"]) for i in c[\"interacoes\"]])\n        for c in data[\"clientes\"]\n    ]\n\n\ndef rank(clients):\n    return sorted(clients, key=lambda c: c.score())\n\n\ndef alerts(clients, limit=60):\n    return [f\"⚠️ {c.name}: score {c.score()}\" for c in rank(clients) if c.score() < limit]\n\n\ndef export_json(clients, path=\"saude.json\"):\n    data = [{\"nome\": c.name, \"score\": c.score(), \"risco\": c.score() < 60} for c in rank(clients)]\n    with open(path, \"w\", encoding=\"utf-8\") as f:\n        json.dump(data, f, ensure_ascii=False, indent=2)\n\n\nif __name__ == \"__main__\":\n    clients = load_clients(\"clientes.json\")\n    for c in rank(clients):\n        print(f\"{c.score():3} {c.name} [{c.level()}]\")\n    for line in alerts(clients):\n        print(line)\n    export_json(clients)\n"
+    }
+  ],
+  "export": {
+    "repo": "customer-health-score",
+    "main_file": "health.py",
+    "tests_file": "tests/test_health.py",
+    "tests": "from health import Client, Interaction, alerts, rank\n\n\ndef make(name, usage=80, days=0, satisfaction=3, interactions=()):\n    return Client(name, usage, days, satisfaction, list(interactions))\n\n\ndef test_perfect_client_is_capped_at_100():\n    assert make(\"A\", satisfaction=5).score() == 100\n\n\ndef test_open_tickets_count_opened_minus_closed():\n    c = make(\"B\", interactions=[Interaction(\"abriu\", 1), Interaction(\"abriu\", 2), Interaction(\"fechou\", 3)])\n    assert c.open_tickets == 1\n    assert c.score() == 90\n\n\ndef test_low_usage_and_no_contact():\n    assert make(\"C\", usage=30, days=17).score() == 70\n\n\ndef test_score_never_negative():\n    tickets = [Interaction(\"abriu\", d) for d in range(10)]\n    assert make(\"D\", usage=10, days=99, satisfaction=1, interactions=tickets).score() == 0\n\n\ndef test_rank_and_alerts():\n    good, bad = make(\"Good\"), make(\"Bad\", usage=10, days=40)\n    assert [c.name for c in rank([good, bad])] == [\"Bad\", \"Good\"]\n    assert alerts([good, bad]) == [\"⚠️ Bad: score 50\"]\n",
+    "readme": "# Customer Health Score\n\nRule-based **customer health score** (0 to 100) with churn alerts. Customers and their support interactions are modeled with dataclasses and loaded from JSON.\n\nBuilt by {name} on {date} as a portfolio project of the *Correio da Trama* Python course.\n\n## Features\n- Dataclasses for clients and interactions\n- Score rules: open tickets, days without contact, low usage and satisfaction\n- Ranking from most to least at risk, with alerts\n- JSON export\n{improvement}\n\n## How to run\n```bash\npython -m venv .venv\n.venv\\Scripts\\activate      # Windows (Linux/macOS: source .venv/bin/activate)\npip install -r requirements.txt\npython health.py\npytest\n```\n\n## Why it matters\nCustomer Success teams use health scores to act before a customer churns. The rules are explicit, tested and easy to tune.\n"
+  },
+  "hints": [
+    "@property\\ndef open_tickets(self): ... return max(0, opened - closed)",
+    "Uma regra por linha no score, e no fim: return max(0, min(100, s))",
+    "rank: sorted(clients, key=lambda c: c.score())"
+  ],
+  "rewards": {
+    "tips": 160,
+    "xp": 180,
+    "manual_pages": [
+      "projetos"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Cooperativa Vela em risco: 20 dias sem contato e dois chamados abertos. Vou ligar para eles agora. E você, novato, acabou de fazer o trabalho de um time inteiro."
+    }
+  ]
+}

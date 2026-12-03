@@ -1,0 +1,303 @@
+{
+  "id": "W9-P3",
+  "world": 9,
+  "type": "project",
+  "icon": "💬",
+  "title": "Leitor de mensagens de clientes",
+  "client": "mare",
+  "concepts": [
+    "regex",
+    "datetime"
+  ],
+  "requires_missions": [
+    "W9-P2"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "files": {
+    "conversas.txt": "03/11/2026 08:02 - Ostra: Bom dia, o sensor do porto está sem sinal\n03/11/2026 08:20 - Suporte: Bom dia! Vou verificar o sensor agora\n03/11/2026 08:31 - Ostra: obrigado\n03/11/2026 09:10 - Coral: Oi, a leitura deu erro de novo\n03/11/2026 09:12 - Coral: está vazamento na rua 3\n03/11/2026 09:55 - Suporte: Coral, abrimos um chamado para o vazamento\n03/11/2026 10:40 - Brisa: Como exporto o relatório?\n03/11/2026 10:45 - Suporte: Brisa, é no menu Relatórios\n03/11/2026 14:03 - Coral: o sensor voltou a dar erro\n03/11/2026 14:30 - Suporte: Coral, vamos trocar o sensor amanhã\nmensagem sem data que deve ser ignorada\n04/11/2026 07:15 - Ostra: sem sinal outra vez\n04/11/2026 07:22 - Suporte: Ostra, reiniciamos o gateway\n"
+  },
+  "briefing": [
+    {
+      "npc": "mare",
+      "pt": "Nym voltou a falar, e agora todo mundo manda mensagem para o suporte! Exportei a conversa do mês num .txt. Preciso entender quem mais pede ajuda e quanto a gente demora para responder."
+    },
+    {
+      "npc": "mare",
+      "pt": "Cada linha é assim: 03/11/2026 08:02 - Ostra: o sensor está sem sinal. O atendente aparece como Suporte."
+    },
+    {
+      "npc": "pip",
+      "pt": "Isso é Customer Success de verdade (o seu estágio, Thiago 👀). Parte A lê as mensagens com regex; Parte B calcula o tempo de primeira resposta, as palavras de problema e o ranking."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "first response time",
+      "pt": "tempo de primeira resposta"
+    },
+    {
+      "en": "ticket",
+      "pt": "chamado"
+    },
+    {
+      "en": "parser",
+      "pt": "leitor de formato"
+    },
+    {
+      "en": "keyword",
+      "pt": "palavra-chave"
+    }
+  ],
+  "acceptance": [
+    "parse(lines) devolve [{\"time\": \"aaaa-mm-dd hh:mm\", \"name\", \"text\"}], ignorando linhas fora do formato",
+    "by_client(messages, agent=\"Suporte\") conta as mensagens por cliente (sem o atendente)",
+    "first_response(messages, agent): média (1 casa) dos minutos entre o 1º pedido do cliente e a resposta seguinte do atendente",
+    "problem_keywords(messages, keywords) conta em quantas mensagens cada palavra aparece (sem diferenciar maiúsculas)",
+    "ranking(messages): [(cliente, quantidade)] do que mais pede ajuda para o que menos (empate: ordem alfabética)"
+  ],
+  "parts": [
+    {
+      "title": "Parte A: ler as conversas",
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport re\n",
+      "task_pt": "Crie parse(lines) com regex (re.compile/match e grupos) e by_client(messages, agent=\"Suporte\") conforme os critérios. O programa principal abre conversas.txt, mostra quantas mensagens válidas existem e a contagem por cliente.",
+      "task_en": "Create parse(lines) with regex (re.compile/match and groups) and by_client(messages, agent=\"Suporte\") according to the criteria. The main program opens conversas.txt, prints how many valid messages there are and the count per client.",
+      "ritual": {
+        "mode": "comments",
+        "restriction_keywords": [
+          [
+            "fora do formato",
+            "ignorad",
+            "invalida"
+          ],
+          [
+            "atendente",
+            "suporte"
+          ]
+        ]
+      },
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "12 mensagens\n{'Ostra': 3, 'Coral': 3, 'Brisa': 1}",
+          "visible": true,
+          "label_pt": "mensagens e clientes"
+        },
+        {
+          "kind": "call",
+          "call": "parse([\"05/12/2026 18:45 - Brisa: oi: tudo bem?\"])",
+          "expect": [
+            {
+              "time": "2026-12-05 18:45",
+              "name": "Brisa",
+              "text": "oi: tudo bem?"
+            }
+          ],
+          "visible": true,
+          "label_pt": "o texto pode ter dois-pontos"
+        },
+        {
+          "kind": "call",
+          "call": "parse([\"sem data aqui\", \"5/12/2026 18:45 - X: y\"])",
+          "expect": [],
+          "visible": false,
+          "label_pt": "linhas fora do formato",
+          "revealed_by": 0
+        },
+        {
+          "kind": "call",
+          "call": "by_client(parse([\"01/01/2026 10:00 - Suporte: oi\", \"01/01/2026 10:01 - Bia: oi\"]))",
+          "expect": {
+            "Bia": 1
+          },
+          "visible": false,
+          "label_pt": "o Suporte não é cliente",
+          "revealed_by": 1
+        }
+      ],
+      "two_star": {
+        "max_lines": 32
+      },
+      "reference_solution": "# ENTRADA: conversas.txt, uma mensagem por linha: dd/mm/aaaa hh:mm - Nome: mensagem\n# FAZER: ler as mensagens e contar quantas cada cliente mandou\n# RESTRIÇÕES: linha fora do formato é ignorada; o atendente (Suporte) não conta como cliente\n# RESULTADO: parse devolve [{\"time\": \"aaaa-mm-dd hh:mm\", \"name\", \"text\"}]; by_client devolve {cliente: quantidade}\n# PASSOS: re.match com grupos; montar a data no formato ISO; contar com dicionário\nimport re\n\nLINE = re.compile(r\"^(\\d{2})/(\\d{2})/(\\d{4}) (\\d{2}:\\d{2}) - ([^:]+): (.*)$\")\n\n\ndef parse(lines):\n    messages = []\n    for line in lines:\n        m = LINE.match(line.strip())\n        if m:\n            day, month, year, hour, name, text = m.groups()\n            messages.append({\"time\": f\"{year}-{month}-{day} {hour}\", \"name\": name, \"text\": text})\n    return messages\n\n\ndef by_client(messages, agent=\"Suporte\"):\n    counts = {}\n    for msg in messages:\n        if msg[\"name\"] != agent:\n            counts[msg[\"name\"]] = counts.get(msg[\"name\"], 0) + 1\n    return counts\n\n\nif __name__ == \"__main__\":\n    with open(\"conversas.txt\", encoding=\"utf-8\") as f:\n        messages = parse(f)\n    print(len(messages), \"mensagens\")\n    print(by_client(messages))\n"
+    },
+    {
+      "title": "Parte B: métricas de atendimento",
+      "carry": true,
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport re\nfrom datetime import datetime\n",
+      "task_pt": "Continue o projeto: crie first_response(messages, agent=\"Suporte\"), problem_keywords(messages, keywords) e ranking(messages, agent=\"Suporte\"). Um pedido começa na primeira mensagem de cliente depois da última resposta do Suporte e termina na resposta seguinte. O programa principal mostra o tempo médio, as palavras [\"sem sinal\", \"erro\", \"vazamento\"] e o ranking (\"Nome: N\").",
+      "task_en": "Continue the project: create first_response(messages, agent=\"Suporte\"), problem_keywords(messages, keywords) and ranking(messages, agent=\"Suporte\"). A request starts at the first client message after the last Suporte reply and ends at the next reply. The main program prints the average time, the keywords [\"sem sinal\", \"erro\", \"vazamento\"] and the ranking (\"Name: N\").",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "tempo médio de primeira resposta: 28.2 min\n{'sem sinal': 2, 'erro': 2, 'vazamento': 2}\nCoral: 3\nOstra: 3\nBrisa: 1",
+          "visible": true,
+          "label_pt": "relatório de atendimento"
+        },
+        {
+          "kind": "call",
+          "call": "first_response(parse([\"01/01/2026 23:50 - A: oi\", \"02/01/2026 00:20 - Suporte: oi\"]))",
+          "expect": 30.0,
+          "visible": true,
+          "label_pt": "resposta depois da meia-noite"
+        },
+        {
+          "kind": "call",
+          "call": "problem_keywords(parse([\"01/01/2026 10:00 - A: ERRO no sensor\", \"01/01/2026 10:01 - B: tudo ok\"]), [\"erro\"])",
+          "expect": {
+            "erro": 1
+          },
+          "visible": true,
+          "label_pt": "maiúsculas não importam"
+        },
+        {
+          "kind": "call",
+          "call": "first_response([])",
+          "expect": 0.0,
+          "visible": true,
+          "label_pt": "sem mensagens: 0.0"
+        }
+      ],
+      "two_star": {
+        "max_lines": 70
+      },
+      "reference_solution": "# ENTRADA: conversas.txt, uma mensagem por linha: dd/mm/aaaa hh:mm - Nome: mensagem\n# FAZER: ler as mensagens e contar quantas cada cliente mandou\n# RESTRIÇÕES: linha fora do formato é ignorada; o atendente (Suporte) não conta como cliente\n# RESULTADO: parse devolve [{\"time\": \"aaaa-mm-dd hh:mm\", \"name\", \"text\"}]; by_client devolve {cliente: quantidade}\n# PASSOS: re.match com grupos; montar a data no formato ISO; contar com dicionário\nimport re\nfrom datetime import datetime\n\nLINE = re.compile(r\"^(\\d{2})/(\\d{2})/(\\d{4}) (\\d{2}:\\d{2}) - ([^:]+): (.*)$\")\n\n\ndef parse(lines):\n    messages = []\n    for line in lines:\n        m = LINE.match(line.strip())\n        if m:\n            day, month, year, hour, name, text = m.groups()\n            messages.append({\"time\": f\"{year}-{month}-{day} {hour}\", \"name\": name, \"text\": text})\n    return messages\n\n\ndef by_client(messages, agent=\"Suporte\"):\n    counts = {}\n    for msg in messages:\n        if msg[\"name\"] != agent:\n            counts[msg[\"name\"]] = counts.get(msg[\"name\"], 0) + 1\n    return counts\n\n\ndef minutes_between(a, b):\n    fmt = \"%Y-%m-%d %H:%M\"\n    return int((datetime.strptime(b, fmt) - datetime.strptime(a, fmt)).total_seconds() // 60)\n\n\ndef first_response(messages, agent=\"Suporte\"):\n    \"\"\"Para cada pedido do cliente (a 1ª mensagem depois de uma resposta), minutos até o atendente responder.\"\"\"\n    waits = []\n    waiting = None\n    for msg in messages:\n        if msg[\"name\"] == agent:\n            if waiting is not None:\n                waits.append(minutes_between(waiting, msg[\"time\"]))\n                waiting = None\n        elif waiting is None:\n            waiting = msg[\"time\"]\n    return round(sum(waits) / len(waits), 1) if waits else 0.0\n\n\ndef problem_keywords(messages, keywords):\n    counts = {k: 0 for k in keywords}\n    for msg in messages:\n        text = msg[\"text\"].lower()\n        for k in keywords:\n            if k in text:\n                counts[k] += 1\n    return counts\n\n\ndef ranking(messages, agent=\"Suporte\"):\n    counts = by_client(messages, agent)\n    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n\n\nif __name__ == \"__main__\":\n    with open(\"conversas.txt\", encoding=\"utf-8\") as f:\n        messages = parse(f)\n    print(\"tempo médio de primeira resposta:\", first_response(messages), \"min\")\n    print(problem_keywords(messages, [\"sem sinal\", \"erro\", \"vazamento\"]))\n    for name, n in ranking(messages):\n        print(f\"{name}: {n}\")\n"
+    }
+  ],
+  "improvements": [
+    {
+      "title": "Outro formato de data",
+      "why_pt": "Exportações de outros aplicativos usam aaaa-mm-dd. Aceitar os dois formatos deixa o leitor útil para qualquer cliente.",
+      "starter_code": "",
+      "task_pt": "Faça parse aceitar também linhas no formato aaaa-mm-dd hh:mm - Nome: mensagem.",
+      "task_en": "Make parse also accept lines in the format yyyy-mm-dd hh:mm - Name: message.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "tempo médio de primeira resposta: 28.2 min\n{'sem sinal': 2, 'erro': 2, 'vazamento': 2}\nCoral: 3\nOstra: 3\nBrisa: 1",
+          "visible": true,
+          "label_pt": "o relatório continua igual"
+        },
+        {
+          "kind": "call",
+          "call": "parse([\"2026-11-05 09:00 - Ostra: oi\", \"05/11/2026 09:05 - Suporte: oi\"])",
+          "expect": [
+            {
+              "time": "2026-11-05 09:00",
+              "name": "Ostra",
+              "text": "oi"
+            },
+            {
+              "time": "2026-11-05 09:05",
+              "name": "Suporte",
+              "text": "oi"
+            }
+          ],
+          "visible": true,
+          "label_pt": "os dois formatos juntos"
+        }
+      ],
+      "two_star": {
+        "max_lines": 80
+      },
+      "reference_solution": "# ENTRADA: conversas.txt, uma mensagem por linha: dd/mm/aaaa hh:mm - Nome: mensagem\n# FAZER: ler as mensagens e contar quantas cada cliente mandou\n# RESTRIÇÕES: linha fora do formato é ignorada; o atendente (Suporte) não conta como cliente\n# RESULTADO: parse devolve [{\"time\": \"aaaa-mm-dd hh:mm\", \"name\", \"text\"}]; by_client devolve {cliente: quantidade}\n# PASSOS: re.match com grupos; montar a data no formato ISO; contar com dicionário\nimport re\nfrom datetime import datetime\n\nLINE = re.compile(r\"^(\\d{2})/(\\d{2})/(\\d{4}) (\\d{2}:\\d{2}) - ([^:]+): (.*)$\")\nLINE_ISO = re.compile(r\"^(\\d{4})-(\\d{2})-(\\d{2}) (\\d{2}:\\d{2}) - ([^:]+): (.*)$\")\n\n\ndef parse(lines):\n    messages = []\n    for line in lines:\n        m = LINE.match(line.strip())\n        iso = LINE_ISO.match(line.strip())\n        if m:\n            day, month, year, hour, name, text = m.groups()\n            messages.append({\"time\": f\"{year}-{month}-{day} {hour}\", \"name\": name, \"text\": text})\n        elif iso:\n            year, month, day, hour, name, text = iso.groups()\n            messages.append({\"time\": f\"{year}-{month}-{day} {hour}\", \"name\": name, \"text\": text})\n    return messages\n\n\ndef by_client(messages, agent=\"Suporte\"):\n    counts = {}\n    for msg in messages:\n        if msg[\"name\"] != agent:\n            counts[msg[\"name\"]] = counts.get(msg[\"name\"], 0) + 1\n    return counts\n\n\ndef minutes_between(a, b):\n    fmt = \"%Y-%m-%d %H:%M\"\n    return int((datetime.strptime(b, fmt) - datetime.strptime(a, fmt)).total_seconds() // 60)\n\n\ndef first_response(messages, agent=\"Suporte\"):\n    \"\"\"Para cada pedido do cliente (a 1ª mensagem depois de uma resposta), minutos até o atendente responder.\"\"\"\n    waits = []\n    waiting = None\n    for msg in messages:\n        if msg[\"name\"] == agent:\n            if waiting is not None:\n                waits.append(minutes_between(waiting, msg[\"time\"]))\n                waiting = None\n        elif waiting is None:\n            waiting = msg[\"time\"]\n    return round(sum(waits) / len(waits), 1) if waits else 0.0\n\n\ndef problem_keywords(messages, keywords):\n    counts = {k: 0 for k in keywords}\n    for msg in messages:\n        text = msg[\"text\"].lower()\n        for k in keywords:\n            if k in text:\n                counts[k] += 1\n    return counts\n\n\ndef ranking(messages, agent=\"Suporte\"):\n    counts = by_client(messages, agent)\n    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n\n\nif __name__ == \"__main__\":\n    with open(\"conversas.txt\", encoding=\"utf-8\") as f:\n        messages = parse(f)\n    print(\"tempo médio de primeira resposta:\", first_response(messages), \"min\")\n    print(problem_keywords(messages, [\"sem sinal\", \"erro\", \"vazamento\"]))\n    for name, n in ranking(messages):\n        print(f\"{name}: {n}\")\n"
+    },
+    {
+      "title": "Vários atendentes",
+      "why_pt": "Uma equipe de suporte tem várias pessoas. agent pode ser um nome ou uma lista, sem mudar quem já usa o nome único.",
+      "starter_code": "",
+      "task_pt": "Faça agent aceitar um nome ou uma lista de nomes em by_client e first_response.",
+      "task_en": "Make agent accept a name or a list of names in by_client and first_response.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "tempo médio de primeira resposta: 28.2 min\n{'sem sinal': 2, 'erro': 2, 'vazamento': 2}\nCoral: 3\nOstra: 3\nBrisa: 1",
+          "visible": true,
+          "label_pt": "o relatório continua igual"
+        },
+        {
+          "kind": "call",
+          "call": "by_client(parse([\"01/01/2026 10:00 - Ana: oi\", \"01/01/2026 10:01 - Leo: oi\", \"01/01/2026 10:02 - Bia: oi\"]), [\"Ana\", \"Leo\"])",
+          "expect": {
+            "Bia": 1
+          },
+          "visible": true,
+          "label_pt": "dois atendentes"
+        }
+      ],
+      "two_star": {
+        "max_lines": 76
+      },
+      "reference_solution": "# ENTRADA: conversas.txt, uma mensagem por linha: dd/mm/aaaa hh:mm - Nome: mensagem\n# FAZER: ler as mensagens e contar quantas cada cliente mandou\n# RESTRIÇÕES: linha fora do formato é ignorada; o atendente (Suporte) não conta como cliente\n# RESULTADO: parse devolve [{\"time\": \"aaaa-mm-dd hh:mm\", \"name\", \"text\"}]; by_client devolve {cliente: quantidade}\n# PASSOS: re.match com grupos; montar a data no formato ISO; contar com dicionário\nimport re\nfrom datetime import datetime\n\nLINE = re.compile(r\"^(\\d{2})/(\\d{2})/(\\d{4}) (\\d{2}:\\d{2}) - ([^:]+): (.*)$\")\n\n\ndef parse(lines):\n    messages = []\n    for line in lines:\n        m = LINE.match(line.strip())\n        if m:\n            day, month, year, hour, name, text = m.groups()\n            messages.append({\"time\": f\"{year}-{month}-{day} {hour}\", \"name\": name, \"text\": text})\n    return messages\n\n\ndef is_agent(name, agent):\n    \"\"\"agent pode ser um nome ou uma lista de atendentes.\"\"\"\n    return name in agent if isinstance(agent, (list, tuple, set)) else name == agent\n\n\ndef by_client(messages, agent=\"Suporte\"):\n    counts = {}\n    for msg in messages:\n        if not is_agent(msg[\"name\"], agent):\n            counts[msg[\"name\"]] = counts.get(msg[\"name\"], 0) + 1\n    return counts\n\n\ndef minutes_between(a, b):\n    fmt = \"%Y-%m-%d %H:%M\"\n    return int((datetime.strptime(b, fmt) - datetime.strptime(a, fmt)).total_seconds() // 60)\n\n\ndef first_response(messages, agent=\"Suporte\"):\n    \"\"\"Para cada pedido do cliente (a 1ª mensagem depois de uma resposta), minutos até o atendente responder.\"\"\"\n    waits = []\n    waiting = None\n    for msg in messages:\n        if is_agent(msg[\"name\"], agent):\n            if waiting is not None:\n                waits.append(minutes_between(waiting, msg[\"time\"]))\n                waiting = None\n        elif waiting is None:\n            waiting = msg[\"time\"]\n    return round(sum(waits) / len(waits), 1) if waits else 0.0\n\n\ndef problem_keywords(messages, keywords):\n    counts = {k: 0 for k in keywords}\n    for msg in messages:\n        text = msg[\"text\"].lower()\n        for k in keywords:\n            if k in text:\n                counts[k] += 1\n    return counts\n\n\ndef ranking(messages, agent=\"Suporte\"):\n    counts = by_client(messages, agent)\n    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n\n\nif __name__ == \"__main__\":\n    with open(\"conversas.txt\", encoding=\"utf-8\") as f:\n        messages = parse(f)\n    print(\"tempo médio de primeira resposta:\", first_response(messages), \"min\")\n    print(problem_keywords(messages, [\"sem sinal\", \"erro\", \"vazamento\"]))\n    for name, n in ranking(messages):\n        print(f\"{name}: {n}\")\n"
+    },
+    {
+      "title": "Mensagens de várias linhas",
+      "why_pt": "Quando o cliente aperta Enter no meio da mensagem, a exportação quebra a linha. Juntar a continuação na mensagem anterior evita perder o texto.",
+      "starter_code": "",
+      "task_pt": "Em parse, uma linha fora do formato (não vazia) que vem depois de uma mensagem é a continuação dela: junte ao texto com um espaço.",
+      "task_en": "In parse, a non-empty line outside the format that comes after a message is its continuation: append it to the text with a space.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "tempo médio de primeira resposta: 28.2 min\n{'sem sinal': 2, 'erro': 2, 'vazamento': 2}\nCoral: 3\nOstra: 3\nBrisa: 1",
+          "visible": true,
+          "label_pt": "o relatório com a continuação"
+        },
+        {
+          "kind": "call",
+          "call": "parse([\"01/01/2026 10:00 - Ana: o sensor\", \"quebrou de novo\"])",
+          "expect": [
+            {
+              "time": "2026-01-01 10:00",
+              "name": "Ana",
+              "text": "o sensor quebrou de novo"
+            }
+          ],
+          "visible": true,
+          "label_pt": "junta a continuação"
+        }
+      ],
+      "two_star": {
+        "max_lines": 72
+      },
+      "reference_solution": "# ENTRADA: conversas.txt, uma mensagem por linha: dd/mm/aaaa hh:mm - Nome: mensagem\n# FAZER: ler as mensagens e contar quantas cada cliente mandou\n# RESTRIÇÕES: linha fora do formato é ignorada; o atendente (Suporte) não conta como cliente\n# RESULTADO: parse devolve [{\"time\": \"aaaa-mm-dd hh:mm\", \"name\", \"text\"}]; by_client devolve {cliente: quantidade}\n# PASSOS: re.match com grupos; montar a data no formato ISO; contar com dicionário\nimport re\nfrom datetime import datetime\n\nLINE = re.compile(r\"^(\\d{2})/(\\d{2})/(\\d{4}) (\\d{2}:\\d{2}) - ([^:]+): (.*)$\")\n\n\ndef parse(lines):\n    messages = []\n    for line in lines:\n        m = LINE.match(line.strip())\n        if m:\n            day, month, year, hour, name, text = m.groups()\n            messages.append({\"time\": f\"{year}-{month}-{day} {hour}\", \"name\": name, \"text\": text})\n        elif messages and line.strip():\n            messages[-1][\"text\"] += \" \" + line.strip()\n    return messages\n\n\ndef by_client(messages, agent=\"Suporte\"):\n    counts = {}\n    for msg in messages:\n        if msg[\"name\"] != agent:\n            counts[msg[\"name\"]] = counts.get(msg[\"name\"], 0) + 1\n    return counts\n\n\ndef minutes_between(a, b):\n    fmt = \"%Y-%m-%d %H:%M\"\n    return int((datetime.strptime(b, fmt) - datetime.strptime(a, fmt)).total_seconds() // 60)\n\n\ndef first_response(messages, agent=\"Suporte\"):\n    \"\"\"Para cada pedido do cliente (a 1ª mensagem depois de uma resposta), minutos até o atendente responder.\"\"\"\n    waits = []\n    waiting = None\n    for msg in messages:\n        if msg[\"name\"] == agent:\n            if waiting is not None:\n                waits.append(minutes_between(waiting, msg[\"time\"]))\n                waiting = None\n        elif waiting is None:\n            waiting = msg[\"time\"]\n    return round(sum(waits) / len(waits), 1) if waits else 0.0\n\n\ndef problem_keywords(messages, keywords):\n    counts = {k: 0 for k in keywords}\n    for msg in messages:\n        text = msg[\"text\"].lower()\n        for k in keywords:\n            if k in text:\n                counts[k] += 1\n    return counts\n\n\ndef ranking(messages, agent=\"Suporte\"):\n    counts = by_client(messages, agent)\n    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n\n\nif __name__ == \"__main__\":\n    with open(\"conversas.txt\", encoding=\"utf-8\") as f:\n        messages = parse(f)\n    print(\"tempo médio de primeira resposta:\", first_response(messages), \"min\")\n    print(problem_keywords(messages, [\"sem sinal\", \"erro\", \"vazamento\"]))\n    for name, n in ranking(messages):\n        print(f\"{name}: {n}\")\n"
+    }
+  ],
+  "export": {
+    "repo": "support-chat-analyzer",
+    "main_file": "reader.py",
+    "tests_file": "tests/test_reader.py",
+    "tests": "from reader import by_client, first_response, parse, ranking\n\nLINES = [\n    \"01/02/2026 10:00 - Ana: help, sensor error\",\n    \"01/02/2026 10:05 - Ana: still broken\",\n    \"01/02/2026 10:30 - Suporte: on it\",\n    \"01/02/2026 11:00 - Bia: hi\",\n    \"01/02/2026 11:10 - Suporte: hello\",\n    \"not a message\",\n]\n\n\ndef test_parse_iso_time():\n    msgs = parse(LINES)\n    assert len(msgs) == 5\n    assert msgs[0] == {\"time\": \"2026-02-01 10:00\", \"name\": \"Ana\", \"text\": \"help, sensor error\"}\n\n\ndef test_agent_is_not_a_client():\n    assert by_client(parse(LINES)) == {\"Ana\": 2, \"Bia\": 1}\n\n\ndef test_first_response_average():\n    assert first_response(parse(LINES)) == 20.0\n\n\ndef test_ranking_order():\n    assert ranking(parse(LINES))[0] == (\"Ana\", 2)\n",
+    "readme": "# Support Chat Analyzer\n\nParses an exported support chat (`dd/mm/yyyy hh:mm - Name: message`) with regular expressions and computes customer success metrics.\n\nBuilt by {name} on {date} as a portfolio project of the *Correio da Trama* Python course.\n\n## Features\n- Messages per customer (the agent is excluded)\n- Average first response time in minutes\n- Problem keyword counts\n- Ranking of customers who ask for help the most\n{improvement}\n\n## How to run\n```bash\npython -m venv .venv\n.venv\\Scripts\\activate      # Windows (Linux/macOS: source .venv/bin/activate)\npip install -r requirements.txt\npython reader.py\npytest\n```\n\n## Why it matters\nFirst response time and recurring problems are core Customer Success metrics. This tool turns a raw chat export into numbers a team can act on.\n"
+  },
+  "hints": [
+    "LINE = re.compile(r\"^(\\d{2})/(\\d{2})/(\\d{4}) (\\d{2}:\\d{2}) - ([^:]+): (.*)$\")",
+    "first_response: guarde em waiting o horário do primeiro pedido e zere quando o Suporte responder.",
+    "sorted(counts.items(), key=lambda item: (-item[1], item[0]))"
+  ],
+  "rewards": {
+    "tips": 160,
+    "xp": 180,
+    "manual_pages": [
+      "projetos"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "mare",
+      "pt": "Coral e Ostra empatam no ranking, sem sinal, erro e vazamento aparecem duas vezes cada, e a gente demora 28 minutos para responder. Agora dá para melhorar com número na mão."
+    }
+  ]
+}

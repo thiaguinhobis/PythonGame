@@ -1,0 +1,185 @@
+{
+  "id": "W9-01",
+  "world": 9,
+  "type": "concept",
+  "icon": "🧱",
+  "title": "O molde",
+  "concepts": [
+    "classes"
+  ],
+  "requires_missions": [],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Bem-vindo ao hangar das Encomendas Especiais, novato. Aqui não tem passo a passo: só o pedido do cliente. Mas antes, uma ferramenta nova."
+    },
+    {
+      "npc": "pip",
+      "pt": "Até agora um pacote era um dicionário. Com class você cria o SEU tipo: Package. Cada pacote de verdade é um objeto feito com esse molde."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "class",
+      "pt": "classe (o molde)"
+    },
+    {
+      "en": "instance",
+      "pt": "instância (um objeto feito com o molde)"
+    },
+    {
+      "en": "attribute",
+      "pt": "atributo (dado do objeto)"
+    },
+    {
+      "en": "self",
+      "pt": "o próprio objeto"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "class e __init__",
+      "body_pt": "class Package: cria o molde. __init__ roda sozinho quando você cria um objeto: Package(\"PKG-01\", 2.5, \"Vela\"). O primeiro parâmetro, self, é o próprio objeto; self.weight = weight guarda o dado DENTRO dele.",
+      "example": "class Package:\n    def __init__(self, id, weight, destination):\n        self.id = id\n        self.weight = weight\n        self.destination = destination\n\np = Package(\"PKG-01\", 2.5, \"Vela\")\nprint(p.id, p.weight, p.destination)",
+      "runnable": true,
+      "expect_output": "PKG-01 2.5 Vela"
+    },
+    {
+      "title": "Métodos e instâncias",
+      "body_pt": "Funções dentro da classe são métodos e também recebem self. Cada objeto tem os próprios atributos: mudar p1 não muda p2.",
+      "example": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n    def label(self):\n        return f\"{self.id}: {self.weight} kg\"\n\np1 = Package(\"A\", 2)\np2 = Package(\"B\", 5)\np1.weight = 3\nprint(p1.label(), \"|\", p2.label())",
+      "runnable": true,
+      "expect_output": "A: 3 kg | B: 5 kg"
+    }
+  ],
+  "predict": [
+    {
+      "code": "class Box:\n    def __init__(self, size):\n        self.size = size\n\na = Box(3)\nb = Box(5)\na.size = a.size + 10\nprint(a.size, b.size)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "13 5",
+        "13 15",
+        "3 5"
+      ],
+      "answer": "13 5",
+      "explain_pt": "Cada objeto tem o próprio atributo: só a.size mudou."
+    },
+    {
+      "code": "class Box:\n    def __init__(self, size):\n        size = size\n\nb = Box(3)\nprint(b.size)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "Erro",
+        "3",
+        "None"
+      ],
+      "answer": "Erro",
+      "explain_pt": "Sem self., o valor ficou numa variável local do __init__: o objeto não tem atributo size (AttributeError)."
+    }
+  ],
+  "investigate": {
+    "code": "class Package:\n    def __init__(self, id, weight, destination):\n        self.id = id\n        self.weight = weight\n        self.destination = destination\n\n    def label(self):\n        return f\"{self.id} → {self.destination}\"\n\np1 = Package(\"PKG-01\", 2.5, \"Vela\")\np2 = Package(\"PKG-02\", 7, \"Nym\")\nt1 = p1.label()\npesado = p2.weight > 5\n",
+    "probes": [
+      "p1.weight",
+      "p2.destination",
+      "t1",
+      "pesado"
+    ],
+    "note_pt": "Passo a passo: veja o __init__ rodar duas vezes, uma para cada pacote, e o self virar p1 e depois p2."
+  },
+  "modify": {
+    "starter_code": "class Package:\n    def __init__(self, id, weight, destination):\n        self.id = id\n        self.weight = weight\n        self.destination = destination\n\n\np = Package(\"PKG-01\", 2.5, \"Vela\")\nprint(p.id)\n",
+    "task_pt": "Mostre também o destino na mesma linha do id e, na linha de baixo, o dobro do peso.",
+    "task_en": "Also show the destination on the same line as the id and, on the line below, twice the weight.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "PKG-01 Vela\n5.0",
+        "visible": true,
+        "label_pt": "id, destino e o dobro do peso"
+      }
+    ],
+    "reference_solution": "class Package:\n    def __init__(self, id, weight, destination):\n        self.id = id\n        self.weight = weight\n        self.destination = destination\n\n\np = Package(\"PKG-01\", 2.5, \"Vela\")\nprint(p.id, p.destination)\nprint(p.weight * 2)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie a classe Package com id, weight e destination (o destino guardado com a primeira letra maiúscula: use .title()). Crie o método label() que devolve \"id → Destino (peso kg)\". Crie PKG-01 (2.5 kg, \"vela\") e PKG-02 (7 kg, \"nym\") e mostre as duas etiquetas.",
+    "task_en": "Create the Package class with id, weight and destination (destination stored capitalized: use .title()). Create the label() method returning \"id → Destination (weight kg)\". Create PKG-01 (2.5 kg, \"vela\") and PKG-02 (7 kg, \"nym\") and print both labels.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "maiuscula",
+          "title",
+          "capital"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "PKG-01 → Vela (2.5 kg)\nPKG-02 → Nym (7 kg)",
+        "visible": true,
+        "label_pt": "as duas etiquetas"
+      },
+      {
+        "kind": "call",
+        "call": "Package(\"X-9\", 1, \"tarsis\").weight",
+        "expect": 1,
+        "visible": true,
+        "label_pt": "o peso fica guardado"
+      },
+      {
+        "kind": "call",
+        "call": "Package(\"X-9\", 4, \"castelo das portas\").label()",
+        "expect": "X-9 → Castelo Das Portas (4 kg)",
+        "visible": false,
+        "label_pt": "destino com maiúsculas",
+        "revealed_by": 0
+      },
+      {
+        "kind": "ast",
+        "rule": "defines_class",
+        "label_pt": "usa class",
+        "visible": true,
+        "name": "Package"
+      }
+    ],
+    "two_star": {
+      "max_lines": 14
+    },
+    "reference_solution": "# ENTRADA: id, peso (kg) e destino de cada pacote\n# FAZER: criar a classe Package e dois pacotes\n# RESTRIÇÕES: o destino é guardado sempre com a primeira letra maiúscula (title)\n# RESULTADO: atributos id, weight e destination; o método label() devolve \"id → destino (peso kg)\"\n# PASSOS: class Package; __init__ com self; guardar os atributos; label com f-string\nclass Package:\n    def __init__(self, id, weight, destination):\n        self.id = id\n        self.weight = weight\n        self.destination = destination.title()\n\n    def label(self):\n        return f\"{self.id} → {self.destination} ({self.weight} kg)\"\n\n\np1 = Package(\"PKG-01\", 2.5, \"vela\")\np2 = Package(\"PKG-02\", 7, \"nym\")\nprint(p1.label())\nprint(p2.label())\n"
+  },
+  "hints": [
+    "class Package:\\n    def __init__(self, id, weight, destination):",
+    "self.destination = destination.title()",
+    "def label(self): return f\"{self.id} → ...\""
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 110,
+    "manual_pages": [
+      "classes"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Pacotes com molde próprio. Agora sim parece uma empresa de verdade."
+    }
+  ]
+}

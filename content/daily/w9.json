@@ -1,0 +1,549 @@
+{
+ "_doc": "Desafio do Dia: Mundo 9 (classes, testes, geradores, algoritmos) + eco do Colosso da Rota.",
+ "templates": [
+  {
+   "id": "w9-attr",
+   "concept": "classes",
+   "kind": "predict",
+   "code": "class Box:\n    def __init__(self, size):\n        self.size = size\n\na = Box($a)\nb = Box($b)\na.size = a.size + b.size\nprint(a.size, b.size)",
+   "wrong": [
+    "class Box:\n    def __init__(self, size):\n        self.size = size\n\nprint($a, $b)",
+    "class Box:\n    def __init__(self, size):\n        self.size = size\n\nprint($a + $b, $a + $b)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Cada objeto tem o próprio atributo: só a.size mudou.",
+   "params": {
+    "a": [
+     2,
+     5
+    ],
+    "b": [
+     3,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w9-self-fix",
+   "concept": "classes",
+   "kind": "fix",
+   "code": "class Package:\n    def __init__(self, id, weight):\n        id = id\n        weight = weight\n\np = Package(\"$i\", $w)\nprint(p.id, p.weight)\n",
+   "solution": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\np = Package(\"$i\", $w)\nprint(p.id, p.weight)\n",
+   "task_pt": "O __init__ esqueceu de guardar os dados no objeto. Conserte.",
+   "explain_pt": "Sem self., os valores ficam em variáveis locais e somem.",
+   "params": {
+    "i": [
+     "PKG-1",
+     "X-9"
+    ],
+    "w": [
+     2,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w9-method-state",
+   "concept": "methods",
+   "kind": "predict",
+   "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def tick(self):\n        self.n += $s\n\nc = Counter()\nfor _ in range($k):\n    c.tick()\nprint(c.n)",
+   "wrong": [
+    "print($s)",
+    "print($k)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Cada tick soma no mesmo objeto: o estado fica guardado.",
+   "params": {
+    "s": [
+     2,
+     5
+    ],
+    "k": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w9-method-write",
+   "concept": "methods",
+   "kind": "complete",
+   "code": "class Wallet:\n    def __init__(self, money):\n        self.money = money\n\n    def pay(self, value):\n        self.money -= value\n\nw = Wallet($m)\nprint(w.pay($v), w.money)\n",
+   "solution": "class Wallet:\n    def __init__(self, money):\n        self.money = money\n\n    def pay(self, value):\n        if value > self.money:\n            return False\n        self.money -= value\n        return True\n\nw = Wallet($m)\nprint(w.pay($v), w.money)\n",
+   "task_pt": "pay deve recusar (devolver False, sem mudar money) quando não há dinheiro suficiente, e devolver True quando paga.",
+   "explain_pt": "Confira antes de mudar o estado, e avise com o return.",
+   "params": {
+    "m": [
+     10,
+     3
+    ],
+    "v": [
+     4,
+     8
+    ]
+   }
+  },
+  {
+   "id": "w9-eq",
+   "concept": "dunder",
+   "kind": "predict",
+   "code": "class P:\n    def __init__(self, id):\n        self.id = id\n$eq\nprint(P(\"a\") == P(\"a\"))",
+   "wrong": [
+    "print(None)",
+    "print(\"P\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Sem __eq__, == compara se é o mesmo objeto; com __eq__, quem decide é você.",
+   "params": {
+    "eq": [
+     "",
+     "    def __eq__(self, other):\n        return self.id == other.id\n"
+    ]
+   }
+  },
+  {
+   "id": "w9-str",
+   "concept": "dunder",
+   "kind": "predict",
+   "code": "class Coin:\n    def __init__(self, v):\n        self.v = v\n    def __str__(self):\n        return f\"🪙 {self.v}\"\n    def __repr__(self):\n        return f\"Coin({self.v})\"\n\nprint(Coin($a), [Coin($b)])",
+   "wrong": [
+    "print(\"🪙 $a\", [\"🪙 $b\"])",
+    "print(\"Coin($a)\", [\"Coin($b)\"])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "print usa __str__; dentro da lista aparece o __repr__.",
+   "params": {
+    "a": [
+     1,
+     5
+    ],
+    "b": [
+     2,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w9-super",
+   "concept": "inheritance",
+   "kind": "predict",
+   "code": "class A:\n    def v(self):\n        return $a\n\nclass B(A):\n    def v(self):\n        return super().v() * $k\n\nprint(B().v(), A().v())",
+   "wrong": [
+    "print($a, $a)",
+    "print($a * $k, $a * $k)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "B multiplica o valor da mãe; A continua igual.",
+   "params": {
+    "a": [
+     2,
+     3
+    ],
+    "k": [
+     2,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w9-inherit-fix",
+   "concept": "inheritance",
+   "kind": "fix",
+   "code": "class Package:\n    def __init__(self, weight):\n        self.weight = weight\n\nclass Fragile(Package):\n    def __init__(self, weight, level):\n        self.level = level\n\nf = Fragile($w, $l)\nprint(f.weight, f.level)\n",
+   "solution": "class Package:\n    def __init__(self, weight):\n        self.weight = weight\n\nclass Fragile(Package):\n    def __init__(self, weight, level):\n        super().__init__(weight)\n        self.level = level\n\nf = Fragile($w, $l)\nprint(f.weight, f.level)\n",
+   "task_pt": "Fragile não tem o atributo weight. Use super() para reaproveitar o __init__ da mãe.",
+   "explain_pt": "Um __init__ novo na filha substitui o da mãe: chame super().__init__(...).",
+   "params": {
+    "w": [
+     2,
+     5
+    ],
+    "l": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "id": "w9-property",
+   "concept": "composition-property",
+   "kind": "predict",
+   "code": "class C:\n    def __init__(self):\n        self.items = [$a]\n    @property\n    def size(self):\n        return len(self.items)\n\nc = C()\nc.items.append($b)\nprint(c.size)",
+   "wrong": [
+    "print(1)",
+    "print($a + $b)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A property recalcula na hora: agora são 2 itens.",
+   "params": {
+    "a": [
+     3,
+     7
+    ],
+    "b": [
+     1,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w9-property-call",
+   "concept": "composition-property",
+   "kind": "predict",
+   "code": "class C:\n    @property\n    def size(self):\n        return $a\n\nprint(C().size())",
+   "wrong": [
+    "print($a)",
+    "print(None)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "size já é o número; chamar um número dá TypeError.",
+   "params": {
+    "a": [
+     5,
+     8
+    ]
+   },
+   "expect_error": true
+  },
+  {
+   "id": "w9-dataclass",
+   "concept": "dataclass",
+   "kind": "predict",
+   "code": "from dataclasses import dataclass\n\n@dataclass\nclass P:\n    a: int\n    b: int = $d\n\nprint(P($a))",
+   "wrong": [
+    "print(\"P($a, $d)\")",
+    "print(\"<P object>\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O repr da dataclass mostra cada campo com o nome; b usou o padrão.",
+   "params": {
+    "a": [
+     1,
+     4
+    ],
+    "d": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "id": "w9-hint",
+   "concept": "dataclass",
+   "kind": "predict",
+   "code": "def f(n: int) -> int:\n    return n * 2\n\nprint(f(\"$s\"))",
+   "wrong": [
+    "print(\"$s\" + \"2\")",
+    "print(2)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Type hints não são conferidos: texto * 2 repete o texto.",
+   "params": {
+    "s": [
+     "ab",
+     "xy"
+    ]
+   }
+  },
+  {
+   "id": "w9-custom-exc",
+   "concept": "custom-exceptions",
+   "kind": "predict",
+   "code": "class E(Exception):\n    pass\n\ntry:\n    raise $err(\"x\")\nexcept E:\n    print(\"E\")\nexcept Exception:\n    print(\"outro\")",
+   "wrong": [
+    "print(\"x\")",
+    "print(\"E\")\nprint(\"outro\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O primeiro except que combina com o tipo é o que roda.",
+   "params": {
+    "err": [
+     "E",
+     "ValueError"
+    ]
+   }
+  },
+  {
+   "id": "w9-raise-write",
+   "concept": "custom-exceptions",
+   "kind": "complete",
+   "code": "class LowFuelError(Exception):\n    pass\n\ndef fly(fuel):\n    return \"voando\"\n\ntry:\n    print(fly($f))\nexcept LowFuelError as e:\n    print(\"pouso:\", e)\n",
+   "solution": "class LowFuelError(Exception):\n    pass\n\ndef fly(fuel):\n    if fuel < 10:\n        raise LowFuelError(f\"só {fuel}\")\n    return \"voando\"\n\ntry:\n    print(fly($f))\nexcept LowFuelError as e:\n    print(\"pouso:\", e)\n",
+   "task_pt": "Faça fly lançar LowFuelError(f\"só {fuel}\") quando fuel for menor que 10.",
+   "explain_pt": "raise interrompe a função e pula para o except.",
+   "params": {
+    "f": [
+     3,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w9-assert",
+   "concept": "testing-tdd",
+   "kind": "predict",
+   "code": "def test_x():\n    assert $a + $b == $c\n\ntry:\n    test_x()\n    print(\"verde\")\nexcept AssertionError:\n    print(\"vermelho\")",
+   "wrong": [
+    "print(\"Erro\")",
+    "print(None)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "assert falso dá AssertionError (vermelho); verdadeiro passa em silêncio.",
+   "params": {
+    "a": [
+     2,
+     3
+    ],
+    "b": [
+     2
+    ],
+    "c": [
+     4,
+     6
+    ]
+   }
+  },
+  {
+   "id": "w9-test-write",
+   "concept": "testing-tdd",
+   "kind": "complete",
+   "code": "def jumps(stops):\n    return len(stops) - 1\n\ndef test_empty():\n    assert jumps([]) == 0\n\ntest_empty()\nprint(\"verde\", jumps($l))\n",
+   "solution": "def jumps(stops):\n    return max(0, len(stops) - 1)\n\ndef test_empty():\n    assert jumps([]) == 0\n\ntest_empty()\nprint(\"verde\", jumps($l))\n",
+   "task_pt": "O teste test_empty está vermelho. Conserte a função jumps (não o teste!).",
+   "explain_pt": "O teste descreve o certo: rota vazia tem 0 saltos.",
+   "params": {
+    "l": [
+     "[\"A\", \"B\"]",
+     "[\"A\", \"B\", \"C\"]"
+    ]
+   }
+  },
+  {
+   "id": "w9-yield",
+   "concept": "generators",
+   "kind": "predict",
+   "code": "def g():\n    yield $a\n    yield $b\n\nx = g()\nprint(next(x) + next(x))",
+   "wrong": [
+    "print($a)",
+    "print($b)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Cada next pega o próximo yield.",
+   "params": {
+    "a": [
+     1,
+     10
+    ],
+    "b": [
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w9-stop",
+   "concept": "generators",
+   "kind": "predict",
+   "code": "def g():\n    yield $a\n\nx = g()\nnext(x)\nnext(x)",
+   "wrong": [
+    "print($a)",
+    "print(None)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O gerador acabou: o segundo next dá StopIteration.",
+   "params": {
+    "a": [
+     1,
+     7
+    ]
+   },
+   "expect_error": true
+  },
+  {
+   "id": "w9-gen-write",
+   "concept": "generators",
+   "kind": "complete",
+   "code": "def countdown(n):\n    while n > 0:\n        n -= 1\n\nprint(list(countdown($n)))\n",
+   "solution": "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nprint(list(countdown($n)))\n",
+   "task_pt": "Faça countdown entregar (yield) cada número de n até 1.",
+   "explain_pt": "yield entrega o valor e pausa a função até o próximo pedido.",
+   "params": {
+    "n": [
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w9-mid",
+   "concept": "search-sort",
+   "kind": "predict",
+   "code": "ids = $l\nprint(ids[(0 + len(ids) - 1) // 2])",
+   "wrong": [
+    "print(ids[0])",
+    "print(ids[-1])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A busca binária começa pelo meio.",
+   "params": {
+    "l": [
+     "[3, 8, 15, 21, 40]",
+     "[1, 2, 4, 8, 16, 32, 64]"
+    ]
+   }
+  },
+  {
+   "id": "w9-sorted",
+   "concept": "search-sort",
+   "kind": "predict",
+   "code": "a = $l\nb = sorted(a)\nprint(a, b)",
+   "wrong": [
+    "print(sorted($l), sorted($l))",
+    "print($l, None)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "sorted devolve uma lista nova; a original não muda.",
+   "params": {
+    "l": [
+     "[3, 1, 2]",
+     "[9, 4, 7]"
+    ]
+   }
+  },
+  {
+   "id": "w9-deque",
+   "concept": "graph-bfs",
+   "kind": "predict",
+   "code": "from collections import deque\nq = deque([\"$a\"])\nq.append(\"$b\")\nq.append(\"$c\")\nprint(q.popleft(), q.popleft())",
+   "wrong": [
+    "print(\"$c\", \"$b\")",
+    "print(\"$b\", \"$c\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Fila: quem entra primeiro sai primeiro.",
+   "params": {
+    "a": [
+     "x",
+     "Vela"
+    ],
+    "b": [
+     "y",
+     "Nym"
+    ],
+    "c": [
+     "z"
+    ]
+   }
+  },
+  {
+   "id": "w9-graph",
+   "concept": "graph-bfs",
+   "kind": "predict",
+   "code": "G = {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [], \"D\": []}\nprint(len(G[\"$n\"]), \"D\" in G[\"B\"])",
+   "wrong": [
+    "print(2, False)",
+    "print(1, False)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "graph[mundo] é a lista de vizinhos.",
+   "params": {
+    "n": [
+     "A",
+     "C"
+    ]
+   }
+  },
+  {
+   "id": "w9-heap",
+   "concept": "dijkstra",
+   "kind": "predict",
+   "code": "import heapq\nq = [($a, \"x\"), ($b, \"y\"), (30, \"z\")]\nheapq.heapify(q)\nprint(heapq.heappop(q)[1])",
+   "wrong": [
+    "print(\"z\")",
+    "print(\"x\" if $a > $b else \"y\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "heappop tira sempre o menor custo.",
+   "params": {
+    "a": [
+     4,
+     1
+    ],
+    "b": [
+     2,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w9-inf",
+   "concept": "dijkstra",
+   "kind": "predict",
+   "code": "best = {\"A\": 0}\nprint(best.get(\"$k\", float(\"inf\")) > $n)",
+   "wrong": [
+    "print(False)",
+    "print(None)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Quem ainda não foi visto vale infinito.",
+   "params": {
+    "k": [
+     "B",
+     "Z"
+    ],
+    "n": [
+     100,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w9-pstdev",
+   "concept": "stats-basics",
+   "kind": "predict",
+   "code": "import statistics\nprint(statistics.mean([$a, $b]), statistics.pstdev([$a, $b]))",
+   "wrong": [
+    "print($a + $b, 0)",
+    "print(($a + $b) / 2, $b - $a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Com dois valores, o desvio padrão é metade da distância entre eles.",
+   "params": {
+    "a": [
+     4,
+     10
+    ],
+    "b": [
+     8,
+     20
+    ]
+   }
+  },
+  {
+   "id": "w9-echo-colosso",
+   "concept": "classes",
+   "kind": "predict",
+   "code": "class Network:\n    def __init__(self):\n        self.links = {}\n    def add_link(self, a, b, fuel):\n        if fuel <= 0:\n            raise ValueError(\"combustível inválido\")\n        self.links.setdefault(a, {})[b] = fuel\n        self.links.setdefault(b, {})[a] = fuel\n\nn = Network()\nn.add_link(\"$a\", \"$b\", $f)\nprint(n.links[\"$b\"])",
+   "wrong": [
+    "print({\"$b\": $f})",
+    "print({})"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A ligação é guardada nos dois sentidos.",
+   "params": {
+    "a": [
+     "Vela",
+     "Nym"
+    ],
+    "b": [
+     "Orun"
+    ],
+    "f": [
+     2,
+     5
+    ]
+   },
+   "echo": "W9-B"
+  }
+ ]
+}

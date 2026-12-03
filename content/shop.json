@@ -77,6 +77,20 @@
       "after": "W6-EX",
       "desc_pt": "Libera import, open e with: usar os módulos prontos do Python (math, random, datetime, csv, json, re...) e ler e escrever arquivos de verdade.",
       "nanda_pt": "Selo do Arquivo! Em Orun, quem não sabe abrir um arquivo fica olhando a capa dos pergaminhos para sempre."
+    },
+    {
+      "seal": "mold",
+      "price": 150,
+      "after": "W8-08",
+      "desc_pt": "Libera class e yield: criar os seus próprios tipos de objeto (com métodos, herança e dataclasses) e geradores.",
+      "nanda_pt": "Selo do Molde! Nas Encomendas Especiais cada cliente pede uma coisa diferente. Com um molde, você fabrica quantas quiser."
+    },
+    {
+      "seal": "autoroute",
+      "price": 160,
+      "after": "W9-B",
+      "desc_pt": "Libera async e await (e as t-strings do Python 3.14): esperar várias respostas ao mesmo tempo. É o selo da Estação da Trama.",
+      "nanda_pt": "Selo da AutoRota... o mesmo nome da IA do Zeno. Use com cuidado, novato: ferramenta boa nas mãos de quem entende o código."
     }
   ]
 }

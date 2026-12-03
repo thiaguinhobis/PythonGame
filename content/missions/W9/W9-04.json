@@ -1,0 +1,195 @@
+{
+  "id": "W9-04",
+  "world": 9,
+  "type": "concept",
+  "icon": "🧬",
+  "title": "Herança",
+  "concepts": [
+    "inheritance"
+  ],
+  "requires_missions": [
+    "W9-03"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "Os cristais de Miral quebram com um sopro. Eles são pacotes, mas pedem cuidado e frete extra."
+    },
+    {
+      "npc": "pip",
+      "pt": "Em vez de copiar a classe Package inteira, crie FragilePackage(Package): ela HERDA tudo e você só muda o que é diferente."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "inheritance",
+      "pt": "herança"
+    },
+    {
+      "en": "subclass",
+      "pt": "subclasse (a filha)"
+    },
+    {
+      "en": "override",
+      "pt": "sobrescrever (trocar um método herdado)"
+    },
+    {
+      "en": "fragile",
+      "pt": "frágil"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "class Filha(Mae)",
+      "body_pt": "A subclasse ganha todos os atributos e métodos da classe mãe. Se ela cria um método com o mesmo nome, ele SOBRESCREVE o da mãe. isinstance(obj, Classe) diz se o objeto é daquela classe (ou de uma filha).",
+      "example": "class Animal:\n    def speak(self):\n        return \"...\"\n    def hello(self):\n        return \"Oi! \" + self.speak()\n\nclass Dog(Animal):\n    def speak(self):\n        return \"Au!\"\n\nd = Dog()\nprint(d.hello())\nprint(isinstance(d, Animal), isinstance(Animal(), Dog))",
+      "runnable": true,
+      "expect_output": "Oi! Au!\nTrue False"
+    },
+    {
+      "title": "super()",
+      "body_pt": "super() chama a versão da mãe: super().__init__(...) reaproveita o __init__ dela, e super().shipping() pega o frete normal para somar o extra. Nada de copiar e colar.",
+      "example": "class Package:\n    def __init__(self, weight):\n        self.weight = weight\n    def shipping(self):\n        return self.weight * 2\n\nclass Express(Package):\n    def __init__(self, weight, hours):\n        super().__init__(weight)\n        self.hours = hours\n    def shipping(self):\n        return super().shipping() + 20\n\ne = Express(3, 4)\nprint(e.weight, e.hours, e.shipping())",
+      "runnable": true,
+      "expect_output": "3 4 26"
+    }
+  ],
+  "predict": [
+    {
+      "code": "class A:\n    def who(self):\n        return \"A\"\n\nclass B(A):\n    pass\n\nprint(B().who())",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "A",
+        "B",
+        "Erro"
+      ],
+      "answer": "A",
+      "explain_pt": "B não tem who(): usa o herdado de A."
+    },
+    {
+      "code": "class A:\n    def v(self):\n        return 1\n\nclass B(A):\n    def v(self):\n        return super().v() + 1\n\nprint(B().v(), A().v())",
+      "question_pt": "E aqui?",
+      "choices": [
+        "2 1",
+        "2 2",
+        "1 1"
+      ],
+      "answer": "2 1",
+      "explain_pt": "B soma 1 ao valor da mãe; A continua devolvendo 1."
+    }
+  ],
+  "investigate": {
+    "code": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n    def shipping(self):\n        return 5 + self.weight * 2\n\n\nclass FragilePackage(Package):\n    def shipping(self):\n        return super().shipping() + 15\n\n\na = Package(\"A\", 2)\nb = FragilePackage(\"B\", 2)\nfa = a.shipping()\nfb = b.shipping()\nprint(Package(\"A\", 2).shipping(), FragilePackage(\"B\", 2).shipping())\n",
+    "probes": [
+      "fa",
+      "fb",
+      "isinstance(b, Package)",
+      "isinstance(a, FragilePackage)"
+    ],
+    "note_pt": "Passo a passo: no shipping do frágil, o super() pula para o método da mãe e volta com o frete normal."
+  },
+  "modify": {
+    "starter_code": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n    def shipping(self):\n        return 5 + self.weight * 2\n\n\nclass FragilePackage(Package):\n    pass\n\n\nprint(Package(\"A\", 2).shipping(), FragilePackage(\"B\", 2).shipping())\n",
+    "task_pt": "Sobrescreva shipping() na FragilePackage: o frete normal (super().shipping()) mais 15.",
+    "task_en": "Override shipping() in FragilePackage: the normal shipping (super().shipping()) plus 15.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "9 24",
+        "visible": true,
+        "label_pt": "frete normal e frágil"
+      }
+    ],
+    "reference_solution": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n    def shipping(self):\n        return 5 + self.weight * 2\n\n\nclass FragilePackage(Package):\n    def shipping(self):\n        return super().shipping() + 15\n\n\nprint(Package(\"A\", 2).shipping(), FragilePackage(\"B\", 2).shipping())\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nclass Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n    def shipping(self):\n        return 5 + self.weight * 2\n\n    def describe(self):\n        return f\"{self.id}: R$ {self.shipping():.2f}\"\n",
+    "task_pt": "Crie FragilePackage(Package) com o nível de fragilidade level (de 1 a 3: abaixo de 1 vira 1, acima de 3 vira 3). Use super().__init__. O frete é o normal + 10 × nível, e describe() acrescenta \" (FRÁGIL)\". Mostre describe() de A (2 kg), B (2 kg, nível 3) e C (1 kg, nível 9) e a lista dos ids frágeis com isinstance.",
+    "task_en": "Create FragilePackage(Package) with a fragility level (1 to 3: below 1 becomes 1, above 3 becomes 3). Use super().__init__. Shipping is the normal one + 10 × level, and describe() appends \" (FRÁGIL)\". Print describe() for A (2 kg), B (2 kg, level 3) and C (1 kg, level 9) and the list of fragile ids using isinstance.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "fora de 1 a 3",
+          "limite",
+          "mais proximo",
+          "abaixo de 1"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "A: R$ 9.00\nB: R$ 39.00 (FRÁGIL)\nC: R$ 37.00 (FRÁGIL)\nfrágeis: ['B', 'C']",
+        "visible": true,
+        "label_pt": "fretes e lista de frágeis"
+      },
+      {
+        "kind": "call",
+        "call": "FragilePackage(\"X\", 3, 2).shipping()",
+        "expect": 31,
+        "visible": true,
+        "label_pt": "frágil nível 2"
+      },
+      {
+        "kind": "call",
+        "call": "FragilePackage(\"X\", 1, 0).level",
+        "expect": 1,
+        "visible": false,
+        "label_pt": "nível 0 vira 1",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "Package(\"X\", 1).describe()",
+        "expect": "X: R$ 7.00",
+        "visible": true,
+        "label_pt": "o comum continua igual"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses_name",
+        "label_pt": "usa super()",
+        "visible": true,
+        "name": "super"
+      }
+    ],
+    "two_star": {
+      "max_lines": 26
+    },
+    "reference_solution": "# ENTRADA: pacotes comuns e frágeis (frágil tem o nível de fragilidade 1 a 3)\n# FAZER: FragilePackage herda de Package e cobra frete extra\n# RESTRIÇÕES: o frete extra é 10 por nível; nível fora de 1 a 3 vira o mais próximo (0 → 1, 7 → 3)\n# RESULTADO: shipping() do frágil = frete normal + 10 × nível; describe() diz se é frágil\n# PASSOS: class FragilePackage(Package); super().__init__; guardar o nível limitado; sobrescrever shipping usando super()\nclass Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n    def shipping(self):\n        return 5 + self.weight * 2\n\n    def describe(self):\n        return f\"{self.id}: R$ {self.shipping():.2f}\"\n\n\nclass FragilePackage(Package):\n    def __init__(self, id, weight, level):\n        super().__init__(id, weight)\n        self.level = min(3, max(1, level))\n\n    def shipping(self):\n        return super().shipping() + 10 * self.level\n\n    def describe(self):\n        return super().describe() + \" (FRÁGIL)\"\n\n\nload = [Package(\"A\", 2), FragilePackage(\"B\", 2, 3), FragilePackage(\"C\", 1, 9)]\nfor p in load:\n    print(p.describe())\nfragile = [p.id for p in load if isinstance(p, FragilePackage)]\nprint(\"frágeis:\", fragile)\n"
+  },
+  "hints": [
+    "class FragilePackage(Package):",
+    "super().__init__(id, weight) e depois self.level = min(3, max(1, level))",
+    "return super().shipping() + 10 * self.level"
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 110,
+    "manual_pages": [
+      "heranca"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "iris",
+      "pt": "Frágil com frete justo. Os cristais agradecem (do jeito silencioso deles)."
+    }
+  ]
+}

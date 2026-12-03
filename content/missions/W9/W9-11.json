@@ -1,0 +1,209 @@
+{
+  "id": "W9-11",
+  "world": 9,
+  "type": "scene",
+  "icon": "🕸️",
+  "title": "O mapa da Trama é um grafo",
+  "concepts": [
+    "graph-bfs"
+  ],
+  "requires_missions": [
+    "W9-10"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "route_call": "shortest_route(TRAMA, \"Agência Central\", \"Estação da Trama\")",
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Novato, olhe o Mapa da Trama: planetas ligados por fios. Preciso da rota com MENOS saltos da Agência até a Estação, a de verdade."
+    },
+    {
+      "npc": "pip",
+      "pt": "Isso é um grafo: um dicionário em que cada mundo aponta para a lista dos vizinhos. A busca em largura (BFS) visita os vizinhos em ondas, e a primeira vez que chega ao destino é pelo menor número de saltos."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "graph",
+      "pt": "grafo"
+    },
+    {
+      "en": "node / edge",
+      "pt": "nó (mundo) / aresta (fio)"
+    },
+    {
+      "en": "breadth-first search (BFS)",
+      "pt": "busca em largura"
+    },
+    {
+      "en": "queue",
+      "pt": "fila"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Grafo como dicionário",
+      "body_pt": "Cada chave é um mundo e o valor é a lista dos vizinhos. graph[\"Caligo\"] diz para onde dá para pular a partir de Caligo. É o mesmo dicionário de listas do Mundo 6, agora representando um mapa.",
+      "example": "MAP = {\"A\": [\"B\", \"C\"], \"B\": [\"A\", \"D\"], \"C\": [\"A\"], \"D\": [\"B\"]}\nprint(MAP[\"A\"])\nfor world, neighbors in MAP.items():\n    print(world, \"→\", len(neighbors), \"vizinho(s)\")",
+      "runnable": true,
+      "expect_output": "['B', 'C']\nA → 2 vizinho(s)\nB → 2 vizinho(s)\nC → 1 vizinho(s)\nD → 1 vizinho(s)"
+    },
+    {
+      "title": "BFS com deque",
+      "body_pt": "Uma fila (deque, do Mundo 7): tira do começo com popleft(), coloca no fim com append(). Começa com a origem; para cada mundo tirado, coloca na fila os vizinhos ainda não vistos e anota em came_from de onde veio. Para montar a rota, volte pelo came_from do destino até a origem.",
+      "example": "from collections import deque\nMAP = {\"A\": [\"B\", \"C\"], \"B\": [\"A\", \"D\"], \"C\": [\"A\"], \"D\": [\"B\"]}\ncame_from = {\"A\": None}\nqueue = deque([\"A\"])\nwhile queue:\n    w = queue.popleft()\n    for n in MAP[w]:\n        if n not in came_from:\n            came_from[n] = w\n            queue.append(n)\nprint(came_from)\nw, route = \"D\", []\nwhile w is not None:\n    route.append(w)\n    w = came_from[w]\nprint(route[::-1])",
+      "runnable": true,
+      "expect_output": "{'A': None, 'B': 'A', 'C': 'A', 'D': 'B'}\n['A', 'B', 'D']"
+    }
+  ],
+  "predict": [
+    {
+      "code": "G = {\"A\": [\"B\"], \"B\": [\"C\"], \"C\": []}\nprint(len(G[\"A\"]), \"C\" in G[\"B\"])",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "1 True",
+        "2 True",
+        "1 False"
+      ],
+      "answer": "1 True",
+      "explain_pt": "A tem 1 vizinho (B), e B aponta para C."
+    },
+    {
+      "code": "from collections import deque\nq = deque([\"x\"])\nq.append(\"y\")\nq.append(\"z\")\nprint(q.popleft(), q.popleft())",
+      "question_pt": "E aqui?",
+      "choices": [
+        "x y",
+        "z y",
+        "y z"
+      ],
+      "answer": "x y",
+      "explain_pt": "Fila: quem entrou primeiro sai primeiro."
+    }
+  ],
+  "investigate": {
+    "code": "from collections import deque\n\nTRAMA = {\n    \"Agência Central\": [\"Tarsis\", \"Vela\", \"Terra\"],\n    \"Tarsis\": [\"Agência Central\", \"Vela\", \"Miral\"],\n    \"Vela\": [\"Agência Central\", \"Tarsis\", \"Nym\"],\n    \"Miral\": [\"Tarsis\", \"Nym\", \"Caligo\"],\n    \"Nym\": [\"Vela\", \"Miral\", \"Orun\"],\n    \"Caligo\": [\"Miral\", \"Castelo das Portas\"],\n    \"Castelo das Portas\": [\"Caligo\", \"Orun\", \"Estação da Trama\"],\n    \"Orun\": [\"Nym\", \"Castelo das Portas\", \"Encomendas Especiais\"],\n    \"Terra\": [\"Agência Central\", \"Encomendas Especiais\"],\n    \"Encomendas Especiais\": [\"Terra\", \"Orun\", \"Estação da Trama\"],\n    \"Estação da Trama\": [\"Castelo das Portas\", \"Encomendas Especiais\"],\n}\n\n\ndef reachable(graph, start):\n    seen = {start}\n    queue = deque([start])\n    while queue:\n        world = queue.popleft()\n        for neighbor in graph[world]:\n            if neighbor not in seen:\n                seen.add(neighbor)\n                queue.append(neighbor)\n    return seen\n\n\ntodos = reachable(TRAMA, \"Caligo\")\nquantos = len(todos)\n",
+    "probes": [
+      "quantos",
+      "\"Terra\" in todos"
+    ],
+    "note_pt": "Passo a passo: veja a fila crescer e encolher em ondas, a partir de Caligo."
+  },
+  "modify": {
+    "starter_code": "from collections import deque\n\nTRAMA = {\n    \"Agência Central\": [\"Tarsis\", \"Vela\", \"Terra\"],\n    \"Tarsis\": [\"Agência Central\", \"Vela\", \"Miral\"],\n    \"Vela\": [\"Agência Central\", \"Tarsis\", \"Nym\"],\n    \"Miral\": [\"Tarsis\", \"Nym\", \"Caligo\"],\n    \"Nym\": [\"Vela\", \"Miral\", \"Orun\"],\n    \"Caligo\": [\"Miral\", \"Castelo das Portas\"],\n    \"Castelo das Portas\": [\"Caligo\", \"Orun\", \"Estação da Trama\"],\n    \"Orun\": [\"Nym\", \"Castelo das Portas\", \"Encomendas Especiais\"],\n    \"Terra\": [\"Agência Central\", \"Encomendas Especiais\"],\n    \"Encomendas Especiais\": [\"Terra\", \"Orun\", \"Estação da Trama\"],\n    \"Estação da Trama\": [\"Castelo das Portas\", \"Encomendas Especiais\"],\n}\n\n\ndef reachable(graph, start):\n    seen = {start}\n    queue = deque([start])\n    while queue:\n        world = queue.popleft()\n        for neighbor in graph[world]:\n            if neighbor not in seen:\n                seen.add(neighbor)\n                queue.append(neighbor)\n    return seen\n\n\nprint(len(reachable(TRAMA, \"Caligo\")), \"mundos alcançáveis\")\n",
+    "task_pt": "Mostre também, numa linha nova, os vizinhos de Orun em ordem alfabética (sorted).",
+    "task_en": "Also show, on a new line, Orun's neighbors in alphabetical order (sorted).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "11 mundos alcançáveis\n['Castelo das Portas', 'Encomendas Especiais', 'Nym']",
+        "visible": true,
+        "label_pt": "alcançáveis e vizinhos de Orun"
+      }
+    ],
+    "reference_solution": "from collections import deque\n\nTRAMA = {\n    \"Agência Central\": [\"Tarsis\", \"Vela\", \"Terra\"],\n    \"Tarsis\": [\"Agência Central\", \"Vela\", \"Miral\"],\n    \"Vela\": [\"Agência Central\", \"Tarsis\", \"Nym\"],\n    \"Miral\": [\"Tarsis\", \"Nym\", \"Caligo\"],\n    \"Nym\": [\"Vela\", \"Miral\", \"Orun\"],\n    \"Caligo\": [\"Miral\", \"Castelo das Portas\"],\n    \"Castelo das Portas\": [\"Caligo\", \"Orun\", \"Estação da Trama\"],\n    \"Orun\": [\"Nym\", \"Castelo das Portas\", \"Encomendas Especiais\"],\n    \"Terra\": [\"Agência Central\", \"Encomendas Especiais\"],\n    \"Encomendas Especiais\": [\"Terra\", \"Orun\", \"Estação da Trama\"],\n    \"Estação da Trama\": [\"Castelo das Portas\", \"Encomendas Especiais\"],\n}\n\n\ndef reachable(graph, start):\n    seen = {start}\n    queue = deque([start])\n    while queue:\n        world = queue.popleft()\n        for neighbor in graph[world]:\n            if neighbor not in seen:\n                seen.add(neighbor)\n                queue.append(neighbor)\n    return seen\n\n\nprint(len(reachable(TRAMA, \"Caligo\")), \"mundos alcançáveis\")\nprint(sorted(TRAMA[\"Orun\"]))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nfrom collections import deque\n\nTRAMA = {\n    \"Agência Central\": [\"Tarsis\", \"Vela\", \"Terra\"],\n    \"Tarsis\": [\"Agência Central\", \"Vela\", \"Miral\"],\n    \"Vela\": [\"Agência Central\", \"Tarsis\", \"Nym\"],\n    \"Miral\": [\"Tarsis\", \"Nym\", \"Caligo\"],\n    \"Nym\": [\"Vela\", \"Miral\", \"Orun\"],\n    \"Caligo\": [\"Miral\", \"Castelo das Portas\"],\n    \"Castelo das Portas\": [\"Caligo\", \"Orun\", \"Estação da Trama\"],\n    \"Orun\": [\"Nym\", \"Castelo das Portas\", \"Encomendas Especiais\"],\n    \"Terra\": [\"Agência Central\", \"Encomendas Especiais\"],\n    \"Encomendas Especiais\": [\"Terra\", \"Orun\", \"Estação da Trama\"],\n    \"Estação da Trama\": [\"Castelo das Portas\", \"Encomendas Especiais\"],\n}\n",
+    "task_pt": "Crie shortest_route(graph, start, goal) com BFS: devolve a lista de mundos da rota com menos saltos (de start até goal). Mundo que não está no grafo, ou destino inalcançável, devolve []; se start == goal, devolve [start]. Mostre a rota da Agência Central até a Estação da Trama unida com \" → \" e o número de saltos. Depois de entregar, veja a sua rota animada no Mapa da Trama!",
+    "task_en": "Create shortest_route(graph, start, goal) using BFS: returns the list of worlds of the route with the fewest jumps (from start to goal). A world not in the graph, or an unreachable goal, returns []; if start == goal, returns [start]. Print the route from Agência Central to Estação da Trama joined with \" → \" and the number of jumps. After delivering, watch your route animated on the Trama Map!",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "desconhecido",
+          "sem caminho",
+          "inalcancavel",
+          "nao esta no grafo"
+        ],
+        [
+          "igual",
+          "mesmo mundo",
+          "start == goal"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Agência Central → Terra → Encomendas Especiais → Estação da Trama\n3 saltos",
+        "visible": true,
+        "label_pt": "rota e saltos"
+      },
+      {
+        "kind": "call",
+        "call": "shortest_route(TRAMA, \"Caligo\", \"Terra\")",
+        "expect": [
+          "Caligo",
+          "Miral",
+          "Tarsis",
+          "Agência Central",
+          "Terra"
+        ],
+        "visible": true,
+        "label_pt": "de Caligo até a Terra"
+      },
+      {
+        "kind": "call",
+        "call": "shortest_route(TRAMA, \"Vela\", \"Plutão\")",
+        "expect": [],
+        "visible": false,
+        "label_pt": "mundo desconhecido",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "shortest_route({\"A\": [\"B\"], \"B\": [\"A\"], \"C\": []}, \"A\", \"C\")",
+        "expect": [],
+        "visible": false,
+        "label_pt": "sem caminho",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "shortest_route(TRAMA, \"Nym\", \"Nym\")",
+        "expect": [
+          "Nym"
+        ],
+        "visible": false,
+        "label_pt": "origem igual ao destino",
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 36
+    },
+    "reference_solution": "# ENTRADA: o grafo da Trama (cada mundo → lista de vizinhos), a origem e o destino\n# FAZER: achar a rota com MENOS saltos (busca em largura)\n# RESTRIÇÕES: mundo desconhecido ou sem caminho devolve lista vazia; origem igual ao destino devolve só ela\n# RESULTADO: shortest_route devolve a lista de mundos da origem até o destino\n# PASSOS: fila (deque) com a origem; came_from guarda de onde cada mundo foi descoberto; ao chegar, voltar montando a rota\nfrom collections import deque\n\nTRAMA = {\n    \"Agência Central\": [\"Tarsis\", \"Vela\", \"Terra\"],\n    \"Tarsis\": [\"Agência Central\", \"Vela\", \"Miral\"],\n    \"Vela\": [\"Agência Central\", \"Tarsis\", \"Nym\"],\n    \"Miral\": [\"Tarsis\", \"Nym\", \"Caligo\"],\n    \"Nym\": [\"Vela\", \"Miral\", \"Orun\"],\n    \"Caligo\": [\"Miral\", \"Castelo das Portas\"],\n    \"Castelo das Portas\": [\"Caligo\", \"Orun\", \"Estação da Trama\"],\n    \"Orun\": [\"Nym\", \"Castelo das Portas\", \"Encomendas Especiais\"],\n    \"Terra\": [\"Agência Central\", \"Encomendas Especiais\"],\n    \"Encomendas Especiais\": [\"Terra\", \"Orun\", \"Estação da Trama\"],\n    \"Estação da Trama\": [\"Castelo das Portas\", \"Encomendas Especiais\"],\n}\n\n\ndef shortest_route(graph, start, goal):\n    if start not in graph or goal not in graph:\n        return []\n    came_from = {start: None}\n    queue = deque([start])\n    while queue:\n        world = queue.popleft()\n        if world == goal:\n            route = []\n            while world is not None:\n                route.append(world)\n                world = came_from[world]\n            return route[::-1]\n        for neighbor in graph[world]:\n            if neighbor not in came_from:\n                came_from[neighbor] = world\n                queue.append(neighbor)\n    return []\n\n\nroute = shortest_route(TRAMA, \"Agência Central\", \"Estação da Trama\")\nprint(\" → \".join(route))\nprint(len(route) - 1, \"saltos\")\n"
+  },
+  "hints": [
+    "came_from = {start: None} e queue = deque([start])",
+    "for neighbor in graph[world]: if neighbor not in came_from: came_from[neighbor] = world; queue.append(neighbor)",
+    "Ao achar o goal: volte pelo came_from e inverta a lista com [::-1]."
+  ],
+  "rewards": {
+    "tips": 110,
+    "xp": 120,
+    "manual_pages": [
+      "bfs"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Três saltos: Agência, Terra, Encomendas, Estação. Passar pela Terra... claro. Foi sempre por lá que você aprendeu a ver o código de verdade."
+    }
+  ]
+}

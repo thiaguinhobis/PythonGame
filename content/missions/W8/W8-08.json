@@ -5,6 +5,9 @@
     "W8-07"
   ],
   "reconnects": true,
+  "unlocks_seals": [
+    "mold"
+  ],
   "briefing": [
     {
       "npc": "nox",

@@ -1,0 +1,335 @@
+{
+  "id": "W9-P1",
+  "world": 9,
+  "type": "project",
+  "icon": "💧",
+  "title": "Detector de anomalias de consumo",
+  "client": "sora",
+  "concepts": [
+    "stats-basics"
+  ],
+  "requires_missions": [
+    "W9-12"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "files": {
+    "consumo.csv": "cisterna,hora,litros\nC1,0,3\nC1,1,2\nC1,2,2\nC1,3,2\nC1,4,3\nC1,5,5\nC1,6,20\nC1,7,45\nC1,8,60\nC1,9,55\nC1,10,50\nC1,11,48\nC1,12,52\nC1,13,50\nC1,14,300\nC1,15,45\nC1,16,50\nC1,17,58\nC1,18,62\nC1,19,55\nC1,20,40\nC1,21,25\nC1,22,10\nC1,23,5\nC2,0,3\nC2,1,2\nC2,2,2\nC2,3,2\nC2,4,3\nC2,5,5\nC2,6,20\nC2,7,45\nC2,8,52\nC2,9,52\nC2,10,52\nC2,11,52\nC2,12,52\nC2,13,52\nC2,14,52\nC2,15,45\nC2,16,50\nC2,17,58\nC2,18,62\nC2,19,55\nC2,20,40\nC2,21,25\nC2,22,10\nC2,23,5\nC3,0,18\nC3,1,20\nC3,2,19\nC3,3,21\nC3,4,18\nC3,5,22\nC3,6,20\nC3,7,45\nC3,8,60\nC3,9,55\nC3,10,50\nC3,11,48\nC3,12,52\nC3,13,50\nC3,14,47\nC3,15,45\nC3,16,50\nC3,17,58\nC3,18,62\nC3,19,55\nC3,20,40\nC3,21,25\nC3,22,10\nC3,23,5\n"
+  },
+  "briefing": [
+    {
+      "npc": "sora",
+      "pt": "Entregador, Tarsis conta cada gota. Os sensores das 3 cisternas da praça mandam o consumo de hora em hora, mas ninguém olha. Quero um programa que olhe por nós."
+    },
+    {
+      "npc": "sora",
+      "pt": "Três problemas: PICO (alguém abriu tudo de uma vez), SENSOR PARADO (o mesmo número por 6 horas ou mais) e VAZAMENTO NOTURNO (de madrugada, quando todos dormem, a água não para de sair)."
+    },
+    {
+      "npc": "pip",
+      "pt": "Sem passo a passo desta vez: só o pedido da cliente e os critérios de aceite. O projeto tem 2 partes, e a Parte B começa com o seu código da Parte A. No fim, dá para exportar a pasta para o GitHub!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "anomaly",
+      "pt": "anomalia"
+    },
+    {
+      "en": "peak",
+      "pt": "pico"
+    },
+    {
+      "en": "leak",
+      "pt": "vazamento"
+    },
+    {
+      "en": "standard deviation",
+      "pt": "desvio padrão"
+    },
+    {
+      "en": "stuck sensor",
+      "pt": "sensor travado"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "📎 Anexo da Sora: média e desvio padrão",
+      "body_pt": "O módulo statistics calcula a média (mean) e o desvio padrão (pstdev): o quanto os valores costumam se afastar da média. Uma regra clássica de anomalia: valor acima de média + 3 desvios é suspeito.",
+      "example": "import statistics\nvalues = [40, 42, 38, 41, 39, 200]\nm = statistics.mean(values)\ns = statistics.pstdev(values)\nprint(round(m, 1), round(s, 1))\nprint([v for v in values if v > m + 2 * s])",
+      "runnable": true,
+      "expect_output": "66.7 59.6\n[200]"
+    }
+  ],
+  "acceptance": [
+    "load(\"consumo.csv\") devolve {cisterna: lista das 24 leituras em float}",
+    "peaks(values): horas com leitura acima de média + 3 desvios (pstdev); lista vazia → []",
+    "stuck(values, run=6): True se o mesmo valor aparece 6 vezes seguidas ou mais",
+    "night_leak(values, limit): True se TODAS as horas de 0 a 5 passam do limite",
+    "report(data, night_limit) grava relatorio.csv (cisterna, picos, parado, vazamento) e devolve o resumo",
+    "O programa principal fica dentro de if __name__ == \"__main__\":"
+  ],
+  "parts": [
+    {
+      "title": "Parte A: detectar",
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport csv\nimport statistics\n",
+      "task_pt": "Crie load(path), peaks(values), stuck(values, run=6) e night_leak(values, limit) conforme os critérios de aceite. No programa principal (dentro do if __name__ == \"__main__\":), mostre para cada cisterna: nome, picos, parado e vazamento (limite noturno 10).",
+      "task_en": "Create load(path), peaks(values), stuck(values, run=6) and night_leak(values, limit) according to the acceptance criteria. In the main program (inside if __name__ == \"__main__\":), print for each cistern: name, peaks, stuck and leak (night limit 10).",
+      "ritual": {
+        "mode": "comments",
+        "restriction_keywords": [
+          [
+            "vazia",
+            "sem leituras"
+          ],
+          [
+            "horas 0 a 5",
+            "madrugada",
+            "0 a 5"
+          ]
+        ]
+      },
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "C1 [14] False False\nC2 [] True False\nC3 [] False True",
+          "visible": true,
+          "label_pt": "as 3 cisternas analisadas"
+        },
+        {
+          "kind": "call",
+          "call": "peaks([10.0] * 23 + [500.0])",
+          "expect": [
+            23
+          ],
+          "visible": true,
+          "label_pt": "um pico óbvio"
+        },
+        {
+          "kind": "call",
+          "call": "stuck([4, 4, 4, 4, 4]), stuck([4, 4, 4, 4, 4, 4])",
+          "expect": [
+            false,
+            true
+          ],
+          "visible": true,
+          "label_pt": "5 repetidos não; 6 sim"
+        },
+        {
+          "kind": "call",
+          "call": "peaks([])",
+          "expect": [],
+          "visible": false,
+          "label_pt": "lista vazia",
+          "revealed_by": 0
+        },
+        {
+          "kind": "call",
+          "call": "night_leak([20, 20, 20, 20, 20, 3] + [99] * 18, 10)",
+          "expect": false,
+          "visible": false,
+          "label_pt": "uma hora da madrugada abaixo do limite",
+          "revealed_by": 1
+        },
+        {
+          "kind": "call",
+          "call": "sorted(load(\"consumo.csv\"))",
+          "expect": [
+            "C1",
+            "C2",
+            "C3"
+          ],
+          "visible": true,
+          "label_pt": "load acha as 3 cisternas"
+        }
+      ],
+      "two_star": {
+        "max_lines": 40
+      },
+      "reference_solution": "# ENTRADA: consumo.csv com cisterna, hora (0 a 23) e litros\n# FAZER: carregar as leituras e detectar picos, sensor parado e vazamento noturno\n# RESTRIÇÕES: lista vazia não tem pico nem sensor parado; o vazamento olha só as horas 0 a 5\n# RESULTADO: load devolve {cisterna: [24 leituras]}; peaks, stuck e night_leak\n# PASSOS: DictReader; setdefault; média + 3 desvios; contar repetidos seguidos; min das horas 0 a 5\nimport csv\nimport statistics\n\n\ndef load(path):\n    data = {}\n    with open(path, encoding=\"utf-8\") as f:\n        for row in csv.DictReader(f):\n            data.setdefault(row[\"cisterna\"], []).append(float(row[\"litros\"]))\n    return data\n\n\ndef peaks(values):\n    if not values:\n        return []\n    limit = statistics.mean(values) + 3 * statistics.pstdev(values)\n    return [hour for hour, v in enumerate(values) if v > limit]\n\n\ndef stuck(values, run=6):\n    count = 1\n    for i in range(1, len(values)):\n        count = count + 1 if values[i] == values[i - 1] else 1\n        if count >= run:\n            return True\n    return False\n\n\ndef night_leak(values, limit):\n    return min(values[0:6]) > limit\n\n\nif __name__ == \"__main__\":\n    data = load(\"consumo.csv\")\n    for name, values in data.items():\n        print(name, peaks(values), stuck(values), night_leak(values, 10))\n"
+    },
+    {
+      "title": "Parte B: relatório",
+      "carry": true,
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport csv\nimport statistics\n",
+      "task_pt": "Continue o projeto: crie report(data, night_limit, path=\"relatorio.csv\"). Ele grava o CSV com cisterna, picos (quantos), parado (sim/nao) e vazamento (sim/nao) e devolve \"N cisternas: X com pico, Y parada(s), Z com vazamento\". O programa principal mostra report(load(\"consumo.csv\"), 10).",
+      "task_en": "Continue the project: create report(data, night_limit, path=\"relatorio.csv\"). It writes the CSV with cisterna, picos (how many), parado (sim/nao) and vazamento (sim/nao) and returns \"N cisternas: X com pico, Y parada(s), Z com vazamento\". The main program prints report(load(\"consumo.csv\"), 10).",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "3 cisternas: 1 com pico, 1 parada(s), 1 com vazamento",
+          "visible": true,
+          "label_pt": "o resumo"
+        },
+        {
+          "kind": "file",
+          "path": "relatorio.csv",
+          "visible": true,
+          "label_pt": "relatorio.csv gravado",
+          "expect": "cisterna,picos,parado,vazamento\nC1,1,nao,nao\nC2,0,sim,nao\nC3,0,nao,sim\n"
+        },
+        {
+          "kind": "call",
+          "call": "report({\"Z\": [1, 1, 1, 1, 1, 1, 2, 3]}, 0, \"outro.csv\")",
+          "expect": "1 cisternas: 0 com pico, 1 parada(s), 1 com vazamento",
+          "visible": true,
+          "label_pt": "outra cisterna, outro arquivo"
+        }
+      ],
+      "two_star": {
+        "max_lines": 60
+      },
+      "reference_solution": "# ENTRADA: consumo.csv com cisterna, hora (0 a 23) e litros\n# FAZER: carregar as leituras e detectar picos, sensor parado e vazamento noturno\n# RESTRIÇÕES: lista vazia não tem pico nem sensor parado; o vazamento olha só as horas 0 a 5\n# RESULTADO: load devolve {cisterna: [24 leituras]}; peaks, stuck e night_leak\n# PASSOS: DictReader; setdefault; média + 3 desvios; contar repetidos seguidos; min das horas 0 a 5\nimport csv\nimport statistics\n\n\ndef load(path):\n    data = {}\n    with open(path, encoding=\"utf-8\") as f:\n        for row in csv.DictReader(f):\n            data.setdefault(row[\"cisterna\"], []).append(float(row[\"litros\"]))\n    return data\n\n\ndef peaks(values):\n    if not values:\n        return []\n    limit = statistics.mean(values) + 3 * statistics.pstdev(values)\n    return [hour for hour, v in enumerate(values) if v > limit]\n\n\ndef stuck(values, run=6):\n    count = 1\n    for i in range(1, len(values)):\n        count = count + 1 if values[i] == values[i - 1] else 1\n        if count >= run:\n            return True\n    return False\n\n\ndef night_leak(values, limit):\n    return min(values[0:6]) > limit\n\n\ndef report(data, night_limit, path=\"relatorio.csv\"):\n    rows = []\n    for name, values in data.items():\n        rows.append({\n            \"cisterna\": name,\n            \"picos\": len(peaks(values)),\n            \"parado\": \"sim\" if stuck(values) else \"nao\",\n            \"vazamento\": \"sim\" if night_leak(values, night_limit) else \"nao\",\n        })\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.DictWriter(f, fieldnames=[\"cisterna\", \"picos\", \"parado\", \"vazamento\"])\n        writer.writeheader()\n        writer.writerows(rows)\n    with_peak = sum(1 for r in rows if r[\"picos\"] > 0)\n    stopped = sum(1 for r in rows if r[\"parado\"] == \"sim\")\n    leaking = sum(1 for r in rows if r[\"vazamento\"] == \"sim\")\n    return f\"{len(rows)} cisternas: {with_peak} com pico, {stopped} parada(s), {leaking} com vazamento\"\n\n\nif __name__ == \"__main__\":\n    data = load(\"consumo.csv\")\n    print(report(data, 10))\n"
+    }
+  ],
+  "improvements": [
+    {
+      "title": "Limite noturno por cisterna",
+      "why_pt": "Cada cisterna tem um tamanho: um limite só para todas é um número mágico. Aceite night_limit como número OU dicionário {cisterna: limite}.",
+      "starter_code": "",
+      "task_pt": "Faça report aceitar night_limit como número (vale para todas) ou dicionário {cisterna: limite} (quem não está no dicionário usa 10). No programa principal use {\"C1\": 10, \"C2\": 10, \"C3\": 25}.",
+      "task_en": "Make report accept night_limit as a number (applies to all) or a dict {cistern: limit} (missing ones use 10). In the main program use {\"C1\": 10, \"C2\": 10, \"C3\": 25}.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "3 cisternas: 1 com pico, 1 parada(s), 0 com vazamento",
+          "visible": true,
+          "label_pt": "resumo com limites por cisterna"
+        },
+        {
+          "kind": "call",
+          "call": "report({\"A\": [30] * 24, \"B\": [30] * 24}, {\"A\": 50}, \"x.csv\")",
+          "expect": "2 cisternas: 0 com pico, 2 parada(s), 1 com vazamento",
+          "visible": true,
+          "label_pt": "A com limite 50, B com o padrão 10"
+        },
+        {
+          "kind": "call",
+          "call": "report({\"A\": [30] * 24}, 20, \"x.csv\")",
+          "expect": "1 cisternas: 0 com pico, 1 parada(s), 1 com vazamento",
+          "visible": true,
+          "label_pt": "número ainda funciona"
+        }
+      ],
+      "two_star": {
+        "max_lines": 70
+      },
+      "reference_solution": "# ENTRADA: consumo.csv com cisterna, hora (0 a 23) e litros\n# FAZER: carregar as leituras e detectar picos, sensor parado e vazamento noturno\n# RESTRIÇÕES: lista vazia não tem pico nem sensor parado; o vazamento olha só as horas 0 a 5\n# RESULTADO: load devolve {cisterna: [24 leituras]}; peaks, stuck e night_leak\n# PASSOS: DictReader; setdefault; média + 3 desvios; contar repetidos seguidos; min das horas 0 a 5\nimport csv\nimport statistics\n\n\ndef load(path):\n    data = {}\n    with open(path, encoding=\"utf-8\") as f:\n        for row in csv.DictReader(f):\n            data.setdefault(row[\"cisterna\"], []).append(float(row[\"litros\"]))\n    return data\n\n\ndef peaks(values):\n    if not values:\n        return []\n    limit = statistics.mean(values) + 3 * statistics.pstdev(values)\n    return [hour for hour, v in enumerate(values) if v > limit]\n\n\ndef stuck(values, run=6):\n    count = 1\n    for i in range(1, len(values)):\n        count = count + 1 if values[i] == values[i - 1] else 1\n        if count >= run:\n            return True\n    return False\n\n\ndef night_leak(values, limit):\n    return min(values[0:6]) > limit\n\n\ndef limit_for(name, night_limit, default=10):\n    \"\"\"night_limit pode ser um número (vale para todas) ou {cisterna: limite}.\"\"\"\n    if isinstance(night_limit, dict):\n        return night_limit.get(name, default)\n    return night_limit\n\n\ndef report(data, night_limit, path=\"relatorio.csv\"):\n    rows = []\n    for name, values in data.items():\n        rows.append({\n            \"cisterna\": name,\n            \"picos\": len(peaks(values)),\n            \"parado\": \"sim\" if stuck(values) else \"nao\",\n            \"vazamento\": \"sim\" if night_leak(values, limit_for(name, night_limit)) else \"nao\",\n        })\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.DictWriter(f, fieldnames=[\"cisterna\", \"picos\", \"parado\", \"vazamento\"])\n        writer.writeheader()\n        writer.writerows(rows)\n    with_peak = sum(1 for r in rows if r[\"picos\"] > 0)\n    stopped = sum(1 for r in rows if r[\"parado\"] == \"sim\")\n    leaking = sum(1 for r in rows if r[\"vazamento\"] == \"sim\")\n    return f\"{len(rows)} cisternas: {with_peak} com pico, {stopped} parada(s), {leaking} com vazamento\"\n\n\nif __name__ == \"__main__\":\n    data = load(\"consumo.csv\")\n    print(report(data, {\"C1\": 10, \"C2\": 10, \"C3\": 25}))\n"
+    },
+    {
+      "title": "Arquivo com ponto e vírgula",
+      "why_pt": "O Excel em português salva CSV com ; (Mundo 7). Um parâmetro delimiter deixa o mesmo código ler os dois formatos.",
+      "starter_code": "",
+      "task_pt": "Acrescente o parâmetro delimiter=\",\" em load e passe para o DictReader. Teste com consumo_pv.csv, que usa ponto e vírgula.",
+      "task_en": "Add the delimiter=\",\" parameter to load and pass it to DictReader. Test with consumo_pv.csv, which uses semicolons.",
+      "files": {
+        "consumo.csv": "cisterna,hora,litros\nC1,0,3\nC1,1,2\nC1,2,2\nC1,3,2\nC1,4,3\nC1,5,5\nC1,6,20\nC1,7,45\nC1,8,60\nC1,9,55\nC1,10,50\nC1,11,48\nC1,12,52\nC1,13,50\nC1,14,300\nC1,15,45\nC1,16,50\nC1,17,58\nC1,18,62\nC1,19,55\nC1,20,40\nC1,21,25\nC1,22,10\nC1,23,5\nC2,0,3\nC2,1,2\nC2,2,2\nC2,3,2\nC2,4,3\nC2,5,5\nC2,6,20\nC2,7,45\nC2,8,52\nC2,9,52\nC2,10,52\nC2,11,52\nC2,12,52\nC2,13,52\nC2,14,52\nC2,15,45\nC2,16,50\nC2,17,58\nC2,18,62\nC2,19,55\nC2,20,40\nC2,21,25\nC2,22,10\nC2,23,5\nC3,0,18\nC3,1,20\nC3,2,19\nC3,3,21\nC3,4,18\nC3,5,22\nC3,6,20\nC3,7,45\nC3,8,60\nC3,9,55\nC3,10,50\nC3,11,48\nC3,12,52\nC3,13,50\nC3,14,47\nC3,15,45\nC3,16,50\nC3,17,58\nC3,18,62\nC3,19,55\nC3,20,40\nC3,21,25\nC3,22,10\nC3,23,5\n",
+        "consumo_pv.csv": "cisterna;hora;litros\nC1;0;3\nC1;1;2\nC1;2;2\nC1;3;2\nC1;4;3\nC1;5;5\nC1;6;20\nC1;7;45\nC1;8;60\nC1;9;55\nC1;10;50\nC1;11;48\nC1;12;52\nC1;13;50\nC1;14;300\nC1;15;45\nC1;16;50\nC1;17;58\nC1;18;62\nC1;19;55\nC1;20;40\nC1;21;25\nC1;22;10\nC1;23;5\nC2;0;3\nC2;1;2\nC2;2;2\nC2;3;2\nC2;4;3\nC2;5;5\nC2;6;20\nC2;7;45\nC2;8;52\nC2;9;52\nC2;10;52\nC2;11;52\nC2;12;52\nC2;13;52\nC2;14;52\nC2;15;45\nC2;16;50\nC2;17;58\nC2;18;62\nC2;19;55\nC2;20;40\nC2;21;25\nC2;22;10\nC2;23;5\nC3;0;18\nC3;1;20\nC3;2;19\nC3;3;21\nC3;4;18\nC3;5;22\nC3;6;20\nC3;7;45\nC3;8;60\nC3;9;55\nC3;10;50\nC3;11;48\nC3;12;52\nC3;13;50\nC3;14;47\nC3;15;45\nC3;16;50\nC3;17;58\nC3;18;62\nC3;19;55\nC3;20;40\nC3;21;25\nC3;22;10\nC3;23;5\n"
+      },
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "3 cisternas: 1 com pico, 1 parada(s), 1 com vazamento",
+          "visible": true,
+          "label_pt": "o resumo continua igual"
+        },
+        {
+          "kind": "call",
+          "call": "load(\"consumo_pv.csv\", \";\")[\"C2\"][8:15]",
+          "expect": [
+            52.0,
+            52.0,
+            52.0,
+            52.0,
+            52.0,
+            52.0,
+            52.0
+          ],
+          "visible": true,
+          "label_pt": "lê o arquivo com ;",
+          "files": {
+            "consumo.csv": "cisterna,hora,litros\nC1,0,3\nC1,1,2\nC1,2,2\nC1,3,2\nC1,4,3\nC1,5,5\nC1,6,20\nC1,7,45\nC1,8,60\nC1,9,55\nC1,10,50\nC1,11,48\nC1,12,52\nC1,13,50\nC1,14,300\nC1,15,45\nC1,16,50\nC1,17,58\nC1,18,62\nC1,19,55\nC1,20,40\nC1,21,25\nC1,22,10\nC1,23,5\nC2,0,3\nC2,1,2\nC2,2,2\nC2,3,2\nC2,4,3\nC2,5,5\nC2,6,20\nC2,7,45\nC2,8,52\nC2,9,52\nC2,10,52\nC2,11,52\nC2,12,52\nC2,13,52\nC2,14,52\nC2,15,45\nC2,16,50\nC2,17,58\nC2,18,62\nC2,19,55\nC2,20,40\nC2,21,25\nC2,22,10\nC2,23,5\nC3,0,18\nC3,1,20\nC3,2,19\nC3,3,21\nC3,4,18\nC3,5,22\nC3,6,20\nC3,7,45\nC3,8,60\nC3,9,55\nC3,10,50\nC3,11,48\nC3,12,52\nC3,13,50\nC3,14,47\nC3,15,45\nC3,16,50\nC3,17,58\nC3,18,62\nC3,19,55\nC3,20,40\nC3,21,25\nC3,22,10\nC3,23,5\n",
+            "consumo_pv.csv": "cisterna;hora;litros\nC1;0;3\nC1;1;2\nC1;2;2\nC1;3;2\nC1;4;3\nC1;5;5\nC1;6;20\nC1;7;45\nC1;8;60\nC1;9;55\nC1;10;50\nC1;11;48\nC1;12;52\nC1;13;50\nC1;14;300\nC1;15;45\nC1;16;50\nC1;17;58\nC1;18;62\nC1;19;55\nC1;20;40\nC1;21;25\nC1;22;10\nC1;23;5\nC2;0;3\nC2;1;2\nC2;2;2\nC2;3;2\nC2;4;3\nC2;5;5\nC2;6;20\nC2;7;45\nC2;8;52\nC2;9;52\nC2;10;52\nC2;11;52\nC2;12;52\nC2;13;52\nC2;14;52\nC2;15;45\nC2;16;50\nC2;17;58\nC2;18;62\nC2;19;55\nC2;20;40\nC2;21;25\nC2;22;10\nC2;23;5\nC3;0;18\nC3;1;20\nC3;2;19\nC3;3;21\nC3;4;18\nC3;5;22\nC3;6;20\nC3;7;45\nC3;8;60\nC3;9;55\nC3;10;50\nC3;11;48\nC3;12;52\nC3;13;50\nC3;14;47\nC3;15;45\nC3;16;50\nC3;17;58\nC3;18;62\nC3;19;55\nC3;20;40\nC3;21;25\nC3;22;10\nC3;23;5\n"
+          }
+        }
+      ],
+      "two_star": {
+        "max_lines": 62
+      },
+      "reference_solution": "# ENTRADA: consumo.csv com cisterna, hora (0 a 23) e litros\n# FAZER: carregar as leituras e detectar picos, sensor parado e vazamento noturno\n# RESTRIÇÕES: lista vazia não tem pico nem sensor parado; o vazamento olha só as horas 0 a 5\n# RESULTADO: load devolve {cisterna: [24 leituras]}; peaks, stuck e night_leak\n# PASSOS: DictReader; setdefault; média + 3 desvios; contar repetidos seguidos; min das horas 0 a 5\nimport csv\nimport statistics\n\n\ndef load(path, delimiter=\",\"):\n    data = {}\n    with open(path, encoding=\"utf-8\") as f:\n        for row in csv.DictReader(f, delimiter=delimiter):\n            data.setdefault(row[\"cisterna\"], []).append(float(row[\"litros\"]))\n    return data\n\n\ndef peaks(values):\n    if not values:\n        return []\n    limit = statistics.mean(values) + 3 * statistics.pstdev(values)\n    return [hour for hour, v in enumerate(values) if v > limit]\n\n\ndef stuck(values, run=6):\n    count = 1\n    for i in range(1, len(values)):\n        count = count + 1 if values[i] == values[i - 1] else 1\n        if count >= run:\n            return True\n    return False\n\n\ndef night_leak(values, limit):\n    return min(values[0:6]) > limit\n\n\ndef report(data, night_limit, path=\"relatorio.csv\"):\n    rows = []\n    for name, values in data.items():\n        rows.append({\n            \"cisterna\": name,\n            \"picos\": len(peaks(values)),\n            \"parado\": \"sim\" if stuck(values) else \"nao\",\n            \"vazamento\": \"sim\" if night_leak(values, night_limit) else \"nao\",\n        })\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.DictWriter(f, fieldnames=[\"cisterna\", \"picos\", \"parado\", \"vazamento\"])\n        writer.writeheader()\n        writer.writerows(rows)\n    with_peak = sum(1 for r in rows if r[\"picos\"] > 0)\n    stopped = sum(1 for r in rows if r[\"parado\"] == \"sim\")\n    leaking = sum(1 for r in rows if r[\"vazamento\"] == \"sim\")\n    return f\"{len(rows)} cisternas: {with_peak} com pico, {stopped} parada(s), {leaking} com vazamento\"\n\n\nif __name__ == \"__main__\":\n    data = load(\"consumo.csv\")\n    print(report(data, 10))\n"
+    },
+    {
+      "title": "Sensibilidade do pico",
+      "why_pt": "3 desvios é uma escolha, não uma lei. Com k como parâmetro, a Sora decide quão sensível o alarme é.",
+      "starter_code": "",
+      "task_pt": "Acrescente o parâmetro k=3 em peaks (limite = média + k desvios).",
+      "task_en": "Add the k=3 parameter to peaks (limit = mean + k deviations).",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "3 cisternas: 1 com pico, 1 parada(s), 1 com vazamento",
+          "visible": true,
+          "label_pt": "o resumo continua igual"
+        },
+        {
+          "kind": "call",
+          "call": "peaks([10, 10, 10, 10, 30], 1)",
+          "expect": [
+            4
+          ],
+          "visible": true,
+          "label_pt": "k=1 é mais sensível"
+        },
+        {
+          "kind": "call",
+          "call": "peaks([10, 10, 10, 10, 30])",
+          "expect": [],
+          "visible": true,
+          "label_pt": "o padrão continua 3"
+        }
+      ],
+      "two_star": {
+        "max_lines": 62
+      },
+      "reference_solution": "# ENTRADA: consumo.csv com cisterna, hora (0 a 23) e litros\n# FAZER: carregar as leituras e detectar picos, sensor parado e vazamento noturno\n# RESTRIÇÕES: lista vazia não tem pico nem sensor parado; o vazamento olha só as horas 0 a 5\n# RESULTADO: load devolve {cisterna: [24 leituras]}; peaks, stuck e night_leak\n# PASSOS: DictReader; setdefault; média + 3 desvios; contar repetidos seguidos; min das horas 0 a 5\nimport csv\nimport statistics\n\n\ndef load(path):\n    data = {}\n    with open(path, encoding=\"utf-8\") as f:\n        for row in csv.DictReader(f):\n            data.setdefault(row[\"cisterna\"], []).append(float(row[\"litros\"]))\n    return data\n\n\ndef peaks(values, k=3):\n    if not values:\n        return []\n    limit = statistics.mean(values) + k * statistics.pstdev(values)\n    return [hour for hour, v in enumerate(values) if v > limit]\n\n\ndef stuck(values, run=6):\n    count = 1\n    for i in range(1, len(values)):\n        count = count + 1 if values[i] == values[i - 1] else 1\n        if count >= run:\n            return True\n    return False\n\n\ndef night_leak(values, limit):\n    return min(values[0:6]) > limit\n\n\ndef report(data, night_limit, path=\"relatorio.csv\"):\n    rows = []\n    for name, values in data.items():\n        rows.append({\n            \"cisterna\": name,\n            \"picos\": len(peaks(values)),\n            \"parado\": \"sim\" if stuck(values) else \"nao\",\n            \"vazamento\": \"sim\" if night_leak(values, night_limit) else \"nao\",\n        })\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.DictWriter(f, fieldnames=[\"cisterna\", \"picos\", \"parado\", \"vazamento\"])\n        writer.writeheader()\n        writer.writerows(rows)\n    with_peak = sum(1 for r in rows if r[\"picos\"] > 0)\n    stopped = sum(1 for r in rows if r[\"parado\"] == \"sim\")\n    leaking = sum(1 for r in rows if r[\"vazamento\"] == \"sim\")\n    return f\"{len(rows)} cisternas: {with_peak} com pico, {stopped} parada(s), {leaking} com vazamento\"\n\n\nif __name__ == \"__main__\":\n    data = load(\"consumo.csv\")\n    print(report(data, 10))\n"
+    }
+  ],
+  "export": {
+    "repo": "water-anomaly-detector",
+    "main_file": "detector.py",
+    "tests_file": "tests/test_detector.py",
+    "tests": "from detector import night_leak, peaks, stuck\n\n\ndef test_peak_is_found():\n    values = [10.0] * 23 + [500.0]\n    assert peaks(values) == [23]\n\n\ndef test_flat_line_has_no_peak():\n    assert peaks([5.0] * 24) == []\n\n\ndef test_empty_list():\n    assert peaks([]) == []\n    assert not stuck([])\n\n\ndef test_stuck_sensor():\n    assert stuck([1, 2, 7, 7, 7, 7, 7, 7, 3])\n    assert not stuck([1, 2, 3, 3, 3, 4, 5])\n\n\ndef test_night_leak():\n    assert night_leak([12, 15, 11, 14, 13, 12] + [40] * 18, 10)\n    assert not night_leak([2, 3, 2, 2, 3, 4] + [40] * 18, 10)\n",
+    "readme": "# Water Consumption Anomaly Detector\n\nDetects anomalies in hourly water consumption data from cisterns: sudden **peaks**, **stuck sensors** and **night-time leaks**. Reads a CSV file and writes a CSV report per cistern.\n\nBuilt by {name} on {date} as a portfolio project of the *Correio da Trama* Python course.\n\n## Features\n- Peaks: readings above mean + 3 standard deviations\n- Stuck sensor: the same value for 6 hours or more\n- Night leak: consumption between 0h and 5h always above a limit\n- CSV report per cistern and a one-line summary\n{improvement}\n\n## How to run\n```bash\npython -m venv .venv\n.venv\\Scripts\\activate      # Windows (Linux/macOS: source .venv/bin/activate)\npip install -r requirements.txt\npython detector.py\npytest\n```\n\n## Why it matters\nIoT water monitoring companies use rules like these to warn customers about leaks before the bill arrives. Real data: `consumo.csv` (cistern, hour, liters).\n"
+  },
+  "hints": [
+    "data.setdefault(row[\"cisterna\"], []).append(float(row[\"litros\"]))",
+    "limit = statistics.mean(values) + 3 * statistics.pstdev(values)",
+    "stuck: conte quantos iguais seguidos; zere o contador quando mudar."
+  ],
+  "rewards": {
+    "tips": 160,
+    "xp": 180,
+    "manual_pages": [
+      "projetos"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "sora",
+      "pt": "C1 com pico às 14h, C2 com o sensor travado, C3 vazando de madrugada. Em uma tarde você viu o que a gente não via em um mês."
+    }
+  ]
+}

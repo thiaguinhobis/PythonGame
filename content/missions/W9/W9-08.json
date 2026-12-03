@@ -1,0 +1,206 @@
+{
+  "id": "W9-08",
+  "world": 9,
+  "type": "concept",
+  "icon": "🧪",
+  "title": "Testar como profissional",
+  "concepts": [
+    "testing-tdd"
+  ],
+  "requires_missions": [
+    "W9-07"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Durante o jogo inteiro EU escrevi os testes. Hoje troca: você escreve os testes, e eu tento enganar você com códigos defeituosos."
+    },
+    {
+      "npc": "bento",
+      "pt": "Teste antes, código depois (TDD). Primeiro você diz o que é certo; depois faz passar. Igual ler o endereço inteiro antes de sair."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "test case",
+      "pt": "caso de teste"
+    },
+    {
+      "en": "edge case",
+      "pt": "caso limite"
+    },
+    {
+      "en": "TDD (test-driven development)",
+      "pt": "desenvolvimento guiado por testes"
+    },
+    {
+      "en": "green / red",
+      "pt": "passou / falhou"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Funções test_ com assert",
+      "body_pt": "Um teste é uma função que começa com test_ e usa assert para conferir um resultado. Se o assert falha, dá AssertionError. É exatamente o formato do pytest (W8-07): no PC, pytest acha essas funções sozinho.",
+      "example": "def area(w, h):\n    return w * h\n\ndef test_area():\n    assert area(2, 3) == 6\n\ndef test_area_zero():\n    assert area(0, 5) == 0\n\ntest_area()\ntest_area_zero()\nprint(\"verde\")",
+      "runnable": true,
+      "expect_output": "verde"
+    },
+    {
+      "title": "Casos limite e TDD",
+      "body_pt": "Bons testes cobrem o caso normal E os limites: vazio, zero, repetido, o maior valor. No TDD você escreve o teste, vê falhar (vermelho), escreve o código mínimo para passar (verde) e melhora.",
+      "example": "def safe_div(a, b):\n    return a / b\n\ndef test_div_by_zero():\n    assert safe_div(1, 0) == 0\n\ntry:\n    test_div_by_zero()\nexcept ZeroDivisionError:\n    print(\"vermelho: o teste achou um caso esquecido\")",
+      "runnable": true,
+      "expect_output": "vermelho: o teste achou um caso esquecido"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def test_x():\n    assert 2 + 2 == 5\n\ntry:\n    test_x()\n    print(\"verde\")\nexcept AssertionError:\n    print(\"vermelho\")",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "vermelho",
+        "verde",
+        "Erro"
+      ],
+      "answer": "vermelho",
+      "explain_pt": "2 + 2 == 5 é False: o assert falha com AssertionError."
+    },
+    {
+      "code": "def test_y():\n    assert [] == []\n\nprint(test_y())",
+      "question_pt": "E aqui?",
+      "choices": [
+        "None",
+        "True",
+        "Erro"
+      ],
+      "answer": "None",
+      "explain_pt": "O assert passou e a função não devolve nada: None."
+    }
+  ],
+  "investigate": {
+    "code": "def double(n):\n    return n * 2\n\n\ndef test_double_positive():\n    assert double(4) == 8\n\n\ndef test_double_zero():\n    assert double(0) == 0\n\n\nr1 = test_double_positive()\nr2 = test_double_zero()\n",
+    "probes": [
+      "r1",
+      "r2",
+      "double(-3)"
+    ],
+    "note_pt": "Passo a passo: dentro do test_ o assert confere e, se está tudo certo, a função só termina."
+  },
+  "modify": {
+    "starter_code": "def double(n):\n    return n * 2\n\n\ndef test_double_positive():\n    assert double(4) == 8\n\n\ntest_double_positive()\nprint(\"tudo verde ✅\")\n",
+    "task_pt": "Escreva mais um teste, test_double_zero, que confere double(0) == 0, e chame-o antes do print.",
+    "task_en": "Write one more test, test_double_zero, checking double(0) == 0, and call it before the print.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "tudo verde ✅",
+        "visible": true,
+        "label_pt": "tudo verde"
+      },
+      {
+        "kind": "ast",
+        "rule": "defines_function",
+        "label_pt": "cria test_double_zero",
+        "visible": true,
+        "name": "test_double_zero"
+      }
+    ],
+    "reference_solution": "def double(n):\n    return n * 2\n\n\ndef test_double_positive():\n    assert double(4) == 8\n\n\ndef test_double_zero():\n    assert double(0) == 0\n\n\ntest_double_positive()\ntest_double_zero()\nprint(\"tudo verde ✅\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n\n\n# 1) escreva aqui os seus testes (test_...)\n\n\n# 2) depois escreva a classe Route\n\n\n# --- mini-pytest do Pip (não precisa mexer daqui para baixo) ---\ndef run_tests():\n    \"\"\"Roda todas as funções test_* e devolve quantas passaram.\"\"\"\n    passed = 0\n    for name, func in list(globals().items()):\n        if name.startswith(\"test_\") and callable(func):\n            try:\n                func()\n                passed += 1\n            except AssertionError:\n                print(\"❌\", name)\n    return passed\n\n\ndef catches(broken):\n    \"\"\"Troca a Route por uma versão com defeito: os seus testes pegam o bug?\"\"\"\n    global Route\n    good = Route\n    Route = broken\n    try:\n        for name, func in list(globals().items()):\n            if name.startswith(\"test_\") and callable(func):\n                try:\n                    func()\n                except Exception:\n                    return True\n        return False\n    finally:\n        Route = good\n\n\nclass _NoEmptyCheck:\n    def __init__(self, stops):\n        self.stops = list(stops)\n\n    def jumps(self):\n        return len(self.stops) - 1\n\n    def add(self, stop):\n        if stop not in self.stops[-1:]:\n            self.stops.append(stop)\n\n\nclass _RepeatsStops:\n    def __init__(self, stops):\n        self.stops = list(stops)\n\n    def jumps(self):\n        return max(0, len(self.stops) - 1)\n\n    def add(self, stop):\n        self.stops.append(stop)\n\n\nprint(run_tests(), \"testes passaram\")\n",
+    "task_pt": "TDD: PRIMEIRO escreva pelo menos 3 funções test_ (com assert) para a classe Route, DEPOIS escreva a classe. Regras: Route(stops) guarda uma cópia da lista em self.stops; jumps() devolve paradas − 1, mas uma rota vazia tem 0 saltos; add(stop) acrescenta no fim, a não ser que stop já seja a última parada. O Pip vai trocar a sua Route por versões com defeito: os seus testes precisam pegar.",
+    "task_en": "TDD: FIRST write at least 3 test_ functions (with assert) for the Route class, THEN write the class. Rules: Route(stops) stores a copy of the list in self.stops; jumps() returns stops − 1, but an empty route has 0 jumps; add(stop) appends at the end, unless stop is already the last stop. Pip will swap your Route for broken versions: your tests must catch them.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "zero saltos",
+          "0 saltos"
+        ],
+        [
+          "repete",
+          "repetir",
+          "ultima parada"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "4 testes passaram",
+        "visible": true,
+        "label_pt": "seus testes passam"
+      },
+      {
+        "kind": "call",
+        "call": "run_tests() >= 3",
+        "expect": true,
+        "visible": true,
+        "label_pt": "pelo menos 3 testes verdes"
+      },
+      {
+        "kind": "call",
+        "call": "Route([\"A\", \"B\", \"C\"]).jumps()",
+        "expect": 2,
+        "visible": true,
+        "label_pt": "a sua Route conta os saltos"
+      },
+      {
+        "kind": "call",
+        "call": "catches(_NoEmptyCheck)",
+        "expect": true,
+        "visible": false,
+        "label_pt": "seus testes pegam o defeito da rota vazia",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "catches(_RepeatsStops)",
+        "expect": true,
+        "visible": false,
+        "label_pt": "seus testes pegam a parada repetida",
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 95
+    },
+    "reference_solution": "# ENTRADA: uma lista de paradas (nomes de mundos)\n# FAZER: escrever os testes ANTES e depois a classe Route\n# RESTRIÇÕES: rota vazia tem 0 saltos (não -1); add não repete a parada se ela já é a última\n# RESULTADO: jumps() = paradas - 1; add(stop) acrescenta no fim; meus testes pegam os dois defeitos\n# PASSOS: test_ para cada regra (com assert); depois Route com stops, jumps e add; rodar run_tests\n\n\ndef test_jumps_counts_links():\n    assert Route([\"Vela\", \"Nym\", \"Orun\"]).jumps() == 2\n\n\ndef test_empty_route_has_zero_jumps():\n    assert Route([]).jumps() == 0\n\n\ndef test_add_appends_at_the_end():\n    r = Route([\"Vela\"])\n    r.add(\"Nym\")\n    assert r.stops == [\"Vela\", \"Nym\"]\n\n\ndef test_add_does_not_repeat_last_stop():\n    r = Route([\"Vela\"])\n    r.add(\"Vela\")\n    assert r.stops == [\"Vela\"]\n\n\nclass Route:\n    def __init__(self, stops):\n        self.stops = list(stops)\n\n    def jumps(self):\n        return max(0, len(self.stops) - 1)\n\n    def add(self, stop):\n        if not self.stops or self.stops[-1] != stop:\n            self.stops.append(stop)\n\n\n# --- mini-pytest do Pip (não precisa mexer daqui para baixo) ---\ndef run_tests():\n    \"\"\"Roda todas as funções test_* e devolve quantas passaram.\"\"\"\n    passed = 0\n    for name, func in list(globals().items()):\n        if name.startswith(\"test_\") and callable(func):\n            try:\n                func()\n                passed += 1\n            except AssertionError:\n                print(\"❌\", name)\n    return passed\n\n\ndef catches(broken):\n    \"\"\"Troca a Route por uma versão com defeito: os seus testes pegam o bug?\"\"\"\n    global Route\n    good = Route\n    Route = broken\n    try:\n        for name, func in list(globals().items()):\n            if name.startswith(\"test_\") and callable(func):\n                try:\n                    func()\n                except Exception:\n                    return True\n        return False\n    finally:\n        Route = good\n\n\nclass _NoEmptyCheck:\n    def __init__(self, stops):\n        self.stops = list(stops)\n\n    def jumps(self):\n        return len(self.stops) - 1\n\n    def add(self, stop):\n        if stop not in self.stops[-1:]:\n            self.stops.append(stop)\n\n\nclass _RepeatsStops:\n    def __init__(self, stops):\n        self.stops = list(stops)\n\n    def jumps(self):\n        return max(0, len(self.stops) - 1)\n\n    def add(self, stop):\n        self.stops.append(stop)\n\n\nprint(run_tests(), \"testes passaram\")\n"
+  },
+  "hints": [
+    "def test_empty_route_has_zero_jumps():\\n    assert Route([]).jumps() == 0",
+    "Um teste para cada regra: saltos, rota vazia, add no fim, add sem repetir.",
+    "return max(0, len(self.stops) - 1)"
+  ],
+  "rewards": {
+    "tips": 110,
+    "xp": 120,
+    "manual_pages": [
+      "tdd"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Tentei duas Routes defeituosas e os seus testes pegaram as duas. Agora você entende por que eu era tão chato. 🧪"
+    }
+  ]
+}

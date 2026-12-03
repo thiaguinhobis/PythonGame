@@ -1,0 +1,306 @@
+{
+  "id": "W9-P2",
+  "world": 9,
+  "type": "project",
+  "icon": "🌱",
+  "title": "Análise do campo experimental",
+  "client": "tiao",
+  "concepts": [
+    "stats-basics"
+  ],
+  "requires_missions": [
+    "W9-P1"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "files": {
+    "experimento.csv": "tratamento,repeticao,germinacao,cobertura\nT0,1,62,40\nT0,2,58,38\nT0,3,65,45\nT0,4,60,41\nT1,1,78,66\nT1,2,82,70\nT1,3,75,61\nT1,4,80,68\nT2,1,70,72\nT2,2,74,75\nT2,3,69,70\nT2,4,72,73\n"
+  },
+  "briefing": [
+    {
+      "npc": "tiao",
+      "pt": "Plantamos três tratamentos de hidrossemeadura no barranco da cooperativa: T0 é a testemunha (sem nada), T1 e T2 são as misturas novas. Quatro repetições de cada."
+    },
+    {
+      "npc": "tiao",
+      "pt": "Mediram a germinação e a cobertura do solo. Quero saber qual tratamento cobre melhor, com média, desvio e um gráfico que eu mostre na reunião. Sem planilha de 40 abas, por favor."
+    },
+    {
+      "npc": "pip",
+      "pt": "Isso parece um TCC de Agronomia... 👀 Parte A resume os dados; Parte B faz o gráfico em texto, acha o melhor e grava resumo.csv."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "treatment",
+      "pt": "tratamento"
+    },
+    {
+      "en": "replicate",
+      "pt": "repetição"
+    },
+    {
+      "en": "germination",
+      "pt": "germinação"
+    },
+    {
+      "en": "ground cover",
+      "pt": "cobertura do solo"
+    },
+    {
+      "en": "control",
+      "pt": "testemunha"
+    }
+  ],
+  "acceptance": [
+    "load_rows(path) devolve uma lista de dicionários com tratamento (texto), germinacao e cobertura (float)",
+    "summary(rows) devolve {tratamento: {\"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"}} com 1 casa decimal",
+    "best(summ, var) devolve o tratamento com a maior média da variável",
+    "bar_chart(summ, var, width=20) devolve linhas \"T1 | ████ 66.2\" (o maior valor ocupa width blocos)",
+    "save_summary(summ, path) grava resumo.csv"
+  ],
+  "parts": [
+    {
+      "title": "Parte A: resumir",
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport csv\nimport statistics\n",
+      "task_pt": "Crie load_rows(path) e summary(rows) conforme os critérios de aceite (média e desvio com statistics, arredondados com 1 casa). O programa principal mostra cada tratamento e o seu resumo.",
+      "task_en": "Create load_rows(path) and summary(rows) according to the acceptance criteria (mean and deviation with statistics, rounded to 1 decimal). The main program prints each treatment and its summary.",
+      "ritual": {
+        "mode": "comments",
+        "restriction_keywords": [
+          [
+            "texto",
+            "float"
+          ],
+          [
+            "1 casa",
+            "arredond"
+          ]
+        ]
+      },
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "T0 {'n': 4, 'germinacao': 61.2, 'cobertura': 41.0, 'dp_germinacao': 2.6}\nT1 {'n': 4, 'germinacao': 78.8, 'cobertura': 66.2, 'dp_germinacao': 2.6}\nT2 {'n': 4, 'germinacao': 71.2, 'cobertura': 72.5, 'dp_germinacao': 1.9}",
+          "visible": true,
+          "label_pt": "resumo dos 3 tratamentos"
+        },
+        {
+          "kind": "call",
+          "call": "summary([{\"tratamento\": \"X\", \"germinacao\": 50.0, \"cobertura\": 10.0}, {\"tratamento\": \"X\", \"germinacao\": 61.0, \"cobertura\": 20.0}])",
+          "expect": {
+            "X": {
+              "n": 2,
+              "germinacao": 55.5,
+              "cobertura": 15.0,
+              "dp_germinacao": 5.5
+            }
+          },
+          "visible": true,
+          "label_pt": "um tratamento com 2 repetições"
+        },
+        {
+          "kind": "call",
+          "call": "load_rows(\"experimento.csv\")[0][\"germinacao\"] + 1",
+          "expect": 63.0,
+          "visible": false,
+          "label_pt": "os números viram float",
+          "revealed_by": 0
+        },
+        {
+          "kind": "call",
+          "call": "summary([{\"tratamento\": \"Y\", \"germinacao\": 10.0, \"cobertura\": 1.0}, {\"tratamento\": \"Y\", \"germinacao\": 10.0, \"cobertura\": 2.0}, {\"tratamento\": \"Y\", \"germinacao\": 11.0, \"cobertura\": 2.0}])[\"Y\"]",
+          "expect": {
+            "n": 3,
+            "germinacao": 10.3,
+            "cobertura": 1.7,
+            "dp_germinacao": 0.5
+          },
+          "visible": false,
+          "label_pt": "arredondado com 1 casa",
+          "revealed_by": 1
+        }
+      ],
+      "two_star": {
+        "max_lines": 34
+      },
+      "reference_solution": "# ENTRADA: experimento.csv com tratamento, repeticao, germinacao (%) e cobertura (%)\n# FAZER: resumir cada tratamento com média e desvio padrão\n# RESTRIÇÕES: os números chegam como texto e viram float; tudo arredondado com 1 casa\n# RESULTADO: summary(rows) devolve {tratamento: {\"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"}}\n# PASSOS: DictReader; agrupar por tratamento; statistics.mean e pstdev; round(…, 1)\nimport csv\nimport statistics\n\n\ndef load_rows(path):\n    with open(path, encoding=\"utf-8\") as f:\n        return [\n            {\"tratamento\": r[\"tratamento\"], \"germinacao\": float(r[\"germinacao\"]), \"cobertura\": float(r[\"cobertura\"])}\n            for r in csv.DictReader(f)\n        ]\n\n\ndef summary(rows):\n    groups = {}\n    for r in rows:\n        groups.setdefault(r[\"tratamento\"], []).append(r)\n    result = {}\n    for name, rs in groups.items():\n        germ = [r[\"germinacao\"] for r in rs]\n        cover = [r[\"cobertura\"] for r in rs]\n        result[name] = {\n            \"n\": len(rs),\n            \"germinacao\": round(statistics.mean(germ), 1),\n            \"cobertura\": round(statistics.mean(cover), 1),\n            \"dp_germinacao\": round(statistics.pstdev(germ), 1),\n        }\n    return result\n\n\nif __name__ == \"__main__\":\n    for name, s in summary(load_rows(\"experimento.csv\")).items():\n        print(name, s)\n"
+    },
+    {
+      "title": "Parte B: gráfico e relatório",
+      "carry": true,
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport csv\nimport statistics\n",
+      "task_pt": "Continue o projeto: crie best(summ, var), bar_chart(summ, var, width=20) e save_summary(summ, path=\"resumo.csv\"). O programa principal mostra o gráfico da cobertura, o melhor tratamento em cobertura e em germinação, e grava resumo.csv.",
+      "task_en": "Continue the project: create best(summ, var), bar_chart(summ, var, width=20) and save_summary(summ, path=\"resumo.csv\"). The main program prints the ground cover chart, the best treatment for cover and for germination, and writes resumo.csv.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "T0 | ███████████ 41.0\nT1 | ██████████████████ 66.2\nT2 | ████████████████████ 72.5\nmelhor cobertura: T2\nmelhor germinação: T1",
+          "visible": true,
+          "label_pt": "gráfico e campeões"
+        },
+        {
+          "kind": "file",
+          "path": "resumo.csv",
+          "visible": true,
+          "label_pt": "resumo.csv gravado",
+          "expect": "tratamento,n,germinacao,cobertura,dp_germinacao\nT0,4,61.2,41.0,2.6\nT1,4,78.8,66.2,2.6\nT2,4,71.2,72.5,1.9\n"
+        },
+        {
+          "kind": "call",
+          "call": "bar_chart({\"A\": {\"x\": 5.0}, \"B\": {\"x\": 10.0}}, \"x\", 4)",
+          "expect": [
+            "A | ██ 5.0",
+            "B | ████ 10.0"
+          ],
+          "visible": true,
+          "label_pt": "gráfico com largura 4"
+        },
+        {
+          "kind": "call",
+          "call": "best({\"A\": {\"x\": 5.0}, \"B\": {\"x\": 10.0}}, \"x\")",
+          "expect": "B",
+          "visible": true,
+          "label_pt": "melhor tratamento"
+        }
+      ],
+      "two_star": {
+        "max_lines": 60
+      },
+      "reference_solution": "# ENTRADA: experimento.csv com tratamento, repeticao, germinacao (%) e cobertura (%)\n# FAZER: resumir cada tratamento com média e desvio padrão\n# RESTRIÇÕES: os números chegam como texto e viram float; tudo arredondado com 1 casa\n# RESULTADO: summary(rows) devolve {tratamento: {\"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"}}\n# PASSOS: DictReader; agrupar por tratamento; statistics.mean e pstdev; round(…, 1)\nimport csv\nimport statistics\n\n\ndef load_rows(path):\n    with open(path, encoding=\"utf-8\") as f:\n        return [\n            {\"tratamento\": r[\"tratamento\"], \"germinacao\": float(r[\"germinacao\"]), \"cobertura\": float(r[\"cobertura\"])}\n            for r in csv.DictReader(f)\n        ]\n\n\ndef summary(rows):\n    groups = {}\n    for r in rows:\n        groups.setdefault(r[\"tratamento\"], []).append(r)\n    result = {}\n    for name, rs in groups.items():\n        germ = [r[\"germinacao\"] for r in rs]\n        cover = [r[\"cobertura\"] for r in rs]\n        result[name] = {\n            \"n\": len(rs),\n            \"germinacao\": round(statistics.mean(germ), 1),\n            \"cobertura\": round(statistics.mean(cover), 1),\n            \"dp_germinacao\": round(statistics.pstdev(germ), 1),\n        }\n    return result\n\n\ndef best(summ, var):\n    return max(summ, key=lambda name: summ[name][var])\n\n\ndef bar_chart(summ, var, width=20):\n    top = max(s[var] for s in summ.values())\n    lines = []\n    for name, s in summ.items():\n        size = round(width * s[var] / top) if top else 0\n        lines.append(f\"{name} | {'█' * size} {s[var]}\")\n    return lines\n\n\ndef save_summary(summ, path=\"resumo.csv\"):\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.writer(f)\n        writer.writerow([\"tratamento\", \"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"])\n        for name, s in summ.items():\n            writer.writerow([name, s[\"n\"], s[\"germinacao\"], s[\"cobertura\"], s[\"dp_germinacao\"]])\n\n\nif __name__ == \"__main__\":\n    summ = summary(load_rows(\"experimento.csv\"))\n    for line in bar_chart(summ, \"cobertura\"):\n        print(line)\n    print(\"melhor cobertura:\", best(summ, \"cobertura\"))\n    print(\"melhor germinação:\", best(summ, \"germinacao\"))\n    save_summary(summ)\n"
+    }
+  ],
+  "improvements": [
+    {
+      "title": "Diferença para a testemunha",
+      "why_pt": "Em experimento de campo, o que importa é o ganho sobre a testemunha. Com control como parâmetro, serve para qualquer ensaio.",
+      "starter_code": "",
+      "task_pt": "Crie vs_control(summ, var, control=\"T0\"): {tratamento: diferença para a testemunha} (1 casa), sem a própria testemunha. Mostre \"vs testemunha: ...\" para a cobertura antes de gravar o resumo.",
+      "task_en": "Create vs_control(summ, var, control=\"T0\"): {treatment: difference to the control} (1 decimal), without the control itself. Print \"vs testemunha: ...\" for ground cover before saving the summary.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "T0 | ███████████ 41.0\nT1 | ██████████████████ 66.2\nT2 | ████████████████████ 72.5\nmelhor cobertura: T2\nmelhor germinação: T1\nvs testemunha: {'T1': 25.2, 'T2': 31.5}",
+          "visible": true,
+          "label_pt": "gráfico e diferenças"
+        },
+        {
+          "kind": "call",
+          "call": "vs_control({\"A\": {\"x\": 5.0}, \"B\": {\"x\": 7.5}}, \"x\", \"A\")",
+          "expect": {
+            "B": 2.5
+          },
+          "visible": true,
+          "label_pt": "outra testemunha"
+        }
+      ],
+      "two_star": {
+        "max_lines": 66
+      },
+      "reference_solution": "# ENTRADA: experimento.csv com tratamento, repeticao, germinacao (%) e cobertura (%)\n# FAZER: resumir cada tratamento com média e desvio padrão\n# RESTRIÇÕES: os números chegam como texto e viram float; tudo arredondado com 1 casa\n# RESULTADO: summary(rows) devolve {tratamento: {\"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"}}\n# PASSOS: DictReader; agrupar por tratamento; statistics.mean e pstdev; round(…, 1)\nimport csv\nimport statistics\n\n\ndef load_rows(path):\n    with open(path, encoding=\"utf-8\") as f:\n        return [\n            {\"tratamento\": r[\"tratamento\"], \"germinacao\": float(r[\"germinacao\"]), \"cobertura\": float(r[\"cobertura\"])}\n            for r in csv.DictReader(f)\n        ]\n\n\ndef summary(rows):\n    groups = {}\n    for r in rows:\n        groups.setdefault(r[\"tratamento\"], []).append(r)\n    result = {}\n    for name, rs in groups.items():\n        germ = [r[\"germinacao\"] for r in rs]\n        cover = [r[\"cobertura\"] for r in rs]\n        result[name] = {\n            \"n\": len(rs),\n            \"germinacao\": round(statistics.mean(germ), 1),\n            \"cobertura\": round(statistics.mean(cover), 1),\n            \"dp_germinacao\": round(statistics.pstdev(germ), 1),\n        }\n    return result\n\n\ndef best(summ, var):\n    return max(summ, key=lambda name: summ[name][var])\n\n\ndef bar_chart(summ, var, width=20):\n    top = max(s[var] for s in summ.values())\n    lines = []\n    for name, s in summ.items():\n        size = round(width * s[var] / top) if top else 0\n        lines.append(f\"{name} | {'█' * size} {s[var]}\")\n    return lines\n\n\ndef save_summary(summ, path=\"resumo.csv\"):\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.writer(f)\n        writer.writerow([\"tratamento\", \"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"])\n        for name, s in summ.items():\n            writer.writerow([name, s[\"n\"], s[\"germinacao\"], s[\"cobertura\"], s[\"dp_germinacao\"]])\n\n\ndef vs_control(summ, var, control=\"T0\"):\n    \"\"\"Diferença de cada tratamento para a testemunha (pontos percentuais).\"\"\"\n    base = summ[control][var]\n    return {name: round(s[var] - base, 1) for name, s in summ.items() if name != control}\n\n\nif __name__ == \"__main__\":\n    summ = summary(load_rows(\"experimento.csv\"))\n    for line in bar_chart(summ, \"cobertura\"):\n        print(line)\n    print(\"melhor cobertura:\", best(summ, \"cobertura\"))\n    print(\"melhor germinação:\", best(summ, \"germinacao\"))\n    print(\"vs testemunha:\", vs_control(summ, \"cobertura\"))\n    save_summary(summ)\n"
+    },
+    {
+      "title": "Repetição perdida",
+      "why_pt": "No campo, uma parcela sempre se perde (formiga, enxurrada...). O programa precisa ignorar a linha com célula vazia em vez de quebrar.",
+      "starter_code": "",
+      "task_pt": "Faça load_rows ignorar as linhas com germinacao ou cobertura vazia. Teste com experimento_falha.csv.",
+      "task_en": "Make load_rows skip rows where germinacao or cobertura is empty. Test with experimento_falha.csv.",
+      "files": {
+        "experimento.csv": "tratamento,repeticao,germinacao,cobertura\nT0,1,62,40\nT0,2,58,38\nT0,3,65,45\nT0,4,60,41\nT1,1,78,66\nT1,2,82,70\nT1,3,75,61\nT1,4,80,68\nT2,1,70,72\nT2,2,74,75\nT2,3,69,70\nT2,4,72,73\n",
+        "experimento_falha.csv": "tratamento,repeticao,germinacao,cobertura\nT0,1,62,40\nT0,2,58,38\nT0,3,65,45\nT0,4,60,41\nT1,1,78,66\nT1,2,82,70\nT1,3,,61\nT1,4,80,68\nT2,1,70,72\nT2,2,74,75\nT2,3,69,70\nT2,4,72,73\n"
+      },
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "T0 | ███████████ 41.0\nT1 | ██████████████████ 66.2\nT2 | ████████████████████ 72.5\nmelhor cobertura: T2\nmelhor germinação: T1",
+          "visible": true,
+          "label_pt": "o resultado continua igual"
+        },
+        {
+          "kind": "call",
+          "call": "summary(load_rows(\"experimento_falha.csv\"))[\"T1\"]",
+          "expect": {
+            "n": 3,
+            "germinacao": 80.0,
+            "cobertura": 68.0,
+            "dp_germinacao": 1.6
+          },
+          "visible": true,
+          "label_pt": "T1 com 3 repetições",
+          "files": {
+            "experimento.csv": "tratamento,repeticao,germinacao,cobertura\nT0,1,62,40\nT0,2,58,38\nT0,3,65,45\nT0,4,60,41\nT1,1,78,66\nT1,2,82,70\nT1,3,75,61\nT1,4,80,68\nT2,1,70,72\nT2,2,74,75\nT2,3,69,70\nT2,4,72,73\n",
+            "experimento_falha.csv": "tratamento,repeticao,germinacao,cobertura\nT0,1,62,40\nT0,2,58,38\nT0,3,65,45\nT0,4,60,41\nT1,1,78,66\nT1,2,82,70\nT1,3,,61\nT1,4,80,68\nT2,1,70,72\nT2,2,74,75\nT2,3,69,70\nT2,4,72,73\n"
+          }
+        }
+      ],
+      "two_star": {
+        "max_lines": 62
+      },
+      "reference_solution": "# ENTRADA: experimento.csv com tratamento, repeticao, germinacao (%) e cobertura (%)\n# FAZER: resumir cada tratamento com média e desvio padrão\n# RESTRIÇÕES: os números chegam como texto e viram float; tudo arredondado com 1 casa\n# RESULTADO: summary(rows) devolve {tratamento: {\"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"}}\n# PASSOS: DictReader; agrupar por tratamento; statistics.mean e pstdev; round(…, 1)\nimport csv\nimport statistics\n\n\ndef load_rows(path):\n    \"\"\"Linhas com alguma célula vazia são ignoradas (repetição perdida no campo).\"\"\"\n    with open(path, encoding=\"utf-8\") as f:\n        return [\n            {\"tratamento\": r[\"tratamento\"], \"germinacao\": float(r[\"germinacao\"]), \"cobertura\": float(r[\"cobertura\"])}\n            for r in csv.DictReader(f)\n            if r[\"germinacao\"].strip() and r[\"cobertura\"].strip()\n        ]\n\n\ndef summary(rows):\n    groups = {}\n    for r in rows:\n        groups.setdefault(r[\"tratamento\"], []).append(r)\n    result = {}\n    for name, rs in groups.items():\n        germ = [r[\"germinacao\"] for r in rs]\n        cover = [r[\"cobertura\"] for r in rs]\n        result[name] = {\n            \"n\": len(rs),\n            \"germinacao\": round(statistics.mean(germ), 1),\n            \"cobertura\": round(statistics.mean(cover), 1),\n            \"dp_germinacao\": round(statistics.pstdev(germ), 1),\n        }\n    return result\n\n\ndef best(summ, var):\n    return max(summ, key=lambda name: summ[name][var])\n\n\ndef bar_chart(summ, var, width=20):\n    top = max(s[var] for s in summ.values())\n    lines = []\n    for name, s in summ.items():\n        size = round(width * s[var] / top) if top else 0\n        lines.append(f\"{name} | {'█' * size} {s[var]}\")\n    return lines\n\n\ndef save_summary(summ, path=\"resumo.csv\"):\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.writer(f)\n        writer.writerow([\"tratamento\", \"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"])\n        for name, s in summ.items():\n            writer.writerow([name, s[\"n\"], s[\"germinacao\"], s[\"cobertura\"], s[\"dp_germinacao\"]])\n\n\nif __name__ == \"__main__\":\n    summ = summary(load_rows(\"experimento.csv\"))\n    for line in bar_chart(summ, \"cobertura\"):\n        print(line)\n    print(\"melhor cobertura:\", best(summ, \"cobertura\"))\n    print(\"melhor germinação:\", best(summ, \"germinacao\"))\n    save_summary(summ)\n"
+    },
+    {
+      "title": "Coeficiente de variação",
+      "why_pt": "O CV (desvio ÷ média × 100) diz se o experimento foi bem conduzido: acima de 20% é variação alta. Todo revisor de TCC pergunta.",
+      "starter_code": "",
+      "task_pt": "Acrescente \"cv_germinacao\" no summary: 100 × desvio ÷ média, com 1 casa.",
+      "task_en": "Add \"cv_germinacao\" to summary: 100 × deviation ÷ mean, 1 decimal.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "T0 | ███████████ 41.0\nT1 | ██████████████████ 66.2\nT2 | ████████████████████ 72.5\nmelhor cobertura: T2\nmelhor germinação: T1",
+          "visible": true,
+          "label_pt": "o gráfico continua igual"
+        },
+        {
+          "kind": "call",
+          "call": "summary([{\"tratamento\": \"X\", \"germinacao\": 40.0, \"cobertura\": 1.0}, {\"tratamento\": \"X\", \"germinacao\": 60.0, \"cobertura\": 1.0}])[\"X\"][\"cv_germinacao\"]",
+          "expect": 20.0,
+          "visible": true,
+          "label_pt": "CV de 40 e 60"
+        }
+      ],
+      "two_star": {
+        "max_lines": 62
+      },
+      "reference_solution": "# ENTRADA: experimento.csv com tratamento, repeticao, germinacao (%) e cobertura (%)\n# FAZER: resumir cada tratamento com média e desvio padrão\n# RESTRIÇÕES: os números chegam como texto e viram float; tudo arredondado com 1 casa\n# RESULTADO: summary(rows) devolve {tratamento: {\"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"}}\n# PASSOS: DictReader; agrupar por tratamento; statistics.mean e pstdev; round(…, 1)\nimport csv\nimport statistics\n\n\ndef load_rows(path):\n    with open(path, encoding=\"utf-8\") as f:\n        return [\n            {\"tratamento\": r[\"tratamento\"], \"germinacao\": float(r[\"germinacao\"]), \"cobertura\": float(r[\"cobertura\"])}\n            for r in csv.DictReader(f)\n        ]\n\n\ndef summary(rows):\n    groups = {}\n    for r in rows:\n        groups.setdefault(r[\"tratamento\"], []).append(r)\n    result = {}\n    for name, rs in groups.items():\n        germ = [r[\"germinacao\"] for r in rs]\n        cover = [r[\"cobertura\"] for r in rs]\n        result[name] = {\n            \"n\": len(rs),\n            \"germinacao\": round(statistics.mean(germ), 1),\n            \"cobertura\": round(statistics.mean(cover), 1),\n            \"dp_germinacao\": round(statistics.pstdev(germ), 1),\n            \"cv_germinacao\": round(100 * statistics.pstdev(germ) / statistics.mean(germ), 1),\n        }\n    return result\n\n\ndef best(summ, var):\n    return max(summ, key=lambda name: summ[name][var])\n\n\ndef bar_chart(summ, var, width=20):\n    top = max(s[var] for s in summ.values())\n    lines = []\n    for name, s in summ.items():\n        size = round(width * s[var] / top) if top else 0\n        lines.append(f\"{name} | {'█' * size} {s[var]}\")\n    return lines\n\n\ndef save_summary(summ, path=\"resumo.csv\"):\n    with open(path, \"w\", encoding=\"utf-8\", newline=\"\") as f:\n        writer = csv.writer(f)\n        writer.writerow([\"tratamento\", \"n\", \"germinacao\", \"cobertura\", \"dp_germinacao\"])\n        for name, s in summ.items():\n            writer.writerow([name, s[\"n\"], s[\"germinacao\"], s[\"cobertura\"], s[\"dp_germinacao\"]])\n\n\nif __name__ == \"__main__\":\n    summ = summary(load_rows(\"experimento.csv\"))\n    for line in bar_chart(summ, \"cobertura\"):\n        print(line)\n    print(\"melhor cobertura:\", best(summ, \"cobertura\"))\n    print(\"melhor germinação:\", best(summ, \"germinacao\"))\n    save_summary(summ)\n"
+    }
+  ],
+  "export": {
+    "repo": "field-experiment-analysis",
+    "main_file": "analysis.py",
+    "tests_file": "tests/test_analysis.py",
+    "tests": "from analysis import bar_chart, best, summary\n\nROWS = [\n    {\"tratamento\": \"A\", \"germinacao\": 60.0, \"cobertura\": 40.0},\n    {\"tratamento\": \"A\", \"germinacao\": 70.0, \"cobertura\": 50.0},\n    {\"tratamento\": \"B\", \"germinacao\": 80.0, \"cobertura\": 30.0},\n]\n\n\ndef test_summary_means():\n    s = summary(ROWS)\n    assert s[\"A\"][\"n\"] == 2\n    assert s[\"A\"][\"germinacao\"] == 65.0\n    assert s[\"B\"][\"cobertura\"] == 30.0\n\n\ndef test_standard_deviation():\n    assert summary(ROWS)[\"A\"][\"dp_germinacao\"] == 5.0\n\n\ndef test_best_treatment():\n    s = summary(ROWS)\n    assert best(s, \"germinacao\") == \"B\"\n    assert best(s, \"cobertura\") == \"A\"\n\n\ndef test_bar_chart_largest_is_full_width():\n    lines = bar_chart(summary(ROWS), \"germinacao\", width=10)\n    assert lines[1].count(\"█\") == 10\n",
+    "readme": "# Field Experiment Analysis\n\nSummarizes an agronomic field experiment (treatments × replicates): mean and standard deviation of **germination** and **ground cover** per treatment, a text bar chart and a CSV summary.\n\nBuilt by {name} on {date} as a portfolio project of the *Correio da Trama* Python course.\n\n## Features\n- Mean and population standard deviation per treatment\n- Best treatment for any variable\n- Text bar chart (no extra libraries)\n- CSV summary file\n{improvement}\n\n## How to run\n```bash\npython -m venv .venv\n.venv\\Scripts\\activate      # Windows (Linux/macOS: source .venv/bin/activate)\npip install -r requirements.txt\npython analysis.py\npytest\n```\n\n## Why it matters\nBased on a hydroseeding experiment for slope protection. The same workflow fits any experiment with treatments and replicates.\n"
+  },
+  "hints": [
+    "groups.setdefault(r[\"tratamento\"], []).append(r)",
+    "round(statistics.mean(germ), 1)",
+    "bar_chart: size = round(width * valor / maior)"
+  ],
+  "rewards": {
+    "tips": 160,
+    "xp": 180,
+    "manual_pages": [
+      "projetos"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "tiao",
+      "pt": "T2 cobre mais, T1 germina mais. Agora eu tenho o que mostrar na reunião, e com o desvio do lado. A cooperativa vai decidir com número, não com palpite."
+    }
+  ]
+}

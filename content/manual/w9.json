@@ -1,0 +1,292 @@
+{
+ "_doc": "Manual do Mundo 9: Encomendas Especiais (POO, testes, geradores, algoritmos e projetos).",
+ "pages": [
+  {
+   "id": "classes",
+   "world": 9,
+   "title": "class, __init__ e self",
+   "body_pt": "class Nome: cria um molde. __init__(self, ...) roda ao criar o objeto: Nome(...). self é o próprio objeto; self.x = x guarda o dado dentro dele. Cada objeto tem os seus atributos.",
+   "example": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n    def label(self):\n        return f\"{self.id}: {self.weight} kg\"\n\np = Package(\"PKG-01\", 2.5)\nprint(p.label())",
+   "vocab": [
+    {
+     "en": "class",
+     "pt": "classe"
+    },
+    {
+     "en": "instance",
+     "pt": "instância"
+    },
+    {
+     "en": "attribute",
+     "pt": "atributo"
+    }
+   ],
+   "common_error": "Esquecer o self.: x = x dentro do __init__ cria uma variável local, e o objeto fica sem o atributo (AttributeError).",
+   "read_more": "Automate the Boring Stuff, 3ª ed. (classes no apêndice). CS50P, semana 8 (Object-Oriented Programming). docs.python.org/3/tutorial/classes.html."
+  },
+  {
+   "id": "metodos",
+   "world": 9,
+   "title": "Métodos e estado",
+   "body_pt": "Métodos são funções dentro da classe (primeiro parâmetro: self). Eles leem e mudam o estado do objeto (self.lista.append...). Um método pode chamar outro com self.outro().",
+   "example": "class Bag:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.items = []\n\n    def add(self, w):\n        if sum(self.items) + w > self.capacity:\n            return False\n        self.items.append(w)\n        return True\n\nb = Bag(5)\nprint(b.add(3), b.add(3), b.items)",
+   "vocab": [
+    {
+     "en": "method",
+     "pt": "método"
+    },
+    {
+     "en": "state",
+     "pt": "estado"
+    }
+   ],
+   "common_error": "Criar a lista como atributo de classe (items = [] fora do __init__): todas as mochilas dividem a mesma lista.",
+   "read_more": "Automate the Boring Stuff, 3ª ed. (classes no apêndice). CS50P, semana 8 (Object-Oriented Programming). docs.python.org/3/tutorial/classes.html."
+  },
+  {
+   "id": "dunder",
+   "world": 9,
+   "title": "__str__, __repr__ e __eq__",
+   "body_pt": "__str__ é o texto do print; __repr__ é o texto técnico (listas, console); __eq__ decide o ==. Atributo de classe (fora do __init__) é um só, compartilhado por todos os objetos.",
+   "example": "class Coin:\n    def __init__(self, v):\n        self.v = v\n    def __str__(self):\n        return f\"🪙 {self.v}\"\n    def __repr__(self):\n        return f\"Coin({self.v})\"\n    def __eq__(self, other):\n        return isinstance(other, Coin) and self.v == other.v\n\nprint(Coin(5), [Coin(1)], Coin(2) == Coin(2))",
+   "vocab": [
+    {
+     "en": "dunder",
+     "pt": "método especial __x__"
+    },
+    {
+     "en": "equality",
+     "pt": "igualdade"
+    }
+   ],
+   "common_error": "__str__ que imprime em vez de devolver: o print recebe None e dá TypeError. __str__ precisa de return.",
+   "read_more": "Automate the Boring Stuff, 3ª ed. (classes no apêndice). CS50P, semana 8 (Object-Oriented Programming). docs.python.org/3/tutorial/classes.html."
+  },
+  {
+   "id": "heranca",
+   "world": 9,
+   "title": "Herança e super()",
+   "body_pt": "class Filha(Mae): herda tudo. Um método com o mesmo nome sobrescreve o da mãe; super().metodo() chama a versão da mãe. isinstance(obj, Classe) confere o tipo (vale para as filhas).",
+   "example": "class Package:\n    def __init__(self, w):\n        self.w = w\n    def shipping(self):\n        return 5 + self.w * 2\n\nclass Fragile(Package):\n    def shipping(self):\n        return super().shipping() + 10\n\nf = Fragile(2)\nprint(f.shipping(), isinstance(f, Package))",
+   "vocab": [
+    {
+     "en": "inheritance",
+     "pt": "herança"
+    },
+    {
+     "en": "override",
+     "pt": "sobrescrever"
+    },
+    {
+     "en": "subclass",
+     "pt": "subclasse"
+    }
+   ],
+   "common_error": "Escrever um __init__ novo na filha e esquecer super().__init__(...): os atributos da mãe nunca são criados.",
+   "read_more": "Automate the Boring Stuff, 3ª ed. (classes no apêndice). CS50P, semana 8 (Object-Oriented Programming). docs.python.org/3/tutorial/classes.html."
+  },
+  {
+   "id": "property",
+   "world": 9,
+   "title": "Composição e @property",
+   "body_pt": "Composição: um objeto TEM outro (self.bag = Bag()). @property vira um método em atributo calculado; @nome.setter valida cada atribuição. _nome avisa: \"privado, não mexa direto\".",
+   "example": "class Courier:\n    def __init__(self, weight):\n        self.weight = weight\n    @property\n    def weight(self):\n        return self._weight\n    @weight.setter\n    def weight(self, v):\n        if v < 0:\n            raise ValueError(\"peso inválido\")\n        self._weight = v\n\nc = Courier(70)\ntry:\n    c.weight = -1\nexcept ValueError as e:\n    print(e, c.weight)",
+   "vocab": [
+    {
+     "en": "composition",
+     "pt": "composição"
+    },
+    {
+     "en": "property",
+     "pt": "propriedade"
+    },
+    {
+     "en": "setter",
+     "pt": "definidor"
+    }
+   ],
+   "common_error": "Dentro do setter, escrever self.weight = v (sem o _): ele chama o setter de novo para sempre (RecursionError).",
+   "read_more": "Automate the Boring Stuff, 3ª ed. (classes no apêndice). CS50P, semana 8 (Object-Oriented Programming). docs.python.org/3/tutorial/classes.html."
+  },
+  {
+   "id": "dataclass",
+   "world": 9,
+   "title": "Dataclasses e type hints",
+   "body_pt": "@dataclass escreve __init__, __repr__ e __eq__ a partir dos campos (nome: tipo). Campos com padrão vêm por último. Lista própria de cada objeto: field(default_factory=list). Type hints (-> list[str]) documentam, mas não são conferidos.",
+   "example": "from dataclasses import dataclass, field\n\n@dataclass\nclass Package:\n    id: str\n    weight: float\n    tags: list[str] = field(default_factory=list)\n\nprint(Package(\"A\", 1.5))",
+   "vocab": [
+    {
+     "en": "type hint",
+     "pt": "dica de tipo"
+    },
+    {
+     "en": "field",
+     "pt": "campo"
+    },
+    {
+     "en": "default factory",
+     "pt": "fábrica do valor padrão"
+    }
+   ],
+   "common_error": "tags: list = [] numa dataclass dá ValueError (mutable default): use field(default_factory=list).",
+   "read_more": "Automate the Boring Stuff, 3ª ed. (classes no apêndice). CS50P, semana 8 (Object-Oriented Programming). docs.python.org/3/tutorial/classes.html."
+  },
+  {
+   "id": "excecoes-proprias",
+   "world": 9,
+   "title": "Exceções próprias",
+   "body_pt": "class MeuErro(Exception): pass cria um tipo de erro. raise MeuErro(\"mensagem\") lança; except MeuErro as e pega só ele. Como herda de Exception, um except Exception também pega.",
+   "example": "class OverweightError(Exception):\n    pass\n\ntry:\n    raise OverweightError(\"PKG-B passaria de 10 kg\")\nexcept OverweightError as e:\n    print(\"⚠️\", e)",
+   "vocab": [
+    {
+     "en": "custom exception",
+     "pt": "exceção personalizada"
+    },
+    {
+     "en": "raise",
+     "pt": "lançar"
+    }
+   ],
+   "common_error": "Herdar de BaseException em vez de Exception: o except Exception do resto do programa não pega o seu erro.",
+   "read_more": "Automate the Boring Stuff, 3ª ed. (classes no apêndice). CS50P, semana 8 (Object-Oriented Programming). docs.python.org/3/tutorial/classes.html."
+  },
+  {
+   "id": "tdd",
+   "world": 9,
+   "title": "Testes e TDD",
+   "body_pt": "Teste = função test_* com assert. Cubra o caso normal e os limites (vazio, zero, repetido). TDD: escreva o teste, veja falhar, faça passar, melhore. No PC, o pytest acha as funções test_ sozinho (W8-07).",
+   "example": "def jumps(stops):\n    return max(0, len(stops) - 1)\n\ndef test_empty():\n    assert jumps([]) == 0\n\ndef test_three():\n    assert jumps([\"A\", \"B\", \"C\"]) == 2\n\ntest_empty()\ntest_three()\nprint(\"verde\")",
+   "vocab": [
+    {
+     "en": "test case",
+     "pt": "caso de teste"
+    },
+    {
+     "en": "edge case",
+     "pt": "caso limite"
+    },
+    {
+     "en": "TDD",
+     "pt": "desenvolvimento guiado por testes"
+    }
+   ],
+   "common_error": "Testar só o caso feliz: o bug mora no vazio, no zero e no limite.",
+   "read_more": "CS50P, semana 5 (testes). docs.python.org: heapq, collections.deque. Grokking Algorithms (Aditya Bhargava), caps. 1, 6 e 7."
+  },
+  {
+   "id": "geradores",
+   "world": 9,
+   "title": "Geradores e yield",
+   "body_pt": "Função com yield vira gerador: entrega um valor por vez e pausa. next(g) pede o próximo; o for pede até acabar (StopIteration). Gerador infinito (while True) é ok, desde que quem lê tenha limite. (x for x in ...) é uma expressão geradora.",
+   "example": "def sensor(start, step):\n    v = start\n    while True:\n        yield v\n        v += step\n\ng = sensor(10, 3)\nprint([next(g) for _ in range(4)])\nprint(sum(x * x for x in range(4)))",
+   "vocab": [
+    {
+     "en": "generator",
+     "pt": "gerador"
+    },
+    {
+     "en": "yield",
+     "pt": "entregar e pausar"
+    },
+    {
+     "en": "lazy",
+     "pt": "preguiçoso"
+    }
+   ],
+   "common_error": "list(gerador_infinito): o programa nunca termina. Leia com limite (range, next em laço com contador).",
+   "read_more": "CS50P, semana 5 (testes). docs.python.org: heapq, collections.deque. Grokking Algorithms (Aditya Bhargava), caps. 1, 6 e 7."
+  },
+  {
+   "id": "busca-binaria",
+   "world": 9,
+   "title": "Busca binária e ordenação",
+   "body_pt": "Busca linear: um por um (n passos). Binária: só em lista ORDENADA; olha o meio e descarta metade (10.000 itens → até 14 passos). Ordenação por seleção: ache o menor, troque com a 1ª posição, repita (n² comparações). No dia a dia, sorted().",
+   "example": "ids = list(range(0, 100, 5))\nlow, high, steps = 0, len(ids) - 1, 0\nwhile low <= high:\n    steps += 1\n    mid = (low + high) // 2\n    if ids[mid] == 65:\n        break\n    if ids[mid] < 65:\n        low = mid + 1\n    else:\n        high = mid - 1\nprint(mid, steps)",
+   "vocab": [
+    {
+     "en": "binary search",
+     "pt": "busca binária"
+    },
+    {
+     "en": "sorted",
+     "pt": "ordenado"
+    },
+    {
+     "en": "efficiency",
+     "pt": "eficiência"
+    }
+   ],
+   "common_error": "Busca binária em lista fora de ordem: ela descarta a metade errada e diz que não achou.",
+   "read_more": "CS50P, semana 5 (testes). docs.python.org: heapq, collections.deque. Grokking Algorithms (Aditya Bhargava), caps. 1, 6 e 7."
+  },
+  {
+   "id": "bfs",
+   "world": 9,
+   "title": "Grafos e BFS",
+   "body_pt": "Grafo como dicionário: mundo → lista de vizinhos. BFS: fila (deque) começando na origem; para cada mundo tirado (popleft), coloque os vizinhos não vistos e anote came_from. A primeira chegada ao destino é a de menos saltos; volte pelo came_from para montar a rota.",
+   "example": "from collections import deque\nG = {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [\"D\"], \"D\": []}\ncame = {\"A\": None}\nq = deque([\"A\"])\nwhile q:\n    w = q.popleft()\n    for n in G[w]:\n        if n not in came:\n            came[n] = w\n            q.append(n)\nw, rota = \"D\", []\nwhile w:\n    rota.append(w)\n    w = came[w]\nprint(rota[::-1])",
+   "vocab": [
+    {
+     "en": "graph",
+     "pt": "grafo"
+    },
+    {
+     "en": "breadth-first search",
+     "pt": "busca em largura"
+    },
+    {
+     "en": "queue",
+     "pt": "fila"
+    }
+   ],
+   "common_error": "Marcar como visto só quando tira da fila: o mesmo mundo entra várias vezes e a busca fica lenta.",
+   "read_more": "CS50P, semana 5 (testes). docs.python.org: heapq, collections.deque. Grokking Algorithms (Aditya Bhargava), caps. 1, 6 e 7."
+  },
+  {
+   "id": "dijkstra",
+   "world": 9,
+   "title": "Dijkstra (menor custo)",
+   "body_pt": "BFS com custos: troque a fila por um heap (heapq) de (custo, mundo). Tire sempre o mais barato; se chegar a um vizinho por um custo menor que o melhor conhecido, anote e coloque no heap. O primeiro destino a sair do heap é o caminho mais barato.",
+   "example": "import heapq\nG = {\"A\": {\"B\": 5, \"C\": 1}, \"C\": {\"B\": 1}, \"B\": {}}\nbest = {\"A\": 0}\nheap = [(0, \"A\")]\nwhile heap:\n    cost, w = heapq.heappop(heap)\n    for n, c in G[w].items():\n        if cost + c < best.get(n, float(\"inf\")):\n            best[n] = cost + c\n            heapq.heappush(heap, (cost + c, n))\nprint(best)",
+   "vocab": [
+    {
+     "en": "weighted graph",
+     "pt": "grafo com pesos"
+    },
+    {
+     "en": "priority queue",
+     "pt": "fila de prioridade"
+    },
+    {
+     "en": "shortest path",
+     "pt": "menor caminho"
+    }
+   ],
+   "common_error": "Usar Dijkstra com custos negativos: ele não funciona (precisa de outro algoritmo, como Bellman-Ford).",
+   "read_more": "CS50P, semana 5 (testes). docs.python.org: heapq, collections.deque. Grokking Algorithms (Aditya Bhargava), caps. 1, 6 e 7."
+  },
+  {
+   "id": "projetos",
+   "world": 9,
+   "title": "Projetos de portfólio",
+   "body_pt": "Cada projeto: pedido do cliente + critérios de aceite + testes. Separe em funções pequenas, coloque o programa principal em if __name__ == \"__main__\":, e use parâmetros em vez de números mágicos (Índice de Adaptabilidade!). Exporte a pasta, rode pytest no PC e suba no GitHub com README em inglês.",
+   "example": "LIMIT = 10  # constante no topo, não um número perdido no meio\n\ndef leak(values, limit=LIMIT):\n    return min(values[0:6]) > limit\n\nif __name__ == \"__main__\":\n    print(leak([12, 15, 11, 14, 13, 12]))",
+   "vocab": [
+    {
+     "en": "acceptance criteria",
+     "pt": "critérios de aceite"
+    },
+    {
+     "en": "portfolio",
+     "pt": "portfólio"
+    },
+    {
+     "en": "magic number",
+     "pt": "número mágico"
+    }
+   ],
+   "common_error": "Subir o projeto sem testes nem README: quem avalia a vaga abre o repositório e não sabe o que ele faz.",
+   "read_more": "github.com/topics/portfolio. CS50P, Final Project."
+  }
+ ]
+}

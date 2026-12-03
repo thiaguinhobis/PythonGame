@@ -1,0 +1,196 @@
+{
+  "id": "W9-05",
+  "world": 9,
+  "type": "concept",
+  "icon": "🧩",
+  "title": "Composição e propriedades",
+  "concepts": [
+    "composition-property"
+  ],
+  "requires_missions": [
+    "W9-04"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "bento",
+      "pt": "Um entregador não É uma mochila. Ele TEM uma mochila. Parece bobagem, mas é assim que se monta coisa grande."
+    },
+    {
+      "npc": "pip",
+      "pt": "Composição: um objeto dentro do outro (courier.bag). E @property deixa você proteger um atributo: ninguém consegue pôr peso negativo no entregador."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "composition",
+      "pt": "composição (ter um objeto dentro)"
+    },
+    {
+      "en": "property",
+      "pt": "propriedade (atributo calculado ou protegido)"
+    },
+    {
+      "en": "setter",
+      "pt": "o que roda ao atribuir"
+    },
+    {
+      "en": "private (by convention)",
+      "pt": "privado por convenção: _nome"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Ter × ser",
+      "body_pt": "Herança é \"é um\" (FragilePackage é um Package). Composição é \"tem um\": o Courier tem uma Bag, guardada em self.bag. Você chega lá com dois pontos: courier.bag.add(...).",
+      "example": "class Engine:\n    def start(self):\n        return \"vrum\"\n\nclass Ship:\n    def __init__(self):\n        self.engine = Engine()\n\npardal = Ship()\nprint(pardal.engine.start())",
+      "runnable": true,
+      "expect_output": "vrum"
+    },
+    {
+      "title": "@property e _privado",
+      "body_pt": "Um nome com _ na frente avisa: \"não mexa direto\". @property transforma um método em atributo de leitura (sem parênteses). Com @nome.setter você valida toda atribuição, até a do __init__.",
+      "example": "class Tank:\n    def __init__(self, liters):\n        self.liters = liters\n\n    @property\n    def liters(self):\n        return self._liters\n\n    @liters.setter\n    def liters(self, v):\n        if v < 0:\n            raise ValueError(\"negativo\")\n        self._liters = v\n\nt = Tank(10)\nt.liters = 3\nprint(t.liters)\ntry:\n    t.liters = -1\nexcept ValueError as e:\n    print(\"erro:\", e)",
+      "runnable": true,
+      "expect_output": "3\nerro: negativo"
+    }
+  ],
+  "predict": [
+    {
+      "code": "class C:\n    def __init__(self):\n        self.items = [1, 2]\n\n    @property\n    def size(self):\n        return len(self.items)\n\nc = C()\nc.items.append(9)\nprint(c.size)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "3",
+        "2",
+        "Erro"
+      ],
+      "answer": "3",
+      "explain_pt": "A property recalcula toda vez: agora são 3 itens."
+    },
+    {
+      "code": "class C:\n    @property\n    def size(self):\n        return 5\n\nprint(C().size())",
+      "question_pt": "E aqui?",
+      "choices": [
+        "Erro",
+        "5",
+        "None"
+      ],
+      "answer": "Erro",
+      "explain_pt": "size já é o valor 5; 5() tenta chamar um número: TypeError."
+    }
+  ],
+  "investigate": {
+    "code": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\nclass Bag:\n    def __init__(self):\n        self.packages = []\n\n    def add(self, package):\n        self.packages.append(package)\n\n    def total(self):\n        return sum(p.weight for p in self.packages)\n\n\nclass Courier:\n    def __init__(self, name):\n        self.name = name\n        self.bag = Bag()\n\n    @property\n    def load(self):\n        return self.bag.total()\n\n\nc = Courier(\"Thiago\")\nc.bag.add(Package(\"A\", 4))\nc.bag.add(Package(\"B\", 6))\nprint(c.name, c.load)\nantes = c.load\nc.bag.add(Package(\"C\", 1))\ndepois = c.load\n",
+    "probes": [
+      "antes",
+      "depois",
+      "type(c.bag).__name__"
+    ],
+    "note_pt": "A property load não guarda nada: ela pergunta para a mochila toda vez."
+  },
+  "modify": {
+    "starter_code": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\nclass Bag:\n    def __init__(self):\n        self.packages = []\n\n    def add(self, package):\n        self.packages.append(package)\n\n    def total(self):\n        return sum(p.weight for p in self.packages)\n\n\nclass Courier:\n    def __init__(self, name):\n        self.name = name\n        self.bag = Bag()\n\n\nc = Courier(\"Thiago\")\nc.bag.add(Package(\"A\", 4))\nc.bag.add(Package(\"B\", 6))\nprint(c.name, c.bag.total())\n",
+    "task_pt": "Crie a property load no Courier (devolve self.bag.total()) e use c.load no print.",
+    "task_en": "Create a load property in Courier (returns self.bag.total()) and use c.load in the print.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Thiago 10",
+        "visible": true,
+        "label_pt": "nome e carga"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses_name",
+        "label_pt": "usa @property",
+        "visible": true,
+        "name": "property"
+      }
+    ],
+    "reference_solution": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\nclass Bag:\n    def __init__(self):\n        self.packages = []\n\n    def add(self, package):\n        self.packages.append(package)\n\n    def total(self):\n        return sum(p.weight for p in self.packages)\n\n\nclass Courier:\n    def __init__(self, name):\n        self.name = name\n        self.bag = Bag()\n\n    @property\n    def load(self):\n        return self.bag.total()\n\n\nc = Courier(\"Thiago\")\nc.bag.add(Package(\"A\", 4))\nc.bag.add(Package(\"B\", 6))\nprint(c.name, c.load)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nclass Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\nclass Bag:\n    def __init__(self):\n        self.packages = []\n\n    def add(self, package):\n        self.packages.append(package)\n\n    def total(self):\n        return sum(p.weight for p in self.packages)\n",
+    "task_pt": "Crie Courier(name, weight) que TEM uma Bag (self.bag). O peso é uma property guardada em _weight; o setter dá ValueError(\"peso inválido\") se for negativo (vale também no __init__). Crie a property total_load = peso + mochila. Teste: Thiago (70) com A (4) e B (6); tente trocar o peso para -5 (mostre \"recusado: ...\") e mostre que o peso não mudou.",
+    "task_en": "Create Courier(name, weight) that HAS a Bag (self.bag). Weight is a property stored in _weight; the setter raises ValueError(\"peso inválido\") if negative (also in __init__). Create the property total_load = weight + bag. Test: Thiago (70) with A (4) and B (6); try changing the weight to -5 (print \"recusado: ...\") and show the weight didn't change.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "negativo",
+          "invalido",
+          "valueerror"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Thiago 70 80\nrecusado: peso inválido\n70",
+        "visible": true,
+        "label_pt": "carga total e peso recusado"
+      },
+      {
+        "kind": "call",
+        "call": "[c := Courier(\"Ana\", 50), c.bag.add(Package(\"X\", 2)), c.total_load][-1]",
+        "expect": 52,
+        "visible": true,
+        "label_pt": "carga com um pacote"
+      },
+      {
+        "kind": "call",
+        "call": "Courier(\"Zé\", -1)",
+        "expect": null,
+        "expect_error": "ValueError",
+        "visible": false,
+        "label_pt": "peso negativo já na criação",
+        "expect_message": "peso inválido",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "[c := Courier(\"Ana\", 50), setattr(c, \"weight\", 0), c.weight][-1]",
+        "expect": 0,
+        "visible": false,
+        "label_pt": "peso zero é válido",
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 45
+    },
+    "reference_solution": "# ENTRADA: o nome do entregador, o peso dele e os pacotes da mochila\n# FAZER: Courier TEM uma Bag (composição) e protege o próprio peso\n# RESTRIÇÕES: peso negativo dá ValueError(\"peso inválido\"), na criação e na troca; o peso guardado fica em _weight\n# RESULTADO: courier.weight (property) e courier.total_load = peso do entregador + mochila\n# PASSOS: Bag dentro do Courier; @property weight; setter que valida; property total_load\nclass Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\nclass Bag:\n    def __init__(self):\n        self.packages = []\n\n    def add(self, package):\n        self.packages.append(package)\n\n    def total(self):\n        return sum(p.weight for p in self.packages)\n\n\nclass Courier:\n    def __init__(self, name, weight):\n        self.name = name\n        self.bag = Bag()\n        self.weight = weight\n\n    @property\n    def weight(self):\n        return self._weight\n\n    @weight.setter\n    def weight(self, value):\n        if value < 0:\n            raise ValueError(\"peso inválido\")\n        self._weight = value\n\n    @property\n    def total_load(self):\n        return self.weight + self.bag.total()\n\n\nc = Courier(\"Thiago\", 70)\nc.bag.add(Package(\"A\", 4))\nc.bag.add(Package(\"B\", 6))\nprint(c.name, c.weight, c.total_load)\ntry:\n    c.weight = -5\nexcept ValueError as e:\n    print(\"recusado:\", e)\nprint(c.weight)\n"
+  },
+  "hints": [
+    "self.bag = Bag() dentro do __init__ do Courier",
+    "@property\\ndef weight(self): return self._weight",
+    "@weight.setter\\ndef weight(self, value): if value < 0: raise ValueError(\"peso inválido\")"
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 110,
+    "manual_pages": [
+      "property"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "bento",
+      "pt": "Peso negativo não entra. Do jeito que eu gosto: a regra mora dentro do objeto."
+    }
+  ]
+}

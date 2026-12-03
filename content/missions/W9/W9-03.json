@@ -1,0 +1,187 @@
+{
+  "id": "W9-03",
+  "world": 9,
+  "type": "concept",
+  "icon": "🪞",
+  "title": "Como o objeto se apresenta",
+  "concepts": [
+    "dunder"
+  ],
+  "requires_missions": [
+    "W9-02"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file",
+    "mold"
+  ],
+  "briefing": [
+    {
+      "npc": "nanda",
+      "pt": "Novato, mandei imprimir a lista de pacotes e saiu <__main__.Package object at 0x7f...>. Isso é nome de pacote?!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Métodos com dois sublinhados dos dois lados (dunder) ensinam o Python a tratar o seu objeto: __str__ para o print, __repr__ para listas e depuração, __eq__ para o ==."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "dunder (double underscore)",
+      "pt": "método especial __assim__"
+    },
+    {
+      "en": "class attribute",
+      "pt": "atributo de classe (um só para todos)"
+    },
+    {
+      "en": "equal",
+      "pt": "igual"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "__str__ e __repr__",
+      "body_pt": "print(obj) usa __str__ (texto bonito para pessoas). Dentro de listas e no console aparece __repr__ (texto técnico, de preferência parecido com o código que cria o objeto). {x!r} na f-string usa o repr: põe aspas no texto.",
+      "example": "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\n    def __repr__(self):\n        return f\"Point({self.x}, {self.y})\"\n\np = Point(2, 3)\nprint(p)\nprint([p, Point(0, 0)])",
+      "runnable": true,
+      "expect_output": "(2, 3)\n[Point(2, 3), Point(0, 0)]"
+    },
+    {
+      "title": "__eq__ e atributo de classe",
+      "body_pt": "Sem __eq__, a == b só é True se forem o MESMO objeto. Com __eq__ você decide o que é igual. Uma variável criada direto na classe (fora do __init__) é um atributo de classe: um só, compartilhado por todos.",
+      "example": "class Coin:\n    made = 0\n\n    def __init__(self, value):\n        self.value = value\n        Coin.made += 1\n\n    def __eq__(self, other):\n        return isinstance(other, Coin) and self.value == other.value\n\nprint(Coin(1) == Coin(1), Coin(1) == 1)\nprint(Coin.made)",
+      "runnable": true,
+      "expect_output": "True False\n3"
+    }
+  ],
+  "predict": [
+    {
+      "code": "class A:\n    def __init__(self, n):\n        self.n = n\n\nprint(A(1) == A(1))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "False",
+        "True",
+        "Erro"
+      ],
+      "answer": "False",
+      "explain_pt": "Sem __eq__, == compara se é o mesmo objeto. São dois objetos diferentes."
+    },
+    {
+      "code": "class T:\n    total = 0\n\n    def __init__(self):\n        T.total += 1\n\nx = T()\ny = T()\nprint(T.total, x.total)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "2 2",
+        "1 1",
+        "2 1"
+      ],
+      "answer": "2 2",
+      "explain_pt": "total é da classe: um só, visto por todos os objetos."
+    }
+  ],
+  "investigate": {
+    "code": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n    def __str__(self):\n        return f\"📦 {self.id} ({self.weight} kg)\"\n\n\np = Package(\"PKG-07\", 3)\nprint(p)\ntexto = str(p)\nlista = [p]\n",
+    "probes": [
+      "texto",
+      "repr(p)",
+      "lista"
+    ],
+    "note_pt": "Repare: str(p) usa o __str__, mas a lista ainda mostra o repr padrão (feio). Falta o __repr__."
+  },
+  "modify": {
+    "starter_code": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n\np = Package(\"PKG-07\", 3)\nprint(p)\n",
+    "task_pt": "Crie o __str__ para o print mostrar \"📦 PKG-07 (3 kg)\".",
+    "task_en": "Create __str__ so that print shows \"📦 PKG-07 (3 kg)\".",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "📦 PKG-07 (3 kg)",
+        "visible": true,
+        "label_pt": "o pacote se apresenta"
+      }
+    ],
+    "reference_solution": "class Package:\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n\n    def __str__(self):\n        return f\"📦 {self.id} ({self.weight} kg)\"\n\n\np = Package(\"PKG-07\", 3)\nprint(p)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie Package(id, weight) com: atributo de classe count (quantos pacotes já foram criados), __str__ → \"📦 id (peso kg)\", __repr__ → Package('id', peso) e __eq__ que compara só o id (com algo que não é Package, devolve False). Crie a = PKG-07 (3), b = PKG-07 (5), c = PKG-08 (3) e mostre: print(a), print([a, c]), a == b e a == c, e Package.count.",
+    "task_en": "Create Package(id, weight) with: class attribute count (how many packages were created), __str__ → \"📦 id (weight kg)\", __repr__ → Package('id', weight) and __eq__ comparing only the id (returns False for anything that is not a Package). Create a = PKG-07 (3), b = PKG-07 (5), c = PKG-08 (3) and print: print(a), print([a, c]), a == b and a == c, and Package.count.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nao e package",
+          "isinstance",
+          "outro tipo"
+        ],
+        [
+          "mesmo id",
+          "peso diferente"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "📦 PKG-07 (3 kg)\n[Package('PKG-07', 3), Package('PKG-08', 3)]\nTrue False\n3 pacotes criados",
+        "visible": true,
+        "label_pt": "apresentação, igualdade e contagem"
+      },
+      {
+        "kind": "call",
+        "call": "repr(Package(\"Z-1\", 2.5))",
+        "expect": "Package('Z-1', 2.5)",
+        "visible": true,
+        "label_pt": "o repr parece código"
+      },
+      {
+        "kind": "call",
+        "call": "Package(\"Z-1\", 2) == \"Z-1\"",
+        "expect": false,
+        "visible": false,
+        "label_pt": "comparar com texto dá False",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "Package(\"Z-1\", 2) == Package(\"Z-1\", 9)",
+        "expect": true,
+        "visible": false,
+        "label_pt": "mesmo id, peso diferente",
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 26
+    },
+    "reference_solution": "# ENTRADA: pacotes (id e peso)\n# FAZER: o pacote se apresenta sozinho no print e se compara pelo id\n# RESTRIÇÕES: dois pacotes com o mesmo id são iguais mesmo com peso diferente; comparar com algo que não é Package dá False\n# RESULTADO: print mostra \"📦 id (peso kg)\"; repr mostra Package('id', peso); == compara ids; Package.count conta os criados\n# PASSOS: atributo de classe count; __str__; __repr__; __eq__ com isinstance\nclass Package:\n    count = 0\n\n    def __init__(self, id, weight):\n        self.id = id\n        self.weight = weight\n        Package.count += 1\n\n    def __str__(self):\n        return f\"📦 {self.id} ({self.weight} kg)\"\n\n    def __repr__(self):\n        return f\"Package({self.id!r}, {self.weight})\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Package):\n            return False\n        return self.id == other.id\n\n\na = Package(\"PKG-07\", 3)\nb = Package(\"PKG-07\", 5)\nc = Package(\"PKG-08\", 3)\nprint(a)\nprint([a, c])\nprint(a == b, a == c)\nprint(Package.count, \"pacotes criados\")\n"
+  },
+  "hints": [
+    "def __str__(self): return f\"📦 {self.id} ({self.weight} kg)\"",
+    "{self.id!r} põe as aspas no repr",
+    "def __eq__(self, other): if not isinstance(other, Package): return False"
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 110,
+    "manual_pages": [
+      "dunder"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nanda",
+      "pt": "📦 PKG-07 (3 kg). Agora sim! Até o relatório ficou elegante."
+    }
+  ]
+}
