@@ -460,11 +460,31 @@ export class StarMap {
     const cam = this.stage.camera;
     const w = this.host.clientWidth, hgt = this.host.clientHeight;
     const v = new THREE.Vector3();
+    // 1) onde cada rótulo cairia (logo abaixo do planeta)
+    const spots: { p: PlanetView; x: number; y: number; bw: number; bh: number }[] = [];
     for (const p of this.planets) {
       v.copy(p.group.position).add(new THREE.Vector3(0, -p.radius - 0.35, 0)).project(cam);
       const visible = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
       p.label.style.display = visible ? "" : "none";
-      p.label.style.transform = `translate(-50%, 0) translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * hgt}px)`;
+      if (!visible) continue;
+      const bw = p.label.offsetWidth, bh = p.label.offsetHeight;
+      const x = Math.min(Math.max((v.x * 0.5 + 0.5) * w, bw / 2 + 4), w - bw / 2 - 4);
+      spots.push({ p, x, y: (-v.y * 0.5 + 0.5) * hgt, bw, bh });
+    }
+    // 2) na tela estreita do celular, rótulos vizinhos se encavalam: desce o de baixo até não cobrir o de cima
+    spots.sort((a, b) => a.y - b.y);
+    const placed: typeof spots = [];
+    for (const s of spots) {
+      for (let moved = true, tries = 0; moved && tries < 6; tries++) {
+        moved = false;
+        for (const o of placed) {
+          const overlapX = Math.abs(s.x - o.x) < (s.bw + o.bw) / 2 + 2;
+          const overlapY = s.y < o.y + o.bh + 2 && s.y + s.bh > o.y - 2;
+          if (overlapX && overlapY) { s.y = o.y + o.bh + 3; moved = true; }
+        }
+      }
+      placed.push(s);
+      s.p.label.style.transform = `translate(-50%, 0) translate(${s.x}px, ${s.y}px)`;
     }
   }
 
