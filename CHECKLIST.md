@@ -112,6 +112,18 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ e2e PWA (`npm run test:pwa`): manifesto e ícones, service worker controlando a página, botão Instalar, exportar → importar save, e SEM INTERNET a missão abre e o Python roda, no desktop e no Android (26 ✅); sanidade com o service worker ativo (e2e básico + Mundos 0 e 10: 211 ✅, 0 ❌)
 - ☐ Ligar o GitHub Pages (Settings → Pages → Source: GitHub Actions) e juntar o branch na `main`: precisa do Thiago
 
+## F9a: Quadro de Contratos com C1 e C2 (pedido do Thiago em 03/12/2026) ☑ concluída 03/12/2026
+- ☑ Pesquisa de vagas remotas (feita pelo Thiago em outra conversa) virou o plano F9a a F9e: 8 contratos + projeto Caçador de Vagas (GDD 5.13, CURRICULUM "Quadro de Contratos")
+- ☑ Tela 📋 Contratos no Mapa de cada mundo, com a Rubi; o botão avisa as fases novas; voltar da fase reabre o Quadro
+- ☑ Tipo de missão `contract`: abre depois do chefe do mundo que ensinou o necessário e da fase anterior; briefing com "Na vaga real"; entrega com resposta-modelo
+- ☑ Motor: `tests_vs` (os testes `test_` do jogador rodam contra a solução dele, a certa e versões com bug escondidas; laço infinito não trava) e `comment_keywords` (explicação nos comentários, sem acento/maiúsculas, ignora strings e o Mapa 5Qs)
+- ☑ C1 Revisor de código da GERA-9: C1-1 corrigir e explicar (W4-B), C1-2 provar o bug com teste (W6-B), C1-3 comparar respostas A × B (W9-B)
+- ☑ C2 Autor de exercícios: C2-1 solução + testes nas bordas (W5-B), C2-2 enunciado no Mapa 5Qs (W6-B), C2-3 pacote completo (W9-B)
+- ☑ Validador: regras de contrato (chefe certo, fase anterior, resposta-modelo, código inicial sem estrela); 149 missões 100%
+- ☑ e2e: checagem de estrelas agora lê só o placar (a legenda "⭐⭐⭐ sem avarias" fazia a checagem antiga passar sempre). Suíte inteira de novo: Mundos 0 a 10 + contratos, 1131 ✅, 0 ❌, console sem erros
+- Evidência: `npm run check` (158 testes do runtime, 49 da revisão, validador 100%, 35 temas) e `npm run test:e2e` (inclui `npm run test:contracts`, 82 ✅)
+- ☐ F9b (SQL), F9c (dados e texto), F9d (JSON, APIs, automação), F9e (Caçador de Vagas)
+
 ---
 
 ## Decisões registradas
@@ -140,3 +152,6 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 | 03/12/2026 | Projeto P5 sem exportar | Os 4 exportáveis já cobrem a meta de 3 no GitHub (CLAUDE.md) com folga; o P5 é treino de rotas |
 | 03/12/2026 | Service worker próprio gerado no build (sem plugin) | Lista exata dos arquivos do Pyodide, sem dependência nova |
 | 03/12/2026 | Save continua por navegador, com exportar/importar | Sem servidor nem conta: o jogo é um site estático no GitHub Pages |
+| 03/12/2026 | Contratos são missões `type: "contract"` com `world` = mundo do chefe que libera; ficam fora do caminho do mundo e não trancam o chefe | Treinar tarefas de vaga desde o Mundo 4 sem mexer na progressão principal |
+| 03/12/2026 | Explicação escrita corrigida por palavras-chave + resposta-modelo na entrega | Sem IA o jogo não avalia o sentido do texto; comparar com o modelo ensina o formato que os avaliadores pedem |
+| 03/12/2026 | Funções `test_` ensinadas nos cartões de C1-2/C2-1 (antes do W9-08) | Usam só `def`, `assert` e `try/except`, já ensinados até o Mundo 6 |
