@@ -1,0 +1,148 @@
+{
+  "id": "W2-09",
+  "world": 2,
+  "type": "scene",
+  "icon": "🚀",
+  "title": "Rota segura",
+  "concepts": [
+    "sensor-decisions"
+  ],
+  "requires_missions": [
+    "W2-08"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "scene": "vela_corridor",
+  "briefing": [
+    {
+      "npc": "lia",
+      "pt": "O corredor entre os moinhos tem vãos, e o vento muda os vãos de lugar todo dia!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Não dá para decorar o caminho. O entregador precisa OLHAR antes de cada passo: courier.look() responde o que tem na casa da frente."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "look",
+      "pt": "olhar"
+    },
+    {
+      "en": "gap",
+      "pt": "vão, buraco"
+    },
+    {
+      "en": "floor",
+      "pt": "chão"
+    },
+    {
+      "en": "safe",
+      "pt": "seguro"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "courier.look()",
+      "body_pt": "courier.look() responde o que há na casa da frente: \"floor\" (chão), \"gap\" (vão), \"wall\" (parede) ou None (fora do mapa).",
+      "example": "print(courier.look())",
+      "runnable": true,
+      "expect_output": "floor"
+    },
+    {
+      "title": "Olhar e decidir",
+      "body_pt": "Junte o look com if: se for vão, pule; se for chão, ande. Assim o mesmo código serve para qualquer corredor.",
+      "example": "if courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)",
+      "runnable": true,
+      "expect_output": ""
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Atravesse o corredor até o fim (casa 6, 1) sem cair. Os vãos mudam de lugar em cada teste! Repita 6 vezes o bloco: se a frente for \"gap\", pule; senão, se for \"floor\", ande 1. (Sim, vai ficar comprido. Guarde essa sensação.)",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "muda",
+          "lugar",
+          "varia"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          6,
+          0,
+          1
+        ],
+        "visible": true,
+        "label_pt": "corredor de hoje"
+      },
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          6,
+          0,
+          1
+        ],
+        "visible": false,
+        "label_pt": "vãos em outros lugares",
+        "revealed_by": 0,
+        "variant": 0
+      },
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          6,
+          0,
+          1
+        ],
+        "visible": false,
+        "label_pt": "outro dia, outros vãos",
+        "revealed_by": 0,
+        "variant": 1
+      },
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          6,
+          0,
+          1
+        ],
+        "visible": false,
+        "label_pt": "dia sem vãos",
+        "variant": 2
+      }
+    ],
+    "reference_solution": "# ENTRADA: o corredor, com vãos em lugares que mudam\n# FAZER: atravessar sem cair\n# RESTRIÇÕES: os vãos mudam de lugar; no fim do corredor não há chão (não andar)\n# RESULTADO: o entregador chega ao fim, na casa (6, 1)\n# PASSOS: 6 vezes: olhar; vão pula, chão anda\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\nif courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)\n"
+  },
+  "hints": [
+    "Cada bloco faz UM movimento: pulo (2 casas) ou passo (1 casa). Quando acabar o corredor, a frente não é chão nem vão, e nada acontece.",
+    "Manual: decidir com courier.look().",
+    "Copie 6 vezes: if courier.look() == \"gap\": courier.jump() / elif courier.look() == \"floor\": courier.walk(1)."
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 65,
+    "manual_pages": [
+      "look"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Chegou! Mas... 24 linhas para repetir a mesma coisa 6 vezes? Se existisse um jeito de mandar o Python REPETIR... Bip. Guarde essa ideia para Miral."
+    }
+  ]
+}

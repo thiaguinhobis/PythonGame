@@ -1,0 +1,252 @@
+{
+  "id": "W2-08",
+  "world": 2,
+  "type": "concept",
+  "icon": "🎛️",
+  "title": "O painel de comando",
+  "concepts": [
+    "match-case"
+  ],
+  "requires_missions": [
+    "W2-07"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "scene": "vela_panel",
+  "briefing": [
+    {
+      "npc": "lia",
+      "pt": "Montei um painel: você digita um comando e o entregador obedece. Mas tem MUITOS comandos..."
+    },
+    {
+      "npc": "pip",
+      "pt": "Uma escada enorme de elif funciona, mas tem um jeito mais limpo de escolher entre vários valores: match e case."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "match",
+      "pt": "combinar, corresponder"
+    },
+    {
+      "en": "case",
+      "pt": "caso"
+    },
+    {
+      "en": "command",
+      "pt": "comando"
+    },
+    {
+      "en": "invalid",
+      "pt": "inválido"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "match e case",
+      "body_pt": "match valor: e, dentro, um case para cada possibilidade. O Python roda o bloco do primeiro case igual ao valor.",
+      "example": "cor = \"verde\"\nmatch cor:\n    case \"verde\":\n        print(\"Pode ir\")\n    case \"vermelho\":\n        print(\"Pare\")",
+      "runnable": true,
+      "expect_output": "Pode ir"
+    },
+    {
+      "title": "Várias opções no mesmo case",
+      "body_pt": "case \"f\" | \"frente\": aceita qualquer uma das duas (a barra | quer dizer \"ou\").",
+      "example": "comando = \"f\"\nmatch comando:\n    case \"f\" | \"frente\":\n        print(\"Andando\")",
+      "runnable": true,
+      "expect_output": "Andando"
+    },
+    {
+      "title": "case _: todo o resto",
+      "body_pt": "case _: pega qualquer valor que não combinou com os de cima. É o else do match, e fica sempre por último.",
+      "example": "comando = \"voar\"\nmatch comando:\n    case \"f\" | \"frente\":\n        print(\"Andando\")\n    case _:\n        print(\"Comando inválido\")",
+      "runnable": true,
+      "expect_output": "Comando inválido"
+    }
+  ],
+  "predict": [
+    {
+      "code": "x = \"S\"\nmatch x:\n    case \"s\":\n        print(\"sul\")\n    case _:\n        print(\"?\")",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "?",
+        "sul",
+        "Erro"
+      ],
+      "answer": "?",
+      "explain_pt": "\"S\" maiúsculo é diferente de \"s\". Nenhum case combina, então cai no case _."
+    }
+  ],
+  "investigate": {
+    "code": "comando = \"esquerda\"\nmatch comando:\n    case \"f\" | \"frente\":\n        courier.walk(1)\n    case \"e\" | \"esquerda\":\n        courier.turn(\"left\")\n    case _:\n        print(\"Comando inválido\")\n",
+    "note_pt": "Passo a passo: a seta pula o primeiro case (não combina) e entra no segundo. O entregador vira na cena."
+  },
+  "modify": {
+    "starter_code": "dia = input(\"Dia: \")\nmatch dia:\n    case \"sábado\":\n        print(\"Fim de semana\")\n    case _:\n        print(\"Dia útil\")\n",
+    "task_pt": "Faça o domingo também ser fim de semana, no MESMO case, usando |.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Fim de semana",
+        "visible": true,
+        "label_pt": "domingo",
+        "inputs": [
+          "domingo"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Fim de semana",
+        "visible": true,
+        "label_pt": "sábado",
+        "inputs": [
+          "sábado"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Dia útil",
+        "visible": true,
+        "label_pt": "terça",
+        "inputs": [
+          "terça"
+        ]
+      }
+    ],
+    "reference_solution": "dia = input(\"Dia: \")\nmatch dia:\n    case \"sábado\" | \"domingo\":\n        print(\"Fim de semana\")\n    case _:\n        print(\"Dia útil\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça um comando. f/frente: mostre Andando e courier.walk(1). e/esquerda: Virando à esquerda e courier.turn(\"left\"). d/direita: Virando à direita e courier.turn(\"right\"). pular: Pulando e courier.jump(). parar: Parado. Qualquer outro: Comando inválido.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "maiuscul",
+          "lower",
+          "caixa alta"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Andando",
+        "visible": true,
+        "label_pt": "frente",
+        "inputs": [
+          "frente"
+        ]
+      },
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          2,
+          0,
+          1
+        ],
+        "visible": true,
+        "label_pt": "frente: andou 1 casa",
+        "inputs": [
+          "frente"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Virando à esquerda",
+        "visible": true,
+        "label_pt": "e",
+        "inputs": [
+          "e"
+        ]
+      },
+      {
+        "kind": "world",
+        "check": "facing",
+        "args": [
+          "west"
+        ],
+        "visible": true,
+        "label_pt": "e: virou à esquerda",
+        "inputs": [
+          "e"
+        ]
+      },
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          2,
+          0,
+          0
+        ],
+        "visible": true,
+        "label_pt": "pular: pulou 2 casas",
+        "inputs": [
+          "pular"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Comando inválido",
+        "visible": true,
+        "label_pt": "voar (desconhecido)",
+        "inputs": [
+          "voar"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Andando",
+        "visible": false,
+        "label_pt": "comando em maiúsculas (FRENTE)",
+        "inputs": [
+          "FRENTE"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "world",
+        "check": "courier_at",
+        "args": [
+          2,
+          0,
+          1
+        ],
+        "visible": false,
+        "label_pt": "FRENTE também anda",
+        "inputs": [
+          "FRENTE"
+        ],
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 19
+    },
+    "reference_solution": "# ENTRADA: um comando digitado\n# FAZER: fazer o entregador obedecer ao comando\n# RESTRIÇÕES: o comando pode vir em maiúsculas (FRENTE), então usar lower; comando desconhecido é inválido\n# RESULTADO: o entregador age e o console mostra o que ele fez\n# PASSOS: ler, lower, match com um case para cada comando e case _ para o resto\ncomando = input(\"Comando: \")\ncomando = comando.lower()\nmatch comando:\n    case \"f\" | \"frente\":\n        print(\"Andando\")\n        courier.walk(1)\n    case \"e\" | \"esquerda\":\n        print(\"Virando à esquerda\")\n        courier.turn(\"left\")\n    case \"d\" | \"direita\":\n        print(\"Virando à direita\")\n        courier.turn(\"right\")\n    case \"pular\":\n        print(\"Pulando\")\n        courier.jump()\n    case \"parar\":\n        print(\"Parado\")\n    case _:\n        print(\"Comando inválido\")\n"
+  },
+  "hints": [
+    "Um case para cada comando, com | para juntar a letra e a palavra. O case _ fica por último.",
+    "Manual: match/case.",
+    "comando = comando.lower(); match comando: case \"f\" | \"frente\": print(\"Andando\"); courier.walk(1) ..."
+  ],
+  "rewards": {
+    "tips": 40,
+    "xp": 55,
+    "manual_pages": [
+      "match"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lia",
+      "pt": "O painel obedece até se você gritar FRENTE. Perfeito."
+    }
+  ]
+}

@@ -1,0 +1,512 @@
+{
+ "_doc": "Templates do Desafio do Dia do Mundo 2 (Vela). $nome = parâmetro sorteado.",
+ "templates": [
+  {
+   "id": "w2-cmp",
+   "concept": "comparisons",
+   "kind": "predict",
+   "code": "print($a >= $b)",
+   "wrong": [
+    "print(not ($a >= $b))",
+    "print(\"true\" if $a >= $b else \"false\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": ">= responde True se o da esquerda for maior OU igual. (E o Python escreve True e False com a primeira letra maiúscula.)",
+   "params": {
+    "a": [
+     5,
+     12,
+     30
+    ],
+    "b": [
+     5,
+     20,
+     8
+    ]
+   }
+  },
+  {
+   "id": "w2-cmp-str",
+   "concept": "comparisons",
+   "kind": "predict",
+   "code": "print(\"$s\" == \"$t\")",
+   "wrong": [
+    "print(\"$s\" != \"$t\")",
+    "print(\"Erro\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Texto só é igual se for idêntico, inclusive maiúsculas.",
+   "params": {
+    "s": [
+     "vela",
+     "Vela"
+    ],
+    "t": [
+     "vela",
+     "VELA"
+    ]
+   }
+  },
+  {
+   "id": "w2-cmp-write",
+   "concept": "comparisons",
+   "kind": "write",
+   "code": "carga = $a\n",
+   "solution": "carga = $a\nprint(carga > 100)",
+   "task_pt": "Mostre True se a carga passar de 100 e False se não passar (uma comparação, sem if).",
+   "explain_pt": "print(carga > 100) mostra o True ou False da comparação direto.",
+   "params": {
+    "a": [
+     80,
+     100,
+     140
+    ]
+   }
+  },
+  {
+   "id": "w2-if",
+   "concept": "if",
+   "kind": "predict",
+   "code": "pressao = $p\nif pressao < 40:\n    print(\"Ligar\")\nprint(\"Fim\")",
+   "wrong": [
+    "print(\"Fim\")\nprint(\"Ligar\")",
+    "pressao = $p\nif pressao >= 40:\n    print(\"Ligar\")\nprint(\"Fim\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O bloco do if só roda se a condição for True; a linha na margem roda sempre.",
+   "params": {
+    "p": [
+     30,
+     55
+    ]
+   }
+  },
+  {
+   "id": "w2-if-fix",
+   "concept": "indentation",
+   "kind": "fix",
+   "code": "pressao = $p\nif pressao < 40:\nprint(\"Ligar a bomba\")\n",
+   "solution": "pressao = $p\nif pressao < 40:\n    print(\"Ligar a bomba\")\n",
+   "task_pt": "Este código dá IndentationError. Conserte o recuo do bloco do if.",
+   "explain_pt": "O bloco do if precisa de 4 espaços na frente.",
+   "params": {
+    "p": [
+     20,
+     35
+    ]
+   }
+  },
+  {
+   "id": "w2-indent",
+   "concept": "indentation",
+   "kind": "predict",
+   "code": "x = $x\nif x > 10:\n    print(\"A\")\n    print(\"B\")\nprint(\"C\")",
+   "wrong": [
+    "print(\"C\")\nprint(\"A\")\nprint(\"B\")",
+    "x = $x\nif x <= 10:\n    print(\"A\")\n    print(\"B\")\nprint(\"C\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "As duas linhas recuadas pertencem ao if; o C, na margem, roda sempre.",
+   "params": {
+    "x": [
+     5,
+     15
+    ]
+   }
+  },
+  {
+   "id": "w2-else",
+   "concept": "else",
+   "kind": "complete",
+   "code": "peso = float(input(\"Peso: \"))\nif peso <= 30:\n    print(\"Pode enviar\")\n",
+   "solution": "peso = float(input(\"Peso: \"))\nif peso <= 30:\n    print(\"Pode enviar\")\nelse:\n    print(\"Peso inválido\")\n",
+   "task_pt": "Complete com um else que mostre Peso inválido quando passar de 30.",
+   "explain_pt": "else: na margem do if, sem condição.",
+   "inputs": [
+    [
+     "12"
+    ],
+    [
+     "30"
+    ],
+    [
+     "31"
+    ]
+   ]
+  },
+  {
+   "id": "w2-else-p",
+   "concept": "else",
+   "kind": "predict",
+   "code": "n = $n\nif n % 2 == 0:\n    print(\"par\")\nelse:\n    print(\"ímpar\")",
+   "wrong": [
+    "n = $n\nprint(\"par\")\nprint(\"ímpar\")",
+    "n = $n\nif n % 2 == 1:\n    print(\"par\")\nelse:\n    print(\"ímpar\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Só um dos dois blocos roda: o do if (True) ou o do else (False).",
+   "params": {
+    "n": [
+     4,
+     7,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w2-elif",
+   "concept": "elif",
+   "kind": "predict",
+   "code": "vento = $v\nif vento > 60:\n    print(\"Travar\")\nelif vento > 30:\n    print(\"Rápido\")\nelse:\n    print(\"Devagar\")",
+   "wrong": [
+    "print(\"Travar\")\nprint(\"Rápido\")",
+    "print(\"Rápido\")\nprint(\"Devagar\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Só roda o PRIMEIRO bloco com condição True, de cima para baixo.",
+   "params": {
+    "v": [
+     70,
+     45,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w2-elif-fix",
+   "concept": "elif",
+   "kind": "fix",
+   "code": "nota = int(input(\"Nota: \"))\nif nota >= 5:\n    print(\"Regular\")\nelif nota >= 8:\n    print(\"Ótimo\")\nelse:\n    print(\"Refazer\")\n",
+   "solution": "nota = int(input(\"Nota: \"))\nif nota >= 8:\n    print(\"Ótimo\")\nelif nota >= 5:\n    print(\"Regular\")\nelse:\n    print(\"Refazer\")\n",
+   "task_pt": "O 9 deveria dar Ótimo, mas dá Regular. Conserte a ORDEM dos testes.",
+   "explain_pt": "O caso mais exigente (>= 8) tem que vir antes do >= 5.",
+   "inputs": [
+    [
+     "9"
+    ],
+    [
+     "6"
+    ],
+    [
+     "2"
+    ]
+   ]
+  },
+  {
+   "id": "w2-and",
+   "concept": "logic-ops",
+   "kind": "predict",
+   "code": "idade = $i\ncarteira = $c\nprint(idade >= 18 and carteira)",
+   "wrong": [
+    "idade = $i\ncarteira = $c\nprint(not (idade >= 18 and carteira))",
+    "idade = $i\ncarteira = $c\nprint(\"true\" if idade >= 18 and carteira else \"false\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "and só é True se as DUAS partes forem True. (E o Python escreve True e False com a primeira letra maiúscula.)",
+   "params": {
+    "i": [
+     16,
+     25
+    ],
+    "c": [
+     "True",
+     "False"
+    ]
+   }
+  },
+  {
+   "id": "w2-not",
+   "concept": "logic-ops",
+   "kind": "predict",
+   "code": "chuva = $c\nprint(not chuva or $x > 5)",
+   "wrong": [
+    "chuva = $c\nprint(not (not chuva or $x > 5))",
+    "chuva = $c\nprint(\"true\" if not chuva or $x > 5 else \"false\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "not vem antes do or: primeiro inverte chuva, depois junta com o or. (E o Python escreve True e False com a primeira letra maiúscula.)",
+   "params": {
+    "c": [
+     "True",
+     "False"
+    ],
+    "x": [
+     3,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w2-or-fix",
+   "concept": "logic-ops",
+   "kind": "fix",
+   "code": "cultura = input(\"Cultura: \")\nif cultura == \"milho\" or \"feijao\":\n    print(\"Grão\")\nelse:\n    print(\"Outra\")\n",
+   "solution": "cultura = input(\"Cultura: \")\nif cultura == \"milho\" or cultura == \"feijao\":\n    print(\"Grão\")\nelse:\n    print(\"Outra\")\n",
+   "task_pt": "Tudo vira Grão, até soja! Conserte o or (cada lado precisa de uma comparação completa).",
+   "explain_pt": "\"feijao\" sozinho vale True; o certo é cultura == \"milho\" or cultura == \"feijao\".",
+   "inputs": [
+    [
+     "milho"
+    ],
+    [
+     "feijao"
+    ],
+    [
+     "soja"
+    ]
+   ]
+  },
+  {
+   "id": "w2-chain",
+   "concept": "chained-comparison",
+   "kind": "predict",
+   "code": "t = $t\nprint(18 <= t <= 30)",
+   "wrong": [
+    "t = $t\nprint(not (18 <= t <= 30))",
+    "t = $t\nprint(\"true\" if 18 <= t <= 30 else \"false\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "18 <= t <= 30 é o mesmo que 18 <= t and t <= 30. (E o Python escreve True e False com a primeira letra maiúscula.)",
+   "params": {
+    "t": [
+     10,
+     25,
+     35
+    ]
+   }
+  },
+  {
+   "id": "w2-chain-w",
+   "concept": "chained-comparison",
+   "kind": "write",
+   "code": "umidade = float(input(\"Umidade: \"))\n",
+   "solution": "umidade = float(input(\"Umidade: \"))\nif 40 <= umidade <= 70:\n    print(\"Ideal\")\nelse:\n    print(\"Fora da faixa\")\n",
+   "task_pt": "Mostre Ideal se a umidade estiver entre 40 e 70 (inclusive), senão Fora da faixa. Use uma comparação encadeada.",
+   "explain_pt": "40 <= umidade <= 70 checa a faixa toda de uma vez.",
+   "inputs": [
+    [
+     "40"
+    ],
+    [
+     "55"
+    ],
+    [
+     "70"
+    ],
+    [
+     "71"
+    ],
+    [
+     "39"
+    ]
+   ]
+  },
+  {
+   "id": "w2-truthy",
+   "concept": "truthiness",
+   "kind": "predict",
+   "code": "nome = \"$s\"\nif nome:\n    print(\"Tem nome\")\nelse:\n    print(\"Vazio\")",
+   "wrong": [
+    "nome = \"$s\"\nprint(\"Tem nome\")\nprint(\"Vazio\")",
+    "print(\"Erro\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Texto vazio vale False; qualquer texto com algo dentro (até um espaço) vale True.",
+   "params": {
+    "s": [
+     "",
+     "Pip",
+     " "
+    ]
+   }
+  },
+  {
+   "id": "w2-isdigit",
+   "concept": "string-checks",
+   "kind": "predict",
+   "code": "print(\"$s\".isdigit())",
+   "wrong": [
+    "print(not (\"$s\".isdigit()))",
+    "print(\"true\" if \"$s\".isdigit() else \"false\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "isdigit é True só se TODOS os caracteres forem dígitos. (E o Python escreve True e False com a primeira letra maiúscula.)",
+   "params": {
+    "s": [
+     "742",
+     "7B",
+     "-5"
+    ]
+   }
+  },
+  {
+   "id": "w2-valid",
+   "concept": "string-checks",
+   "kind": "write",
+   "code": "codigo = input(\"Código: \")\n",
+   "solution": "codigo = input(\"Código: \")\nif not codigo:\n    print(\"Vazio\")\nelif not codigo.isdigit():\n    print(\"Só números\")\nelse:\n    print(\"OK\")\n",
+   "task_pt": "Valide o código: vazio → Vazio; com algo que não é dígito → Só números; senão OK.",
+   "explain_pt": "Primeiro o vazio, depois o isdigit, com elif.",
+   "inputs": [
+    [
+     ""
+    ],
+    [
+     "12A"
+    ],
+    [
+     "123"
+    ]
+   ]
+  },
+  {
+   "id": "w2-nested",
+   "concept": "nested-if",
+   "kind": "predict",
+   "code": "vip = $v\nurgente = $u\nif vip:\n    if urgente:\n        print(\"A\")\n    else:\n        print(\"B\")\nelse:\n    print(\"C\")",
+   "wrong": [
+    "print(\"A\")\nprint(\"C\")",
+    "print(\"B\")\nprint(\"C\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O if de dentro só é testado quando o de fora é True.",
+   "params": {
+    "v": [
+     "True",
+     "False"
+    ],
+    "u": [
+     "True",
+     "False"
+    ]
+   }
+  },
+  {
+   "id": "w2-tern",
+   "concept": "ternary",
+   "kind": "predict",
+   "code": "x = $x\nprint(\"alto\" if x > 50 else \"baixo\")",
+   "wrong": [
+    "x = $x\nprint(\"alto\" if x < 50 else \"baixo\")",
+    "print(\"alto baixo\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "a if cond else b: escolhe a quando cond é True.",
+   "params": {
+    "x": [
+     20,
+     80
+    ]
+   }
+  },
+  {
+   "id": "w2-tern-w",
+   "concept": "ternary",
+   "kind": "write",
+   "code": "urgente = $u\n",
+   "solution": "urgente = $u\nrotulo = \"URGENTE\" if urgente else \"normal\"\nprint(rotulo)",
+   "task_pt": "Monte o rótulo URGENTE ou normal numa linha só (a if cond else b) e mostre.",
+   "explain_pt": "rotulo = \"URGENTE\" if urgente else \"normal\".",
+   "params": {
+    "u": [
+     "True",
+     "False"
+    ]
+   }
+  },
+  {
+   "id": "w2-match",
+   "concept": "match-case",
+   "kind": "predict",
+   "code": "c = \"$c\"\nmatch c:\n    case \"f\" | \"frente\":\n        print(\"Andando\")\n    case \"e\":\n        print(\"Virando\")\n    case _:\n        print(\"Inválido\")",
+   "wrong": [
+    "print(\"Erro\")",
+    "print(\"Andando\")\nprint(\"Inválido\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Roda o primeiro case que combina; case _ pega o resto. Maiúscula é diferente de minúscula.",
+   "params": {
+    "c": [
+     "f",
+     "frente",
+     "e",
+     "F"
+    ]
+   }
+  },
+  {
+   "id": "w2-match-c",
+   "concept": "match-case",
+   "kind": "complete",
+   "code": "dia = input(\"Dia: \")\nmatch dia:\n    case \"sábado\" | \"domingo\":\n        print(\"Fim de semana\")\n",
+   "solution": "dia = input(\"Dia: \")\nmatch dia:\n    case \"sábado\" | \"domingo\":\n        print(\"Fim de semana\")\n    case _:\n        print(\"Dia útil\")\n",
+   "task_pt": "Complete com um case _ que mostre Dia útil para qualquer outro dia.",
+   "explain_pt": "case _: fica por último e pega tudo que não combinou.",
+   "inputs": [
+    [
+     "domingo"
+    ],
+    [
+     "terça"
+    ]
+   ]
+  },
+  {
+   "id": "w2-look",
+   "concept": "sensor-decisions",
+   "kind": "predict",
+   "code": "frente = \"$f\"\nif frente == \"gap\":\n    print(\"pular\")\nelif frente == \"floor\":\n    print(\"andar\")\nelse:\n    print(\"parar\")",
+   "wrong": [
+    "print(\"pular\")\nprint(\"andar\")",
+    "print(\"andar\")\nprint(\"parar\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Igual a courier.look(): cada resposta leva a uma ação diferente.",
+   "params": {
+    "f": [
+     "gap",
+     "floor",
+     "wall"
+    ]
+   }
+  },
+  {
+   "id": "w2-echo-edge",
+   "concept": "comparisons",
+   "kind": "predict",
+   "code": "chuva = $c\nif chuva >= 50:\n    print(\"LARANJA\")\nelif chuva >= 20:\n    print(\"AMARELO\")\nelse:\n    print(\"Sem alerta\")",
+   "wrong": [
+    "chuva = $c\nif chuva > 50:\n    print(\"LARANJA\")\nelif chuva > 20:\n    print(\"AMARELO\")\nelse:\n    print(\"Sem alerta\")",
+    "print(\"Sem alerta\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O Cata-vento de novo: no limite exato (50, 20), o >= conta o igual.",
+   "params": {
+    "c": [
+     50,
+     20
+    ]
+   },
+   "echo": "W2-B"
+  },
+  {
+   "id": "w2-echo-and",
+   "concept": "logic-ops",
+   "kind": "predict",
+   "code": "raios = $rv\nif raios and vento > 60:\n    print(\"VERMELHO\")\nelse:\n    print(\"outro\")",
+   "wrong": [
+    "raios = $rv\nif raios or vento > 60:\n    print(\"VERMELHO\")\nelse:\n    print(\"outro\")",
+    "print(\"VERMELHO\")\nprint(\"outro\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Eco do Cata-vento: and exige as duas condições; trocar por or acende alarme falso.",
+   "params": {
+    "rv": [
+     "True\nvento = 40",
+     "False\nvento = 70"
+    ]
+   },
+   "echo": "W2-B"
+  }
+ ]
+}

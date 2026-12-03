@@ -1,0 +1,195 @@
+{
+  "id": "W2-07",
+  "world": 2,
+  "type": "concept",
+  "icon": "🪆",
+  "title": "Decisões dentro de decisões",
+  "concepts": [
+    "nested-if",
+    "ternary"
+  ],
+  "requires_missions": [
+    "W2-06"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "briefing": [
+    {
+      "npc": "lia",
+      "pt": "O armazém cobra diferente: cliente VIP ou não, pacote urgente ou não. Quatro combinações!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Dá para pôr um if dentro do outro... ou achatar tudo com and e elif. E tem um truque: o if numa linha só."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "nested",
+      "pt": "aninhado (um dentro do outro)"
+    },
+    {
+      "en": "urgent",
+      "pt": "urgente"
+    },
+    {
+      "en": "label",
+      "pt": "rótulo"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "if dentro de if",
+      "body_pt": "Um if pode ficar dentro do bloco de outro (com 8 espaços). O de dentro só é testado se o de fora for True.",
+      "example": "vip = True\nurgente = False\nif vip:\n    if urgente:\n        print(\"VIP urgente\")\n    else:\n        print(\"VIP normal\")\nelse:\n    print(\"Cliente comum\")",
+      "runnable": true,
+      "expect_output": "VIP normal"
+    },
+    {
+      "title": "Achatar com and",
+      "body_pt": "Muitas vezes fica mais fácil de ler com and e elif, sem empilhar.",
+      "example": "vip = True\nurgente = False\nif vip and urgente:\n    print(\"VIP urgente\")\nelif vip:\n    print(\"VIP normal\")\nelse:\n    print(\"Cliente comum\")",
+      "runnable": true,
+      "expect_output": "VIP normal"
+    },
+    {
+      "title": "if numa linha só",
+      "body_pt": "valor_se_sim if condição else valor_se_não escolhe entre dois valores. Ótimo para rótulos.",
+      "example": "urgente = True\nrotulo = \"URGENTE\" if urgente else \"normal\"\nprint(rotulo)",
+      "runnable": true,
+      "expect_output": "URGENTE"
+    }
+  ],
+  "predict": [
+    {
+      "code": "x = 7\nprint(\"par\" if x % 2 == 0 else \"ímpar\")",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "ímpar",
+        "par",
+        "Erro"
+      ],
+      "answer": "ímpar",
+      "explain_pt": "7 % 2 é 1, então x % 2 == 0 é False: o valor do else, ímpar."
+    }
+  ],
+  "investigate": {
+    "code": "vip = False\nurgente = True\nif vip:\n    if urgente:\n        print(\"A\")\n    else:\n        print(\"B\")\nelse:\n    print(\"C\")\n",
+    "note_pt": "Passo a passo: como vip é False, o if de dentro nem é testado. A seta vai direto para o else de fora."
+  },
+  "modify": {
+    "starter_code": "idade = 70\nif idade >= 60:\n    tipo = \"idoso\"\nelse:\n    tipo = \"adulto\"\nprint(tipo)\n",
+    "task_pt": "Reescreva as 4 linhas do if/else numa linha só, com a expressão condicional: tipo = \"idoso\" if idade >= 60 else \"adulto\".",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "idoso",
+        "visible": true,
+        "label_pt": "idade 70"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "node": "IfExp",
+        "label_pt": "usar a expressão condicional (a if cond else b)",
+        "visible": true
+      }
+    ],
+    "reference_solution": "idade = 70\ntipo = \"idoso\" if idade >= 60 else \"adulto\"\nprint(tipo)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Pergunte se o cliente é VIP e se o pacote é urgente (\"sim\"/\"não\"). Preço: VIP e urgente R$ 20; só VIP R$ 10; só urgente R$ 30; nenhum R$ 15. O rótulo é URGENTE ou normal, com uma expressão condicional. Mostre: Preço: R$ 20.00 (URGENTE).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "4 combina",
+          "quatro",
+          "combinac"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Preço: R$ 20.00 (URGENTE)",
+        "visible": true,
+        "label_pt": "VIP e urgente",
+        "inputs": [
+          "sim",
+          "sim"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Preço: R$ 15.00 (normal)",
+        "visible": true,
+        "label_pt": "nenhum dos dois",
+        "inputs": [
+          "não",
+          "não"
+        ]
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "node": "IfExp",
+        "label_pt": "rótulo com expressão condicional (a if cond else b)",
+        "visible": true,
+        "inputs": [
+          "sim",
+          "sim"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Preço: R$ 10.00 (normal)",
+        "visible": false,
+        "label_pt": "só VIP",
+        "inputs": [
+          "sim",
+          "não"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Preço: R$ 30.00 (URGENTE)",
+        "visible": false,
+        "label_pt": "só urgente",
+        "inputs": [
+          "não",
+          "sim"
+        ],
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 12
+    },
+    "reference_solution": "# ENTRADA: se o cliente é VIP (sim/não) e se o pacote é urgente (sim/não)\n# FAZER: calcular o preço pelas 4 combinações e mostrar o rótulo\n# RESTRIÇÕES: são 4 combinações; o rótulo usa uma expressão condicional (a if cond else b)\n# RESULTADO: Preço: R$ X.XX (URGENTE ou normal)\n# PASSOS: converter as respostas em bool, achar o preço com if/elif, montar o rótulo, mostrar\nvip = input(\"VIP? \") == \"sim\"\nurgente = input(\"Urgente? \") == \"sim\"\nif vip and urgente:\n    preco = 20\nelif vip:\n    preco = 10\nelif urgente:\n    preco = 30\nelse:\n    preco = 15\nrotulo = \"URGENTE\" if urgente else \"normal\"\nprint(f\"Preço: R$ {preco:.2f} ({rotulo})\")\n"
+  },
+  "hints": [
+    "Comece pela combinação mais específica (VIP E urgente).",
+    "Manual: if aninhado e expressão condicional.",
+    "if vip and urgente: preco = 20 / elif vip: 10 / elif urgente: 30 / else: 15. rotulo = \"URGENTE\" if urgente else \"normal\"."
+  ],
+  "rewards": {
+    "tips": 40,
+    "xp": 55,
+    "manual_pages": [
+      "ternary"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lia",
+      "pt": "Tabela do armazém na parede, sem confusão. Até o Seu Tião entendeu."
+    }
+  ]
+}

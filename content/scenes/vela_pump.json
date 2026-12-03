@@ -1,0 +1,79 @@
+{
+  "id": "vela_pump",
+  "name_pt": "Bomba de irrigação",
+  "_legenda": "W2-02: a bomba e os aspersores ligam com world.activate(\"pump\").",
+  "theme": "meadow",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "start": {
+    "at": [
+      1,
+      2
+    ],
+    "facing": "east"
+  },
+  "objects": [],
+  "decor": [
+    {
+      "type": "pump",
+      "at": [
+        4,
+        2
+      ],
+      "machines": [
+        "pump"
+      ]
+    },
+    {
+      "type": "sprinkler",
+      "at": [
+        2,
+        0
+      ],
+      "machines": [
+        "pump"
+      ]
+    },
+    {
+      "type": "sprinkler",
+      "at": [
+        4,
+        0
+      ],
+      "machines": [
+        "pump"
+      ]
+    },
+    {
+      "type": "crop",
+      "at": [
+        3,
+        0
+      ],
+      "kind": "milho"
+    },
+    {
+      "type": "crop",
+      "at": [
+        5,
+        0
+      ],
+      "kind": "feijao"
+    },
+    {
+      "type": "mill",
+      "at": [
+        0,
+        0
+      ]
+    }
+  ],
+  "variants": [],
+  "machines": [
+    "pump"
+  ]
+}

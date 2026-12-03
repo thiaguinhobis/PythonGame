@@ -1,0 +1,201 @@
+{
+  "id": "W2-02",
+  "world": 2,
+  "type": "concept",
+  "icon": "🚿",
+  "title": "Ligar a bomba",
+  "concepts": [
+    "if",
+    "indentation"
+  ],
+  "requires_missions": [
+    "W2-01"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "scene": "vela_pump",
+  "briefing": [
+    {
+      "npc": "lia",
+      "pt": "A bomba d'água liga com world.activate(\"pump\"). O problema: ela liga sempre, até com o solo molhado!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Hoje o programa aprende a decidir com o if. É um porteiro: só deixa o bloco passar se a condição for True."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "if",
+      "pt": "se"
+    },
+    {
+      "en": "block",
+      "pt": "bloco"
+    },
+    {
+      "en": "indentation",
+      "pt": "recuo (espaços no começo da linha)"
+    },
+    {
+      "en": "pump",
+      "pt": "bomba"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "if: o porteiro",
+      "body_pt": "if condição: e, embaixo, as linhas que só rodam quando a condição é True. Se for False, o Python pula o bloco.",
+      "example": "umidade = 20\nif umidade < 30:\n    print(\"Solo seco!\")",
+      "runnable": true,
+      "expect_output": "Solo seco!"
+    },
+    {
+      "title": "Dois pontos e 4 espaços",
+      "body_pt": "A linha do if termina com : (dois pontos). As linhas do bloco começam com 4 espaços. É assim que o Python sabe o que está DENTRO do if.",
+      "example": "umidade = 50\nif umidade < 30:\n    print(\"Solo seco!\")\nprint(\"Fim da leitura\")",
+      "runnable": true,
+      "expect_output": "Fim da leitura"
+    },
+    {
+      "title": "Fora do bloco roda sempre",
+      "body_pt": "A linha sem os 4 espaços está FORA do if: roda sempre, seja a condição True ou False.",
+      "example": "umidade = 20\nif umidade < 30:\n    print(\"Ligando a bomba\")\n    print(\"Bomba ligada\")\nprint(\"Leitura registrada\")",
+      "runnable": true,
+      "expect_output": "Ligando a bomba\nBomba ligada\nLeitura registrada"
+    },
+    {
+      "title": "Esqueceu os espaços?",
+      "body_pt": "Sem os 4 espaços depois do if, o Python reclama com IndentationError: ele não sabe o que fica dentro.",
+      "example": "umidade = 20\nif umidade < 30:\nprint(\"Solo seco!\")",
+      "runnable": true,
+      "expect_error": "IndentationError"
+    }
+  ],
+  "predict": [
+    {
+      "code": "x = 5\nif x > 10:\n    print(\"A\")\nprint(\"B\")",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "B",
+        "A\nB",
+        "A"
+      ],
+      "answer": "B",
+      "explain_pt": "5 > 10 é False: o bloco do if (print(\"A\")) é pulado. O print(\"B\") está fora do if e roda sempre."
+    }
+  ],
+  "investigate": {
+    "code": "umidade = 45\nif umidade < 30:\n    print(\"Irrigação LIGADA\")\nprint(\"Leitura registrada\")\n",
+    "note_pt": "Rode passo a passo e veja a linha 3 ser PULADA: a seta vai da linha 2 direto para a 4, porque 45 < 30 é False."
+  },
+  "modify": {
+    "starter_code": "umidade = 80\nprint(\"Fim\")\n",
+    "task_pt": "Antes do print(\"Fim\"), escreva um if que mostra Solo encharcado quando a umidade passar de 60.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Solo encharcado\nFim",
+        "visible": true,
+        "label_pt": "umidade 80"
+      }
+    ],
+    "reference_solution": "umidade = 80\nif umidade > 60:\n    print(\"Solo encharcado\")\nprint(\"Fim\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça a umidade (float). Se for menor que 30, mostre Irrigação LIGADA e ligue a bomba com world.activate(\"pump\"). No final, SEMPRE mostre Leitura registrada.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "30 exato",
+          "limite",
+          "nao liga",
+          "igual a 30"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Irrigação LIGADA\nLeitura registrada",
+        "visible": true,
+        "label_pt": "umidade 20 (seco)",
+        "inputs": [
+          "20"
+        ]
+      },
+      {
+        "kind": "world",
+        "check": "machine_on",
+        "args": [
+          "pump"
+        ],
+        "visible": true,
+        "label_pt": "bomba ligada no seco",
+        "inputs": [
+          "20"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Leitura registrada",
+        "visible": true,
+        "label_pt": "umidade 70 (molhado)",
+        "inputs": [
+          "70"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Leitura registrada",
+        "visible": false,
+        "label_pt": "limite exato: 30 não liga",
+        "inputs": [
+          "30"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "world",
+        "check": "machine_off",
+        "args": [
+          "pump"
+        ],
+        "visible": false,
+        "label_pt": "com 30 a bomba fica desligada",
+        "inputs": [
+          "30"
+        ],
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 5
+    },
+    "reference_solution": "# ENTRADA: a umidade do solo\n# FAZER: ligar a irrigação se o solo estiver seco\n# RESTRIÇÕES: seco é menor que 30; com 30 exato a bomba NÃO liga; a leitura é registrada sempre\n# RESULTADO: Irrigação LIGADA (só no seco) e Leitura registrada (sempre)\n# PASSOS: ler, se umidade < 30 mostrar e ligar a bomba, depois do if registrar\numidade = float(input(\"Umidade: \"))\nif umidade < 30:\n    print(\"Irrigação LIGADA\")\n    world.activate(\"pump\")\nprint(\"Leitura registrada\")\n"
+  },
+  "hints": [
+    "O print(\"Leitura registrada\") fica fora do if (sem os 4 espaços).",
+    "Manual: if e indentação.",
+    "if umidade < 30: e, com 4 espaços, print(\"Irrigação LIGADA\") e world.activate(\"pump\"). Depois, sem espaços, print(\"Leitura registrada\")."
+  ],
+  "rewards": {
+    "tips": 40,
+    "xp": 55,
+    "manual_pages": [
+      "if"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "tiao",
+      "pt": "Hum. Ligou só no seco. Ainda não confio, mas... ligou só no seco."
+    }
+  ]
+}

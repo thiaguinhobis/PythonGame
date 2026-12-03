@@ -1,0 +1,206 @@
+{
+  "id": "W2-01",
+  "world": 2,
+  "type": "concept",
+  "icon": "⚖️",
+  "title": "Verdadeiro ou falso?",
+  "concepts": [
+    "comparisons"
+  ],
+  "requires_missions": [],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "briefing": [
+    {
+      "npc": "lia",
+      "pt": "Bem-vindo a Vela! Eu cuido dos moinhos. Aqui nada acontece sem uma condição: a irrigação só liga QUANDO alguém disser quando."
+    },
+    {
+      "npc": "tiao",
+      "pt": "Hunf. Máquina não entende de planta. Eu sei que o solo está seco só de olhar."
+    },
+    {
+      "npc": "pip",
+      "pt": "Antes de decidir, o programa precisa PERGUNTAR. Uma comparação é uma pergunta de sim ou não, e a resposta é True ou False."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "equal",
+      "pt": "igual"
+    },
+    {
+      "en": "greater than",
+      "pt": "maior que"
+    },
+    {
+      "en": "less than",
+      "pt": "menor que"
+    },
+    {
+      "en": "true / false",
+      "pt": "verdadeiro / falso"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Comparar é perguntar",
+      "body_pt": "10 > 3 pergunta \"10 é maior que 3?\" e o Python responde True. A resposta é um bool, como você viu no Mundo 0.",
+      "example": "print(10 > 3)\nprint(2 > 9)",
+      "runnable": true,
+      "expect_output": "True\nFalse"
+    },
+    {
+      "title": "Os 6 comparadores",
+      "body_pt": "== igual, != diferente, < menor, > maior, <= menor ou igual, >= maior ou igual.",
+      "example": "x = 30\nprint(x == 30)\nprint(x != 30)\nprint(x <= 30)\nprint(x < 30)",
+      "runnable": true,
+      "expect_output": "True\nFalse\nTrue\nFalse"
+    },
+    {
+      "title": "= guarda, == compara",
+      "body_pt": "x = 5 GUARDA o 5 na variável. x == 5 PERGUNTA se x vale 5. Confundir os dois é o erro mais comum de quem está começando.",
+      "example": "x = 5\nprint(x == 5)\nprint(x == 6)",
+      "runnable": true,
+      "expect_output": "True\nFalse"
+    },
+    {
+      "title": "Textos também se comparam",
+      "body_pt": "\"milho\" == \"milho\" é True. Mas maiúscula e minúscula são diferentes: \"Milho\" == \"milho\" é False.",
+      "example": "print(\"milho\" == \"milho\")\nprint(\"Milho\" == \"milho\")",
+      "runnable": true,
+      "expect_output": "True\nFalse"
+    },
+    {
+      "title": "Guardar a resposta",
+      "body_pt": "A resposta de uma comparação pode ir para uma variável, como qualquer outro valor.",
+      "example": "umidade = 25\nseco = umidade < 30\nprint(seco)",
+      "runnable": true,
+      "expect_output": "True"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(5 == 5.0)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "True",
+        "False",
+        "Erro"
+      ],
+      "answer": "True",
+      "explain_pt": "Para o Python, 5 e 5.0 são o mesmo número. A comparação é True."
+    },
+    {
+      "code": "print(\"a\" == \"A\")",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "False",
+        "True",
+        "Erro"
+      ],
+      "answer": "False",
+      "explain_pt": "Maiúscula e minúscula são caracteres diferentes."
+    },
+    {
+      "code": "print(3 != 3)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "False",
+        "True",
+        "3"
+      ],
+      "answer": "False",
+      "explain_pt": "!= pergunta \"é diferente?\". 3 não é diferente de 3: False."
+    }
+  ],
+  "investigate": {
+    "code": "umidade = 25\nseco = umidade < 30\nideal = umidade == 50\nprint(seco)\nprint(ideal)\n",
+    "note_pt": "Passo a passo: no painel Variáveis, seco e ideal são do tipo bool. Repare: umidade = 25 guarda, umidade == 50 pergunta."
+  },
+  "modify": {
+    "starter_code": "umidade = 25\nprint(umidade < 30)\n",
+    "task_pt": "Na linha de baixo, mostre se a umidade está acima de 60 (encharcado).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "True\nFalse",
+        "visible": true,
+        "label_pt": "umidade 25"
+      }
+    ],
+    "reference_solution": "umidade = 25\nprint(umidade < 30)\nprint(umidade > 60)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça a umidade do solo (float) e mostre: Seco: True/False (seco é umidade menor que 30) e Ideal: True/False (ideal é umidade igual a 50). Exemplo: 25 → Seco: True e Ideal: False.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "30 exato",
+          "limite",
+          "menor que 30",
+          "igual a 30",
+          "nao e seco"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Seco: True\nIdeal: False",
+        "visible": true,
+        "label_pt": "umidade 25",
+        "inputs": [
+          "25"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Seco: False\nIdeal: False",
+        "visible": false,
+        "label_pt": "limite exato: 30 não é seco",
+        "inputs": [
+          "30"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Seco: False\nIdeal: True",
+        "visible": false,
+        "label_pt": "umidade ideal (50)",
+        "inputs": [
+          "50"
+        ]
+      }
+    ],
+    "two_star": {
+      "max_lines": 3
+    },
+    "reference_solution": "# ENTRADA: a umidade do solo (pode ter ponto)\n# FAZER: responder se está seco e se está ideal\n# RESTRIÇÕES: seco é MENOR que 30 (30 exato não é seco); ideal é exatamente 50\n# RESULTADO: Seco: True/False e Ideal: True/False\n# PASSOS: ler e converter com float, comparar com < e ==, mostrar\numidade = float(input(\"Umidade: \"))\nprint(f\"Seco: {umidade < 30}\")\nprint(f\"Ideal: {umidade == 50}\")\n"
+  },
+  "hints": [
+    "Seco é \"menor que 30\": qual comparador é esse? E 30 exato, é seco?",
+    "Manual: comparações.",
+    "umidade = float(input(...)), print(f\"Seco: {umidade < 30}\"), print(f\"Ideal: {umidade == 50}\")."
+  ],
+  "rewards": {
+    "tips": 35,
+    "xp": 50,
+    "manual_pages": [
+      "comparisons"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lia",
+      "pt": "Agora a máquina sabe PERGUNTAR. Amanhã ela aprende a DECIDIR."
+    }
+  ]
+}

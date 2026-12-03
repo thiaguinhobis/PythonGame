@@ -1,0 +1,60 @@
+{
+  "id": "vela_mills",
+  "name_pt": "Moinhos de Vela",
+  "_legenda": "W2-04: os moinhos giram devagar, rápido ou travam.",
+  "theme": "meadow",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "start": {
+    "at": [
+      1,
+      2
+    ],
+    "facing": "east"
+  },
+  "objects": [],
+  "decor": [
+    {
+      "type": "mill",
+      "at": [
+        3,
+        0
+      ],
+      "machines": [
+        "mill_slow",
+        "mill_fast",
+        "mill_lock"
+      ]
+    },
+    {
+      "type": "mill",
+      "at": [
+        5,
+        1
+      ],
+      "machines": [
+        "mill_slow",
+        "mill_fast",
+        "mill_lock"
+      ]
+    },
+    {
+      "type": "crop",
+      "at": [
+        0,
+        0
+      ],
+      "kind": "braquiaria"
+    }
+  ],
+  "variants": [],
+  "machines": [
+    "mill_slow",
+    "mill_fast",
+    "mill_lock"
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "id": "W2-03",
+  "world": 2,
+  "type": "concept",
+  "icon": "🔀",
+  "title": "Senão",
+  "concepts": [
+    "else"
+  ],
+  "requires_missions": [
+    "W2-02"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "briefing": [
+    {
+      "npc": "lia",
+      "pt": "Os pacotes de Vela vão de dois jeitos: os leves na bicicleta voadora, os pesados no Pardal."
+    },
+    {
+      "npc": "pip",
+      "pt": "Um caminho OU o outro. É o else: o que fazer quando a condição do if é False."
+    },
+    {
+      "npc": "marga",
+      "pt": "E aproveita: a calculadora de frete do seu primeiro dia aceitava peso negativo. Pacote devolvido! Conserta isso."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "else",
+      "pt": "senão"
+    },
+    {
+      "en": "light",
+      "pt": "leve"
+    },
+    {
+      "en": "heavy",
+      "pt": "pesado"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "else: o outro caminho",
+      "body_pt": "else: vem logo depois do bloco do if, alinhado com ele. O bloco do else roda quando a condição é False. Sempre roda exatamente UM dos dois.",
+      "example": "peso = 8\nif peso <= 5:\n    print(\"Bicicleta\")\nelse:\n    print(\"Pardal\")",
+      "runnable": true,
+      "expect_output": "Pardal"
+    },
+    {
+      "title": "else não tem condição",
+      "body_pt": "Repare: else: não tem nada antes dos dois pontos. Ele pega tudo que o if não pegou.",
+      "example": "umidade = 30\nif umidade < 30:\n    print(\"Seco\")\nelse:\n    print(\"Não está seco\")",
+      "runnable": true,
+      "expect_output": "Não está seco"
+    },
+    {
+      "title": "Contas dentro dos blocos",
+      "body_pt": "Cada bloco pode ter várias linhas: contas, variáveis, prints.",
+      "example": "peso = 12\nif peso <= 5:\n    custo = 3\nelse:\n    custo = 2 * peso\nprint(f\"Custo: R$ {custo:.2f}\")",
+      "runnable": true,
+      "expect_output": "Custo: R$ 24.00"
+    }
+  ],
+  "predict": [
+    {
+      "code": "peso = 5\nif peso < 5:\n    print(\"leve\")\nelse:\n    print(\"pesado\")",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "pesado",
+        "leve",
+        "leve\npesado"
+      ],
+      "answer": "pesado",
+      "explain_pt": "5 < 5 é False (5 não é menor que 5). Então roda o else: pesado. Cuidado com os limites!"
+    }
+  ],
+  "investigate": {
+    "code": "peso = 12\nif peso <= 5:\n    print(\"Bicicleta\")\nelse:\n    print(\"Pardal\")\n",
+    "note_pt": "Passo a passo: a condição é False, então a seta pula o bloco do if e entra no else."
+  },
+  "modify": {
+    "starter_code": "umidade = 70\nif umidade < 30:\n    print(\"Seco\")\n",
+    "task_pt": "Acrescente um else que mostre Molhado.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Molhado",
+        "visible": true,
+        "label_pt": "umidade 70"
+      }
+    ],
+    "reference_solution": "umidade = 70\nif umidade < 30:\n    print(\"Seco\")\nelse:\n    print(\"Molhado\")\n"
+  },
+  "parts": [
+    {
+      "title": "Parte A: bicicleta ou Pardal",
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+      "task_pt": "Peça o peso (float). Até 5 kg (inclusive) vai de bicicleta voadora, com custo fixo de R$ 3.00. Acima disso vai no Pardal, a R$ 2,00 por kg. Mostre Veículo: ... e Custo: R$ X.XX.",
+      "ritual": {
+        "mode": "comments",
+        "restriction_keywords": [
+          [
+            "5 kg",
+            "inclusive",
+            "limite",
+            "exato",
+            "5 exato"
+          ]
+        ]
+      },
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "Veículo: bicicleta voadora\nCusto: R$ 3.00",
+          "visible": true,
+          "label_pt": "3 kg",
+          "inputs": [
+            "3"
+          ]
+        },
+        {
+          "kind": "stdout",
+          "expect": "Veículo: Pardal\nCusto: R$ 24.00",
+          "visible": true,
+          "label_pt": "12 kg",
+          "inputs": [
+            "12"
+          ]
+        },
+        {
+          "kind": "stdout",
+          "expect": "Veículo: bicicleta voadora\nCusto: R$ 3.00",
+          "visible": false,
+          "label_pt": "limite: 5 kg vai de bicicleta",
+          "inputs": [
+            "5"
+          ],
+          "revealed_by": 0
+        }
+      ],
+      "two_star": {
+        "max_lines": 7
+      },
+      "reference_solution": "# ENTRADA: o peso do pacote em kg\n# FAZER: escolher o veículo e calcular o custo\n# RESTRIÇÕES: 5 kg exatos ainda vão de bicicleta (leve é até 5, inclusive)\n# RESULTADO: o veículo e o custo com 2 casas\n# PASSOS: ler, se peso <= 5 bicicleta R$ 3,00, senão Pardal R$ 2,00 por kg, mostrar\npeso = float(input(\"Peso: \"))\nif peso <= 5:\n    print(\"Veículo: bicicleta voadora\")\n    print(\"Custo: R$ 3.00\")\nelse:\n    print(\"Veículo: Pardal\")\n    print(f\"Custo: R$ {2 * peso:.2f}\")\n"
+    },
+    {
+      "title": "Parte B: pacote devolvido (frete da W0-08)",
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\npeso = float(input(\"Peso (kg): \"))\ndistancia = float(input(\"Distância (km): \"))\nfrete = 5 + 2 * peso + 0.5 * distancia\nprint(f\"Frete: R$ {frete:.2f}\")\n",
+      "task_pt": "Este é o seu frete do Mundo 0: R$ 5 + R$ 2 por kg + R$ 0,50 por km. Agora, se o peso for zero ou negativo, mostre Peso inválido no lugar do frete.",
+      "ritual": {
+        "mode": "comments",
+        "restriction_keywords": [
+          [
+            "zero",
+            "negativ",
+            "invalid"
+          ]
+        ]
+      },
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "Frete: R$ 16.00",
+          "visible": true,
+          "label_pt": "3 kg, 10 km",
+          "inputs": [
+            "3",
+            "10"
+          ]
+        },
+        {
+          "kind": "stdout",
+          "expect": "Peso inválido",
+          "visible": true,
+          "label_pt": "peso -1",
+          "inputs": [
+            "-1",
+            "10"
+          ]
+        },
+        {
+          "kind": "stdout",
+          "expect": "Peso inválido",
+          "visible": false,
+          "label_pt": "peso zero",
+          "inputs": [
+            "0",
+            "5"
+          ],
+          "revealed_by": 0
+        }
+      ],
+      "two_star": {
+        "max_lines": 7
+      },
+      "reference_solution": "# ENTRADA: peso e distância\n# FAZER: calcular o frete da W0-08, recusando peso inválido\n# RESTRIÇÕES: peso zero ou negativo é inválido\n# RESULTADO: Peso inválido ou o frete com 2 casas\n# PASSOS: ler e converter, se peso <= 0 avisar, senão calcular e mostrar\npeso = float(input(\"Peso (kg): \"))\ndistancia = float(input(\"Distância (km): \"))\nif peso <= 0:\n    print(\"Peso inválido\")\nelse:\n    frete = 5 + 2 * peso + 0.5 * distancia\n    print(f\"Frete: R$ {frete:.2f}\")\n"
+    }
+  ],
+  "hints": [
+    "Leve é \"até 5, inclusive\": <= 5.",
+    "Manual: else.",
+    "if peso <= 5: (bicicleta, R$ 3.00) else: (Pardal, f\"Custo: R$ {2 * peso:.2f}\")."
+  ],
+  "rewards": {
+    "tips": 35,
+    "xp": 55,
+    "manual_pages": [
+      "else"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Frete consertado. Viu? Nenhum programa fica pronto de primeira. A gente volta e melhora."
+    }
+  ]
+}

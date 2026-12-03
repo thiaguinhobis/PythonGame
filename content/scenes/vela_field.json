@@ -1,0 +1,114 @@
+{
+  "id": "vela_field",
+  "name_pt": "Campos de Vela",
+  "_legenda": "Cena de fundo do Mundo 2 e da expedição W2-10: moinho, bomba, aspersor e os 3 canteiros.",
+  "theme": "meadow",
+  "map": [
+    ".......",
+    ".......",
+    ".......",
+    "......."
+  ],
+  "start": {
+    "at": [
+      1,
+      2
+    ],
+    "facing": "south"
+  },
+  "objects": [],
+  "decor": [
+    {
+      "type": "mill",
+      "at": [
+        0,
+        0
+      ],
+      "machines": [
+        "mill_slow",
+        "mill_fast",
+        "mill_lock"
+      ]
+    },
+    {
+      "type": "mill",
+      "at": [
+        6,
+        0
+      ]
+    },
+    {
+      "type": "crop",
+      "at": [
+        3,
+        0
+      ],
+      "kind": "milho",
+      "machines": [
+        "milho"
+      ]
+    },
+    {
+      "type": "crop",
+      "at": [
+        4,
+        0
+      ],
+      "kind": "feijao",
+      "machines": [
+        "feijao"
+      ]
+    },
+    {
+      "type": "crop",
+      "at": [
+        5,
+        0
+      ],
+      "kind": "braquiaria",
+      "machines": [
+        "braquiaria"
+      ]
+    },
+    {
+      "type": "pump",
+      "at": [
+        6,
+        3
+      ],
+      "machines": [
+        "pump"
+      ]
+    },
+    {
+      "type": "sprinkler",
+      "at": [
+        4,
+        1
+      ],
+      "machines": [
+        "pump",
+        "milho",
+        "feijao",
+        "braquiaria"
+      ]
+    },
+    {
+      "type": "ship",
+      "at": [
+        -2,
+        2
+      ]
+    }
+  ],
+  "variants": [],
+  "machines": [
+    "pump",
+    "mill_slow",
+    "mill_fast",
+    "mill_lock",
+    "milho",
+    "feijao",
+    "braquiaria"
+  ]
+}

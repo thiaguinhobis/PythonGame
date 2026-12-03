@@ -1,0 +1,188 @@
+{
+  "id": "W2-06",
+  "world": 2,
+  "type": "practice",
+  "icon": "📦",
+  "title": "O endereço da Chefe",
+  "concepts": [
+    "truthiness",
+    "string-checks"
+  ],
+  "requires_missions": [
+    "W2-05"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Novato, manda esse pacote pro Setor 7B. Ou Setor 7. Ou... sei lá, olha aí."
+    },
+    {
+      "npc": "pip",
+      "pt": "A Chefe erra os endereços de novo! Endereço válido: começa com \"Setor \", depois só dígitos, e no máximo 12 caracteres."
+    },
+    {
+      "npc": "dudu",
+      "pt": "Vou anotar os endereços errados dela no meu caderno. Vai que forma um desenho..."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "valid",
+      "pt": "válido"
+    },
+    {
+      "en": "empty",
+      "pt": "vazio"
+    },
+    {
+      "en": "digit",
+      "pt": "dígito"
+    },
+    {
+      "en": "letter",
+      "pt": "letra"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Texto vazio vale False",
+      "body_pt": "Num if, um texto vazio (\"\") conta como False e qualquer texto com algo dentro conta como True. Por isso if not texto: pergunta se está vazio.",
+      "example": "endereco = \"\"\nif not endereco:\n    print(\"Vazio!\")",
+      "runnable": true,
+      "expect_output": "Vazio!"
+    },
+    {
+      "title": "isdigit e isalpha",
+      "body_pt": "texto.isdigit() responde True se TODOS os caracteres forem dígitos. isalpha() faz o mesmo com letras.",
+      "example": "print(\"742\".isdigit())\nprint(\"7B\".isdigit())\nprint(\"Vela\".isalpha())",
+      "runnable": true,
+      "expect_output": "True\nFalse\nTrue"
+    },
+    {
+      "title": "Validar em ordem",
+      "body_pt": "Teste os problemas um de cada vez, do mais básico ao mais detalhado, com elif. O primeiro problema encontrado é o motivo mostrado.",
+      "example": "cep = \"12A\"\nif not cep:\n    print(\"Vazio\")\nelif not cep.isdigit():\n    print(\"Só números, por favor\")\nelse:\n    print(\"OK\")",
+      "runnable": true,
+      "expect_output": "Só números, por favor"
+    }
+  ],
+  "modify": {
+    "starter_code": "codigo = input(\"Código: \")\nprint(codigo)\n",
+    "task_pt": "Troque o print por um if: se o código for só de dígitos, mostre Só números; senão, mostre Tem letras.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Só números",
+        "visible": true,
+        "label_pt": "742",
+        "inputs": [
+          "742"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Tem letras",
+        "visible": true,
+        "label_pt": "7B",
+        "inputs": [
+          "7B"
+        ]
+      }
+    ],
+    "reference_solution": "codigo = input(\"Código: \")\nif codigo.isdigit():\n    print(\"Só números\")\nelse:\n    print(\"Tem letras\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça o endereço e mostre Endereço OK ou o motivo, nesta ordem de prioridade: vazio → Endereço vazio; não começa com \"Setor \" → Tem que começar com Setor; o que vem depois de \"Setor \" (endereco[6:]) não é só dígitos → Número inválido; mais de 12 caracteres → Longo demais.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazio"
+        ],
+        [
+          "letra",
+          "7b",
+          "digito"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Endereço OK",
+        "visible": true,
+        "label_pt": "Setor 7",
+        "inputs": [
+          "Setor 7"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Tem que começar com Setor",
+        "visible": true,
+        "label_pt": "Rua 7",
+        "inputs": [
+          "Rua 7"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Longo demais",
+        "visible": true,
+        "label_pt": "Setor 1234567 (longo)",
+        "inputs": [
+          "Setor 1234567"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Endereço vazio",
+        "visible": false,
+        "label_pt": "endereço vazio",
+        "inputs": [
+          ""
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Número inválido",
+        "visible": false,
+        "label_pt": "Setor 7B (número com letra)",
+        "inputs": [
+          "Setor 7B"
+        ],
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 11
+    },
+    "reference_solution": "# ENTRADA: o endereço digitado pela Chefe\n# FAZER: validar o endereço e dizer o motivo do erro\n# RESTRIÇÕES: o texto pode vir vazio; o número pode ter letra (7B); no máximo 12 caracteres; checar nessa ordem\n# RESULTADO: Endereço OK ou o motivo\n# PASSOS: vazio? começa com \"Setor \"? o resto só tem dígitos? cabe em 12? senão OK\nendereco = input(\"Endereço: \")\nif not endereco:\n    print(\"Endereço vazio\")\nelif not endereco.startswith(\"Setor \"):\n    print(\"Tem que começar com Setor\")\nelif not endereco[6:].isdigit():\n    print(\"Número inválido\")\nelif len(endereco) > 12:\n    print(\"Longo demais\")\nelse:\n    print(\"Endereço OK\")\n"
+  },
+  "hints": [
+    "Use if, elif, elif, elif, else: um problema em cada um, na ordem do enunciado.",
+    "Manual: validação (isdigit, texto vazio).",
+    "if not endereco: ... elif not endereco.startswith(\"Setor \"): ... elif not endereco[6:].isdigit(): ... elif len(endereco) > 12: ... else: ..."
+  ],
+  "rewards": {
+    "tips": 45,
+    "xp": 60,
+    "manual_pages": [
+      "validation"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "dudu",
+      "pt": "Anotei: Setor 7B, Setor 0, Rua 7... A Chefe erra sempre perto do castelo. Estranho."
+    }
+  ]
+}

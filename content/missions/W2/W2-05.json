@@ -1,0 +1,265 @@
+{
+  "id": "W2-05",
+  "world": 2,
+  "type": "concept",
+  "icon": "🛫",
+  "title": "Regras combinadas",
+  "concepts": [
+    "logic-ops",
+    "chained-comparison"
+  ],
+  "requires_missions": [
+    "W2-04"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "O Pardal só decola se o vento for até 50 E a visibilidade for pelo menos 2 km E NÃO houver tempestade elétrica."
+    },
+    {
+      "npc": "lia",
+      "pt": "Três condições de uma vez. Para isso existem and, or e not."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "and",
+      "pt": "e"
+    },
+    {
+      "en": "or",
+      "pt": "ou"
+    },
+    {
+      "en": "not",
+      "pt": "não"
+    },
+    {
+      "en": "take off",
+      "pt": "decolar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "and: as duas precisam ser True",
+      "body_pt": "a and b só é True se a E b forem True. Basta uma falsa para dar False.",
+      "example": "vento = 30\nvisibilidade = 1\nprint(vento <= 50 and visibilidade >= 2)",
+      "runnable": true,
+      "expect_output": "False"
+    },
+    {
+      "title": "or: basta uma",
+      "body_pt": "a or b é True se pelo menos uma delas for True.",
+      "example": "cultura = \"milho\"\nprint(cultura == \"milho\" or cultura == \"feijao\")",
+      "runnable": true,
+      "expect_output": "True"
+    },
+    {
+      "title": "not inverte",
+      "body_pt": "not True é False, not False é True. Útil para dizer \"se NÃO tiver tempestade\".",
+      "example": "tempestade = False\nprint(not tempestade)",
+      "runnable": true,
+      "expect_output": "True"
+    },
+    {
+      "title": "Quem vem primeiro",
+      "body_pt": "O Python faz primeiro o not, depois o and, por último o or. Na dúvida, use parênteses: deixam a ordem clara para você e para quem lê.",
+      "example": "print(True or False and False)\nprint((True or False) and False)",
+      "runnable": true,
+      "expect_output": "True\nFalse"
+    },
+    {
+      "title": "Comparação encadeada",
+      "body_pt": "18 <= t <= 30 pergunta se t está ENTRE 18 e 30, numa linha só. É o mesmo que 18 <= t and t <= 30.",
+      "example": "t = 25\nprint(18 <= t <= 30)\nprint(18 <= 35 <= 30)",
+      "runnable": true,
+      "expect_output": "True\nFalse"
+    },
+    {
+      "title": "Texto vira bool",
+      "body_pt": "Para transformar a resposta \"sim\"/\"não\" num bool, compare: tempestade = resposta == \"sim\".",
+      "example": "resposta = \"sim\"\ntempestade = resposta == \"sim\"\nprint(tempestade)",
+      "runnable": true,
+      "expect_output": "True"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(True and False)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "False",
+        "True",
+        "Erro"
+      ],
+      "answer": "False",
+      "explain_pt": "and precisa das duas verdadeiras."
+    },
+    {
+      "code": "print(False or True)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "True",
+        "False",
+        "Erro"
+      ],
+      "answer": "True",
+      "explain_pt": "or precisa de pelo menos uma verdadeira."
+    },
+    {
+      "code": "print(not 5 > 3)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "False",
+        "True",
+        "Erro"
+      ],
+      "answer": "False",
+      "explain_pt": "5 > 3 é True; not True é False."
+    },
+    {
+      "code": "x = 40\nprint(x > 50 or x < 45 and x > 30)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "True",
+        "False",
+        "Erro"
+      ],
+      "answer": "True",
+      "explain_pt": "O and vem antes: (x < 45 and x > 30) é True. Depois: False or True = True."
+    }
+  ],
+  "investigate": {
+    "code": "vento = 30\nvisibilidade = 3\ntempestade = \"não\" == \"sim\"\npode = vento <= 50 and visibilidade >= 2 and not tempestade\nprint(pode)\n",
+    "note_pt": "Passo a passo: veja tempestade virar False e pode virar True no painel Variáveis."
+  },
+  "modify": {
+    "starter_code": "temperatura = 25\nif temperatura >= 18:\n    print(\"Agradável\")\nelse:\n    print(\"Desconfortável\")\n",
+    "task_pt": "Agradável é ENTRE 18 e 30 (inclusive). Troque a condição por uma comparação encadeada: 18 <= temperatura <= 30.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Agradável",
+        "visible": true,
+        "label_pt": "25 graus"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Desconfortável",
+        "visible": true,
+        "label_pt": "35 graus",
+        "inject": {
+          "temperatura": 35
+        }
+      }
+    ],
+    "reference_solution": "temperatura = 25\nif 18 <= temperatura <= 30:\n    print(\"Agradável\")\nelse:\n    print(\"Desconfortável\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça o vento (float), a visibilidade (float) e se há tempestade elétrica (\"sim\" ou \"não\"). Mostre Decolar se vento <= 50 e visibilidade >= 2 e não houver tempestade; senão, Aguardar.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "limite",
+          "inclusiv",
+          "50 exato",
+          "2 exato"
+        ],
+        [
+          "tempestade",
+          "sempre impede"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Decolar",
+        "visible": true,
+        "label_pt": "dia bom: 30, 5, não",
+        "inputs": [
+          "30",
+          "5",
+          "não"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Aguardar",
+        "visible": true,
+        "label_pt": "muito vento: 70, 5, não",
+        "inputs": [
+          "70",
+          "5",
+          "não"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Decolar",
+        "visible": false,
+        "label_pt": "limites exatos: 50 e 2 decolam",
+        "inputs": [
+          "50",
+          "2",
+          "não"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Aguardar",
+        "visible": false,
+        "label_pt": "visibilidade 1.9",
+        "inputs": [
+          "20",
+          "1.9",
+          "não"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Aguardar",
+        "visible": false,
+        "label_pt": "tempestade com o resto perfeito",
+        "inputs": [
+          "10",
+          "10",
+          "sim"
+        ],
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 7
+    },
+    "reference_solution": "# ENTRADA: vento (km/h), visibilidade (km) e se tem tempestade elétrica (sim/não)\n# FAZER: decidir se o Pardal decola\n# RESTRIÇÕES: limites inclusivos (vento 50 e visibilidade 2 ainda decolam); tempestade sempre impede\n# RESULTADO: Decolar ou Aguardar\n# PASSOS: ler e converter, tempestade = resposta == \"sim\", juntar as 3 regras com and e not\nvento = float(input(\"Vento (km/h): \"))\nvisibilidade = float(input(\"Visibilidade (km): \"))\ntempestade = input(\"Tempestade elétrica? \") == \"sim\"\nif vento <= 50 and visibilidade >= 2 and not tempestade:\n    print(\"Decolar\")\nelse:\n    print(\"Aguardar\")\n"
+  },
+  "hints": [
+    "Três condições ligadas por and. A tempestade entra com not.",
+    "Manual: and, or, not.",
+    "tempestade = input(...) == \"sim\"; if vento <= 50 and visibilidade >= 2 and not tempestade:"
+  ],
+  "rewards": {
+    "tips": 45,
+    "xp": 60,
+    "manual_pages": [
+      "logic"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Decolar! O Pardal agradece por não voar dentro de uma tempestade elétrica. Bip."
+    }
+  ]
+}

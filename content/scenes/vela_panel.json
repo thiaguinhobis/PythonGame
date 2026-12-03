@@ -1,0 +1,39 @@
+{
+  "id": "vela_panel",
+  "name_pt": "Painel de comando",
+  "_legenda": "W2-08: o entregador obedece a um comando digitado.",
+  "theme": "meadow",
+  "map": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "....."
+  ],
+  "start": {
+    "at": [
+      2,
+      2
+    ],
+    "facing": "north"
+  },
+  "objects": [],
+  "decor": [
+    {
+      "type": "mill",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "type": "crop",
+      "at": [
+        4,
+        4
+      ],
+      "kind": "milho"
+    }
+  ],
+  "variants": []
+}

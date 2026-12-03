@@ -1,0 +1,72 @@
+{
+  "id": "vela_corridor",
+  "name_pt": "Corredor dos moinhos",
+  "_legenda": "W2-09: os vãos (~) mudam de lugar em cada variação; o entregador precisa chegar ao fim (6, 1).",
+  "theme": "meadow",
+  "map": [
+    "#######",
+    "..~....",
+    "#######"
+  ],
+  "start": {
+    "at": [
+      0,
+      1
+    ],
+    "facing": "east"
+  },
+  "objects": [],
+  "decor": [
+    {
+      "type": "mill",
+      "at": [
+        1,
+        -1
+      ]
+    },
+    {
+      "type": "mill",
+      "at": [
+        4,
+        -1
+      ]
+    },
+    {
+      "type": "mill",
+      "at": [
+        2,
+        3
+      ]
+    },
+    {
+      "type": "mill",
+      "at": [
+        5,
+        3
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "map": [
+        "#######",
+        ".~..~..",
+        "#######"
+      ]
+    },
+    {
+      "map": [
+        "#######",
+        "...~.~.",
+        "#######"
+      ]
+    },
+    {
+      "map": [
+        "#######",
+        ".......",
+        "#######"
+      ]
+    }
+  ]
+}

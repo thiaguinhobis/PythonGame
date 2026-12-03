@@ -1,0 +1,254 @@
+{
+ "_doc": "Manual do Entregador, Mundo 2 (Vela).",
+ "pages": [
+  {
+   "id": "comparisons",
+   "world": 2,
+   "title": "Comparações: True ou False",
+   "body_pt": "Uma comparação é uma pergunta que o Python responde com True (verdadeiro) ou False (falso). == igual, != diferente, > maior, < menor, >= maior ou igual, <= menor ou igual. Comparar textos diferencia maiúsculas de minúsculas.",
+   "example": "carga = 120\nprint(carga > 100)\nprint(carga == 120)\nprint(\"vela\" == \"Vela\")",
+   "vocab": [
+    {
+     "en": "true",
+     "pt": "verdadeiro"
+    },
+    {
+     "en": "false",
+     "pt": "falso"
+    },
+    {
+     "en": "equal",
+     "pt": "igual"
+    },
+    {
+     "en": "greater",
+     "pt": "maior"
+    }
+   ],
+   "common_error": "Usar = (guardar) no lugar de == (comparar): if x = 5: dá SyntaxError.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (controle de fluxo). CS50P, semana 1 (condicionais)."
+  },
+  {
+   "id": "if",
+   "world": 2,
+   "title": "if: só faz se for verdade",
+   "body_pt": "if condição: e, embaixo, o bloco com 4 espaços. O bloco só roda se a condição for True. O que volta para a margem roda sempre.",
+   "example": "pressao = 30\nif pressao < 40:\n    print(\"Ligar a bomba\")\nprint(\"Fim da checagem\")",
+   "vocab": [
+    {
+     "en": "if",
+     "pt": "se"
+    },
+    {
+     "en": "block",
+     "pt": "bloco"
+    },
+    {
+     "en": "indentation",
+     "pt": "recuo"
+    }
+   ],
+   "common_error": "Esquecer os dois-pontos depois da condição, ou não recuar o bloco: dá SyntaxError / IndentationError.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (controle de fluxo). CS50P, semana 1 (condicionais)."
+  },
+  {
+   "id": "else",
+   "world": 2,
+   "title": "else: senão",
+   "body_pt": "else: vem logo depois do bloco do if, na mesma margem do if. O bloco do else roda quando a condição do if é False. Um dos dois sempre roda, nunca os dois.",
+   "example": "peso = 35\nif peso <= 30:\n    print(\"Pode enviar\")\nelse:\n    print(\"Peso inválido\")",
+   "vocab": [
+    {
+     "en": "else",
+     "pt": "senão"
+    },
+    {
+     "en": "otherwise",
+     "pt": "caso contrário"
+    }
+   ],
+   "common_error": "Colocar uma condição no else (else peso > 30:). O else não tem condição.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (controle de fluxo). CS50P, semana 1 (condicionais)."
+  },
+  {
+   "id": "elif",
+   "world": 2,
+   "title": "elif: senão, se...",
+   "body_pt": "Para mais de dois caminhos, encadeie elif. O Python testa de cima para baixo e roda só o PRIMEIRO bloco cuja condição for True. Por isso a ordem importa: o caso mais específico (ou mais grave) vem primeiro.",
+   "example": "vento = 45\nif vento > 60:\n    print(\"Travar\")\nelif vento > 30:\n    print(\"Rápido\")\nelse:\n    print(\"Devagar\")",
+   "vocab": [
+    {
+     "en": "elif",
+     "pt": "senão, se"
+    },
+    {
+     "en": "order",
+     "pt": "ordem"
+    },
+    {
+     "en": "first",
+     "pt": "primeiro"
+    }
+   ],
+   "common_error": "Testar vento > 30 antes de vento > 60: o 70 cai no primeiro bloco e nunca chega no certo.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (controle de fluxo). CS50P, semana 1 (condicionais)."
+  },
+  {
+   "id": "logic",
+   "world": 2,
+   "title": "and, or, not e comparação encadeada",
+   "body_pt": "and: as duas têm que ser True. or: basta uma ser True. not: inverte. A ordem de força é not, depois and, depois or. Comparação encadeada: 18 <= idade <= 60 é o mesmo que 18 <= idade and idade <= 60.",
+   "example": "idade = 25\ncarteira = True\nprint(idade >= 18 and carteira)\nprint(idade < 18 or carteira)\nprint(not carteira)\nprint(18 <= idade <= 60)",
+   "vocab": [
+    {
+     "en": "and",
+     "pt": "e"
+    },
+    {
+     "en": "or",
+     "pt": "ou"
+    },
+    {
+     "en": "not",
+     "pt": "não"
+    },
+    {
+     "en": "both",
+     "pt": "ambos"
+    }
+   ],
+   "common_error": "Escrever if cultura == \"milho\" or \"feijao\": a parte \"feijao\" sozinha vale True. O certo é cultura == \"milho\" or cultura == \"feijao\".",
+   "read_more": "Automate the Boring Stuff, cap. 2 (controle de fluxo). CS50P, semana 1 (condicionais)."
+  },
+  {
+   "id": "validation",
+   "world": 2,
+   "title": "Validar entradas",
+   "body_pt": "Texto vazio vale False num if (if not texto: pergunta se está vazio). isdigit() responde se TODOS os caracteres são dígitos; isalpha(), se todos são letras. Valide em ordem, com elif, do problema mais básico para o mais detalhado.",
+   "example": "cep = \"18035A\"\nif not cep:\n    print(\"Vazio\")\nelif not cep.isdigit():\n    print(\"Só números\")\nelse:\n    print(\"OK\")",
+   "vocab": [
+    {
+     "en": "valid",
+     "pt": "válido"
+    },
+    {
+     "en": "empty",
+     "pt": "vazio"
+    },
+    {
+     "en": "digit",
+     "pt": "dígito"
+    }
+   ],
+   "common_error": "\"-5\".isdigit() é False: o sinal de menos não é dígito.",
+   "read_more": "Automate the Boring Stuff, cap. 8 (validação de entrada). CS50P, semana 1."
+  },
+  {
+   "id": "ternary",
+   "world": 2,
+   "title": "if aninhado e if numa linha só",
+   "body_pt": "Um if pode ficar dentro de outro (8 espaços); o de dentro só é testado se o de fora for True. Muitas vezes and + elif deixa mais legível. Para escolher entre dois valores: a if condição else b.",
+   "example": "urgente = True\nrotulo = \"URGENTE\" if urgente else \"normal\"\nprint(rotulo)",
+   "vocab": [
+    {
+     "en": "nested",
+     "pt": "aninhado"
+    },
+    {
+     "en": "label",
+     "pt": "rótulo"
+    }
+   ],
+   "common_error": "Esquecer o else na expressão condicional (x = \"a\" if cond) dá SyntaxError: ele é obrigatório.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (controle de fluxo). CS50P, semana 1 (condicionais)."
+  },
+  {
+   "id": "match",
+   "world": 2,
+   "title": "match e case",
+   "body_pt": "match valor: e um case para cada possibilidade. Roda o primeiro case igual ao valor. case \"f\" | \"frente\": aceita qualquer das opções. case _: pega todo o resto e fica por último.",
+   "example": "comando = \"e\"\nmatch comando:\n    case \"f\" | \"frente\":\n        print(\"Andando\")\n    case \"e\" | \"esquerda\":\n        print(\"Virando\")\n    case _:\n        print(\"Comando inválido\")",
+   "vocab": [
+    {
+     "en": "match",
+     "pt": "corresponder"
+    },
+    {
+     "en": "case",
+     "pt": "caso"
+    },
+    {
+     "en": "command",
+     "pt": "comando"
+    }
+   ],
+   "common_error": "Pôr o case _ antes dos outros: ele pega tudo e os de baixo nunca rodam.",
+   "read_more": "Documentação do Python, tutorial 4.7 (match). CS50P, semana 1."
+  },
+  {
+   "id": "look",
+   "world": 2,
+   "title": "Decidir com courier.look()",
+   "body_pt": "courier.look() responde o que há na casa da frente: \"floor\" (chão), \"gap\" (vão), \"wall\" (parede) ou None (fora do mapa). Junto com if, o entregador decide sozinho: o mesmo código serve para qualquer mapa.",
+   "example": "if courier.look() == \"gap\":\n    courier.jump()\nelif courier.look() == \"floor\":\n    courier.walk(1)",
+   "vocab": [
+    {
+     "en": "look",
+     "pt": "olhar"
+    },
+    {
+     "en": "gap",
+     "pt": "vão"
+    },
+    {
+     "en": "floor",
+     "pt": "chão"
+    },
+    {
+     "en": "wall",
+     "pt": "parede"
+    }
+   ],
+   "common_error": "Escrever courier.look sem os parênteses: aí você compara a função, não a resposta dela, e dá sempre False.",
+   "read_more": "CS50P, semana 1 (condicionais)."
+  },
+  {
+   "id": "constants",
+   "world": 2,
+   "title": "Constantes no topo",
+   "body_pt": "Limites que não mudam (10 mm de chuva, 32 °C) ficam em variáveis no topo do programa, com nome em MAIÚSCULAS. É só um combinado entre programadores: fica fácil achar e mudar o limite num lugar só.",
+   "example": "CHUVA_LIMITE = 10\nchuva = 12\nif chuva >= CHUVA_LIMITE:\n    print(\"Não irrigar: chuva prevista\")",
+   "vocab": [
+    {
+     "en": "constant",
+     "pt": "constante"
+    },
+    {
+     "en": "threshold",
+     "pt": "limite"
+    }
+   ],
+   "common_error": "Espalhar o mesmo número (10) em vários ifs: quando o limite mudar, você esquece um deles.",
+   "read_more": "PEP 8 (guia de estilo do Python), seção de constantes."
+  },
+  {
+   "id": "vane",
+   "world": 2,
+   "title": "O Cata-vento Contraditório",
+   "body_pt": "O chefe de Vela não causa erro: o código RODA, mas decide errado. Contra ele: teste os LIMITES (o igual conta? 50 é >= 50) e confira a ORDEM dos elif (o mais grave primeiro). Erro de lógica só aparece com bons testes.",
+   "example": "chuva = 50\nif chuva >= 50:\n    print(\"ALERTA LARANJA\")\nelif chuva >= 20:\n    print(\"ALERTA AMARELO\")",
+   "vocab": [
+    {
+     "en": "logic error",
+     "pt": "erro de lógica"
+    },
+    {
+     "en": "edge case",
+     "pt": "caso de borda"
+    }
+   ],
+   "common_error": "Achar que \"rodou sem erro\" é \"está certo\". Teste sempre os valores de borda.",
+   "read_more": "CS50P, semana 5 (testes, prévia)."
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+  "id": "W2-04",
+  "world": 2,
+  "type": "concept",
+  "icon": "🌬️",
+  "title": "Os três ventos",
+  "concepts": [
+    "elif"
+  ],
+  "requires_missions": [
+    "W2-03"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "scene": "vela_mills",
+  "briefing": [
+    {
+      "npc": "lia",
+      "pt": "Os moinhos têm três modos: devagar no vento calmo, rápido no vento forte e TRAVADO na tempestade, senão quebram."
+    },
+    {
+      "npc": "pip",
+      "pt": "Três caminhos! Um if, um else... e no meio, o elif. Como o radar de velocidade do curso de lógica."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "else if (elif)",
+      "pt": "senão, se"
+    },
+    {
+      "en": "threshold",
+      "pt": "limite"
+    },
+    {
+      "en": "wind",
+      "pt": "vento"
+    },
+    {
+      "en": "storm",
+      "pt": "tempestade"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "elif: mais um caminho",
+      "body_pt": "elif condição: (de else if) testa outra condição quando a de cima foi False. Você pode ter quantos elif quiser.",
+      "example": "vento = 35\nif vento <= 20:\n    print(\"Calmo\")\nelif vento <= 50:\n    print(\"Forte\")\nelse:\n    print(\"Tempestade\")",
+      "runnable": true,
+      "expect_output": "Forte"
+    },
+    {
+      "title": "Só o primeiro verdadeiro roda",
+      "body_pt": "O Python testa de cima para baixo e para no PRIMEIRO True. Os outros blocos são pulados, mesmo que também fossem True.",
+      "example": "vento = 10\nif vento <= 20:\n    print(\"Calmo\")\nelif vento <= 50:\n    print(\"Forte\")",
+      "runnable": true,
+      "expect_output": "Calmo"
+    },
+    {
+      "title": "A ordem importa",
+      "body_pt": "Se o teste mais largo vier primeiro, ele engole os outros. Aqui, vento 10 cai em Forte, porque 10 <= 50 é testado antes!",
+      "example": "vento = 10\nif vento <= 50:\n    print(\"Forte\")\nelif vento <= 20:\n    print(\"Calmo\")",
+      "runnable": true,
+      "expect_output": "Forte"
+    }
+  ],
+  "predict": [
+    {
+      "code": "vento = 10\nif vento <= 50:\n    print(\"Forte\")\nelif vento <= 20:\n    print(\"Calmo\")\nelse:\n    print(\"Tempestade\")",
+      "question_pt": "O que aparece com a ordem invertida?",
+      "choices": [
+        "Forte",
+        "Calmo",
+        "Forte\nCalmo"
+      ],
+      "answer": "Forte",
+      "explain_pt": "10 <= 50 já é True na primeira linha: roda Forte e o resto é pulado. Por isso a ordem dos elif importa."
+    },
+    {
+      "code": "x = 50\nif x < 50:\n    print(\"A\")\nelif x <= 50:\n    print(\"B\")\nelse:\n    print(\"C\")",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "B",
+        "A",
+        "C"
+      ],
+      "answer": "B",
+      "explain_pt": "50 < 50 é False; 50 <= 50 é True: B."
+    }
+  ],
+  "investigate": {
+    "code": "vento = 80\nif vento <= 20:\n    print(\"Calmo\")\nelif vento <= 50:\n    print(\"Forte\")\nelse:\n    print(\"Tempestade\")\n",
+    "note_pt": "Passo a passo: a seta testa a linha 2 (False), a linha 4 (False) e só então entra no else."
+  },
+  "modify": {
+    "starter_code": "nota = 7\nif nota >= 9:\n    print(\"Ótimo\")\nelse:\n    print(\"Refazer\")\n",
+    "task_pt": "Acrescente um elif para notas a partir de 6: mostre Bom.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Bom",
+        "visible": true,
+        "label_pt": "nota 7"
+      }
+    ],
+    "reference_solution": "nota = 7\nif nota >= 9:\n    print(\"Ótimo\")\nelif nota >= 6:\n    print(\"Bom\")\nelse:\n    print(\"Refazer\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça a velocidade do vento (float). Até 20 é Calmo (ligue \"mill_slow\"); até 50 é Forte (\"mill_fast\"); acima de 50 é Tempestade (\"mill_lock\"). Mostre a classificação e ligue a máquina com world.activate(...).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "20 exato",
+          "50 exato",
+          "limite",
+          "inclusive"
+        ],
+        [
+          "ordem"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Calmo",
+        "visible": true,
+        "label_pt": "vento 10",
+        "inputs": [
+          "10"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Forte",
+        "visible": true,
+        "label_pt": "vento 35",
+        "inputs": [
+          "35"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Tempestade",
+        "visible": true,
+        "label_pt": "vento 80",
+        "inputs": [
+          "80"
+        ]
+      },
+      {
+        "kind": "world",
+        "check": "machine_on",
+        "args": [
+          "mill_lock"
+        ],
+        "visible": true,
+        "label_pt": "tempestade trava o moinho",
+        "inputs": [
+          "80"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Calmo",
+        "visible": false,
+        "label_pt": "limite: 20 é calmo",
+        "inputs": [
+          "20"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Forte",
+        "visible": false,
+        "label_pt": "limite: 50 é forte",
+        "inputs": [
+          "50"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Tempestade",
+        "visible": false,
+        "label_pt": "50.1 já é tempestade",
+        "inputs": [
+          "50.1"
+        ],
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 10
+    },
+    "reference_solution": "# ENTRADA: a velocidade do vento em km/h\n# FAZER: classificar o vento e ajustar o moinho\n# RESTRIÇÕES: 20 exato ainda é calmo e 50 exato ainda é forte; a ordem dos elif importa\n# RESULTADO: Calmo, Forte ou Tempestade, e o moinho muda\n# PASSOS: ler, testar <= 20, depois <= 50, senão tempestade; ligar a máquina certa\nvento = float(input(\"Vento (km/h): \"))\nif vento <= 20:\n    print(\"Calmo\")\n    world.activate(\"mill_slow\")\nelif vento <= 50:\n    print(\"Forte\")\n    world.activate(\"mill_fast\")\nelse:\n    print(\"Tempestade\")\n    world.activate(\"mill_lock\")\n"
+  },
+  "hints": [
+    "Comece pelo vento mais fraco: if vento <= 20, depois elif vento <= 50, depois else.",
+    "Manual: elif.",
+    "Cada bloco tem 2 linhas: o print e o world.activate(\"mill_...\")."
+  ],
+  "rewards": {
+    "tips": 40,
+    "xp": 55,
+    "manual_pages": [
+      "elif"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lia",
+      "pt": "Nenhum moinho quebrado na tempestade de ontem! Os três ventos estão domados."
+    }
+  ]
+}

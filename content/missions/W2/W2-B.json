@@ -1,0 +1,387 @@
+{
+  "id": "W2-B",
+  "world": 2,
+  "type": "boss",
+  "icon": "🌀",
+  "title": "Cata-vento Contraditório",
+  "concepts": [
+    "logic-ops",
+    "elif",
+    "comparisons"
+  ],
+  "requires_missions": [
+    "W2-10"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice"
+  ],
+  "briefing": [
+    {
+      "npc": "lia",
+      "pt": "O cata-vento da torre ficou louco: aponta para o lado contrário do vento e solta alarmes errados!"
+    },
+    {
+      "npc": "pip",
+      "pt": "É o chefe de Vela. Ele não causa erro no Python: o código RODA, mas decide errado. É o tipo de erro mais traiçoeiro."
+    }
+  ],
+  "boss": {
+    "name": "Cata-vento Contraditório",
+    "intro": [
+      {
+        "npc": "vane",
+        "pt": "Norte é sul! Maior é menor! E o or... é and! Hahaha. Seu código vai rodar lindinho e errar tudo!"
+      },
+      {
+        "npc": "bento",
+        "pt": "Mapa 5Qs na Fase 1. Nas RESTRIÇÕES, pense nos LIMITES (o igual conta?) e na ORDEM dos elif."
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "limite",
+          "igual",
+          "borda",
+          "exato"
+        ],
+        [
+          "ordem",
+          "mais grave",
+          "primeiro"
+        ]
+      ]
+    },
+    "phases": [
+      {
+        "title": "Fase 1: prever 8 expressões",
+        "starter_code": "# Mapa 5Qs (vale para as 3 fases)\n# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n# Troque cada ___ por True ou False (sem rodar as expressões!)\nr1 = ___  # 5 >= 5\nr2 = ___  # 3 > 3\nr3 = ___  # not (2 > 4)\nr4 = ___  # True and False\nr5 = ___  # False or 10 == 10.0\nr6 = ___  # 1 < 2 < 3\nr7 = ___  # not True or False\nr8 = ___  # \"vela\" != \"Vela\"\n",
+        "task_pt": "O cata-vento gira para o lado errado a cada previsão errada. Troque cada ___ por True ou False, prevendo o resultado da expressão do comentário. Não vale escrever a expressão: escreva só True ou False.",
+        "tests": [
+          {
+            "kind": "variables",
+            "var": "r1",
+            "equals": true,
+            "visible": true,
+            "label_pt": "r1: 5 >= 5"
+          },
+          {
+            "kind": "variables",
+            "var": "r2",
+            "equals": false,
+            "visible": true,
+            "label_pt": "r2: 3 > 3"
+          },
+          {
+            "kind": "variables",
+            "var": "r3",
+            "equals": true,
+            "visible": true,
+            "label_pt": "r3: not (2 > 4)"
+          },
+          {
+            "kind": "variables",
+            "var": "r4",
+            "equals": false,
+            "visible": true,
+            "label_pt": "r4: True and False"
+          },
+          {
+            "kind": "variables",
+            "var": "r5",
+            "equals": true,
+            "visible": true,
+            "label_pt": "r5: False or 10 == 10.0"
+          },
+          {
+            "kind": "variables",
+            "var": "r6",
+            "equals": true,
+            "visible": true,
+            "label_pt": "r6: 1 < 2 < 3"
+          },
+          {
+            "kind": "variables",
+            "var": "r7",
+            "equals": false,
+            "visible": true,
+            "label_pt": "r7: not True or False"
+          },
+          {
+            "kind": "variables",
+            "var": "r8",
+            "equals": true,
+            "visible": true,
+            "label_pt": "r8: \"vela\" != \"Vela\""
+          },
+          {
+            "kind": "ast",
+            "rule": "not_uses",
+            "node": "Compare",
+            "label_pt": "previsões escritas à mão (sem comparações)",
+            "visible": true
+          },
+          {
+            "kind": "ast",
+            "rule": "not_uses",
+            "node": "BoolOp",
+            "label_pt": "previsões escritas à mão (sem and/or)",
+            "visible": true
+          }
+        ],
+        "two_star": {
+          "max_lines": 8
+        },
+        "reference_solution": "# Mapa 5Qs (vale para as 3 fases)\n# ENTRADA: expressões booleanas, leituras de vento e chuva, e um código com defeitos\n# FAZER: prever, classificar e consertar sem reescrever\n# RESTRIÇÕES: cuidado com os limites (o igual conta?) e com a ordem dos elif (o mais grave primeiro)\n# RESULTADO: as previsões, o alerta certo e o código consertado\n# PASSOS: ler com calma, testar os limites, corrigir uma coisa de cada vez\nr1 = True\nr2 = False\nr3 = True\nr4 = False\nr5 = True\nr6 = True\nr7 = False\nr8 = True\n"
+      },
+      {
+        "title": "Fase 2: o alerta de tempestade",
+        "starter_code": "",
+        "task_pt": "Peça o vento (float), a chuva (float) e se há raios (\"sim\"/\"não\"). Regras: VERMELHO se tiver raios E vento acima de 60; LARANJA se vento acima de 60 OU chuva de 50 mm ou mais; AMARELO se vento acima de 30 OU chuva de 20 mm ou mais; senão Sem alerta. O mais grave é testado primeiro. Mostre ALERTA VERMELHO, ALERTA LARANJA, ALERTA AMARELO ou Sem alerta.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "ALERTA VERMELHO",
+            "visible": true,
+            "label_pt": "raios com vento 70",
+            "inputs": [
+              "70",
+              "0",
+              "sim"
+            ]
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA LARANJA",
+            "visible": true,
+            "label_pt": "vento 70 sem raios",
+            "inputs": [
+              "70",
+              "0",
+              "não"
+            ]
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA AMARELO",
+            "visible": true,
+            "label_pt": "chuva de 25 mm",
+            "inputs": [
+              "10",
+              "25",
+              "não"
+            ]
+          },
+          {
+            "kind": "stdout",
+            "expect": "Sem alerta",
+            "visible": true,
+            "label_pt": "dia calmo",
+            "inputs": [
+              "10",
+              "5",
+              "não"
+            ]
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA AMARELO",
+            "visible": false,
+            "label_pt": "raios com vento 40 (não é vermelho)",
+            "inputs": [
+              "40",
+              "0",
+              "sim"
+            ],
+            "revealed_by": 1
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA LARANJA",
+            "visible": false,
+            "label_pt": "chuva de exatamente 50 mm",
+            "inputs": [
+              "10",
+              "50",
+              "não"
+            ],
+            "revealed_by": 0
+          },
+          {
+            "kind": "stdout",
+            "expect": "Sem alerta",
+            "visible": false,
+            "label_pt": "vento de exatamente 30",
+            "inputs": [
+              "30",
+              "0",
+              "não"
+            ],
+            "revealed_by": 0
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA VERMELHO",
+            "visible": false,
+            "label_pt": "raios com vento 61",
+            "inputs": [
+              "61",
+              "0",
+              "sim"
+            ],
+            "revealed_by": 1
+          }
+        ],
+        "two_star": {
+          "max_lines": 11
+        },
+        "reference_solution": "vento = float(input(\"Vento (km/h): \"))\nchuva = float(input(\"Chuva (mm): \"))\nraios = input(\"Raios? \") == \"sim\"\nif raios and vento > 60:\n    print(\"ALERTA VERMELHO\")\nelif vento > 60 or chuva >= 50:\n    print(\"ALERTA LARANJA\")\nelif vento > 30 or chuva >= 20:\n    print(\"ALERTA AMARELO\")\nelse:\n    print(\"Sem alerta\")\n"
+      },
+      {
+        "title": "Fase 3: consertar sem reescrever",
+        "starter_code": "vento = float(input(\"Vento (km/h): \"))\nchuva = float(input(\"Chuva (mm): \"))\nraios = input(\"Raios? \") == \"sim\"\n# O Cata-vento mexeu neste código: 3 erros de lógica\nif vento > 30 or chuva >= 20:\n    print(\"ALERTA AMARELO\")\nelif raios or vento > 60:\n    print(\"ALERTA VERMELHO\")\nelif vento > 60 or chuva > 50:\n    print(\"ALERTA LARANJA\")\nelse:\n    print(\"Sem alerta\")\n",
+        "task_pt": "O Cata-vento plantou 3 erros de lógica neste código: um elif na ordem errada, um or no lugar de and e um > no lugar de >=. Conserte só o necessário (o teste confere que o código continua parecido). Regras: VERMELHO se tiver raios E vento acima de 60; LARANJA se vento acima de 60 OU chuva de 50 mm ou mais; AMARELO se vento acima de 30 OU chuva de 20 mm ou mais; senão Sem alerta. O mais grave é testado primeiro.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "ALERTA VERMELHO",
+            "visible": true,
+            "label_pt": "raios com vento 70",
+            "inputs": [
+              "70",
+              "0",
+              "sim"
+            ]
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA LARANJA",
+            "visible": true,
+            "label_pt": "vento 70 sem raios",
+            "inputs": [
+              "70",
+              "0",
+              "não"
+            ]
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA AMARELO",
+            "visible": true,
+            "label_pt": "chuva de 25 mm",
+            "inputs": [
+              "10",
+              "25",
+              "não"
+            ]
+          },
+          {
+            "kind": "stdout",
+            "expect": "Sem alerta",
+            "visible": true,
+            "label_pt": "dia calmo",
+            "inputs": [
+              "10",
+              "5",
+              "não"
+            ]
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA AMARELO",
+            "visible": false,
+            "label_pt": "raios com vento 40 (não é vermelho)",
+            "inputs": [
+              "40",
+              "0",
+              "sim"
+            ],
+            "revealed_by": 1
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA LARANJA",
+            "visible": false,
+            "label_pt": "chuva de exatamente 50 mm",
+            "inputs": [
+              "10",
+              "50",
+              "não"
+            ],
+            "revealed_by": 0
+          },
+          {
+            "kind": "stdout",
+            "expect": "Sem alerta",
+            "visible": false,
+            "label_pt": "vento de exatamente 30",
+            "inputs": [
+              "30",
+              "0",
+              "não"
+            ],
+            "revealed_by": 0
+          },
+          {
+            "kind": "stdout",
+            "expect": "ALERTA VERMELHO",
+            "visible": false,
+            "label_pt": "raios com vento 61",
+            "inputs": [
+              "61",
+              "0",
+              "sim"
+            ],
+            "revealed_by": 1
+          },
+          {
+            "kind": "ast",
+            "rule": "max_lines",
+            "max": 12,
+            "label_pt": "consertou sem reescrever tudo (até 12 linhas)",
+            "visible": true,
+            "inputs": [
+              "10",
+              "5",
+              "não"
+            ]
+          }
+        ],
+        "two_star": {
+          "max_lines": 11
+        },
+        "reference_solution": "vento = float(input(\"Vento (km/h): \"))\nchuva = float(input(\"Chuva (mm): \"))\nraios = input(\"Raios? \") == \"sim\"\n# O Cata-vento mexeu neste código: 3 erros de lógica (consertados)\nif raios and vento > 60:\n    print(\"ALERTA VERMELHO\")\nelif vento > 60 or chuva >= 50:\n    print(\"ALERTA LARANJA\")\nelif vento > 30 or chuva >= 20:\n    print(\"ALERTA AMARELO\")\nelse:\n    print(\"Sem alerta\")\n"
+      }
+    ],
+    "victory": [
+      {
+        "npc": "vane",
+        "pt": "Rodou E acertou?! Ninguém aguenta um programador que testa os limites..."
+      },
+      {
+        "npc": "lia",
+        "pt": "O cata-vento aponta certo de novo. Vela está reconectada à Trama!"
+      },
+      {
+        "npc": "pip",
+        "pt": "E olha: apareceu um portal novo na Agência. Ele leva para a Terra, para o SEU computador. Bip!"
+      }
+    ]
+  },
+  "hints": [
+    "Fase 1: resolva com papel: not vem primeiro, depois and, depois or.",
+    "Fase 3: rode os testes visíveis e veja qual caso dá errado. Cada erro aparece num caso diferente.",
+    "Fase 3: VERMELHO tem que vir primeiro e com and; a chuva do LARANJA é >= 50."
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 150,
+    "manual_pages": [
+      "vane"
+    ]
+  }
+}
