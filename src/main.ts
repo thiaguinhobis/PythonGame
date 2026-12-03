@@ -17,6 +17,8 @@ import { loadSave, storeSave } from "./state/save";
 import { MissionScreen } from "./ui/mission-screen";
 import { openManual, openShop, type ManualPage, type ShopItem } from "./ui/overlays";
 import { openSettings } from "./ui/settings";
+import { openBoard, openContracts, contractLock, type Contract } from "./ui/contracts";
+import contractsData from "../content/contracts.json";
 import { StarMap, travelFlash, type World } from "./ui/star-map";
 import { WorldScreen } from "./ui/world-screen";
 import { EndingScreen } from "./ui/ending-screen";
@@ -40,10 +42,11 @@ const MANUAL = Object.values(manualFiles).flatMap((f) => f.pages);
 const EXAM_BANK = Object.values(examFiles).flatMap((f) => f.questions);
 const DAILY = Object.values(dailyFiles).flatMap((f) => f.templates);
 const CONCEPTS = conceptsData.concepts as PanelConcept[];
+const CONTRACTS = contractsData.contracts as Contract[];
 const CONCEPT_BY_ID = byId(CONCEPTS);
 const order = (a: Mission, b: Mission) => (a.order ?? a.id).localeCompare(b.order ?? b.id, "en", { numeric: true });
 const worldMissions = (w: number) =>
-  Object.entries(missionFiles).filter(([path, m]) => m.world === w && !path.includes("/dev/")).map(([, m]) => m).sort(order);
+  Object.entries(missionFiles).filter(([path, m]) => m.world === w && m.type !== "contract" && !path.includes("/dev/")).map(([, m]) => m).sort(order);
 
 const save = loadSave();
 const realMissions = Object.entries(missionFiles).filter(([path]) => !path.includes("/dev/")).map(([, m]) => m);
@@ -108,6 +111,8 @@ function openWorld(id: number, arriving = false) {
     manual: () => openManual(save, MANUAL, bridge),
     daily: () => openDaily("daily", () => openWorld(id), "🗺️ Mundo"),
     panel,
+    contracts: () => board(id),
+    contractsDue: () => openContracts(save, realMissions),
   });
   current = screen;
   game.__game = { screen: "world", play: (mid: string) => openMission(mid) };
@@ -115,7 +120,17 @@ function openWorld(id: number, arriving = false) {
   if (arriving) screen.arrive();
 }
 
+/** Quadro de Contratos aberto a partir do mundo `from`: ao voltar da fase, reabre o quadro ali. */
+let boardFrom: number | null = null;
+function board(from: number) {
+  openBoard(save, CONTRACTS, realMissions, (m) => { boardFrom = from; openMission(m.id); });
+}
+
 function nextMission(m: Mission): Mission | null {
+  if (m.contract) {
+    const next = realMissions.find((x) => x.contract?.id === m.contract!.id && x.contract.phase === m.contract!.phase + 1);
+    return next && !contractLock(save, next) ? next : null;
+  }
   const list = worldMissions(m.world);
   const i = list.findIndex((x) => x.id === m.id);
   const next = list[i + 1];
@@ -129,8 +144,13 @@ function openMission(id: string) {
   if (mission.exam) return openExam(mission);
   const sceneId = mission.scene ?? WORLDS[mission.world]?.scene;
   const screen = new MissionScreen(app, bridge, mission, sceneId ? SCENES[sceneId] ?? null : null, save, {
-    back: () => openWorld(mission.world),
-    backLabel: "🗺️ Mundo",
+    back: () => {
+      if (!mission.contract) return openWorld(mission.world);
+      const from = boardFrom ?? mission.world;
+      openWorld(from);
+      board(from);
+    },
+    backLabel: mission.contract ? "📋 Contratos" : "🗺️ Mundo",
     get next() {
       const n = nextMission(mission);
       return n ? () => openMission(n.id) : undefined;

@@ -67,7 +67,7 @@ export interface ProjectExport {
 export interface Mission {
   id: string;
   world: number;
-  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra" | "exam" | "project" | "mystery" | "final";
+  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra" | "exam" | "project" | "mystery" | "final" | "contract";
   order?: string;                // posição no caminho do mundo (padrão: o id). Ex.: T-01 vem depois do boss
   extra?: boolean;               // ⭐extra: opcional, não conta para liberar o boss
   reconnects?: boolean;          // boss: false = não reconecta o próximo mundo (o 1º boss de um mundo com 2); true numa missão comum = reconecta (Mundo 8)
@@ -76,6 +76,7 @@ export interface Mission {
   acceptance?: string[];         // Mundo 9: critérios de aceite (checklist do pedido)
   improvements?: Improvement[];  // Mundo 9: desafio de melhoria (escolhe 1 de 3)
   export?: ProjectExport;        // Mundo 9: exportar para o GitHub
+  contract?: ContractPhase;      // F9: fase de um contrato do Quadro de Contratos (problema real de vaga)
   fragment?: { title: string; text_pt: string };  // pacote misterioso: o fragmento que vai para o Diário de Pacotes
   route_call?: string;           // W9-11/W9-12: chamada que devolve a rota (lista de mundos) para animar no Mapa da Trama
   silent?: boolean;              // regra de Nym: print e courier.say proibidos (a informação sai por return)
@@ -101,6 +102,14 @@ export interface Mission {
   hints?: string[];
   rewards?: { tips: number; xp: number; manual_pages?: string[]; unlock_shop?: string[]; rank?: string; cosmetic?: string };
   outro?: Line[];
+}
+
+/** F9: uma fase de contrato. O contrato (C1, C2...) está em content/contracts.json. */
+export interface ContractPhase {
+  id: string;                    // C1, C2...
+  phase: number;                 // 1 (fácil), 2 (médio), 3 (difícil)
+  job_pt: string;                // "Na vaga real": como essa tarefa aparece no trabalho
+  model_pt?: string;             // explicação-modelo mostrada na entrega, para comparar com a do jogador
 }
 
 /** Missão da Terra: passos no VS Code e um script que gera um código de verificação (o "selo"). */
@@ -204,10 +213,12 @@ export const NPC: Record<string, { name: string; icon: string }> = {
   zeno: { name: "Zeno", icon: "🧑‍💻" },
   matriz: { name: "MATRIZ", icon: "🔷" },
   colosso: { name: "Colosso da Rota", icon: "⚙️" },
+  rubi: { name: "Rubi, despachante de contratos", icon: "📋" },
+  gera: { name: "GERA-9", icon: "🤖" },
   eco: { name: "O Eco", icon: "🔁" },
 };
 
 export const TYPE_ICON: Record<string, string> = {
   concept: "📘", practice: "📦", expedition: "🧭", boss: "👑", scene: "🚀", reading: "🔍", terra: "🌍", exam: "🎓",
-  project: "💼", mystery: "🎁", final: "🌌",
+  project: "💼", mystery: "🎁", final: "🌌", contract: "📋",
 };

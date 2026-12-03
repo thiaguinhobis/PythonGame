@@ -15,16 +15,20 @@ export interface WorldNav {
   manual: () => void;
   daily: () => void;
   panel: () => void;
+  contracts: () => void;
+  contractsDue: () => number;
 }
 
 export class WorldScreen {
   private scene3d: GameScene;
   private list: HTMLElement;
   private pills: HTMLElement;
+  private boardBtn: HTMLButtonElement;
 
   constructor(private root: HTMLElement, world: World, private missions: Mission[], scene: Scene | null,
     private save: SaveData, private nav: WorldNav) {
     this.pills = h("div", { class: "pills" });
+    this.boardBtn = h("button", { class: "btn board-btn", onclick: () => nav.contracts() }, "📋 Contratos");
     const top = h("header", { class: "topbar" },
       h("button", { class: "btn small back-btn", title: "Voltar ao Mapa da Trama", onclick: () => nav.back() }, "🌌 Trama"),
       h("div", { class: "mission-title" }, `Mundo ${world.id} · ${world.name}`),
@@ -37,7 +41,8 @@ export class WorldScreen {
         h("button", { class: "btn shop-btn", onclick: () => nav.shop() }, "🛍️ Lojinha da Tia Nanda"),
         h("button", { class: "btn manual-btn", onclick: () => nav.manual() }, "📖 Manual"),
         h("button", { class: "btn daily-btn", onclick: () => nav.daily() }, "📅 Desafio do Dia"),
-        h("button", { class: "btn panel-btn", onclick: () => nav.panel() }, "🪪 Painel")),
+        h("button", { class: "btn panel-btn", onclick: () => nav.panel() }, "🪪 Painel"),
+        this.boardBtn),
       this.list);
     root.append(top, h("main", { class: "world" }, h("section", { class: "world-scene" }, sceneHost), panel));
 
@@ -54,6 +59,9 @@ export class WorldScreen {
     const s = this.save;
     clear(this.pills);
     this.pills.append(h("span", { class: "pill" }, `🎖️ ${s.rank}`), h("span", { class: "pill" }, `✨ ${s.xp} XP`), h("span", { class: "pill tips-pill" }, `🪙 ${s.tips}`));
+    const due = this.nav.contractsDue();
+    this.boardBtn.textContent = due ? `📋 Contratos (${due} novo${due > 1 ? "s" : ""})` : "📋 Contratos";
+    this.boardBtn.classList.toggle("has-new", due > 0);
     clear(this.list);
     let current = false;
     for (const m of this.missions) {

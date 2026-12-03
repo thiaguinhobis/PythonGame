@@ -300,6 +300,10 @@ export class MissionScreen {
           top.length ? h("ul", {}, ...top.map(([type, n]) => h("li", {}, `${type} (${n}×)`)))
             : h("p", { class: "muted" }, "Você quase não errou... o Eco vai usar os erros mais comuns da Trama.")));
       }
+      if (m.contract) {
+        // F9: o problema do jogo é uma tarefa de vaga de verdade
+        B.append(h("div", { class: "job-box" }, h("strong", {}, `💼 Na vaga real (contrato ${m.contract.id}, fase ${m.contract.phase} de 3)`), h("p", {}, m.contract.job_pt)));
+      }
       if (m.vocab?.length) B.append(vocabBox(m.vocab));
       this.foot(this.continueBtn(this.prog.visited.length > 1 ? "Continuar ▶" : "Começar ▶"));
     } else if (step === "lesson") this.renderCard();
@@ -547,6 +551,13 @@ export class MissionScreen {
         h("h3", {}, `🎁 ${m.fragment.title}`),
         h("p", {}, m.fragment.text_pt),
         h("p", { class: "muted" }, "Guardado no Diário de Pacotes: veja no Painel da Licença. Com todos os pacotes abertos, algo muda no final...")));
+    }
+    if (award.stars > 0 && m.contract?.model_pt) {
+      // F9: explicação-modelo. O jogo confere palavras-chave, mas só você compara o sentido
+      B.append(h("div", { class: "project-box model-box" },
+        h("h3", {}, "📝 Explicação-modelo"),
+        h("p", {}, m.contract.model_pt),
+        h("p", { class: "muted" }, "Compare com a sua: o avaliador de uma vaga lê se você disse O QUE estava errado, POR QUE e COMO corrigiu.")));
     }
     if (award.stars > 0 && (m.improvements?.length || m.export)) B.append(this.projectBox());
     if (award.stars > 0 && m.route_call && this.nav?.route) {

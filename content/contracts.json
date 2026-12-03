@@ -1,0 +1,20 @@
+{
+  "contracts": [
+    {
+      "id": "C1",
+      "icon": "🔍",
+      "title": "Revisor de código da GERA-9",
+      "summary_pt": "A GERA-9, uma IA que escreve código para os planetas, erra de vez em quando. Você lê, acha o bug, corrige, prova com teste e explica por escrito.",
+      "job_pt": "É a tarefa mais comum nas vagas de treino e avaliação de IA: ler uma função gerada por IA, dizer se está certa, corrigir e justificar em português claro; às vezes comparar duas respostas e escolher a melhor.",
+      "skills": ["ler código", "debug", "casos de borda", "assert", "explicar por escrito", "comparar A × B"]
+    },
+    {
+      "id": "C2",
+      "icon": "✍️",
+      "title": "Autor de exercícios",
+      "summary_pt": "A Escola de Pilotos precisa de exercícios novos: enunciado claro, solução de referência e testes que pegam soluções erradas.",
+      "job_pt": "Nas plataformas de treino de IA você escreve um problema, a solução correta e os testes que vão julgar as respostas do modelo. Teste fraco deixa passar resposta errada.",
+      "skills": ["funções", "Mapa 5Qs como enunciado", "test_ com assert", "casos de borda", "pytest"]
+    }
+  ]
+}

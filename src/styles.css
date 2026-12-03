@@ -532,3 +532,27 @@ button { font: inherit; color: inherit; }
 .font-value { min-width: 44px; text-align: center; }
 .settings-msg:empty { display: none; }
 .modal hr { border: 0; border-top: 1px solid var(--line); width: 100%; }
+
+/* F9: Quadro de Contratos */
+.board-btn.has-new { border-color: var(--orange); box-shadow: 0 0 0 2px rgba(243, 154, 43, 0.35); }
+.modal:has(.contract-list) { width: min(720px, 100%); }
+.contract-list { display: flex; flex-direction: column; gap: 12px; }
+.contract { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.contract header { display: flex; gap: 10px; align-items: flex-start; }
+.contract h3 { margin: 0 0 2px; font-size: 16px; }
+.contract header p { margin: 0; }
+.contract-icon { font-size: 26px; line-height: 1; }
+.job-line { margin: 0; font-size: 14px; }
+.skill-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); opacity: 0.9; }
+.contract-phases { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.contract-phase-btn { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.contract-phase-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+.contract-phase.done .contract-phase-btn { border-color: #3fb68b; }
+.phase-n { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.08); font-weight: 700; }
+.phase-text { flex: 1; display: flex; flex-direction: column; }
+.phase-text small { opacity: 0.75; }
+.job-box { border: 1px solid var(--orange); border-radius: 10px; padding: 8px 12px; background: rgba(242, 140, 40, 0.08); }
+.job-box p { margin: 4px 0 0; }
+.model-box { border-color: #3fb68b; }

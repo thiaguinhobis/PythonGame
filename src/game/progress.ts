@@ -57,7 +57,7 @@ export function awardMission(save: SaveData, m: Mission, prog: MissionProgress):
 export function missionLock(save: SaveData, m: Mission, worldMissions: Mission[]): string | null {
   const done = (id: string) => (save.stars[id] ?? 0) > 0;
   if (m.type === "boss") {
-    const pending = worldMissions.filter((x) => x.type !== "boss" && x.type !== "exam" && x.type !== "final" && !x.extra && !done(x.id));
+    const pending = worldMissions.filter((x) => x.type !== "boss" && x.type !== "exam" && x.type !== "final" && x.type !== "contract" && !x.extra && !done(x.id));
     if (pending.length) return `Termine todas as missões do mundo com pelo menos ⭐ (faltam ${pending.length}).`;
     // seção 2.5: domínio médio ≥ 60 nos conceitos do mundo
     const avg = averageMastery(save.mastery, worldConcepts(worldMissions));

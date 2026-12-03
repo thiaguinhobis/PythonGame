@@ -13,7 +13,7 @@ import { allValues, dailyTests, fill } from "../src/game/daily.ts";
 import { EXAM } from "../src/game/exam.ts";
 
 const MISSION_DIR = "content/missions";
-const TEST_KINDS = new Set(["same_as", "stdout", "call", "world", "variables", "no_print", "ast", "file", "steps"]);
+const TEST_KINDS = new Set(["same_as", "stdout", "call", "world", "variables", "no_print", "ast", "file", "steps", "tests_vs", "comment_keywords"]);
 const SEAL_ORDER = ["badge", "voice", "label", "choice", "persistence", "repetition", "box", "silence",
   "dictionary", "organization", "shield", "file", "mold", "autoroute"];
 
@@ -26,6 +26,7 @@ const filesOf = (m, stage) => (hasFiles(m) ? stage?.files ?? m.files ?? {} : und
 const problems = [];
 let checked = 0;
 const bad = (id, msg) => problems.push(`${id}: ${msg}`);
+const contractIds = new Set(JSON.parse(readFileSync("content/contracts.json", "utf8")).contracts.map((c) => c.id));
 
 function loadMissions() {
   const out = [];
@@ -83,6 +84,25 @@ function checkProjectSchema(m) {
     if (!/^[a-z0-9-]+$/.test(ex.repo ?? "")) bad(id, "export.repo: use só letras minúsculas, números e hífen");
     for (const k of ["{name}", "{date}", "{improvement}", "## How to run", "pytest"]) if (!ex.readme?.includes(k)) bad(id, `README do export sem "${k}"`);
     if (/\b(você|não|arquivo|função)\b/i.test(ex.readme ?? "")) bad(id, "README do export precisa estar em inglês");
+  }
+  if (m.type === "contract") {
+    // F9: fase de contrato. Abre depois de um chefe (o jogador já aprendeu o que ela usa) e da fase anterior
+    const c = m.contract;
+    if (!c?.id || !c.phase || !c.job_pt) bad(id, "contrato: falta contract.id, contract.phase ou contract.job_pt");
+    if (!contractIds.has(c?.id)) bad(id, `contrato "${c?.id}" não está em content/contracts.json`);
+    const req = m.requires_missions ?? [];
+    if (!req.some((r) => /^W\d+-B/.test(r))) bad(id, "contrato: requires_missions precisa ter um chefe (Wn-B), para não cobrar o que não foi ensinado");
+    const boss = req.find((r) => /^W\d+-B/.test(r));
+    if (boss && Number(boss.slice(1, boss.indexOf("-"))) !== m.world) bad(id, `contrato: world (${m.world}) deve ser o mundo do chefe que libera (${boss})`);
+    if (c?.phase > 1 && !req.includes(`${c.id}-${c.phase - 1}`)) bad(id, `contrato: a fase ${c.phase} precisa exigir a fase anterior (${c.id}-${c.phase - 1})`);
+    const kinds = codeStages(m).flatMap(([, p]) => p.tests ?? []).map((t) => t.kind);
+    if (kinds.includes("comment_keywords") && !c?.model_pt) bad(id, "contrato com explicação escrita precisa de contract.model_pt (explicação-modelo)");
+    for (const [part, p] of codeStages(m)) {
+      // o código inicial NÃO pode ganhar estrela: senão o contrato não ensina nada
+      const r = rt.run({ code: p.starter_code, mode: "test", seals: m.seals_required ?? ["badge"], files: filesOf(m, p), tests: p.tests, two_star: {}, revealed: [] });
+      if (r.status === "tested" && r.star_count > 0) bad(id, `${part}: o código inicial já ganha ${r.star_count} estrela(s)`);
+      for (const t of p.tests ?? []) if (t.kind === "tests_vs" && t.expect === "fail" && !t.impl && !t.impl_name) bad(id, `${part}: tests_vs "fail" sem impl/impl_name`);
+    }
   }
   if (m.type === "mystery") {
     if (!m.extra) bad(id, "pacote misterioso é opcional: marque extra: true");
