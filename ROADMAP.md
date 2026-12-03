@@ -157,6 +157,15 @@
 - ☐ **M8 atingido**
 - Concluído em: ____
 
+### 📋 Construção extra: F9, Quadro de Contratos (pedido do Thiago em 03/12/2026)
+Problemas reais de vagas remotas viram contratos de 3 fases. Cada fase abre sozinha quando você vence o chefe do mundo certo: **faça a fase nova na semana em que ela abrir** (o botão 📋 Contratos avisa).
+- Construção: ☑ **F9a:** Quadro + C1 (revisar código de IA) + C2 (autor de exercícios) (concluída em 03/12/2026)
+- Construção: ☐ **F9b:** aulas de SQL + C7 (SQL com `sqlite3`)
+- Construção: ☐ **F9c:** C3 (limpar dados) + C8 (texto em português)
+- Construção: ☐ **F9d:** C4 (JSON e arquivos) + C5 (APIs) + C6 (automatizar)
+- Construção: ☐ **F9e:** projeto final Caçador de Vagas (5º projeto do GitHub)
+- Estudo: ☐ C1-1 (abre depois do chefe do Mundo 4, Semana 13) · ☐ C2-1 (chefe do Mundo 5, Semana 14) · ☐ C1-2 e C2-2 (chefe do Mundo 6, Semana 15) · ☐ C1-3 e C2-3 (chefe do Mundo 9, Semana 25)
+
 ---
 
 ## Painel rápido (atualizar no domingo)
@@ -182,3 +191,4 @@
 | 03/12/2026 | F5 (Mundos 4 a 6 + Exame de Licença) feita em 03/12, antes da Semana 10. Enunciados bilíngues (`task_en`) a partir do Mundo 5; console de valores devolvidos para as missões silenciosas de Nym; exame só com os blocos 1 a 4 do PCEP (arquivos/imports ficam para o Mundo 7, a prova real também tem só 4 blocos); W5-09 é um quiz de leitura com 4 partes, sem resposta em texto livre; `pass` e `LookupError` ganharam cartões de aula no Mundo 6; o exame, não o chefe, reconecta o Mundo 7 | O exame não pode cobrar nada que não foi ensinado e segue o formato da prova real |
 | 03/12/2026 | F6 (Mundos 7 e 8) feita em 03/12, antes da Semana 15. Pedidos só em inglês a partir do Mundo 7; módulos do jogador com marcadores `# ===== arquivo =====`; a Terra confere o PC com um script que só mostra o selo quando tudo está certo; Mundo 8 sem chefe (W8-08 reconecta o Mundo 9); quem manda o pedido da W7-12 é a MATRIZ; conjuntos de dados menores para caber no celular | O Mundo 8 acontece no PC de verdade, então o jogo só confere o resultado |
 | 03/12/2026 | F7 (Mundos 9 e 10) e F8 (Publicação) feitas em 03/12. Pacotes misteriosos em todos os mundos; três finais (central, federado, secreto); 4 projetos exportáveis com README em inglês (P5 é treino); o jogo instala no celular e roda Python sem internet; exportar/importar save para levar o progresso entre aparelhos | Toda a construção terminou: daqui em diante o roadmap é só estudo |
+| 03/12/2026 | F9a (Quadro de Contratos com C1 e C2) feita em 03/12, depois de uma pesquisa de vagas remotas. Cada fase abre depois do chefe do mundo que ensinou o necessário; o jogo corrige sozinho os testes do jogador (contra versões com bug escondidas) e confere a explicação escrita por palavras-chave, mostrando uma resposta-modelo | Treinar desde cedo as tarefas que aparecem nas vagas (avaliação de IA paga em dólar), sem cobrar nada que ainda não foi ensinado |

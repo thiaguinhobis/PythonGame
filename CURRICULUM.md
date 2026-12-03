@@ -52,6 +52,7 @@ Todo item precisa aparecer em pelo menos uma missão. O validador gera este rela
 | Qualidade | debugging (traceback, prints, passo a passo, depurador do VS Code), testes (`assert`, pytest), PEP 8, refatoração, revisão de código de IA | W5-09, W8-04, W8-07, W8-08, W9-08, W10-01, W10-06 |
 | Ambiente real | terminal, REPL, scripts, `pip`, `venv`, `requirements.txt`, Git, GitHub, README | T-01 a T-03, W8-01 a W8-06 |
 | Avançado | decorators, closures, context managers, APIs HTTP/JSON, `async`/`await` (intro), agentes (conceito) | W10-03 a W10-05, W10-07, W10-09 |
+| Trabalho real (contratos) | revisar código de IA e explicar por escrito, provar bug com teste, comparar duas respostas (A × B), escrever enunciado + solução de referência + testes | C1-1, C1-2, C1-3, C2-1, C2-2, C2-3 |
 
 ---
 
@@ -619,6 +620,24 @@ def reconnect_trama(worlds, mode):
 - **Final "Central":** a MATRIZ consertada decide por todos. Funciona, mas os moradores de Tarsis e Vela reclamam. O jogo é honesto: não é "errado", é uma escolha com custos.
 - **Final secreto:** Diário de Pacotes completo. A Marga entrega ao jogador o comando da Agência.
 - **Créditos:** estatísticas reais do save (linhas escritas, horas, erros derrotados por tipo, sequência máxima, projetos publicados) + "Próximos passos na vida real" (fazer a prova PCEP, candidatar-se a vagas, continuar projetos).
+
+---
+
+# QUADRO DE CONTRATOS (F9): problemas reais de vagas
+Contratos de trabalho dos planetas, um por tipo de tarefa que aparece nas vagas remotas (pesquisa em RemoteOK, We Work Remotely, Remotive, aitraining.jobs, Indeed e LinkedIn). Cada contrato tem 3 fases; cada fase abre **depois do chefe do mundo que ensinou o necessário**. NPCs: **Rubi** (despachante de contratos) e **GERA-9** (IA que escreve código e erra de vez em quando).
+
+| ID | Abre depois de | Título | Tarefa | Na vaga real |
+|---|---|---|---|---|
+| C1-1 | W4-B | A média que a GERA-9 errou | Corrigir `media_consumo` (3 bugs: pula a 1ª leitura, descarta o 0, divide por zero) e explicar cada bug nos comentários | Avaliação de código de IA: corrigir e justificar |
+| C1-2 | W6-B + C1-1 | Prove o bug com um teste | Funções `test_` que reprovam a versão da GERA-9 de `cobrar_frete` (inclusive `ValueError` com `try`), corrigir e explicar | Parecer de revisão com evidência |
+| C1-3 | W9-B + C1-2 | Resposta A ou resposta B? | Testar duas respostas de `top_clientes`, escolher `MELHOR` e justificar (correção antes de estilo) | Comparação lado a lado (treino de IA) |
+| C2-1 | W5-B (e o Selo do Escudo) | Solução de referência e testes | Dado o enunciado de `frete_estelar`, escrever a solução e testes nas bordas que reprovam 4 soluções erradas | Escrever solução + testes para corrigir o modelo |
+| C2-2 | W6-B + C2-1 | Escreva o enunciado também | Mapa 5Qs como enunciado de `parcelas(total, n)` (sobra nas primeiras, `ValueError`), solução e 4+ testes | Transformar uma ideia vaga em enunciado sem ambiguidade |
+| C2-3 | W9-B + C2-2 | Pacote completo para a plataforma | Enunciado + `ranking_entregadores` + bateria de testes que reprova 4 respostas erradas típicas | Pacote de treino completo (especialista em código) |
+
+Funções de teste (`def test_...():` com `assert`) aparecem pela primeira vez em C1-2/C2-1, ensinadas nos próprios cartões: usam só `def` (Mundo 4), `assert` (W5-09, Selo do Escudo) e `try/except` (Mundo 6).
+
+**Próximos contratos (F9b a F9e, ⏳):** C3 limpar dados (strings, listas, dicionários, csv, pandas) · C4 JSON e arquivos (json, csv, pathlib) · C5 APIs (status, timeout, paginação, 429) · C6 automatizar (renomear em lote, relatórios, agendar no Windows) · C7 SQL (`sqlite3`: SELECT, WHERE, ORDER BY, GROUP BY, JOIN, parâmetros `?`) com 4 aulas próprias · C8 texto em português (contar palavras, `unicodedata` para tirar acentos, regex, classificar mensagens medindo acertos) · **Projeto final Caçador de Vagas**: ler vagas de uma API simulada paginada, limpar, filtrar por idioma e salário em dólar, guardar em SQLite, consultar com SQL e salvar uma planilha CSV (exportável para o GitHub).
 
 ---
 

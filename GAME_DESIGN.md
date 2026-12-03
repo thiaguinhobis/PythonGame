@@ -175,6 +175,7 @@ Agência → escolher a entrega no **quadro de pedidos** → voar no Pardal (cen
 | Boss | 👑 | Desafio multifase com testes escondidos |
 | Terra | 🌍 | Feito no VS Code, devolve um selo |
 | Projeto | 🛠️ | Só critérios de aceite (Mundo 9) |
+| Contrato | 📋 | Problema real de vaga de emprego, em 3 fases (Quadro de Contratos, seção 5.13) |
 
 ---
 
@@ -303,6 +304,17 @@ Botão 💡 com 3 níveis, nunca o código final:
 
 ---
 
+### 5.13 Quadro de Contratos (F9: problemas reais de vagas)
+- **Por quê:** o objetivo do Thiago é trabalhar com Python em vagas remotas (avaliação de IA, suporte técnico, dados). Os contratos treinam **as tarefas que aparecem nessas vagas**, desde cedo, em vez de só no Mundo 10.
+- **Onde:** botão **📋 Contratos** no Mapa de cada mundo (o "quadro de pedidos" da Agência). A **Rubi, despachante de contratos** explica cada um. O botão avisa quantas fases novas abriram.
+- **Formato:** cada contrato (C1, C2...) tem **3 fases**, do fácil ao difícil. Cada fase é uma missão `type: "contract"` que abre **depois do chefe do mundo que ensinou o necessário** (`requires_missions` com o chefe) e da fase anterior. Assim nada é cobrado antes de ser ensinado.
+- **Na vaga real:** o briefing mostra como aquela tarefa aparece no trabalho. A entrega mostra uma **resposta-modelo** para o jogador comparar com a dele.
+- **Mecânicas que o jogo corrige sozinho, sem IA:**
+  1. **Seus testes contra versões escondidas** (`tests_vs`): o jogador escreve funções `test_`; o Pip roda esses testes na solução do jogador, na solução certa e em **versões com bug escondidas**. Os testes precisam aprovar as certas e reprovar todas as erradas.
+  2. **Explicação escrita** (`comment_keywords`): a explicação nos comentários precisa falar de cada bug (palavras-chave, sem acento nem maiúsculas). Limite honesto: o jogo confere palavras, não o sentido; por isso a resposta-modelo aparece na entrega.
+  3. **Comparar A × B:** o mesmo pedido, duas respostas da GERA-9 (uma IA do jogo). O jogador testa as duas (`impl_name`), escolhe `MELHOR = "A"` ou `"B"` e justifica.
+- **Contratos planejados (de uma pesquisa de vagas remotas):** C1 revisar código de IA · C2 autor de exercícios · C3 limpar dados · C4 JSON e arquivos · C5 APIs · C6 automatizar tarefas · C7 SQL (`sqlite3`, que roda no Pyodide sem instalar nada) · C8 texto em português (`unicodedata`, regex) · projeto final **Caçador de Vagas** (API paginada → limpeza → SQLite → planilha CSV).
+
 ## 6. Personagem criado com código (missões 0.2 a 0.4)
 
 O crachá do Correio é um formulário que só aceita Python. O modelo 3D do entregador muda **ao vivo** a cada execução.
@@ -405,6 +417,7 @@ O jogador quer trabalhar em vagas em inglês. O jogo aumenta o inglês aos pouco
 7. **Painel da Licença**
 8. **Diário de Pacotes**
 9. **Configurações:** idioma, modo leve, tamanho da fonte, som, exportar/importar save
+10. **Quadro de Contratos:** contratos de vagas reais, 3 fases cada (seção 5.13)
 
 ### 9.2 Tela de Missão (desktop)
 ```
@@ -570,6 +583,8 @@ Usar o FS em memória do Pyodide, populado com os arquivos da missão (`.txt`, `
 | `ast` | estrutura do código (ex.: "usa `for`", "não usa números mágicos", "define a função `x`") |
 | `file` | conteúdo de arquivo gerado (Mundo 7+) |
 | `steps` | número de passos executados ≤ N (eficiência de algoritmo) |
+| `tests_vs` | contratos: roda as funções `test_` do jogador contra a solução dele, a certa (`impl`) ou uma versão com bug (`impl` + `"expect": "fail"`); `impl_name` usa outra função do código (A × B) |
+| `comment_keywords` | contratos: a explicação nos comentários fala de cada grupo de palavras (`groups`), com `min_words` |
 
 ### 12.3 Cena
 ```json
@@ -605,6 +620,7 @@ Um script `validate-content` que, para **cada missão**:
 | **F6: Mundos 7 e 8** | Orun (FS virtual, pandas) + Terra (selos de verificação) | Os scripts da Terra geram selos verificáveis pelo jogo |
 | **F7: Mundos 9 e 10** | Projetos, rotas em grafo, final com escolha, créditos com estatísticas | Os 4 projetos são exportáveis para o GitHub, com README em inglês gerado a partir do jogo |
 | **F8: Publicação** | Build estático, PWA (instalável no celular, funciona offline depois do primeiro carregamento), publicação | Abre pelo link no celular e no PC |
+| **F9: Quadro de Contratos** | Problemas reais de vagas em contratos de 3 fases (seção 5.13). **F9a:** quadro, `tests_vs`, `comment_keywords`, C1 e C2 · **F9b:** aulas de SQL + C7 · **F9c:** C3 e C8 · **F9d:** C4, C5 e C6 · **F9e:** projeto Caçador de Vagas | Validador passa. Cada fase abre só depois do chefe certo; a solução de referência ganha 3 estrelas e o código inicial, nenhuma; os testes do jogador reprovam todas as versões com bug |
 
 **Em toda fase:** abrir o jogo no navegador (desktop e viewport de celular), jogar as missões novas do início ao fim e conferir o console sem erros.
 
