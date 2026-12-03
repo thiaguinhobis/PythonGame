@@ -1,0 +1,577 @@
+{
+ "_doc": "Templates do Desafio do Dia do Mundo 3 (Miral). $nome = parâmetro sorteado.",
+ "templates": [
+  {
+   "id": "w3-while",
+   "concept": "while",
+   "kind": "predict",
+   "code": "n = $a\nwhile n < $b:\n    n += $s\nprint(n)",
+   "wrong": [
+    "n = $a\nwhile n < $b:\n    n += $s\nprint(n - $s)",
+    "print($a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O loop só para quando n deixa de ser menor que o limite: n pode passar do limite.",
+   "params": {
+    "a": [
+     0,
+     1
+    ],
+    "b": [
+     7,
+     10
+    ],
+    "s": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w3-while-count",
+   "concept": "while",
+   "kind": "predict",
+   "code": "n = $a\nvoltas = 0\nwhile n > 0:\n    n -= 2\n    voltas += 1\nprint(voltas)",
+   "wrong": [
+    "print($a // 2 + 5)",
+    "print($a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Conte as voltas: cada uma tira 2, até n não ser mais maior que 0.",
+   "params": {
+    "a": [
+     5,
+     6,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w3-while-fix",
+   "concept": "while",
+   "kind": "fix",
+   "code": "n = 1\nwhile n <= $a:\n    print(n)\n",
+   "solution": "n = 1\nwhile n <= $a:\n    print(n)\n    n += 1\n",
+   "task_pt": "Este loop nunca termina (Carrossel Infinito!). Conserte para mostrar de 1 até $a.",
+   "explain_pt": "Faltava mudar a variável dentro do bloco: n += 1.",
+   "params": {
+    "a": [
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w3-break",
+   "concept": "break-continue",
+   "kind": "predict",
+   "code": "i = 0\nwhile i < $a:\n    if i == $b:\n        break\n    print(i)\n    i += 1",
+   "wrong": [
+    "i = 0\nwhile i < $a:\n    print(i)\n    if i == $b:\n        break\n    i += 1",
+    "i = 0\nwhile i < $a:\n    print(i)\n    i += 1"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "break SAI do loop: o número da parada nem é mostrado.",
+   "params": {
+    "a": [
+     5,
+     6
+    ],
+    "b": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "w3-continue",
+   "concept": "break-continue",
+   "kind": "predict",
+   "code": "t = 0\ni = 0\nwhile i < $a:\n    i += 1\n    if i % 2 == 0:\n        continue\n    t += i\nprint(t)",
+   "wrong": [
+    "t = 0\ni = 0\nwhile i < $a:\n    i += 1\n    t += i\nprint(t)",
+    "t = 0\ni = 0\nwhile i < $a:\n    i += 1\n    if i % 2 == 1:\n        continue\n    t += i\nprint(t)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "continue pula os pares: só os ímpares são somados.",
+   "params": {
+    "a": [
+     6,
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w3-range",
+   "concept": "for-range",
+   "kind": "predict",
+   "code": "for i in range($a, $b, $s):\n    print(i)",
+   "wrong": [
+    "for i in range($a + $s, $b, $s):\n    print(i)",
+    "for i in range($a, $b):\n    print(i)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "range para ANTES do fim e pula de passo em passo.",
+   "params": {
+    "a": [
+     0,
+     1
+    ],
+    "b": [
+     7,
+     9
+    ],
+    "s": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "w3-range-neg",
+   "concept": "for-range",
+   "kind": "predict",
+   "code": "for i in range($a, 0, -1):\n    print(i)",
+   "wrong": [
+    "for i in range($a, -1, -1):\n    print(i)",
+    "for i in range(1, $a + 1):\n    print(i)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Com passo -1, conta para trás e para ANTES do 0.",
+   "params": {
+    "a": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w3-range-w",
+   "concept": "for-range",
+   "kind": "write",
+   "code": "",
+   "solution": "for i in range(1, $a + 1):\n    print(i * $m)\n",
+   "task_pt": "Mostre a tabuada do $m, de $m × 1 até $m × $a, um resultado por linha (só o número).",
+   "explain_pt": "range(1, $a + 1) para incluir o $a.",
+   "params": {
+    "a": [
+     5,
+     6
+    ],
+    "m": [
+     3,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w3-strloop",
+   "concept": "for-range",
+   "kind": "predict",
+   "code": "n = 0\nfor c in \"$s\":\n    if c in \"aeiou\":\n        n += 1\nprint(n)",
+   "wrong": [
+    "print(len(\"$s\"))",
+    "n = 0\nfor c in \"$s\":\n    if c not in \"aeiou\":\n        n += 1\nprint(n)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Uma volta por letra; o contador sobe só nas vogais.",
+   "params": {
+    "s": [
+     "miral",
+     "aveia",
+     "trigo"
+    ]
+   }
+  },
+  {
+   "id": "w3-acc",
+   "concept": "accumulators",
+   "kind": "predict",
+   "code": "t = $i\nfor x in range(1, $a):\n    t += x\nprint(t)",
+   "wrong": [
+    "t = $i\nfor x in range(1, $a + 1):\n    t += x\nprint(t)",
+    "print($a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Acumulador começa no valor inicial e soma cada x de 1 até $a - 1.",
+   "params": {
+    "i": [
+     0,
+     10
+    ],
+    "a": [
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w3-acc-w",
+   "concept": "accumulators",
+   "kind": "write",
+   "code": "n = int(input(\"Quantos? \"))\n",
+   "solution": "n = int(input(\"Quantos? \"))\ntotal = 0\nfor i in range(n):\n    total += int(input(\"Valor: \"))\nprint(total)\n",
+   "task_pt": "Peça n valores inteiros (um input por valor) e mostre só a soma deles.",
+   "explain_pt": "total começa em 0 ANTES do for e soma cada valor.",
+   "inputs": [
+    [
+     "3",
+     "4",
+     "5",
+     "6"
+    ],
+    [
+     "1",
+     "10"
+    ],
+    [
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "w3-list-idx",
+   "concept": "lists",
+   "kind": "predict",
+   "code": "m = [$a, $b, $c]\nprint(m[-1] + m[0])",
+   "wrong": [
+    "m = [$a, $b, $c]\nprint(m[1] + m[0])",
+    "m = [$a, $b, $c]\nprint(m[2] + m[1])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "-1 é o último item; 0 é o primeiro.",
+   "params": {
+    "a": [
+     1,
+     5
+    ],
+    "b": [
+     10,
+     20
+    ],
+    "c": [
+     100,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w3-list-err",
+   "concept": "lists",
+   "kind": "predict",
+   "code": "m = [\"a\", \"b\", \"c\"]\nprint(m[$i])",
+   "wrong": [
+    "m = [\"a\", \"b\", \"c\"]\nprint(m[$i - 1])",
+    "print(\"c\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Os índices válidos vão de 0 a 2 (e de -1 a -3). O índice 3 não existe.",
+   "params": {
+    "i": [
+     3
+    ]
+   },
+   "expect_error": true
+  },
+  {
+   "id": "w3-methods",
+   "concept": "list-methods",
+   "kind": "predict",
+   "code": "m = [$a, $b]\nm.append($c)\nm.insert(0, $d)\nprint(m)",
+   "wrong": [
+    "m = [$a, $b]\nm.append($d)\nm.insert(0, $c)\nprint(m)",
+    "print([$a, $b, $c, $d])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "append põe no fim; insert(0, x) põe no começo.",
+   "params": {
+    "a": [
+     1,
+     2
+    ],
+    "b": [
+     3
+    ],
+    "c": [
+     9,
+     8
+    ],
+    "d": [
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w3-sort",
+   "concept": "list-methods",
+   "kind": "predict",
+   "code": "m = [$a, $b, $c]\nx = m.sort()\nprint(x)",
+   "wrong": [
+    "m = [$a, $b, $c]\nm.sort()\nprint(m)",
+    "print([$a, $b, $c])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "sort() muda a lista e devolve None. Guardar o resultado é armadilha.",
+   "params": {
+    "a": [
+     3,
+     9
+    ],
+    "b": [
+     1
+    ],
+    "c": [
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w3-remove-fix",
+   "concept": "list-methods",
+   "kind": "fix",
+   "code": "m = [\"corda\", \"mapa\"]\nitem = \"$s\"\nm.remove(item)\nprint(m)\n",
+   "solution": "m = [\"corda\", \"mapa\"]\nitem = \"$s\"\nif item in m:\n    m.remove(item)\nprint(m)\n",
+   "task_pt": "Este código dá ValueError quando o item não está na lista. Confira com in antes de remover.",
+   "explain_pt": "if item in m: m.remove(item).",
+   "params": {
+    "s": [
+     "rede",
+     "faca"
+    ]
+   }
+  },
+  {
+   "id": "w3-slice",
+   "concept": "list-slicing",
+   "kind": "predict",
+   "code": "m = [10, 20, 30, 40, 50]\nprint(m[$a:$b])",
+   "wrong": [
+    "m = [10, 20, 30, 40, 50]\nprint(m[$a:$b + 1])",
+    "m = [10, 20, 30, 40, 50]\nprint(m[$a + 1:$b + 1])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A fatia vai do índice inicial até ANTES do final.",
+   "params": {
+    "a": [
+     0,
+     1
+    ],
+    "b": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "w3-alias",
+   "concept": "list-slicing",
+   "kind": "predict",
+   "code": "a = [$x]\nb = a\nb.append($y)\nprint(len(a))",
+   "wrong": [
+    "a = [$x]\nb = a[:]\nb.append($y)\nprint(len(a))",
+    "print(0)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "b = a não copia: os dois nomes apontam para a mesma lista.",
+   "params": {
+    "x": [
+     1,
+     7
+    ],
+    "y": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "w3-enum",
+   "concept": "enumerate-zip",
+   "kind": "predict",
+   "code": "for i, c in enumerate(\"$s\", start=$st):\n    print(i, c)",
+   "wrong": [
+    "for i, c in enumerate(\"$s\"):\n    print(c, i)",
+    "for i, c in enumerate(\"$s\", start=$st + 1):\n    print(i, c)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "enumerate entrega (número, item), começando no start.",
+   "params": {
+    "s": [
+     "ab",
+     "xyz"
+    ],
+    "st": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "w3-zip",
+   "concept": "enumerate-zip",
+   "kind": "predict",
+   "code": "for a, b in zip([1, 2, 3], [$x, $y]):\n    print(a + b)",
+   "wrong": [
+    "print($x + $y)",
+    "for a, b in zip([1, 2, 3], [$x, $y, 0]):\n    print(a + b)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "zip para na lista menor: só 2 voltas.",
+   "params": {
+    "x": [
+     10,
+     5
+    ],
+    "y": [
+     20,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w3-nested",
+   "concept": "nested-loops",
+   "kind": "predict",
+   "code": "n = 0\nfor a in range($a):\n    for b in range($b):\n        n += 1\nprint(n)",
+   "wrong": [
+    "print($a + $b)",
+    "n = 0\nfor a in range($a):\n    n += 1\nprint(n)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O de dentro roda inteiro para cada volta do de fora: $a × $b.",
+   "params": {
+    "a": [
+     2,
+     3
+    ],
+    "b": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w3-grid",
+   "concept": "nested-loops",
+   "kind": "predict",
+   "code": "g = [[1, 2], [3, 4], [5, 6]]\nprint(g[$z][$x])",
+   "wrong": [
+    "g = [[1, 2], [3, 4], [5, 6]]\nprint(g[$z - 1][$x])",
+    "print($z + $x)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "g[z] é a linha; g[z][x] é a coluna x dessa linha.",
+   "params": {
+    "z": [
+     1,
+     2
+    ],
+    "x": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "w3-float",
+   "concept": "float-round",
+   "kind": "predict",
+   "code": "print(round($a + $b, 2))",
+   "wrong": [
+    "print($a + $b + 0.001)",
+    "print(round($a + $b))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "round(x, 2) arredonda para 2 casas e esconde o tiquinho do float.",
+   "params": {
+    "a": [
+     0.1,
+     0.7
+    ],
+    "b": [
+     0.2,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "w3-loopelse",
+   "concept": "loop-else",
+   "kind": "predict",
+   "code": "for n in [$a, $b]:\n    if n == $c:\n        print(\"achei\")\n        break\nelse:\n    print(\"não achei\")",
+   "wrong": [
+    "print(\"achei\")\nprint(\"não achei\")",
+    "for n in [$a, $b]:\n    if n == $c:\n        print(\"achei\")\n        break\n    else:\n        print(\"não achei\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O else do loop (alinhado com o for) só roda se não houve break. Alinhado com o if, ele rodaria a cada volta.",
+   "params": {
+    "a": [
+     1,
+     4
+    ],
+    "b": [
+     2
+    ],
+    "c": [
+     2,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w3-echo-carousel",
+   "concept": "while",
+   "kind": "predict",
+   "code": "n = $a\nvoltas = 0\nwhile n != 0 and voltas < 5:\n    n -= 2\n    voltas += 1\nprint(voltas)",
+   "wrong": [
+    "print($a)",
+    "print(0)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Eco do Carrossel: com n ímpar, n nunca é exatamente 0. A trava de segurança (voltas < 5) salva o programa.",
+   "params": {
+    "a": [
+     4,
+     7,
+     9
+    ]
+   },
+   "echo": "W3-B1"
+  },
+  {
+   "id": "w3-echo-oneplus",
+   "concept": "lists",
+   "kind": "predict",
+   "code": "linha = [$a, $b, $c]\nx = $x\nprint(linha[x - 1])",
+   "wrong": [
+    "linha = [$a, $b, $c]\nx = $x\nprint(linha[x])",
+    "print(\"Erro\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Eco do Portal Um-a-Mais: com x = 0, x - 1 é -1, que pega o ÚLTIMO item sem dar erro. Cuidado com as bordas!",
+   "params": {
+    "a": [
+     1,
+     5
+    ],
+    "b": [
+     2
+    ],
+    "c": [
+     9,
+     7
+    ],
+    "x": [
+     0,
+     1
+    ]
+   },
+   "echo": "W3-B2"
+  }
+ ]
+}
