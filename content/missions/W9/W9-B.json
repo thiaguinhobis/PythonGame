@@ -2,6 +2,7 @@
   "id": "W9-B",
   "world": 9,
   "type": "boss",
+  "order": "W9-Z",
   "icon": "⚙️",
   "title": "Colosso da Rota",
   "concepts": [

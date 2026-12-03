@@ -591,7 +591,7 @@ export class MissionScreen {
   private async showRoute() {
     const m = this.mission;
     const code = projectCode(m, this.save);
-    const res = await this.bridge.run({ code, mode: "run", seals: this.save.seals, silent: true, probes: [m.route_call!], files: this.filesFor("create") });
+    const res = await this.bridge.run({ code, mode: "run", seals: this.save.seals, probes: [m.route_call!], files: this.filesFor("create") });
     const names = parseRoute(res.probes?.[0]?.value);
     if (names.length < 2) { this.pipSays("Não consegui ler a rota que a sua função devolveu. Ela devolve uma lista de nomes?"); return; }
     this.nav?.route?.(names);

@@ -5,13 +5,14 @@
 // Uso: npm run build && npx vite preview --port 4173 &   e depois:  node scripts/e2e-world.mjs [mundo] [url] [pasta-de-screenshots]
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 
 const WORLD = Number(process.argv[2] ?? 0);
 const URL_ = process.argv[3] ?? "http://localhost:4173/";
 const SHOTS = process.argv[4] ?? null;
-const SCENE_SHOTS = ["W2-04", "W2-09", "W2-10", "W3-03", "W3-12", "W3-13", "W3-14", "W3-18", "W4-01", "W5-01", "W5-B", "W6-01", "W6-B", "W7-01", "W7-11", "W7-B"];
+const SCENE_SHOTS = ["W2-04", "W2-09", "W2-10", "W3-03", "W3-12", "W3-13", "W3-14", "W3-18", "W4-01", "W5-01", "W5-B", "W6-01", "W6-B", "W7-01", "W7-11", "W7-B", "W9-01", "W9-B", "W10-01", "W10-B"];
 const TERRA_SHOTS = ["W8-01", "W8-03"];
 const load = (w) => readdirSync(`content/missions/W${w}`).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/missions/W${w}/${f}`, "utf8")))
   .sort((a, b) => (a.order ?? a.id).localeCompare(b.order ?? b.id, "en", { numeric: true }));
@@ -37,10 +38,11 @@ function seedSave(upTo, extra = {}) {
 let fail = 0;
 const ok = (name, cond, info = "") => { console.log(`${cond ? "✅" : "❌"} ${name}${cond ? "" : " " + info}`); if (!cond) fail++; };
 
-async function journey(label, contextOpts, mobile) {
+async function journey(label, contextOpts, mobile, seed = WORLD > 0 ? seedSave(WORLD) : null, expectEnding = null) {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext(contextOpts);
-  if (WORLD > 0) await ctx.addInitScript((s) => { if (!localStorage.getItem("correio-da-trama/save")) localStorage.setItem("correio-da-trama/save", s); }, JSON.stringify(seedSave(WORLD)));
+  const ctx = await browser.newContext({ ...contextOpts, acceptDownloads: true });
+  if (seed) await ctx.addInitScript((s) => { if (!localStorage.getItem("correio-da-trama/save")) localStorage.setItem("correio-da-trama/save", s); }, JSON.stringify(seed));
+  const improved = new Set();
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   page.on("dialog", (d) => d.accept());
@@ -73,7 +75,7 @@ async function journey(label, contextOpts, mobile) {
     }
     if (m.id.endsWith("-B")) {
       await page.click(".manual-btn");
-      const word = WORLD === 0 ? "float" : WORLD === 1 ? "fatia" : WORLD === 7 ? "csv" : "if";
+      const word = WORLD === 0 ? "float" : WORLD === 1 ? "fatia" : WORLD === 7 ? "csv" : WORLD === 9 ? "class" : WORLD === 10 ? "decorador" : "if";
       await page.fill(".manual-search", word);
       const hits = await page.locator(".manual-item").count();
       ok(`[${label}] Manual com busca ("${word}" acha ${hits} páginas)`, hits >= 1);
@@ -90,7 +92,15 @@ async function journey(label, contextOpts, mobile) {
 
     for (;;) {
       const s = await step();
-      if (s === "briefing") { await cont(); continue; }
+      if (s === "briefing") {
+        if (m.boss?.echo_stats) {
+          const echo = await page.textContent(".echo-box");
+          ok(`[${label}] ${m.id}: o Eco mostra os erros mais repetidos do jogador`, echo.includes("O Eco aprendeu com você") && echo.includes("NameError"), echo);
+          await shot(`${m.id}-eco`);
+        }
+        await cont();
+        continue;
+      }
       if (s === "lesson") {
         for (let i = 0; i < m.lesson_cards.length; i++) {
           const card = m.lesson_cards[i];
@@ -151,8 +161,8 @@ async function journey(label, contextOpts, mobile) {
         await cont();
         continue;
       }
-      if (s === "modify" || s === "create" || s.startsWith("phase")) {
-        const stage = s === "modify" ? m.modify : s === "create" ? m.create : (m.boss?.phases ?? m.parts)[Number(s.slice(5))];
+      if (s === "modify" || s === "create" || s.startsWith("phase") || s.startsWith("improve")) {
+        const stage = s === "modify" ? m.modify : s === "create" ? m.create : s.startsWith("improve") ? m.improvements[Number(s.slice(7))] : (m.boss?.phases ?? m.parts)[Number(s.slice(5))];
         // W0-07: primeiro testa sem o mapa, e o Seu Bento barra a entrega
         if (m.id === "W0-07" && s === "create") {
           await tab("code");
@@ -271,6 +281,60 @@ async function journey(label, contextOpts, mobile) {
         if (m.id === "W0-06" || m.id === "W0-B") await shot(`${m.id}-entrega`);
         if (m.id === "W0-B") ok(`[${label}] boss dá o cargo de Entregador e reconecta o Mundo 1`, txt.includes("Entregador") && txt.includes("Mundo 1"), txt);
         else if (m.type === "boss" && m.reconnects !== false) ok(`[${label}] boss reconecta o Mundo ${WORLD + 1}`, txt.includes(`Mundo ${WORLD + 1}`), txt);
+        if (m.fragment) {
+          const frag = await page.textContent(".fragment-box");
+          ok(`[${label}] ${m.id}: pacote aberto mostra o fragmento "${m.fragment.title}"`, frag.includes(m.fragment.title) && frag.includes("Diário de Pacotes"), frag);
+          if (m.id === "W1-M") await shot("pacote-misterioso");
+        }
+        // Mundo 9: desafio de melhoria (1 de 3) e depois exportar o projeto para o GitHub
+        if (m.improvements?.length && !improved.has(m.id)) {
+          improved.add(m.id);
+          const pick = improved.size % m.improvements.length;
+          if (improved.size === 1) await shot(`${m.id}-melhorias`);
+          await page.click(`.improve-btn[data-improve="${pick}"]`);
+          continue;
+        }
+        if (m.improvements?.length) {
+          const s2 = await page.evaluate(() => JSON.parse(localStorage.getItem("correio-da-trama/save")));
+          ok(`[${label}] ${m.id}: melhoria entregue soma no Índice de Adaptabilidade`, s2.projects.improvements[m.id] !== undefined && (await page.locator(".improve-btn.done").count()) === 1);
+        }
+        if (m.export) {
+          const [dl] = await Promise.all([page.waitForEvent("download"), page.click(".export-btn")]);
+          const zip = await dl.path();
+          const listing = execFileSync("python3", ["-I", "-c", "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; r = z.read(sys.argv[2] + '/README.md').decode(); print(sorted(z.namelist())); print(any(k in r for k in ('{name}', '{date}', '{improvement}')), 'How to run' in r, 'Thiago' in r)", zip, m.export.repo]).toString();
+          ok(`[${label}] ${m.id}: exporta ${m.export.repo}.zip com README preenchido, código e testes`, dl.suggestedFilename() === `${m.export.repo}.zip` && listing.includes(`${m.export.repo}/${m.export.main_file}`) && listing.includes(`${m.export.repo}/${m.export.tests_file}`) && listing.includes("False True True"), listing);
+        }
+        // W9-11/W9-12: a rota calculada pelo código do jogador aparece animada no Mapa da Trama
+        if (m.route_call) {
+          await page.click(".route-btn");
+          await page.waitForSelector(".route-banner", { timeout: 30000 });
+          const banner = await page.textContent(".route-banner");
+          ok(`[${label}] ${m.id}: rota do código aparece no Mapa da Trama`, banner.includes("Estação da Trama") && banner.includes("Agência Central"), banner);
+          await page.waitForTimeout(1500);
+          await shot(`${m.id}-rota`);
+          await page.click(".route-back");
+          await page.waitForSelector(".deliver");
+          await tab("lesson");
+        }
+        // missão final: a escolha em código abre o final e os créditos com as estatísticas do save
+        if (m.type === "final") {
+          await page.click(".ending-btn");
+          await page.waitForSelector(".ending");
+          for (let i = 0; i < 30 && !(await page.isVisible(".credits-roll")); i++) {
+            await page.click(".ending-next");
+            await page.waitForTimeout(80);
+          }
+          const endTxt = await page.textContent(".ending");
+          const cls = await page.getAttribute(".ending", "class");
+          ok(`[${label}] final ${expectEnding.id}${expectEnding.secret ? " + secreto" : ""} com créditos e próximos passos`,
+            cls.includes(`ending-${expectEnding.id}`) && endTxt.includes(expectEnding.id === "federated" ? "Final Federado" : "Final Central") && endTxt.includes("Final secreto") === expectEnding.secret && (await page.locator(".next-steps li").count()) >= 3, endTxt.slice(0, 400));
+          await shot(`final-${expectEnding.id}`);
+          await page.click(".ending-map");
+          await page.waitForSelector(".planet-label");
+          await page.goto(URL_ + `?w=${WORLD}`);
+          await page.waitForSelector(".mission-path .node");
+          break;
+        }
         await page.click('.flow-foot .btn:has-text("Mundo")');
         await page.waitForSelector(".mission-path .node");
         break;
@@ -286,7 +350,7 @@ async function journey(label, contextOpts, mobile) {
   // o Mundo 1 aparece liberado no Mapa da Trama
   await page.click(".back-btn");
   await page.waitForSelector(".planet-label");
-  ok(`[${label}] Mundo ${WORLD + 1} liberado no Mapa da Trama`, (await page.locator(`.planet-label[data-world="${WORLD + 1}"].locked`).count()) === 0);
+  if (WORLD < 10) ok(`[${label}] Mundo ${WORLD + 1} liberado no Mapa da Trama`, (await page.locator(`.planet-label[data-world="${WORLD + 1}"].locked`).count()) === 0);
   ok(`[${label}] console do navegador sem erros`, errors.length === 0, errors.join("\n"));
   await browser.close();
 }
@@ -374,7 +438,19 @@ async function gateCheck() {
 }
 
 await gateCheck();
-await journey("desktop", { viewport: { width: 1366, height: 800 }, deviceScaleFactor: 1 }, false);
-await journey("android", { ...devices["Pixel 7"] }, true);
+if (WORLD === 10) {
+  // desktop: 3 melhorias (Índice de Adaptabilidade na meta) e o Diário completo → federado + secreto
+  // celular: sem melhorias e sem os pacotes misteriosos → a MATRIZ assume (central), sem secreto
+  const full = seedSave(10, { stats: { seconds: 7200, runs: 300, defeated: { NameError: 12, TypeError: 7, IndexError: 3 } } });
+  full.projects = { improvements: { "W9-P1": 0, "W9-P2": 1, "W9-P3": 2 }, exported: [], ending: null };
+  const bare = seedSave(10);
+  for (const id of Object.keys(bare.stars)) if (id.endsWith("-M")) { delete bare.stars[id]; delete bare.rewarded[id]; }
+  bare.stats.defeated = { NameError: 1 };
+  await journey("desktop", { viewport: { width: 1366, height: 800 }, deviceScaleFactor: 1 }, false, full, { id: "federated", secret: true });
+  await journey("android", { ...devices["Pixel 7"] }, true, bare, { id: "central", secret: false });
+} else {
+  await journey("desktop", { viewport: { width: 1366, height: 800 }, deviceScaleFactor: 1 }, false);
+  await journey("android", { ...devices["Pixel 7"] }, true);
+}
 console.log(fail ? `\n${fail} falha(s)` : `\nMundo ${WORLD} completo nos dois aparelhos!`);
 process.exit(fail ? 1 : 0);
