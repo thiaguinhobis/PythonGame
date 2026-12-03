@@ -410,6 +410,7 @@ button { font: inherit; color: inherit; }
 .probe .val { color: #b6f5c9; }
 .probe.bad { color: #ffb4a8; }
 .task.task-en { border-left-color: #5b8cff; opacity: 0.95; margin-bottom: 6px; }
+.task-pt-toggle summary { cursor: pointer; color: var(--muted, #9aa); font-size: 0.9em; margin: 2px 0 6px; }
 
 /* ---------- Exame de Licença ---------- */
 .app-exam { display: flex; flex-direction: column; height: 100dvh; }

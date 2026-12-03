@@ -251,7 +251,7 @@ export class MissionScreen {
       S.append(h("b", {}, "🔍 Investigar: "), "rode com ⏭ Passo e veja cada linha acender e as variáveis mudarem.");
     } else if (stage) {
       const icon = this.step === "modify" ? "✏️" : this.step.startsWith("phase") ? "👑" : "📦";
-      S.append(h("b", {}, `${icon} ${stepLabel(this.step, this.mission)}: `), stage.task_pt);
+      S.append(h("b", {}, `${icon} ${stepLabel(this.step, this.mission)}: `), (this.mission.world >= 7 && stage.task_en) ? stage.task_en : stage.task_pt);
     } else {
       S.append(h("span", { class: "muted" }, "📝 Rascunho livre. Siga a etapa "), h("b", {}, stepLabel(this.step, this.mission)), h("span", { class: "muted" }, " no painel da missão."));
     }
@@ -371,9 +371,18 @@ export class MissionScreen {
     const stage = this.stage!;
     const m = this.mission;
     if (m.boss) B.append(this.bossBar());
-    else if (m.parts) B.append(h("div", { class: "card-count" }, `${stepLabel(this.step, m)} de ${m.parts.length}`));
+    // a pasta da missão aparece já antes de rodar, para o jogador ler os arquivos
+    if (this.hasFiles) {
+      const start = this.filesFor(this.step) ?? {};
+      this.renderFiles(Object.fromEntries(Object.entries(start).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v, null, 2)])));
+    }
+    if (!m.boss && m.parts) B.append(h("div", { class: "card-count" }, `${stepLabel(this.step, m)} de ${m.parts.length}`));
     if (stage.task_en) B.append(h("div", { class: "task task-en", lang: "en" }, h("b", {}, "🇬🇧 Request: "), stage.task_en));
-    B.append(h("div", { class: "task" }, h("b", {}, `${this.step === "modify" ? "✏️" : "📦"} Pedido: `), stage.task_pt));
+    const pedido = h("div", { class: "task" }, h("b", {}, `${this.step === "modify" ? "✏️" : "📦"} Pedido: `), stage.task_pt);
+    // Mundo 7+: o pedido vem em inglês; o português fica a um toque (seção 8 do GAME_DESIGN.md)
+    if (stage.task_en && m.world >= 7) {
+      B.append(h("details", { class: "task-pt-toggle" }, h("summary", {}, "🇧🇷 Ver em português"), pedido));
+    } else B.append(pedido);
     if (commentRitualFor(m, this.step)) {
       B.append(h("div", { class: "say bento" }, h("span", { class: "who" }, "👴"), h("div", {}, h("b", {}, "Seu Bento"),
         h("p", {}, "Antes de escrever, faça o mapa! No topo do código, 5 comentários: ENTRADA, FAZER, RESTRIÇÕES, RESULTADO e PASSOS. Cada restrição certa revela um teste escondido do Pip."))));
@@ -723,12 +732,20 @@ export class MissionScreen {
 
   private showError(err: PyError) {
     if (err.line) this.editor.markError(err.line);
-    const card = h("div", { class: "pip-error", role: "alert" },
-      h("div", { class: "monster" }, err.monster || "🐛"),
-      h("p", {}, h("b", {}, "Pip: "), err.pt),
-      err.line ? h("p", { class: "where" }, `➜ Linha ${err.line}`) : null,
-      h("details", {}, h("summary", {}, "Ver mensagem original (em inglês)"), h("pre", {}, err.original)),
-    );
+    // Mundo 7+: a mensagem original em inglês vem primeiro (como no trabalho de verdade); o Pip traduz a um toque
+    const englishFirst = this.mission.world >= 7;
+    const card = englishFirst
+      ? h("div", { class: "pip-error", role: "alert" },
+        h("div", { class: "monster" }, err.monster || "🐛"),
+        h("pre", { class: "original-first", lang: "en" }, err.original),
+        err.line ? h("p", { class: "where" }, `➜ Linha ${err.line}`) : null,
+        h("details", {}, h("summary", {}, "🇧🇷 Tradução do Pip"), h("p", {}, err.pt)))
+      : h("div", { class: "pip-error", role: "alert" },
+        h("div", { class: "monster" }, err.monster || "🐛"),
+        h("p", {}, h("b", {}, "Pip: "), err.pt),
+        err.line ? h("p", { class: "where" }, `➜ Linha ${err.line}`) : null,
+        h("details", {}, h("summary", {}, "Ver mensagem original (em inglês)"), h("pre", {}, err.original)),
+      );
     this.els.console.append(card);
     this.showOut("console");
     this.pipSays(err.line ? `Opa! ${err.monster} apareceu na linha ${err.line}. Veja o console.` : `Opa! ${err.monster} apareceu. Veja o console.`);
