@@ -416,7 +416,7 @@ O jogador quer trabalhar em vagas em inglês. O jogo aumenta o inglês aos pouco
 6. **Manual do Entregador**
 7. **Painel da Licença**
 8. **Diário de Pacotes**
-9. **Configurações:** idioma, modo leve, tamanho da fonte, som, exportar/importar save
+9. **Configurações:** idioma, modo leve, tamanho da fonte, som, ☁️ save na nuvem (Gist secreto do GitHub do jogador, juntando os dois aparelhos sem perder estrelas) e exportar/importar save
 10. **Quadro de Contratos:** contratos de vagas reais, 3 fases cada (seção 5.13)
 
 ### 9.2 Tela de Missão (desktop)

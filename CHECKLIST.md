@@ -124,6 +124,14 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - Evidência: `npm run check` (158 testes do runtime, 49 da revisão, validador 100%, 35 temas) e `npm run test:e2e` (inclui `npm run test:contracts`, 82 ✅)
 - ☐ F9b (SQL), F9c (dados e texto), F9d (JSON, APIs, automação), F9e (Caçador de Vagas)
 
+## Extra: ☁️ mesmo save no celular e no PC (pedido do Thiago em 03/12/2026) ☑ concluída 03/12/2026
+- ☑ ⚙️ Configurações → "☁️ Mesmo save no celular e no PC": link que já abre o token do GitHub só com a caixa `gist`, campo do token e Conectar
+- ☑ O save vai para um Gist secreto (`correio-da-trama-save.json`); o token fica numa chave separada do navegador (nunca entra no save exportado nem no Gist)
+- ☑ Ao abrir, o jogo puxa o save da nuvem (desiste em 4 s sem sinal); enquanto joga, manda 20 s depois de cada mudança, ao sair da aba e quando a internet volta
+- ☑ Juntar sem perder nada (`src/state/merge.ts`): melhor estrela de cada missão, selos/mundos/páginas somados, código e gorjetas do save mais recente, domínio pela prática mais recente (13 testes em `npm run test:review`, 62 ok)
+- ☑ e2e com GitHub de mentira (`npm run test:cloud`, 17 ✅): token errado, PC cria o Gist, celular recebe o progresso do PC sem perder o dele, Sincronizar agora, PC puxa ao abrir, nuvem travada não trava o jogo, Desconectar; console sem erros nos dois aparelhos
+- ☑ Sanidade: `npm run check`, `test:pwa`, e2e básico e contratos verdes
+
 ---
 
 ## Decisões registradas
@@ -152,6 +160,7 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 | 03/12/2026 | Projeto P5 sem exportar | Os 4 exportáveis já cobrem a meta de 3 no GitHub (CLAUDE.md) com folga; o P5 é treino de rotas |
 | 03/12/2026 | Service worker próprio gerado no build (sem plugin) | Lista exata dos arquivos do Pyodide, sem dependência nova |
 | 03/12/2026 | Save continua por navegador, com exportar/importar | Sem servidor nem conta: o jogo é um site estático no GitHub Pages |
+| 03/12/2026 | Save na nuvem por Gist secreto do GitHub do próprio Thiago (token só `gist`) | Continua sem servidor nosso; ele já tem GitHub (Mundo 8) e o Gist guarda o histórico de versões |
 | 03/12/2026 | Contratos são missões `type: "contract"` com `world` = mundo do chefe que libera; ficam fora do caminho do mundo e não trancam o chefe | Treinar tarefas de vaga desde o Mundo 4 sem mexer na progressão principal |
 | 03/12/2026 | Explicação escrita corrigida por palavras-chave + resposta-modelo na entrega | Sem IA o jogo não avalia o sentido do texto; comparar com o modelo ensina o formato que os avaliadores pedem |
 | 03/12/2026 | Funções `test_` ensinadas nos cartões de C1-2/C2-1 (antes do W9-08) | Usam só `def`, `assert` e `try/except`, já ensinados até o Mundo 6 |

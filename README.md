@@ -68,7 +68,7 @@ O workflow `.github/workflows/deploy.yml` publica o jogo a cada push na `main`:
 
 **No iPhone (Safari):** botão Compartilhar → *Adicionar à Tela de Início*.
 
-O progresso fica salvo no navegador de cada aparelho; use **Painel → Exportar save** para levar de um aparelho para o outro.
+O progresso fica salvo no navegador. Para ter **o mesmo save no celular e no PC**, abra ⚙️ Configurações → ☁️, crie um token do GitHub só com a permissão `gist` (o link já vem pronto) e conecte nos dois aparelhos com o mesmo token: o save vai para um Gist secreto seu. Sem internet, use ⚙️ → Exportar/Importar save.
 
 ## Como o código está organizado
 
@@ -79,7 +79,7 @@ O progresso fica salvo no navegador de cada aparelho; use **Painel → Exportar 
 | `src/engine/` | Cena 3D com Three.js: modelos de primitivas e animação da fila de ações |
 | `src/editor/` | Editor CodeMirror 6 e a barra de símbolos do celular |
 | `src/ui/` | Tela de Missão (console, variáveis, testes, passo a passo) |
-| `src/state/` | Save no `localStorage`, com versão e migração |
+| `src/state/` | Save no `localStorage`, com versão e migração; `cloud.ts` + `merge.ts` sincronizam com um Gist |
 | `src/pwa.ts` + `scripts/build-sw.mjs` | App instalável: registra o service worker gerado no build (lista de arquivos para jogar offline) e o botão 📲 Instalar |
 | `content/` | Conteúdo do jogo em JSON: missões, cenas, traduções de erro |
 | `scripts/` | Testes do runtime, validador de conteúdo e teste no navegador |
