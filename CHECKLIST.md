@@ -90,8 +90,27 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ e2e: Mundos 0 a 8 jogados no desktop e no celular (791 checagens ✅, 0 ❌, console sem erros), com aba Arquivos, pandas, download do CSV e selos da Terra
 - Evidência: `npm run check` (typecheck, 143 testes do runtime, 39 da revisão, validador 100%) e `npm run test:e2e` (Mundos 0 a 8)
 
-## F7 e F8
-Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram aqui quando a fase começar.
+## F7: Mundos 9 e 10, projetos, rotas e final (Semana 18 do roadmap) ☑ concluída 03/12/2026
+- ☑ Motor: melhorias opcionais de projeto (somam no Índice de Adaptabilidade), exportar projeto em .zip (README em inglês preenchido com o nome do Thiago, "How to run", código e testes pytest), rota do código desenhada no Mapa da Trama, Diário de Pacotes com fragmentos, final com escolha (`MODE`), créditos com estatísticas e próximos passos, chefe com "eco" dos erros mais vencidos (`echo_stats`)
+- ☑ Selos novos: Molde (`class`/`yield`) e AutoRota (`async`/`await`), com relógio virtual de `asyncio` no navegador (o `sleep` não trava o celular)
+- ☑ Mundo 9 Encomendas Especiais: W9-01 a W9-12 (classes, métodos, `__str__`, herança, composição, dataclasses, exceções próprias, testes, geradores, busca/ordenação, grafo e menor caminho) + projetos P1 a P5 (water-anomaly-detector, field-experiment-analysis, support-chat-analyzer e customer-health-score exportáveis; P5 Otimizador de entregas sem exportar) + chefe W9-B Colosso da Rota
+- ☑ Mundo 10 Estação da Trama: W10-01 a W10-09 (revisar código de IA, prompt com Mapa 5Qs, APIs com novas tentativas, decoradores, context managers, refatorar, agente observar/decidir/agir, Portfólio na Terra, async) + chefe W10-B (3 fases) + final W10-F
+- ☑ Pacotes misteriosos W1-M a W7-M (um por mundo, depois do chefe): fragmentos do mapa da Marga e LOGs da MATRIZ; abrir todos libera o final secreto
+- ☑ Três finais: central, federado (Adaptabilidade ≥ 3) e secreto (todos os pacotes)
+- ☑ Manual: Mundo 9 e Mundo 10 (9 páginas); Desafio do Dia: Mundo 10 com 20 templates
+- ☑ Validador 100%: 143 missões, 208 templates (1997 execuções), exame 186 questões (202 execuções), 34 temas do CURRICULUM cobertos
+- ☑ e2e: Mundos 0 a 10 jogados no desktop e no celular (1049 checagens ✅, 0 ❌, console sem erros), com .zip exportado aberto em Python, rota no mapa, final federado + secreto (desktop) e central (Android)
+- Evidência: `npm run check` (typecheck, 149 testes do runtime, 49 da revisão, validador 100%) e `npm run test:e2e`
+
+## F8: Publicação, PWA (Semana 21 do roadmap) ☑ concluída 03/12/2026
+- ☑ Manifesto do app (`public/manifest.webmanifest`) e ícones 192/512/maskable/Apple gerados por código
+- ☑ Service worker gerado no build (`scripts/build-sw.mjs`): guarda o jogo, o Pyodide e a biblioteca do Python (16 MB) na primeira visita; pacotes do Mundo 7 (pandas) guardados quando usados; página sempre busca a versão nova primeiro quando há internet
+- ☑ Botão "📲 Instalar" no Mapa da Trama quando o navegador oferece instalar
+- ☑ ⚙️ Configurações (seção 9.1): letra do código, menos animação, exportar/importar save (levar o progresso do celular para o PC). Idioma e som ficam de fora: o jogo é em português com pedidos em inglês e ainda não tem sons
+- ☑ Rótulos do Mapa da Trama não se encavalam no celular
+- ☑ Publicação: `.github/workflows/deploy.yml` (GitHub Pages a cada push na `main`, roda `npm run check` antes); README com o passo a passo
+- ☑ e2e PWA (`npm run test:pwa`): manifesto e ícones, service worker controlando a página, botão Instalar, exportar → importar save, e SEM INTERNET a missão abre e o Python roda, no desktop e no Android (26 ✅); sanidade com o service worker ativo (e2e básico + Mundos 0 e 10: 211 ✅, 0 ❌)
+- ☐ Ligar o GitHub Pages (Settings → Pages → Source: GitHub Actions) e juntar o branch na `main`: precisa do Thiago
 
 ---
 
@@ -114,3 +133,10 @@ Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram 
 | 03/12/2026 | No Mundo 6, quem reconecta o Mundo 7 é o Exame (o chefe tem `reconnects: false`) | Seção 7.5: passar no exame libera o Mundo 7 |
 | 03/12/2026 | Aulas extras no Mundo 6: `pass` (W6-08) e `LookupError`/`except (A, B)` (W6-05) | São cobrados na PCEP e o exame não pode cobrar nada que não foi ensinado |
 | 03/12/2026 | Enunciados em inglês (`task_en`) a partir do Mundo 5 | Treino para vagas remotas em inglês sem tirar o português |
+| 03/12/2026 | Pacotes misteriosos W1-M a W7-M, um por mundo, liberados pelo chefe | Seção 6 (Diário de Pacotes) e final secreto; ficam fora do caminho do chefe |
+| 03/12/2026 | Portfólio (W10-08) é missão da Terra no caminho principal; o final W10-F não tranca o chefe | O portfólio é a meta do curso; o final vem depois do chefe |
+| 03/12/2026 | W9-B com `order` "W9-Z" | O chefe aparece depois dos projetos no mapa do mundo |
+| 03/12/2026 | `asyncio` com relógio virtual no navegador | `sleep` real travaria o worker e o celular; no PC é o asyncio de verdade |
+| 03/12/2026 | Projeto P5 sem exportar | Os 4 exportáveis já cobrem a meta de 3 no GitHub (CLAUDE.md) com folga; o P5 é treino de rotas |
+| 03/12/2026 | Service worker próprio gerado no build (sem plugin) | Lista exata dos arquivos do Pyodide, sem dependência nova |
+| 03/12/2026 | Save continua por navegador, com exportar/importar | Sem servidor nem conta: o jogo é um site estático no GitHub Pages |
