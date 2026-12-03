@@ -1,0 +1,301 @@
+{
+  "id": "W0-04",
+  "world": 0,
+  "type": "concept",
+  "icon": "🪪",
+  "title": "Ficha completa",
+  "concepts": [
+    "types",
+    "type-function",
+    "bool"
+  ],
+  "badge": true,
+  "requires_missions": [
+    "W0-03"
+  ],
+  "seals_required": [
+    "badge"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "O crachá precisa da ficha completa pra liberar o uniforme. Idade, altura, cor, tudo."
+    },
+    {
+      "npc": "pip",
+      "pt": "Cada informação tem um TIPO: número inteiro, número com vírgula... quer dizer, com PONTO, texto ou verdadeiro/falso. A cada ▶ Rodar, o seu entregador muda na cena!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "integer",
+      "pt": "inteiro"
+    },
+    {
+      "en": "float",
+      "pt": "número com ponto decimal"
+    },
+    {
+      "en": "boolean",
+      "pt": "verdadeiro ou falso"
+    },
+    {
+      "en": "type",
+      "pt": "tipo"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "int e float",
+      "body_pt": "int é número inteiro (23). float é número com ponto decimal (1.78). No Python o decimal é sempre com PONTO, nunca com vírgula.",
+      "example": "age = 23\nheight = 1.78\nprint(age)\nprint(height)",
+      "runnable": true,
+      "expect_output": "23\n1.78"
+    },
+    {
+      "title": "str e bool",
+      "body_pt": "str é texto (\"teal\"). bool é verdadeiro ou falso: True ou False, com a primeira letra MAIÚSCULA e sem aspas.",
+      "example": "uniform_color = \"teal\"\nhas_cap = True\nprint(uniform_color)\nprint(has_cap)",
+      "runnable": true,
+      "expect_output": "teal\nTrue"
+    },
+    {
+      "title": "type() diz o tipo",
+      "body_pt": "type(x) responde qual é o tipo de x. Combine com print para ver no console.",
+      "example": "print(type(1.78))\nprint(type(23))",
+      "runnable": true,
+      "expect_output": "<class 'float'>\n<class 'int'>"
+    },
+    {
+      "title": "23 não é \"23\"",
+      "body_pt": "23 é número. \"23\" é um texto que PARECE número. Isso vai importar muito... tem um pacote por aí que adora se disfarçar de número.",
+      "example": "print(type(23))\nprint(type(\"23\"))",
+      "runnable": true,
+      "expect_output": "<class 'int'>\n<class 'str'>"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(type(\"5\"))",
+      "question_pt": "Qual tipo aparece?",
+      "choices": [
+        "<class 'int'>",
+        "<class 'str'>",
+        "Erro"
+      ],
+      "answer": "<class 'str'>",
+      "explain_pt": "Está entre aspas, então é texto (str), mesmo parecendo número."
+    }
+  ],
+  "modify": {
+    "starter_code": "courier_name = \"Thiago\"\nage = \"23\"\nprint(type(age))\n",
+    "task_pt": "age está como texto (entre aspas). Corrija para que age seja um número inteiro (int).",
+    "tests": [
+      {
+        "kind": "variables",
+        "var": "age",
+        "type": "int",
+        "visible": true,
+        "label_pt": "age é int"
+      },
+      {
+        "kind": "stdout",
+        "expect": "<class 'int'>",
+        "visible": true,
+        "label_pt": "mostra <class 'int'>"
+      }
+    ],
+    "reference_solution": "courier_name = \"Thiago\"\nage = 23\nprint(type(age))\n"
+  },
+  "create": {
+    "starter_code": "courier_name = \"___\"\nage = ___\nheight = ___\nuniform_color = \"___\"\nhas_cap = ___\nbackpack_style = \"___\"\n# mostre o tipo de height e o tipo de has_cap\n",
+    "task_pt": "Preencha a ficha: courier_name (texto), age (int), height (float, em metros), uniform_color (cor em inglês, como \"teal\" ou \"purple\"), has_cap (True ou False) e backpack_style (\"classic\", \"sport\" ou \"vintage\"). No fim, mostre type(height) e type(has_cap).",
+    "ritual": {
+      "mode": "form",
+      "form": {
+        "entrada": {
+          "question_pt": "Quais dados entram na ficha?",
+          "choices": [
+            "Nome, idade, altura, cor, boné e mochila",
+            "Só o nome",
+            "O peso dos pacotes"
+          ],
+          "answer": "Nome, idade, altura, cor, boné e mochila",
+          "why_pt": "Isso: seis informações, cada uma com seu tipo."
+        },
+        "fazer": {
+          "question_pt": "O que fazer com elas?",
+          "choices": [
+            "Guardar cada uma na variável certa, com o tipo certo",
+            "Guardar tudo como texto",
+            "Somar tudo"
+          ],
+          "answer": "Guardar cada uma na variável certa, com o tipo certo",
+          "why_pt": "Exato. O tipo importa!"
+        },
+        "restricoes": {
+          "question_pt": "Quais regras a máquina do crachá impõe?",
+          "options": [
+            {
+              "text": "Altura realista: entre 1.2 e 2.3 metros",
+              "correct": true,
+              "reveals": 0
+            },
+            {
+              "text": "Cor que a máquina conhece (nome em inglês ou código #hex)",
+              "correct": true,
+              "reveals": 1
+            },
+            {
+              "text": "Decimal com ponto, não com vírgula",
+              "correct": true
+            },
+            {
+              "text": "A idade vai entre aspas",
+              "correct": false,
+              "why_pt": "Idade entre aspas vira texto! age = 23, sem aspas."
+            }
+          ]
+        },
+        "resultado": {
+          "question_pt": "O que aparece no console no final?",
+          "choices": [
+            "<class 'float'> e <class 'bool'>",
+            "A ficha inteira",
+            "Nada"
+          ],
+          "answer": "<class 'float'> e <class 'bool'>",
+          "why_pt": "Isso. E de bônus o entregador muda na cena."
+        },
+        "passos": {
+          "question_pt": "Em que ordem?",
+          "steps": [
+            "Preencher as 6 variáveis com o tipo certo",
+            "Mostrar o tipo de height",
+            "Mostrar o tipo de has_cap"
+          ]
+        }
+      }
+    },
+    "tests": [
+      {
+        "kind": "variables",
+        "var": "courier_name",
+        "type": "str",
+        "nonempty": true,
+        "visible": true,
+        "label_pt": "courier_name é str"
+      },
+      {
+        "kind": "variables",
+        "var": "age",
+        "type": "int",
+        "visible": true,
+        "label_pt": "age é int"
+      },
+      {
+        "kind": "variables",
+        "var": "height",
+        "type": "float",
+        "visible": true,
+        "label_pt": "height é float"
+      },
+      {
+        "kind": "variables",
+        "var": "uniform_color",
+        "type": "str",
+        "visible": true,
+        "label_pt": "uniform_color é str"
+      },
+      {
+        "kind": "variables",
+        "var": "has_cap",
+        "type": "bool",
+        "visible": true,
+        "label_pt": "has_cap é bool"
+      },
+      {
+        "kind": "variables",
+        "var": "backpack_style",
+        "in": [
+          "classic",
+          "sport",
+          "vintage"
+        ],
+        "visible": true,
+        "label_pt": "backpack_style é classic, sport ou vintage"
+      },
+      {
+        "kind": "stdout",
+        "expect_contains": [
+          "<class 'float'>",
+          "<class 'bool'>"
+        ],
+        "visible": true,
+        "label_pt": "mostra os tipos de height e has_cap"
+      },
+      {
+        "kind": "variables",
+        "var": "height",
+        "min": 1.2,
+        "max": 2.3,
+        "visible": false,
+        "revealed_by": 0,
+        "label_pt": "altura realista (1.2 a 2.3 m)"
+      },
+      {
+        "kind": "variables",
+        "var": "uniform_color",
+        "in": [
+          "teal",
+          "orange",
+          "red",
+          "blue",
+          "green",
+          "purple",
+          "pink",
+          "yellow",
+          "black",
+          "white",
+          "gray",
+          "grey",
+          "brown",
+          "cyan",
+          "magenta",
+          "gold",
+          "navy",
+          "lime",
+          "coral",
+          "violet"
+        ],
+        "allow_hex": true,
+        "visible": false,
+        "revealed_by": 1,
+        "label_pt": "cor que a máquina conhece"
+      }
+    ],
+    "two_star": {
+      "max_lines": 8
+    },
+    "reference_solution": "courier_name = \"Thiago\"\nage = 23\nheight = 1.78\nuniform_color = \"teal\"\nhas_cap = True\nbackpack_style = \"classic\"\n# mostre o tipo de height e o tipo de has_cap\nprint(type(height))\nprint(type(has_cap))\n"
+  },
+  "hints": [
+    "Qual variável é número inteiro, qual tem ponto, qual é texto e qual é True/False?",
+    "Manual: tipos de dados. True e False com a primeira letra maiúscula, sem aspas.",
+    "Troque cada ___ por um valor do tipo certo; no fim, print(type(height)) e print(type(has_cap))"
+  ],
+  "rewards": {
+    "tips": 30,
+    "xp": 40,
+    "manual_pages": [
+      "types"
+    ],
+    "cosmetic": "antena do Correio (has_cap = True)"
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Uniforme liberado. Ficou até apresentável."
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "id": "W0-08",
+  "world": 0,
+  "type": "expedition",
+  "icon": "🧭",
+  "title": "Calculadora de frete",
+  "concepts": [
+    "format-2f"
+  ],
+  "requires_missions": [
+    "W0-07"
+  ],
+  "seals_required": [
+    "badge",
+    "voice"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Novato! Cliente na linha. Quer saber o frete pra... ah, endereço errado de novo."
+    },
+    {
+      "npc": "marga",
+      "pt": "Esquece o endereço, calcula o preço!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Regra do Correio: R$ 5,00 fixo + R$ 2,00 por kg + R$ 0,50 por km. Seu primeiro programa completo!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "shipping cost",
+      "pt": "frete"
+    },
+    {
+      "en": "weight",
+      "pt": "peso"
+    },
+    {
+      "en": "rate",
+      "pt": "taxa"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Duas casas decimais",
+      "body_pt": "Dinheiro tem 2 casas. Na f-string, {valor:.2f} mostra o valor com 2 casas decimais: 14 vira 14.00 e 9.5 vira 9.50.",
+      "example": "valor = 14\nprint(f\"Frete: R$ {valor:.2f}\")",
+      "runnable": true,
+      "expect_output": "Frete: R$ 14.00"
+    }
+  ],
+  "create": {
+    "starter_code": "# Escreva o Mapa 5Qs aqui (ENTRADA, FAZER, RESTRIÇÕES, RESULTADO, PASSOS)\n",
+    "task_pt": "Pergunte o peso (kg) e a distância (km) e mostre: Frete: R$ X.XX (com 2 casas). Preço = 5 + 2 × peso + 0,50 × distância.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "decima",
+          "quebrado",
+          "virgula",
+          "float",
+          "casas",
+          "ponto"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "inputs": [
+          "2",
+          "10"
+        ],
+        "expect": "Frete: R$ 14.00",
+        "visible": true,
+        "label_pt": "2 kg, 10 km"
+      },
+      {
+        "kind": "stdout",
+        "inputs": [
+          "0.5",
+          "0"
+        ],
+        "expect": "Frete: R$ 6.00",
+        "visible": true,
+        "label_pt": "0.5 kg, 0 km"
+      },
+      {
+        "kind": "stdout",
+        "inputs": [
+          "1.25",
+          "3"
+        ],
+        "expect": "Frete: R$ 9.00",
+        "visible": false,
+        "revealed_by": 0,
+        "label_pt": "peso com casas decimais"
+      }
+    ],
+    "two_star": {
+      "max_lines": 6
+    },
+    "reference_solution": "# ENTRADA: peso (kg) e distância (km)\n# FAZER: calcular o preço do frete\n# RESTRIÇÕES: peso com casas decimais (usar float)\n# RESULTADO: Frete: R$ X.XX\n# PASSOS: ler e converter o peso, ler e converter a distância, calcular, mostrar com 2 casas\npeso = float(input(\"Peso (kg): \"))\ndist = float(input(\"Distância (km): \"))\npreco = 5 + 2 * peso + 0.5 * dist\nprint(f\"Frete: R$ {preco:.2f}\")\n"
+  },
+  "hints": [
+    "O peso pode ser 1.25? Que conversão aceita casas decimais?",
+    "Manual: conversão (float) e f-strings com :.2f",
+    "1) ler e converter o peso 2) ler e converter a distância 3) preco = 5 + 2 * peso + 0.5 * dist 4) print com :.2f"
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 70,
+    "manual_pages": [
+      "format-2f"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "R$ 14,00? Fechado. Você acabou de salvar meu dia, novato. Não se acostume."
+    }
+  ]
+}

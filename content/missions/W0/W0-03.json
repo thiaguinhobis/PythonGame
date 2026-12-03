@@ -1,0 +1,221 @@
+{
+  "id": "W0-03",
+  "world": 0,
+  "type": "concept",
+  "icon": "🪪",
+  "title": "O crachá",
+  "concepts": [
+    "variables",
+    "assignment",
+    "naming"
+  ],
+  "badge": true,
+  "requires_missions": [
+    "W0-02"
+  ],
+  "seals_required": [
+    "badge"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Nada sai sem crachá. E a máquina do crachá só aceita Python."
+    },
+    {
+      "npc": "pip",
+      "pt": "Olha você ali na cena: um entregador sem nome! Vamos resolver isso com variáveis."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "variable",
+      "pt": "variável"
+    },
+    {
+      "en": "value",
+      "pt": "valor"
+    },
+    {
+      "en": "assign",
+      "pt": "atribuir (guardar)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Variável é uma etiqueta numa caixa",
+      "body_pt": "courier_name = \"Thiago\" guarda o texto \"Thiago\" numa caixa com a etiqueta courier_name. O = quer dizer \"guarde\", não \"é igual\".",
+      "example": "courier_name = \"Thiago\"\nprint(courier_name)",
+      "runnable": true,
+      "expect_output": "Thiago"
+    },
+    {
+      "title": "Conteúdo × texto",
+      "body_pt": "print(courier_name) mostra o que está DENTRO da caixa. print(\"courier_name\") mostra o texto courier_name, porque está entre aspas.",
+      "example": "courier_name = \"Thiago\"\nprint(courier_name)\nprint(\"courier_name\")",
+      "runnable": true,
+      "expect_output": "Thiago\ncourier_name"
+    },
+    {
+      "title": "Trocar o conteúdo",
+      "body_pt": "Você pode guardar outra coisa na mesma caixa. Vale sempre o último valor guardado.",
+      "example": "courier_name = \"Thiago\"\ncourier_name = \"Thi\"\nprint(courier_name)",
+      "runnable": true,
+      "expect_output": "Thi"
+    },
+    {
+      "title": "Regras de nome",
+      "body_pt": "Nomes têm letras, números e _. Não começam com número e não têm espaço. Use snake_case: palavras separadas por _. Maiúsculas importam: Nome e nome são caixas diferentes.",
+      "example": "home_world = \"Terra\"\nprint(home_world)",
+      "runnable": true,
+      "expect_output": "Terra"
+    }
+  ],
+  "predict": [
+    {
+      "code": "x = \"A\"\nx = \"B\"\nprint(x)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "A",
+        "B",
+        "A e B",
+        "Erro"
+      ],
+      "answer": "B",
+      "explain_pt": "A caixa x primeiro guarda \"A\", depois passa a guardar \"B\". Vale o último valor."
+    }
+  ],
+  "investigate": {
+    "code": "x = \"A\"\nx = \"B\"\nprint(x)\n",
+    "note_pt": "Rode passo a passo e olhe o painel Variáveis: a caixa x aparece com 'A' e depois muda para 'B'."
+  },
+  "modify": {
+    "starter_code": "courier_name = \"___\"\nprint(courier_name)\n",
+    "task_pt": "Troque ___ pelo seu nome e clique em ▶ Rodar: o nome aparece no crachá, em cima do entregador! Depois, 🧪 Testar.",
+    "tests": [
+      {
+        "kind": "variables",
+        "var": "courier_name",
+        "type": "str",
+        "regex": "(?!_+$)(?!\\s*$).+",
+        "visible": true,
+        "label_pt": "courier_name tem o seu nome"
+      }
+    ],
+    "reference_solution": "courier_name = \"Thiago\"\nprint(courier_name)\n"
+  },
+  "create": {
+    "starter_code": "# Crie courier_name e home_world e mostre os dois\n",
+    "task_pt": "Crie courier_name (seu nome) e home_world (seu mundo de origem, por exemplo \"Terra\") e mostre os dois, cada um numa linha.",
+    "ritual": {
+      "mode": "form",
+      "form": {
+        "entrada": {
+          "question_pt": "Quais dados o programa usa?",
+          "choices": [
+            "Meu nome e meu mundo de origem",
+            "O peso de um pacote",
+            "Nenhum"
+          ],
+          "answer": "Meu nome e meu mundo de origem",
+          "why_pt": "Isso: duas informações suas."
+        },
+        "fazer": {
+          "question_pt": "O que fazer com elas?",
+          "choices": [
+            "Guardar cada uma numa variável e mostrar as duas",
+            "Somar as duas",
+            "Mostrar só o nome"
+          ],
+          "answer": "Guardar cada uma numa variável e mostrar as duas",
+          "why_pt": "Exato."
+        },
+        "restricoes": {
+          "question_pt": "Quais regras valem?",
+          "options": [
+            {
+              "text": "Os nomes das variáveis são courier_name e home_world (sem espaço)",
+              "correct": true
+            },
+            {
+              "text": "Os valores vão entre aspas, porque são texto",
+              "correct": true
+            },
+            {
+              "text": "As variáveis podem se chamar courier name e home world",
+              "correct": false,
+              "why_pt": "Com espaço não pode! O Python acha que são duas coisas separadas. Use _ (snake_case)."
+            }
+          ]
+        },
+        "resultado": {
+          "question_pt": "O que aparece no final?",
+          "choices": [
+            "Duas linhas: o nome e o mundo",
+            "O texto courier_name",
+            "Nada"
+          ],
+          "answer": "Duas linhas: o nome e o mundo",
+          "why_pt": "Isso. Lembre: print da variável SEM aspas."
+        },
+        "passos": {
+          "question_pt": "Em que ordem?",
+          "steps": [
+            "Guardar o nome em courier_name",
+            "Guardar o mundo em home_world",
+            "Mostrar courier_name",
+            "Mostrar home_world"
+          ]
+        }
+      }
+    },
+    "tests": [
+      {
+        "kind": "variables",
+        "var": "courier_name",
+        "type": "str",
+        "nonempty": true,
+        "visible": true,
+        "label_pt": "courier_name é um texto"
+      },
+      {
+        "kind": "variables",
+        "var": "home_world",
+        "type": "str",
+        "nonempty": true,
+        "visible": true,
+        "label_pt": "home_world é um texto"
+      },
+      {
+        "kind": "stdout",
+        "expect_var_lines": [
+          "courier_name",
+          "home_world"
+        ],
+        "visible": true,
+        "label_pt": "mostra os dois valores"
+      }
+    ],
+    "two_star": {
+      "max_lines": 4
+    },
+    "reference_solution": "courier_name = \"Thiago\"\nhome_world = \"Terra\"\nprint(courier_name)\nprint(home_world)\n"
+  },
+  "hints": [
+    "Qual é a diferença entre print(courier_name) e print(\"courier_name\")?",
+    "Manual: variáveis. nome_da_caixa = \"valor\"",
+    "1) courier_name = \"...\"  2) home_world = \"...\"  3) print de cada um, sem aspas"
+  ],
+  "rewards": {
+    "tips": 25,
+    "xp": 35,
+    "manual_pages": [
+      "variables"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Crachá emitido. Agora você existe no sistema, novato."
+    }
+  ]
+}

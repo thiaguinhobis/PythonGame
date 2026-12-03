@@ -173,6 +173,14 @@ export class CourierModel {
     this.packMat.color.set(full.backpackStyle === "sport" ? 0xff5a4f : full.backpackStyle === "vintage" ? 0xb08d57 : 0xb8c2d6);
   }
 
+  get heightScale() { return this.body.scale.y; }
+
+  /** Braço direito acenando (chamado a cada quadro enquanto dura o aceno). */
+  waveArm(time: number) {
+    this.arms[1].rotation.x = -2.6;
+    this.arms[1].rotation.z = 0.4 + Math.sin(time * 14) * 0.35;
+  }
+
   /** Passo de caminhada (t de 0 a 1). */
   stride(t: number) {
     this.walking = 1;
@@ -203,6 +211,7 @@ export class CourierModel {
       this.body.position.y = Math.sin(time * 2.4) * 0.012;
       this.helmet.rotation.z = Math.sin(time * 1.3) * 0.04;
     }
+    this.arms[1].rotation.z *= 0.85;
     const armTarget = this.carrying ? -1.25 : this.walking ? null : 0;
     if (armTarget !== null) this.arms.forEach((a) => (a.rotation.x += (armTarget - a.rotation.x) * 0.2));
     if (time > this.nextBlink) {

@@ -1,0 +1,221 @@
+{
+  "id": "W0-B",
+  "world": 0,
+  "type": "boss",
+  "icon": "👑",
+  "title": "Pacote-Mímico",
+  "concepts": [
+    "input",
+    "conversion",
+    "f-strings",
+    "format-2f"
+  ],
+  "requires_missions": [
+    "W0-09"
+  ],
+  "seals_required": [
+    "badge",
+    "voice"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Novato, tem um pacote estranho na esteira. Ele está... me olhando?"
+    }
+  ],
+  "boss": {
+    "name": "Pacote-Mímico",
+    "intro": [
+      {
+        "npc": "mimic",
+        "pt": "Eu sou o número 5! Pode somar comigo! Hehehe."
+      },
+      {
+        "npc": "pip",
+        "pt": "Escaneando... \"5\". Com aspas. É uma str! Ele é um TEXTO fingindo ser número. Cada teste que você passa arranca um coração dele."
+      },
+      {
+        "npc": "bento",
+        "pt": "Mapa 5Qs no topo da Fase 1, novato. Pense bem nas RESTRIÇÕES: que tipo de número as pessoas digitam?"
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "inteiro",
+          "sem ponto",
+          "int"
+        ],
+        [
+          "decima",
+          "quebrado",
+          "pequeno",
+          "float",
+          "ponto"
+        ]
+      ]
+    },
+    "phases": [
+      {
+        "title": "Fase 1: somar pesos",
+        "starter_code": "# Mapa 5Qs (vale para as 3 fases)\n# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+        "task_pt": "Pergunte dois pesos e mostre: Total: X kg (com 1 casa decimal). Exemplo: 2.5 e 5 → Total: 7.5 kg",
+        "tests": [
+          {
+            "kind": "stdout",
+            "inputs": [
+              "2.5",
+              "5"
+            ],
+            "expect": "Total: 7.5 kg",
+            "visible": true,
+            "label_pt": "2.5 + 5"
+          },
+          {
+            "kind": "stdout",
+            "inputs": [
+              "3",
+              "5"
+            ],
+            "expect": "Total: 8.0 kg",
+            "visible": false,
+            "revealed_by": 0,
+            "label_pt": "pesos inteiros digitados sem ponto"
+          },
+          {
+            "kind": "stdout",
+            "inputs": [
+              "3",
+              "0.4"
+            ],
+            "expect": "Total: 3.4 kg",
+            "visible": false,
+            "revealed_by": 1,
+            "label_pt": "decimal pequeno"
+          }
+        ],
+        "two_star": {
+          "max_lines": 3
+        },
+        "reference_solution": "# ENTRADA: dois pesos\n# FAZER: somar\n# RESTRIÇÕES: peso inteiro sem ponto e peso decimal pequeno (usar float)\n# RESULTADO: Total: X kg com 1 casa\n# PASSOS: ler e converter os dois com float, somar, mostrar com :.1f\na = float(input(\"Peso 1: \"))\nb = float(input(\"Peso 2: \"))\nprint(f\"Total: {a + b:.1f} kg\")\n"
+      },
+      {
+        "title": "Fase 2: a média",
+        "starter_code": "# Fase 2: média de três pesos\n",
+        "task_pt": "Pergunte três pesos e mostre a média com 1 casa decimal: Média: X kg. Exemplo: 1, 2 e 4 → Média: 2.3 kg",
+        "tests": [
+          {
+            "kind": "stdout",
+            "inputs": [
+              "1",
+              "2",
+              "4"
+            ],
+            "expect": "Média: 2.3 kg",
+            "visible": true,
+            "label_pt": "1, 2 e 4"
+          },
+          {
+            "kind": "stdout",
+            "inputs": [
+              "3",
+              "3",
+              "3"
+            ],
+            "expect": "Média: 3.0 kg",
+            "visible": false,
+            "revealed_by": 0,
+            "label_pt": "pesos inteiros iguais"
+          },
+          {
+            "kind": "stdout",
+            "inputs": [
+              "0.2",
+              "0.5",
+              "0.5"
+            ],
+            "expect": "Média: 0.4 kg",
+            "visible": false,
+            "revealed_by": 1,
+            "label_pt": "decimais pequenos"
+          }
+        ],
+        "two_star": {
+          "max_lines": 5
+        },
+        "reference_solution": "# Fase 2: média de três pesos\na = float(input(\"Peso 1: \"))\nb = float(input(\"Peso 2: \"))\nc = float(input(\"Peso 3: \"))\nmedia = (a + b + c) / 3\nprint(f\"Média: {media:.1f} kg\")\n"
+      },
+      {
+        "title": "Fase 3: a etiqueta final",
+        "starter_code": "# Fase 3: etiqueta com nome, peso e frete\n",
+        "task_pt": "Pergunte o nome do cliente e o peso. Mostre: Pacote de <nome>: <peso> kg | Frete: R$ X.XX, com o peso em 1 casa e o frete em 2 casas. Frete = 5 + 2 × peso. Exemplo: Ana e 2 → Pacote de Ana: 2.0 kg | Frete: R$ 9.00",
+        "tests": [
+          {
+            "kind": "stdout",
+            "inputs": [
+              "Ana",
+              "2"
+            ],
+            "expect": "Pacote de Ana: 2.0 kg | Frete: R$ 9.00",
+            "visible": true,
+            "label_pt": "Ana, 2 kg"
+          },
+          {
+            "kind": "stdout",
+            "inputs": [
+              "Caio",
+              "3"
+            ],
+            "expect": "Pacote de Caio: 3.0 kg | Frete: R$ 11.00",
+            "visible": false,
+            "revealed_by": 0,
+            "label_pt": "peso inteiro sem ponto"
+          },
+          {
+            "kind": "stdout",
+            "inputs": [
+              "Bia",
+              "0.3"
+            ],
+            "expect": "Pacote de Bia: 0.3 kg | Frete: R$ 5.60",
+            "visible": false,
+            "revealed_by": 1,
+            "label_pt": "peso decimal pequeno"
+          }
+        ],
+        "two_star": {
+          "max_lines": 4
+        },
+        "reference_solution": "# Fase 3: etiqueta com nome, peso e frete\nnome = input(\"Cliente: \")\npeso = float(input(\"Peso (kg): \"))\nfrete = 5 + 2 * peso\nprint(f\"Pacote de {nome}: {peso:.1f} kg | Frete: R$ {frete:.2f}\")\n"
+      }
+    ],
+    "victory": [
+      {
+        "npc": "mimic",
+        "pt": "Nããão! Eu era só... um texto... 😵"
+      },
+      {
+        "npc": "pip",
+        "pt": "Ele virou um pacote comum! E foi entregue direitinho."
+      },
+      {
+        "npc": "marga",
+        "pt": "Nada mal pra um novato. Ou melhor: nada mal pra um ENTREGADOR. O Pardal está liberado. Vai ver o que tem lá fora na Trama."
+      }
+    ]
+  },
+  "hints": [
+    "Que conversão aceita tanto 3 quanto 0.4? int ou float?",
+    "Manual: conversão, f-strings e :.1f / :.2f",
+    "Fase 1: a = float(input(...)); b = float(input(...)); print(f\"Total: {a + b:.1f} kg\")"
+  ],
+  "rewards": {
+    "tips": 80,
+    "xp": 120,
+    "manual_pages": [
+      "mimic"
+    ],
+    "rank": "Entregador"
+  }
+}

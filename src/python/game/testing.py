@@ -39,6 +39,14 @@ def _check_stdout(test, res):
     elif "expect_regex" in test:
         ok = re.search(test["expect_regex"], out, re.M) is not None
         want = f"(padrão) {test['expect_regex']}"
+    elif "expect_var_lines" in test:
+        # cada variável aparece numa linha da saída (o valor muda de jogador para jogador)
+        lines = [l.strip() for l in out.splitlines()]
+        missing = [v for v in test["expect_var_lines"] if v not in res.namespace or str(res.namespace[v]).strip() not in lines]
+        ok = not missing
+        want = "uma linha com o valor de " + ", ".join(test["expect_var_lines"])
+        if missing:
+            return False, f"Faltou mostrar o valor de {', '.join(missing)} numa linha própria.\n\nSeu programa mostrou:\n{out or '(nada)'}"
     elif "expect_contains" in test:
         items = test["expect_contains"]
         items = items if isinstance(items, list) else [items]
@@ -120,6 +128,9 @@ def _check_ast(test, res, code):
     if rule == "defines_function":
         names = {n.name for n in ast.walk(tree) if type(n).__name__ == "FunctionDef"}
         return test["name"] in names, f"Era para criar a função {test['name']}()."
+    if rule == "has_comment":
+        has = any(line.strip().startswith("#") and len(line.strip()) > 2 for line in code.splitlines())
+        return has, "Faltou um comentário: uma linha começando com # explicando o código."
     if rule == "max_lines":
         n = seals.code_lines(code)
         return n <= test["max"], f"Seu código tem {n} linhas; o limite é {test['max']}."
@@ -201,7 +212,12 @@ def _two_star(spec, code, res):
     return bool(ok), ", ".join(notes)
 
 
-def run_tests(code, tests, two_star, revealed, common):
+def run_tests(code, tests, two_star, revealed, common, ritual_keywords=None):
+    import ritual
+    ritual_info = None
+    if ritual_keywords is not None:
+        ritual_info = ritual.check(code, ritual_keywords)
+        revealed = list(revealed) + ritual_info["revealed"]
     results = []
     first_res = None
     blocking = None
@@ -223,7 +239,8 @@ def run_tests(code, tests, two_star, revealed, common):
             "kind": test.get("kind", "stdout"),
         })
     if blocking:
-        return {"status": "error", "error": blocking, "tests": [], "stars": [False, False, False], "star_count": 0}
+        return {"status": "error", "error": blocking, "tests": [], "stars": [False, False, False], "star_count": 0,
+                "ritual": ritual_info}
     vis = [r for r in results if r["visible"]]
     hid = [r for r in results if not r["visible"]]
     s1 = all(r["passed"] for r in vis) and bool(results)
@@ -238,4 +255,5 @@ def run_tests(code, tests, two_star, revealed, common):
         "actions": first_res.actions if first_res else [],
         "world": first_res.world.summary() if first_res and first_res.world else None,
         "error": None,
+        "ritual": ritual_info,
     }

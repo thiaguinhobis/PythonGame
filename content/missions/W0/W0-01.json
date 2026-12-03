@@ -1,0 +1,198 @@
+{
+  "id": "W0-01",
+  "world": 0,
+  "type": "concept",
+  "title": "Primeiro dia",
+  "concepts": [
+    "program",
+    "print",
+    "string",
+    "console"
+  ],
+  "requires_missions": [],
+  "seals_required": [
+    "badge"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Você é o novato? Ótimo. Aqui na Agência tudo funciona com Python."
+    },
+    {
+      "npc": "marga",
+      "pt": "O Pip te explica o básico. Eu tenho 40 entregas atrasadas!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Bip! Oi, novato. Hoje você vai escrever o seu primeiro programa. Prometo que é menos assustador do que parece."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "print",
+      "pt": "mostrar/imprimir"
+    },
+    {
+      "en": "string",
+      "pt": "texto"
+    },
+    {
+      "en": "run",
+      "pt": "rodar/executar"
+    },
+    {
+      "en": "console",
+      "pt": "onde o computador responde"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Programa é uma receita",
+      "body_pt": "Um programa é uma lista de instruções. O computador segue uma de cada vez, na ordem, de cima para baixo, sem adivinhar nada. Se a receita disser \"bata os ovos\" antes de \"quebre os ovos\", ele tenta assim mesmo!"
+    },
+    {
+      "title": "Python é a língua da receita",
+      "body_pt": "Você escreve as instruções em Python, uma língua feita para gente ler e o computador entender. Cada linha é uma instrução. Quando você clica em ▶ Rodar, o Python lê e executa."
+    },
+    {
+      "title": "O console é onde o computador responde",
+      "body_pt": "print(...) manda o Python escrever algo no console. Clique em ▶ Rodar exemplo e veja a resposta aparecer.",
+      "example": "print(\"Olá, Trama!\")",
+      "runnable": true,
+      "expect_output": "Olá, Trama!"
+    },
+    {
+      "title": "Texto vai entre aspas",
+      "body_pt": "Sem aspas, o Python acha que Olá é o nome de alguma coisa que ele deveria conhecer, e reclama. Rode o exemplo e veja o Pip explicar o erro.",
+      "example": "print(Olá)",
+      "runnable": true,
+      "expect_error": "NameError"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(\"Pacote 1\")\nprint(\"Pacote 2\")",
+      "question_pt": "O que aparece no console, e em que ordem?",
+      "choices": [
+        "Pacote 1\nPacote 2",
+        "Pacote 2",
+        "Erro"
+      ],
+      "answer": "Pacote 1\nPacote 2",
+      "explain_pt": "O Python executa as linhas na ordem: primeiro a linha 1, depois a linha 2. Cada print escreve uma linha no console."
+    }
+  ],
+  "investigate": {
+    "code": "print(\"Pacote 1\")\nprint(\"Pacote 2\")\n",
+    "note_pt": "Clique em ⏭ Passo e depois em Próximo ▶. Veja cada linha acender no editor e o console crescer uma linha de cada vez."
+  },
+  "modify": {
+    "starter_code": "print(\"Bom dia, Marga!\")\n",
+    "task_pt": "Troque o recado para \"Bom dia, Pip!\". Depois clique em 🧪 Testar.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Bom dia, Pip!",
+        "visible": true,
+        "label_pt": "mostra Bom dia, Pip!"
+      }
+    ],
+    "reference_solution": "print(\"Bom dia, Pip!\")\n"
+  },
+  "create": {
+    "starter_code": "# Escreva as 3 frases, uma em cada print\n",
+    "task_pt": "Mostre 3 linhas, exatamente assim: Meu primeiro dia / Sou entregador do Correio / Vamos trabalhar!",
+    "ritual": {
+      "mode": "form",
+      "form": {
+        "entrada": {
+          "question_pt": "Quais dados o programa recebe?",
+          "choices": [
+            "Nenhum: as frases já estão no pedido",
+            "O nome do cliente",
+            "Um número digitado"
+          ],
+          "answer": "Nenhum: as frases já estão no pedido",
+          "why_pt": "Isso. Tudo o que precisamos já está escrito no pedido."
+        },
+        "fazer": {
+          "question_pt": "O que o programa deve fazer?",
+          "choices": [
+            "Mostrar 3 frases no console, na ordem",
+            "Calcular o frete",
+            "Perguntar o nome"
+          ],
+          "answer": "Mostrar 3 frases no console, na ordem",
+          "why_pt": "Exato: três prints, na ordem certa."
+        },
+        "restricoes": {
+          "question_pt": "O que não pode dar errado?",
+          "options": [
+            {
+              "text": "As frases precisam ser iguaizinhas às do pedido (maiúsculas e pontuação)",
+              "correct": true
+            },
+            {
+              "text": "Cada frase numa linha",
+              "correct": true
+            },
+            {
+              "text": "O programa precisa calcular uma conta",
+              "correct": false,
+              "why_pt": "Aqui não tem conta nenhuma. É só mostrar texto!"
+            }
+          ]
+        },
+        "resultado": {
+          "question_pt": "O que aparece no final?",
+          "choices": [
+            "3 linhas no console",
+            "Um número",
+            "Nada"
+          ],
+          "answer": "3 linhas no console",
+          "why_pt": "Isso: três linhas, uma embaixo da outra."
+        },
+        "passos": {
+          "question_pt": "Em que ordem?",
+          "steps": [
+            "print da frase 1",
+            "print da frase 2",
+            "print da frase 3"
+          ]
+        }
+      }
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Meu primeiro dia\nSou entregador do Correio\nVamos trabalhar!",
+        "visible": true,
+        "label_pt": "as 3 frases, na ordem"
+      }
+    ],
+    "two_star": {
+      "max_lines": 3
+    },
+    "reference_solution": "print(\"Meu primeiro dia\")\nprint(\"Sou entregador do Correio\")\nprint(\"Vamos trabalhar!\")\n"
+  },
+  "hints": [
+    "O que o print precisa para mostrar um texto? (Olhe o cartão 4 da aula.)",
+    "Manual: print. O texto vai entre aspas, dentro dos parênteses.",
+    "1) um print com a frase 1 entre aspas  2) outro print com a frase 2  3) outro com a frase 3"
+  ],
+  "rewards": {
+    "tips": 20,
+    "xp": 30,
+    "manual_pages": [
+      "print",
+      "string"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Três linhas e nenhum erro? Já está melhor que o último novato."
+    }
+  ]
+}

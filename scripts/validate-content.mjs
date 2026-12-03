@@ -37,33 +37,88 @@ function checkSchema({ m, path }) {
   for (const k of ["id", "world", "type", "title"]) if (m[k] === undefined) bad(id, `falta o campo "${k}"`);
   for (const s of m.seals_required ?? []) if (!SEAL_ORDER.includes(s)) bad(id, `selo desconhecido "${s}"`);
   if (m.scene && !existsSync(`content/scenes/${m.scene}.json`)) bad(id, `cena "${m.scene}" não existe`);
-  for (const part of ["modify", "create"]) {
-    const p = m[part];
+  for (const [part, p] of codeStages(m)) {
     if (!p) continue;
     if (typeof p.starter_code !== "string") bad(id, `${part}.starter_code ausente`);
     if (!Array.isArray(p.tests) || !p.tests.length) bad(id, `${part}.tests vazio`);
     for (const t of p.tests ?? []) if (!TEST_KINDS.has(t.kind ?? "stdout")) bad(id, `${part}: tipo de teste "${t.kind}" desconhecido`);
     for (const t of p.tests ?? []) if (t.visible === false && !t.label_pt) bad(id, `${part}: teste escondido sem label_pt`);
   }
-  if (m.create && typeof m.create.reference_solution !== "string") bad(id, "create.reference_solution ausente");
+  for (const [part, p] of codeStages(m)) if (typeof p.reference_solution !== "string") bad(id, `${part}.reference_solution ausente`);
+  if (!codeStages(m).some(([part]) => part !== "modify")) bad(id, "a missão não tem etapa Criar (create, parts ou boss.phases)");
+  checkRitual(m);
 }
 
-function runSolution(m, part, code) {
-  const p = m[part];
-  return rt.run({
-    code, mode: "test", seals: m.seals_required ?? ["badge"],
-    scene: m.scene ? loadScene(m.scene) : null, tests: p.tests, two_star: p.two_star ?? {},
-  });
+// Etapas com código: modify, create, parts[i] (Parte A, B...) e boss.phases[i]
+function codeStages(m) {
+  const out = [];
+  if (m.modify) out.push(["modify", m.modify]);
+  if (m.create) out.push(["create", m.create]);
+  (m.parts ?? []).forEach((p, i) => out.push([`parte ${"ABCDEF"[i]}`, p]));
+  (m.boss?.phases ?? []).forEach((p, i) => out.push([`fase ${i + 1}`, p]));
+  return out;
+}
+
+// Ritual em comentários que vale para a etapa (o da própria etapa, ou o da missão na etapa Criar / fase 1)
+function commentRitual(m, part, stage) {
+  if (stage.ritual?.mode === "comments") return stage.ritual;
+  const r = m.boss?.ritual ?? m.create?.ritual;
+  if (r?.mode === "comments" && (part === "create" || part === "fase 1")) return r;
+  return null;
+}
+
+// Mapa 5Qs: formulário coerente; todo teste escondido com revealed_by pode ser revelado por alguma restrição
+function checkRitual(m) {
+  const id = m.id;
+  const rituals = [m.boss?.ritual, m.create?.ritual, ...(m.parts ?? []).map((p) => p.ritual)].filter(Boolean);
+  const revealable = new Set();
+  for (const r of rituals) {
+    if (r.mode === "form") {
+      const f = r.form;
+      if (!f) { bad(id, "ritual form sem o campo form"); continue; }
+      for (const k of ["entrada", "fazer", "resultado"]) {
+        if (!f[k]?.choices?.includes(f[k]?.answer)) bad(id, `Mapa 5Qs: a resposta de ${k.toUpperCase()} não está entre as opções`);
+      }
+      const opts = f.restricoes?.options ?? [];
+      if (!opts.some((o) => o.correct)) bad(id, "Mapa 5Qs: RESTRIÇÕES sem nenhuma opção correta");
+      for (const o of opts) {
+        if (o.reveals !== undefined && !o.correct) bad(id, `Mapa 5Qs: a opção errada "${o.text}" revela um teste`);
+        if (o.reveals !== undefined) revealable.add(o.reveals);
+      }
+      if ((f.passos?.steps ?? []).length < 2) bad(id, "Mapa 5Qs: PASSOS precisa de pelo menos 2 passos");
+    } else if (r.mode === "comments") {
+      (r.restriction_keywords ?? []).forEach((g, i) => { if (g.length) revealable.add(i); });
+    } else bad(id, `ritual com modo desconhecido "${r.mode}"`);
+  }
+  for (const [part, p] of codeStages(m)) {
+    for (const t of p.tests ?? []) {
+      if (t.revealed_by !== undefined && !revealable.has(t.revealed_by)) bad(id, `${part}: o teste "${t.label_pt}" tem revealed_by ${t.revealed_by}, mas nenhuma restrição revela esse número`);
+    }
+  }
 }
 
 function checkSolutions({ m }) {
-  const parts = [["create", m.create?.reference_solution], ["modify", m.modify?.reference_solution]];
-  for (const [part, sol] of parts) {
+  for (const [part, p] of codeStages(m)) {
+    const sol = p.reference_solution;
     if (!sol) continue;
-    const r = runSolution(m, part, sol);
+    const ritual = commentRitual(m, part, p);
+    // a solução de referência revela todos os testes do formulário (como um jogador que fez o mapa certo)
+    const formReveals = [m.create?.ritual, m.boss?.ritual].filter((r) => r?.mode === "form")
+      .flatMap((r) => r.form.restricoes.options.filter((o) => o.reveals !== undefined).map((o) => o.reveals));
+    const r = rt.run({
+      code: sol, mode: "test", seals: m.seals_required ?? ["badge"],
+      scene: m.scene ? loadScene(m.scene) : null, tests: p.tests, two_star: part === "modify" ? {} : p.two_star ?? {},
+      revealed: formReveals, ritual_keywords: ritual ? ritual.restriction_keywords ?? [] : undefined,
+    });
     if (r.status === "error") { bad(m.id, `${part}: a solução de referência deu erro: ${r.error.pt}`); continue; }
     for (const t of r.tests.filter((t) => !t.passed)) bad(m.id, `${part}: a solução falha em "${t.label}": ${t.message}`);
-    if (r.star_count !== 3) bad(m.id, `${part}: a solução tem ${r.star_count} estrela(s), precisa de 3 (${r.two_star_note})`);
+    if (part !== "modify" && r.star_count !== 3) bad(m.id, `${part}: a solução tem ${r.star_count} estrela(s), precisa de 3 (${r.two_star_note})`);
+    if (ritual) {
+      if (!r.ritual?.complete) bad(m.id, `${part}: a solução de referência não tem o Mapa 5Qs completo (falta ${r.ritual?.missing?.join(", ")})`);
+      const groups = (ritual.restriction_keywords ?? []).map((g, i) => (g.length ? i : -1)).filter((i) => i >= 0);
+      const missing = groups.filter((g) => !r.ritual?.revealed?.includes(g));
+      if (missing.length) bad(m.id, `${part}: as RESTRIÇÕES da solução de referência não revelam o(s) grupo(s) ${missing.join(", ")}`);
+    }
   }
 }
 
@@ -71,7 +126,7 @@ function checkExamples({ m }) {
   const seals = SEAL_ORDER; // exemplos podem mostrar erros de propósito; só conferimos a saída declarada
   for (const [i, card] of (m.lesson_cards ?? []).entries()) {
     if (!card.example || card.runnable === false) continue;
-    const r = rt.run({ code: card.example, mode: "run", seals, inputs: card.example_inputs ?? [] });
+    const r = rt.run({ code: card.example, mode: "run", seals, inputs: card.example_inputs ?? [], scene: m.scene ? loadScene(m.scene) : null });
     if (r.status === "need_input") bad(m.id, `cartão ${i + 1}: o exemplo pede input() e não tem example_inputs suficientes`);
     if (card.expect_output !== undefined && r.stdout.trimEnd() !== card.expect_output.trimEnd()) {
       bad(m.id, `cartão ${i + 1}: saída ${JSON.stringify(r.stdout)} ≠ esperada ${JSON.stringify(card.expect_output)}`);
@@ -82,7 +137,7 @@ function checkExamples({ m }) {
   for (const [i, q] of (m.predict ?? []).entries()) {
     if (!q.choices?.includes(q.answer) && q.choices) bad(m.id, `prever ${i + 1}: a resposta não está entre as opções`);
     if (!q.code || q.check === false) continue;
-    const r = rt.run({ code: q.code, mode: "run", seals, inputs: q.inputs ?? [] });
+    const r = rt.run({ code: q.code, mode: "run", seals, inputs: q.inputs ?? [], scene: m.scene ? loadScene(m.scene) : null });
     const out = r.stdout.trimEnd();
     const isErrorAnswer = /^erro/i.test(q.answer);
     if (isErrorAnswer && !r.error) bad(m.id, `prever ${i + 1}: a resposta é "${q.answer}", mas o código não dá erro`);
@@ -118,6 +173,48 @@ function checkSealOrder(entries) {
   }
 }
 
+// 6. Cobertura: cada item do checklist do CURRICULUM.md aparece nas missões listadas.
+// Mundos ainda não construídos aparecem como pendentes (⏳); num mundo já construído, faltar missão é erro.
+function coverageReport(entries) {
+  const md = readFileSync("CURRICULUM.md", "utf8");
+  const start = md.indexOf("## Mapa de cobertura");
+  const table = md.slice(start, md.indexOf("\n---", start)).split("\n").filter((l) => l.startsWith("| ") && !l.startsWith("| Tema") && !l.startsWith("|---"));
+  const have = new Set(entries.map((e) => e.m.id));
+  const builtWorlds = new Set(entries.filter((e) => e.dir !== "dev").map((e) => e.m.world));
+  const expand = (txt) => txt.split(",").map((x) => x.trim()).flatMap((x) => {
+    const r = x.match(/^(W\d+|T)-(\d+) a (?:W\d+-|T-)?(\d+)$/);
+    if (!r) return [x];
+    const out = [];
+    for (let n = Number(r[2]); n <= Number(r[3]); n++) out.push(`${r[1]}-${String(n).padStart(2, "0")}`);
+    return out;
+  });
+  let done = 0, pending = 0;
+  const lines = [];
+  for (const row of table) {
+    const [, tema, , missoes] = row.split("|").map((c) => c.trim());
+    const ids = expand(missoes);
+    const marks = ids.map((mid) => {
+      const w = mid.startsWith("T") ? 2 : Number(mid.slice(1, mid.indexOf("-")));
+      if (have.has(mid)) return `${mid} ✅`;
+      if (builtWorlds.has(w) && !mid.startsWith("T")) { bad("cobertura", `"${tema}": a missão ${mid} está no checklist, mas não existe`); return `${mid} ❌`; }
+      return `${mid} ⏳`;
+    });
+    const all = ids.every((mid) => have.has(mid));
+    all ? done++ : pending++;
+    lines.push(`  ${all ? "✅" : "⏳"} ${tema}: ${marks.join(" · ")}`);
+  }
+  console.log(`\nCobertura do checklist (CURRICULUM.md): ${done} tema(s) completo(s), ${pending} com missões de mundos futuros`);
+  if (process.argv.includes("--cobertura")) console.log(lines.join("\n"));
+  else console.log(lines.filter((l) => l.includes("✅") ).slice(0, 12).join("\n") + "\n  (use --cobertura para ver tudo)");
+}
+
+// Páginas do Manual citadas nas recompensas precisam existir
+function checkManual(entries) {
+  const ids = new Set(readdirSync("content/manual").filter((f) => f.endsWith(".json"))
+    .flatMap((f) => JSON.parse(readFileSync(join("content/manual", f), "utf8")).pages.map((p) => p.id)));
+  for (const { m } of entries) for (const p of m.rewards?.manual_pages ?? []) if (!ids.has(p)) bad(m.id, `página do Manual "${p}" não existe`);
+}
+
 const entries = loadMissions();
 // ordem do currículo: W0 antes de W1..., e dentro do mundo pela ordem do id
 entries.sort((a, b) => (a.m.world - b.m.world) || String(a.m.order ?? a.m.id).localeCompare(String(b.m.order ?? b.m.id), "en", { numeric: true }));
@@ -129,6 +226,8 @@ for (const e of entries) {
 }
 checkConcepts(entries);
 checkSealOrder(entries);
+checkManual(entries);
+coverageReport(entries);
 
 console.log(`Validador: ${checked} missão(ões) verificada(s).`);
 if (problems.length) {

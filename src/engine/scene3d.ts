@@ -30,6 +30,8 @@ export class GameScene {
   private offset = new THREE.Vector2();
   private particles: { mesh: THREE.Mesh; vel: THREE.Vector3; life: number }[] = [];
   private bubble: HTMLDivElement;
+  private nameTag: HTMLDivElement;
+  private waveUntil = 0;
   private bubbleUntil = 0;
   private flash: HTMLDivElement;
   private follow = false;
@@ -67,7 +69,10 @@ export class GameScene {
     this.bubble.className = "speech-bubble";
     this.flash = document.createElement("div");
     this.flash.className = "scene-flash";
-    container.append(this.bubble, this.flash);
+    this.nameTag = document.createElement("div");
+    this.nameTag.className = "name-tag";
+    this.nameTag.style.display = "none";
+    container.append(this.bubble, this.flash, this.nameTag);
 
     this.stage.onResize = () => {
       // a aba da cena estava escondida (tamanho 0) quando a cena carregou: enquadra agora
@@ -424,6 +429,12 @@ export class GameScene {
     }
     for (const p of this.particles.filter((q) => q.life <= 0)) this.stage.scene.remove(p.mesh);
     this.particles = this.particles.filter((p) => p.life > 0);
+    if (performance.now() < this.waveUntil) this.courier.waveArm(time);
+    if (this.nameTag.style.display === "block") {
+      const v = this.courier.group.getWorldPosition(new THREE.Vector3()).setY(2.05 * this.courier.heightScale).project(cam);
+      this.nameTag.style.left = `${(v.x * 0.5 + 0.5) * this.container.clientWidth}px`;
+      this.nameTag.style.top = `${(-v.y * 0.5 + 0.5) * this.container.clientHeight}px`;
+    }
     if (this.bubble.style.display === "block") {
       if (performance.now() > this.bubbleUntil) this.hideBubble();
       else {
@@ -433,6 +444,23 @@ export class GameScene {
       }
     }
     this.controls.update();
+  }
+
+  /** Crachá: nome flutuando sobre o entregador (null esconde). */
+  setNameTag(text: string | null) {
+    this.nameTag.textContent = text ? `🪪 ${text}` : "";
+    this.nameTag.style.display = text ? "block" : "none";
+  }
+
+  /** O entregador acena (crachá novo). */
+  wave() {
+    this.waveUntil = performance.now() + 1600;
+  }
+
+  /** Confete em cima do entregador (missão entregue). */
+  celebrate() {
+    this.confetti(this.courier.group.getWorldPosition(new THREE.Vector3()).setY(1.2));
+    this.wave();
   }
 
   /** Chegada ao planeta: a nave desce do céu e o entregador pula para a posição inicial. */

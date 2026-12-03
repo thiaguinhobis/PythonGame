@@ -171,7 +171,7 @@ def handle(request_json):
     if mode == "test":
         import testing
         out = testing.run_tests(req["code"], req.get("tests", []), req.get("two_star", {}),
-                                req.get("revealed", []), common)
+                                req.get("revealed", []), common, req.get("ritual_keywords"))
     else:
         res = execute(req["code"], inputs=req.get("inputs", []), echo=True, record=(mode == "step"), **common)
         out = res.to_dict()

@@ -1,0 +1,202 @@
+{
+  "id": "W0-05",
+  "world": 0,
+  "type": "scene",
+  "icon": "🚀",
+  "title": "Primeira entrega",
+  "concepts": [
+    "function-call",
+    "argument",
+    "algorithm"
+  ],
+  "scene": "agency_hall",
+  "requires_missions": [
+    "W0-04"
+  ],
+  "seals_required": [
+    "badge"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Primeira entrega: leva o pacote da esteira até o meu balcão. É aqui dentro do salão, não tem como errar."
+    },
+    {
+      "npc": "pip",
+      "pt": "Tem como errar sim. Mas é pra isso que eu estou aqui. Bip!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "walk",
+      "pt": "andar"
+    },
+    {
+      "en": "turn",
+      "pt": "virar"
+    },
+    {
+      "en": "pick up",
+      "pt": "pegar"
+    },
+    {
+      "en": "deliver",
+      "pt": "entregar"
+    },
+    {
+      "en": "argument",
+      "pt": "argumento"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Comandos prontos",
+      "body_pt": "Já existem comandos prontos para mover o entregador. courier.walk(3) quer dizer: \"entregador, ande 3 passos para a frente\". O ponto liga o entregador (courier) ao comando (walk).",
+      "example": "courier.walk(3)",
+      "runnable": false
+    },
+    {
+      "title": "O argumento",
+      "body_pt": "O que vai entre os parênteses é o argumento: o detalhe do pedido. walk(3) anda 3, walk(1) anda 1. Sem os parênteses, o comando não é executado!",
+      "example": "courier.walk(1)",
+      "runnable": false
+    },
+    {
+      "title": "Virar, pegar, entregar",
+      "body_pt": "courier.turn(\"left\") vira para a esquerda e courier.turn(\"right\") para a direita. courier.pick_up() pega o pacote da frente e courier.deliver() entrega no balcão da frente. A API é em inglês!",
+      "example": "courier.turn(\"left\")\ncourier.pick_up()",
+      "runnable": false
+    },
+    {
+      "title": "Algoritmo",
+      "body_pt": "Algoritmo é uma sequência de passos na ordem certa. Trocar a ordem muda o resultado: pegar antes de chegar perto do pacote não funciona."
+    }
+  ],
+  "predict": [
+    {
+      "code": "courier.walk(2)\ncourier.turn(\"right\")\ncourier.walk(1)\nprint(courier.position)",
+      "question_pt": "O entregador começa em x=0, z=2, olhando para o leste (x cresce). Onde ele termina? (a posição aparece como (x, altura, z))",
+      "choices": [
+        "(2, 0, 3)",
+        "(2, 0, 1)",
+        "(3, 0, 2)"
+      ],
+      "answer": "(2, 0, 3)",
+      "explain_pt": "Anda 2 para o leste (x=2), vira à direita (agora olha para o sul, onde z cresce) e anda 1 (z=3)."
+    }
+  ],
+  "investigate": {
+    "code": "courier.walk(3)\ncourier.turn(\"left\")\ncourier.walk(1)\ncourier.pick_up()\n",
+    "note_pt": "Rode passo a passo: a cada Próximo ▶, uma linha acende e o entregador faz o movimento. Em que linha ele pega o pacote?"
+  },
+  "modify": {
+    "starter_code": "courier.walk(3)\ncourier.turn(\"left\")\ncourier.walk(1)\ncourier.pick_up()\ncourier.turn(\"right\")\ncourier.walk(3)\ncourier.turn(\"left\")\ncourier.walk(2)\ncourier.deliver()\n",
+    "task_pt": "Esta sequência tem UM passo errado: um turn para o lado trocado. Rode, veja onde ele se perde e corrija.",
+    "tests": [
+      {
+        "kind": "world",
+        "check": "all_delivered",
+        "visible": true,
+        "label_pt": "pacote entregue no balcão"
+      }
+    ],
+    "reference_solution": "courier.walk(3)\ncourier.turn(\"left\")\ncourier.walk(1)\ncourier.pick_up()\ncourier.turn(\"right\")\ncourier.walk(3)\ncourier.turn(\"right\")\ncourier.walk(2)\ncourier.deliver()\n"
+  },
+  "create": {
+    "starter_code": "# Leve o pacote da esteira até o balcão da Marga\n",
+    "task_pt": "Escreva do zero: ande até o pacote, pegue (pick_up), leve até o balcão da Marga e entregue (deliver).",
+    "ritual": {
+      "mode": "form",
+      "form": {
+        "entrada": {
+          "question_pt": "Quais informações você usa?",
+          "choices": [
+            "O mapa do salão: onde estão o pacote e o balcão",
+            "O nome do cliente",
+            "O peso do pacote"
+          ],
+          "answer": "O mapa do salão: onde estão o pacote e o balcão",
+          "why_pt": "Isso. Olhe a cena 3D e conte os quadradinhos."
+        },
+        "fazer": {
+          "question_pt": "O que o entregador deve fazer?",
+          "choices": [
+            "Pegar o pacote e entregar no balcão",
+            "Só andar até o balcão",
+            "Pular a esteira"
+          ],
+          "answer": "Pegar o pacote e entregar no balcão",
+          "why_pt": "Exato."
+        },
+        "restricoes": {
+          "question_pt": "O que não pode acontecer?",
+          "options": [
+            {
+              "text": "Bater nas caixas ou cair da ilha",
+              "correct": true
+            },
+            {
+              "text": "Gastar mais de 14 de combustível (para ganhar ⭐⭐)",
+              "correct": true
+            },
+            {
+              "text": "Usar turn(\"esquerda\") em português",
+              "correct": false,
+              "why_pt": "A API é em inglês: \"left\" e \"right\". Em português o Pip não entende."
+            }
+          ]
+        },
+        "resultado": {
+          "question_pt": "Como sabemos que deu certo?",
+          "choices": [
+            "O pacote está no balcão",
+            "O entregador está parado",
+            "Apareceu um texto no console"
+          ],
+          "answer": "O pacote está no balcão",
+          "why_pt": "Isso: entregue é entregue."
+        },
+        "passos": {
+          "question_pt": "Em que ordem?",
+          "steps": [
+            "Andar até ficar de frente para o pacote",
+            "Pegar o pacote (pick_up)",
+            "Andar até ficar de frente para o balcão",
+            "Entregar (deliver)"
+          ]
+        }
+      }
+    },
+    "tests": [
+      {
+        "kind": "world",
+        "check": "all_delivered",
+        "visible": true,
+        "label_pt": "pacote entregue no balcão"
+      }
+    ],
+    "two_star": {
+      "max_fuel": 14
+    },
+    "reference_solution": "courier.walk(3)\ncourier.turn(\"left\")\ncourier.walk(1)\ncourier.pick_up()\ncourier.turn(\"right\")\ncourier.walk(3)\ncourier.turn(\"right\")\ncourier.walk(2)\ncourier.deliver()\n"
+  },
+  "hints": [
+    "De frente para onde o entregador precisa estar para pegar o pacote?",
+    "Manual: API do entregador. turn(\"left\") e turn(\"right\") giram sem sair do lugar.",
+    "1) walk até a coluna do pacote 2) virar para ele 3) pick_up 4) virar e andar até a frente do balcão 5) deliver"
+  ],
+  "rewards": {
+    "tips": 30,
+    "xp": 40,
+    "manual_pages": [
+      "function-call",
+      "courier-api"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Chegou inteiro? Milagre. Próximo!"
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "id": "W0-06",
+  "world": 0,
+  "type": "concept",
+  "icon": "⚖️",
+  "title": "A balança",
+  "concepts": [
+    "arithmetic",
+    "int-division",
+    "modulo",
+    "power",
+    "precedence",
+    "augmented-assignment",
+    "string-ops"
+  ],
+  "requires_missions": [
+    "W0-05"
+  ],
+  "seals_required": [
+    "badge"
+  ],
+  "unlocks_seals": [
+    "voice"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "A balança quebrou e eu tenho 47 pacotes pra encaixotar. Se vira!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Calma! O Python é uma calculadora muito boa. Vamos fazer as contas por código."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "remainder",
+      "pt": "resto"
+    },
+    {
+      "en": "quotient",
+      "pt": "quociente"
+    },
+    {
+      "en": "power",
+      "pt": "potência"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "As quatro operações",
+      "body_pt": "+ soma, - subtrai, * multiplica e / divide. A divisão com / sempre dá float (com ponto), mesmo quando é exata.",
+      "example": "print(10 + 5)\nprint(10 - 5)\nprint(10 * 5)\nprint(10 / 5)",
+      "runnable": true,
+      "expect_output": "15\n5\n50\n2.0"
+    },
+    {
+      "title": "// e %",
+      "body_pt": "17 pacotes em caixas de 5: 17 // 5 dá 3 caixas cheias (divisão inteira) e 17 % 5 dá 2 pacotes sobrando (o resto).",
+      "example": "print(17 // 5)\nprint(17 % 5)",
+      "runnable": true,
+      "expect_output": "3\n2"
+    },
+    {
+      "title": "Quem vem primeiro",
+      "body_pt": "** (potência) vem antes de * / // %, que vêm antes de + -. Então 2 + 3 * 4 é 14, não 20. Na dúvida, use parênteses.",
+      "example": "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(2 ** 3)",
+      "runnable": true,
+      "expect_output": "14\n20\n8"
+    },
+    {
+      "title": "+= e companhia",
+      "body_pt": "total += 5 é o mesmo que total = total + 5. Também existem -= e *=.",
+      "example": "total = 10\ntotal += 5\nprint(total)",
+      "runnable": true,
+      "expect_output": "15"
+    },
+    {
+      "title": "Contas com texto",
+      "body_pt": "Com textos, + junta e * repete. Cuidado: \"5\" + \"5\" dá \"55\", não 10. (O tal pacote disfarçado aparece de novo...)",
+      "example": "print(\"5\" + \"5\")\nprint(\"ab\" * 3)",
+      "runnable": true,
+      "expect_output": "55\nababab"
+    },
+    {
+      "title": "Truque: arredondar para cima",
+      "body_pt": "Quantas caixas para 17 pacotes, 5 por caixa? 3 cheias + 1 para as sobras = 4. Sem precisar de decisões: (pacotes + capacidade - 1) // capacidade.",
+      "example": "pacotes = 17\ncapacidade = 5\nprint((pacotes + capacidade - 1) // capacidade)",
+      "runnable": true,
+      "expect_output": "4"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(7 / 2)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "3",
+        "3.5",
+        "4"
+      ],
+      "answer": "3.5",
+      "explain_pt": "/ é a divisão normal e sempre dá float."
+    },
+    {
+      "code": "print(7 // 2)",
+      "question_pt": "E agora?",
+      "choices": [
+        "3",
+        "3.5",
+        "1"
+      ],
+      "answer": "3",
+      "explain_pt": "// é a divisão inteira: quantas vezes o 2 cabe inteiro no 7."
+    },
+    {
+      "code": "print(7 % 2)",
+      "question_pt": "E o resto?",
+      "choices": [
+        "1",
+        "3",
+        "0"
+      ],
+      "answer": "1",
+      "explain_pt": "7 dividido por 2 dá 3 e sobra 1."
+    },
+    {
+      "code": "print(2 ** 3)",
+      "question_pt": "E a potência?",
+      "choices": [
+        "6",
+        "8",
+        "9"
+      ],
+      "answer": "8",
+      "explain_pt": "2 ** 3 = 2 × 2 × 2 = 8."
+    }
+  ],
+  "modify": {
+    "starter_code": "peso = 3\npreco = 5 + 2 * peso + 1\nprint(preco)\n",
+    "task_pt": "A taxa de 1 real deve ser somada ao peso ANTES de multiplicar por 2: preço = 5 + 2 × (peso + 1). Corrija a fórmula com parênteses.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "13",
+        "visible": true,
+        "label_pt": "com peso = 3, mostra 13"
+      },
+      {
+        "kind": "variables",
+        "inject": {
+          "peso": 10
+        },
+        "var": "preco",
+        "equals": 27,
+        "visible": true,
+        "label_pt": "com peso = 10, preco vale 27"
+      }
+    ],
+    "reference_solution": "peso = 3\npreco = 5 + 2 * (peso + 1)\nprint(preco)\n"
+  },
+  "create": {
+    "starter_code": "pacotes = 47\ncapacidade = 6\n# mostre: caixas cheias, pacotes que sobram e total de caixas\n",
+    "task_pt": "Com pacotes = 47 e capacidade = 6, mostre 3 linhas: quantas caixas ficam cheias, quantos pacotes sobram e o total de caixas necessárias.",
+    "ritual": {
+      "mode": "form",
+      "form": {
+        "entrada": {
+          "question_pt": "Quais dados o programa recebe?",
+          "choices": [
+            "O número de pacotes e a capacidade da caixa",
+            "O peso de cada pacote",
+            "Nenhum"
+          ],
+          "answer": "O número de pacotes e a capacidade da caixa",
+          "why_pt": "Isso: as duas variáveis do topo."
+        },
+        "fazer": {
+          "question_pt": "O que calcular?",
+          "choices": [
+            "Caixas cheias, sobras e total de caixas",
+            "Só o total de pacotes",
+            "A média de peso"
+          ],
+          "answer": "Caixas cheias, sobras e total de caixas",
+          "why_pt": "Exato: três contas."
+        },
+        "restricoes": {
+          "question_pt": "Quais cuidados?",
+          "options": [
+            {
+              "text": "Usar as variáveis nas contas, nada de escrever 7, 5 e 8 à mão",
+              "correct": true,
+              "reveals": 0
+            },
+            {
+              "text": "Caixas cheias com // e sobras com %",
+              "correct": true
+            },
+            {
+              "text": "Usar if para ver se sobrou pacote",
+              "correct": false,
+              "why_pt": "Ainda não aprendemos if! O truque (pacotes + capacidade - 1) // capacidade resolve sem decisão."
+            }
+          ]
+        },
+        "resultado": {
+          "question_pt": "O que aparece no final?",
+          "choices": [
+            "3 números, um por linha",
+            "Uma frase",
+            "Um erro"
+          ],
+          "answer": "3 números, um por linha",
+          "why_pt": "Isso: 7, 5 e 8 com esses valores."
+        },
+        "passos": {
+          "question_pt": "Em que ordem?",
+          "steps": [
+            "Mostrar pacotes // capacidade",
+            "Mostrar pacotes % capacidade",
+            "Mostrar (pacotes + capacidade - 1) // capacidade"
+          ]
+        }
+      }
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "7\n5\n8",
+        "visible": true,
+        "label_pt": "47 pacotes, caixas de 6"
+      },
+      {
+        "kind": "stdout",
+        "inject": {
+          "pacotes": 48,
+          "capacidade": 6
+        },
+        "expect": "8\n0\n8",
+        "visible": false,
+        "revealed_by": 0,
+        "label_pt": "outros valores: 48 pacotes (sem sobra)"
+      },
+      {
+        "kind": "stdout",
+        "inject": {
+          "pacotes": 5,
+          "capacidade": 10
+        },
+        "expect": "0\n5\n1",
+        "visible": false,
+        "revealed_by": 0,
+        "label_pt": "menos pacotes que a capacidade"
+      }
+    ],
+    "two_star": {
+      "max_lines": 5
+    },
+    "reference_solution": "pacotes = 47\ncapacidade = 6\n# mostre: caixas cheias, pacotes que sobram e total de caixas\nprint(pacotes // capacidade)\nprint(pacotes % capacidade)\nprint((pacotes + capacidade - 1) // capacidade)\n"
+  },
+  "hints": [
+    "Qual operador dá a parte inteira da divisão? E qual dá o resto?",
+    "Manual: operadores. Releia o cartão do truque de arredondar para cima.",
+    "print(pacotes // capacidade), depois o resto com %, depois o truque com (pacotes + capacidade - 1)"
+  ],
+  "rewards": {
+    "tips": 35,
+    "xp": 45,
+    "manual_pages": [
+      "operators",
+      "precedence"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Oito caixas. Nem uma a mais. Gostei."
+    },
+    {
+      "npc": "nanda",
+      "pt": "Psiu, novato! Passa na minha lojinha: chegou o Selo da Voz. Com ele seus programas fazem perguntas!"
+    }
+  ]
+}

@@ -1,0 +1,328 @@
+{
+  "_doc": "Manual do Entregador, páginas do Mundo 0 (seção 5.12 do GAME_DESIGN.md). Cada missão libera páginas em rewards.manual_pages.",
+  "pages": [
+    {
+      "id": "print",
+      "world": 0,
+      "title": "print: mostrar no console",
+      "body_pt": "print(...) escreve no console o que estiver entre os parênteses. Cada print escreve uma linha. Um print() vazio escreve uma linha em branco.",
+      "example": "print(\"Olá, Trama!\")\nprint()\nprint(\"Até logo!\")",
+      "vocab": [
+        {
+          "en": "print",
+          "pt": "imprimir/mostrar"
+        },
+        {
+          "en": "console",
+          "pt": "onde o computador responde"
+        }
+      ],
+      "common_error": "Print com P maiúsculo dá NameError: no Python, maiúsculas importam.",
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1 · CS50P, aula 0"
+    },
+    {
+      "id": "string",
+      "world": 0,
+      "title": "string (texto)",
+      "body_pt": "Texto no Python se chama string (str) e vai entre aspas, simples ou duplas. Sem aspas, o Python acha que é o nome de uma variável.",
+      "example": "print(\"Pacote para a Marga\")\nprint('Também funciona')",
+      "vocab": [
+        {
+          "en": "string",
+          "pt": "texto"
+        },
+        {
+          "en": "quote",
+          "pt": "aspas"
+        }
+      ],
+      "common_error": "Abrir as aspas e não fechar dá SyntaxError: unterminated string literal.",
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1 · CS50P, aula 0"
+    },
+    {
+      "id": "comments",
+      "world": 0,
+      "title": "Comentários (#)",
+      "body_pt": "Tudo depois de # numa linha é ignorado pelo Python. Use comentários para explicar o código, e para escrever o Mapa 5Qs no topo.",
+      "example": "# isto é um comentário\nprint(\"O Python ignora a linha de cima\")",
+      "vocab": [
+        {
+          "en": "comment",
+          "pt": "comentário"
+        }
+      ],
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1"
+    },
+    {
+      "id": "special-chars",
+      "world": 0,
+      "title": "Caracteres especiais (\\n, \\t, aspas dentro de aspas)",
+      "body_pt": "\\n quebra a linha dentro do texto e \\t dá uma tabulação. Para uma aspa dentro do texto, use a outra por fora: \"Caixa 'frágil'\".",
+      "example": "print(\"Linha 1\\nLinha 2\")\nprint(\"Peso:\\t5 kg\")\nprint(\"Caixa 'frágil'\")",
+      "vocab": [
+        {
+          "en": "new line",
+          "pt": "nova linha"
+        },
+        {
+          "en": "escape",
+          "pt": "caractere de escape"
+        }
+      ],
+      "common_error": "Usar o mesmo tipo de aspa dentro e fora fecha o texto antes da hora (SyntaxError).",
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 8"
+    },
+    {
+      "id": "variables",
+      "world": 0,
+      "title": "Variáveis",
+      "body_pt": "Variável é uma caixa com etiqueta. nome = \"Ana\" guarda \"Ana\" na caixa nome. Vale sempre o último valor guardado. Nomes: letras, números e _, sem espaço, sem começar com número (snake_case).",
+      "example": "courier_name = \"Thiago\"\ncourier_name = \"Thi\"\nprint(courier_name)",
+      "vocab": [
+        {
+          "en": "variable",
+          "pt": "variável"
+        },
+        {
+          "en": "assign",
+          "pt": "atribuir"
+        },
+        {
+          "en": "value",
+          "pt": "valor"
+        }
+      ],
+      "common_error": "Usar a variável antes de criar dá NameError. Nome com espaço dá SyntaxError.",
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1 · CS50P, aula 0"
+    },
+    {
+      "id": "types",
+      "world": 0,
+      "title": "Tipos de dados: int, float, str, bool",
+      "body_pt": "int é inteiro (23), float tem ponto decimal (1.78), str é texto (\"teal\") e bool é True ou False (com maiúscula). type(x) diz o tipo.",
+      "example": "print(type(23))\nprint(type(1.78))\nprint(type(\"23\"))\nprint(type(True))",
+      "vocab": [
+        {
+          "en": "integer",
+          "pt": "inteiro"
+        },
+        {
+          "en": "boolean",
+          "pt": "verdadeiro/falso"
+        },
+        {
+          "en": "type",
+          "pt": "tipo"
+        }
+      ],
+      "common_error": "1,78 com vírgula vira outra coisa (uma tupla). Decimal é com ponto: 1.78. E true minúsculo dá NameError.",
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1 · CS50P, aula 0"
+    },
+    {
+      "id": "function-call",
+      "world": 0,
+      "title": "Chamar uma função",
+      "body_pt": "Uma função é um comando pronto. Para executar, escreva o nome e os parênteses: courier.walk(3). O que vai dentro dos parênteses é o argumento.",
+      "vocab": [
+        {
+          "en": "function",
+          "pt": "função"
+        },
+        {
+          "en": "argument",
+          "pt": "argumento"
+        },
+        {
+          "en": "call",
+          "pt": "chamar"
+        }
+      ],
+      "common_error": "Esquecer os parênteses (courier.walk) só aponta para o comando, não executa.",
+      "read_more": "CS50P, aula 0 (funções)"
+    },
+    {
+      "id": "courier-api",
+      "world": 0,
+      "title": "API do entregador",
+      "body_pt": "courier.walk(n) anda n passos para a frente. courier.turn(\"left\") e courier.turn(\"right\") viram. courier.pick_up() pega o pacote da frente e courier.deliver() entrega no balcão da frente. courier.position diz onde ele está.",
+      "vocab": [
+        {
+          "en": "walk",
+          "pt": "andar"
+        },
+        {
+          "en": "turn",
+          "pt": "virar"
+        },
+        {
+          "en": "pick up",
+          "pt": "pegar"
+        },
+        {
+          "en": "deliver",
+          "pt": "entregar"
+        }
+      ],
+      "common_error": "turn(\"esquerda\") não funciona: a API é em inglês."
+    },
+    {
+      "id": "operators",
+      "world": 0,
+      "title": "Operadores aritméticos",
+      "body_pt": "+ - * / fazem as contas básicas (/ sempre dá float). // é a divisão inteira, % é o resto e ** é a potência. total += 5 é o mesmo que total = total + 5. Com textos, + junta e * repete.",
+      "example": "print(17 // 5)\nprint(17 % 5)\nprint(2 ** 3)\nprint(\"ab\" * 3)",
+      "vocab": [
+        {
+          "en": "remainder",
+          "pt": "resto"
+        },
+        {
+          "en": "quotient",
+          "pt": "quociente"
+        },
+        {
+          "en": "power",
+          "pt": "potência"
+        }
+      ],
+      "common_error": "Dividir por zero dá ZeroDivisionError.",
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1"
+    },
+    {
+      "id": "precedence",
+      "world": 0,
+      "title": "Precedência (quem vem primeiro)",
+      "body_pt": "** vem antes de * / // %, que vêm antes de + -. Então 2 + 3 * 4 é 14. Parênteses mudam a ordem e deixam o código mais claro.",
+      "example": "print(2 + 3 * 4)\nprint((2 + 3) * 4)",
+      "vocab": [
+        {
+          "en": "precedence",
+          "pt": "precedência"
+        }
+      ],
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1"
+    },
+    {
+      "id": "input",
+      "world": 0,
+      "title": "input(): perguntar",
+      "body_pt": "nome = input(\"Seu nome: \") mostra a pergunta, espera a resposta e guarda em nome. Atenção: input SEMPRE devolve texto (str).",
+      "example": "nome = input(\"Seu nome: \")\nprint(\"Olá, \" + nome)",
+      "vocab": [
+        {
+          "en": "input",
+          "pt": "entrada"
+        },
+        {
+          "en": "prompt",
+          "pt": "a pergunta"
+        }
+      ],
+      "common_error": "Fazer conta direto com o input dá TypeError: é texto disfarçado (o Pacote-Mímico!).",
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1 · CS50P, aula 0"
+    },
+    {
+      "id": "conversion",
+      "world": 0,
+      "title": "Conversão: int(), float(), str()",
+      "body_pt": "int(\"23\") vira 23, float(\"1.78\") vira 1.78 e str(23) vira \"23\". Use float quando o número pode ter casas decimais.",
+      "example": "print(int(\"23\") + 1)\nprint(float(\"1.25\") * 2)\nprint(str(23) + \"!\")",
+      "vocab": [
+        {
+          "en": "convert",
+          "pt": "converter"
+        }
+      ],
+      "common_error": "int(\"1.25\") dá ValueError: int não aceita ponto. int(\"dois\") também dá ValueError.",
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1"
+    },
+    {
+      "id": "f-strings",
+      "world": 0,
+      "title": "f-strings",
+      "body_pt": "Coloque f antes das aspas e as variáveis entre chaves: f\"Olá, {nome}!\". Dentro das chaves dá até para fazer conta: {2030 - ano}.",
+      "example": "nome = \"Ana\"\nano = 2000\nprint(f\"{nome}, em 2030 você terá {2030 - ano} anos.\")",
+      "vocab": [
+        {
+          "en": "format",
+          "pt": "formatar"
+        }
+      ],
+      "common_error": "Esquecer o f antes das aspas mostra as chaves literalmente: {nome}.",
+      "read_more": "CS50P, aula 0 · Automate the Boring Stuff, 3ª ed., cap. 8"
+    },
+    {
+      "id": "5qs",
+      "world": 0,
+      "title": "Método 5Qs (o mapa da entrega)",
+      "body_pt": "Antes de codar, responda: ENTRADA (que dados recebo?), FAZER (o que faço com eles?), RESTRIÇÕES (o que pode dar errado?), RESULTADO (o que entrego?) e PASSOS (a sequência). A partir da W0-07 o mapa vai em comentários no topo do código. Cada restrição certa revela um teste escondido do Pip.",
+      "example": "# ENTRADA: peso e distância\n# FAZER: calcular o frete\n# RESTRIÇÕES: peso com casas decimais\n# RESULTADO: Frete: R$ X.XX\n# PASSOS: ler, converter, calcular, mostrar\nprint(\"Mapa pronto!\")",
+      "vocab": [
+        {
+          "en": "input",
+          "pt": "entrada"
+        },
+        {
+          "en": "output",
+          "pt": "resultado"
+        },
+        {
+          "en": "constraint",
+          "pt": "restrição"
+        },
+        {
+          "en": "step",
+          "pt": "passo"
+        }
+      ],
+      "read_more": "Curso de Lógica de Programação 2.0 (Método 5Qs)"
+    },
+    {
+      "id": "format-2f",
+      "world": 0,
+      "title": "Casas decimais: {x:.2f}",
+      "body_pt": "Na f-string, {valor:.2f} mostra o valor com 2 casas decimais (14 vira 14.00). {valor:.1f} mostra 1 casa.",
+      "example": "preco = 9.5\nprint(f\"Frete: R$ {preco:.2f}\")",
+      "vocab": [
+        {
+          "en": "decimal places",
+          "pt": "casas decimais"
+        }
+      ],
+      "read_more": "CS50P, aula 0 · documentação: Format Specification Mini-Language"
+    },
+    {
+      "id": "round",
+      "world": 0,
+      "title": "round(): arredondar",
+      "body_pt": "round(x, 2) devolve x arredondado para 2 casas. Diferente de {x:.2f}, que só MOSTRA arredondado sem mudar o número.",
+      "example": "print(round(3.14159, 2))\nx = 12.5\nprint(f\"{x:.2f}\")",
+      "vocab": [
+        {
+          "en": "round",
+          "pt": "arredondar"
+        }
+      ],
+      "read_more": "documentação do Python: round()"
+    },
+    {
+      "id": "mimic",
+      "world": 0,
+      "title": "📦 Pacote-Mímico (TypeError e ValueError)",
+      "body_pt": "O Mímico é um texto que finge ser número: \"5\" em vez de 5. Ele aparece quando você faz conta com o resultado do input sem converter (TypeError) ou converte texto que não é número (ValueError). A arma: float(input(...)).",
+      "example": "peso = float(input(\"Peso: \"))\nprint(peso * 2)",
+      "vocab": [
+        {
+          "en": "type error",
+          "pt": "erro de tipo"
+        },
+        {
+          "en": "value error",
+          "pt": "erro de valor"
+        }
+      ],
+      "common_error": "\"5\" + \"5\" dá \"55\", não 10.",
+      "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1"
+    }
+  ]
+}

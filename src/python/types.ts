@@ -11,6 +11,7 @@ export interface RunRequest {
   tests?: unknown[];
   two_star?: Record<string, unknown>;
   revealed?: number[];
+  ritual_keywords?: string[][];
   api?: string[];
 }
 
@@ -71,6 +72,7 @@ export interface RunResult {
   stars?: boolean[];
   star_count?: number;
   two_star_note?: string;
+  ritual?: { complete: boolean; missing: string[]; revealed: number[] } | null;
 }
 
 export interface SceneObject { id: string; type: string; at: [number, number]; to?: string; label?: string }

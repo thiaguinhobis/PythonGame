@@ -1,0 +1,202 @@
+{
+  "id": "W0-02",
+  "world": 0,
+  "type": "concept",
+  "title": "Recados com comentários",
+  "concepts": [
+    "comments",
+    "empty-print",
+    "quotes",
+    "escape-chars"
+  ],
+  "requires_missions": [
+    "W0-01"
+  ],
+  "seals_required": [
+    "badge"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Novato, cola esses recados nas caixas. E não esquece a etiqueta de FRÁGIL!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Vou te mostrar como escrever lembretes que o computador ignora, e como montar etiquetas de várias linhas."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "comment",
+      "pt": "comentário"
+    },
+    {
+      "en": "quote",
+      "pt": "aspas"
+    },
+    {
+      "en": "new line",
+      "pt": "nova linha"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Comentários com #",
+      "body_pt": "Tudo o que vem depois de # numa linha é ignorado pelo Python. Serve para você (e outras pessoas) entenderem o código.",
+      "example": "# Recado da Marga: conferir as caixas\nprint(\"Caixas conferidas!\")",
+      "runnable": true,
+      "expect_output": "Caixas conferidas!"
+    },
+    {
+      "title": "print() vazio pula uma linha",
+      "body_pt": "print sem nada dentro dos parênteses escreve uma linha em branco.",
+      "example": "print(\"Linha 1\")\nprint()\nprint(\"Linha 3\")",
+      "runnable": true,
+      "expect_output": "Linha 1\n\nLinha 3"
+    },
+    {
+      "title": "Aspas simples ou duplas",
+      "body_pt": "\"texto\" e 'texto' funcionam igual. Para usar uma aspa dentro do texto, use a outra por fora.",
+      "example": "print(\"Caixa 'frágil'\")\nprint('Ela disse \"oi\"')",
+      "runnable": true,
+      "expect_output": "Caixa 'frágil'\nEla disse \"oi\""
+    },
+    {
+      "title": "\\n e \\t",
+      "body_pt": "Dentro do texto, \\n quebra a linha e \\t dá um espaço de tabulação. É a barra invertida, aquela perto do Enter.",
+      "example": "print(\"Rua A\\nCasa 2\")\nprint(\"Peso:\\t5 kg\")",
+      "runnable": true,
+      "expect_output": "Rua A\nCasa 2\nPeso:\t5 kg"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(\"A\\nB\")",
+      "question_pt": "Quantas linhas aparecem no console?",
+      "choices": [
+        "1 linha: A\\nB",
+        "2 linhas: A e B",
+        "Erro"
+      ],
+      "answer": "2 linhas: A e B",
+      "explain_pt": "O \\n dentro do texto vira uma quebra de linha: A numa linha, B na outra."
+    }
+  ],
+  "modify": {
+    "starter_code": "print(\"Recado 1: buscar caixas\")\nprint(\"Recado 2: limpar a esteira\")\n",
+    "task_pt": "Acrescente um comentário (#) explicando o código e um print() vazio entre os dois recados.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Recado 1: buscar caixas\n\nRecado 2: limpar a esteira",
+        "visible": true,
+        "label_pt": "linha em branco entre os recados"
+      },
+      {
+        "kind": "ast",
+        "rule": "has_comment",
+        "visible": true,
+        "label_pt": "tem um comentário explicando"
+      }
+    ],
+    "reference_solution": "# Recados da Marga para hoje\nprint(\"Recado 1: buscar caixas\")\nprint()\nprint(\"Recado 2: limpar a esteira\")\n"
+  },
+  "create": {
+    "starter_code": "# Etiqueta da Tia Nanda: um único print com \\n\n",
+    "task_pt": "Com UM único print, mostre a etiqueta em 3 linhas: Para: Tia Nanda / Cuidado: 'FRÁGIL' / Andar: 2 (com as aspas simples em volta de FRÁGIL).",
+    "ritual": {
+      "mode": "form",
+      "form": {
+        "entrada": {
+          "question_pt": "Quais dados o programa recebe?",
+          "choices": [
+            "Nenhum: o texto da etiqueta está no pedido",
+            "O peso da caixa",
+            "O nome digitado"
+          ],
+          "answer": "Nenhum: o texto da etiqueta está no pedido",
+          "why_pt": "Isso. O texto já está pronto no pedido."
+        },
+        "fazer": {
+          "question_pt": "O que o programa deve fazer?",
+          "choices": [
+            "Mostrar a etiqueta em 3 linhas com um único print",
+            "Mostrar a etiqueta com três prints",
+            "Apagar a etiqueta"
+          ],
+          "answer": "Mostrar a etiqueta em 3 linhas com um único print",
+          "why_pt": "Exato: um print só, com quebras de linha."
+        },
+        "restricoes": {
+          "question_pt": "Quais regras o pedido impõe?",
+          "options": [
+            {
+              "text": "Só 1 print (as quebras de linha com \\n)",
+              "correct": true
+            },
+            {
+              "text": "'FRÁGIL' com aspas simples dentro do texto",
+              "correct": true
+            },
+            {
+              "text": "Usar 3 prints, um por linha",
+              "correct": false,
+              "why_pt": "Aí são 3 prints! O pedido quer um só, com \\n."
+            }
+          ]
+        },
+        "resultado": {
+          "question_pt": "O que aparece no final?",
+          "choices": [
+            "A etiqueta com 3 linhas no console",
+            "Uma linha só",
+            "Um erro de aspas"
+          ],
+          "answer": "A etiqueta com 3 linhas no console",
+          "why_pt": "Isso."
+        },
+        "passos": {
+          "question_pt": "Em que ordem?",
+          "steps": [
+            "Abrir o print com aspas duplas",
+            "Escrever as 3 linhas separadas por \\n",
+            "Fechar as aspas e o parêntese"
+          ]
+        }
+      }
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Para: Tia Nanda\nCuidado: 'FRÁGIL'\nAndar: 2",
+        "visible": true,
+        "label_pt": "etiqueta de 3 linhas"
+      }
+    ],
+    "two_star": {
+      "max_calls": {
+        "print": 1
+      }
+    },
+    "reference_solution": "# Etiqueta da Tia Nanda: um único print com \\n\nprint(\"Para: Tia Nanda\\nCuidado: 'FRÁGIL'\\nAndar: 2\")\n"
+  },
+  "hints": [
+    "Como colocar uma aspa simples dentro do texto sem fechar o texto? (cartão 3)",
+    "Manual: caracteres especiais. \\n quebra a linha dentro do texto.",
+    "print(\"linha 1\\nlinha 2\\nlinha 3\") com aspas duplas por fora"
+  ],
+  "rewards": {
+    "tips": 20,
+    "xp": 30,
+    "manual_pages": [
+      "comments",
+      "special-chars"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nanda",
+      "pt": "Etiqueta linda! E com FRÁGIL entre aspas, do jeitinho que eu gosto."
+    }
+  ]
+}

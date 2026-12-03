@@ -11,6 +11,25 @@ export interface SaveData {
   settings: { fontSize: number; speed: number; reducedMotion: boolean };
   streak: { days: number; last: string | null };
   unlockedWorlds: number[];           // mundos ligados à Trama no mapa estelar
+  progress: Record<string, MissionProgress>; // onde parou em cada missão
+  manual: string[];                   // páginas do Manual liberadas
+  rank: string;                       // cargo (Novato → Entregador → ...)
+  rewarded: Record<string, number>;   // estrelas que já renderam gorjeta
+  appearance: Record<string, unknown>; // último crachá rodado (W0-03/W0-04)
+}
+
+export interface MissionProgress {
+  step: string;
+  visited: string[];
+  mapDone: boolean;          // Mapa 5Qs completo (+10% de gorjeta)
+  mapSkipped: boolean;
+  revealed: number[];        // testes escondidos revelados pelas restrições
+  hints: number;             // níveis de dica usados (-20% cada)
+  phaseStars: number[];      // boss: estrelas de cada fase
+}
+
+export function newProgress(): MissionProgress {
+  return { step: "briefing", visited: ["briefing"], mapDone: false, mapSkipped: false, revealed: [], hints: 0, phaseStars: [] };
 }
 
 export const SAVE_VERSION = 2;
@@ -27,6 +46,11 @@ export function defaultSave(): SaveData {
     settings: { fontSize: matchMedia("(max-width: 820px)").matches ? 16 : 15, speed: 1, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches },
     streak: { days: 0, last: null },
     unlockedWorlds: [0],
+    progress: {},
+    manual: [],
+    rank: "Novato",
+    rewarded: {},
+    appearance: {},
   };
 }
 

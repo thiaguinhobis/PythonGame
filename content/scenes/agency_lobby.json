@@ -1,0 +1,21 @@
+{
+  "id": "agency_lobby",
+  "name_pt": "Recepção da Agência",
+  "_legenda": "Cena de fundo das missões sem movimento: o entregador, o balcão da Marga, o portal e a nave.",
+  "map": [
+    "......",
+    "......",
+    "......",
+    "......"
+  ],
+  "start": { "at": [1, 2], "facing": "south" },
+  "objects": [
+    { "id": "marga", "type": "counter", "at": [4, 1], "label": "Balcão da Marga" }
+  ],
+  "decor": [
+    { "type": "portal", "at": [5, 3] },
+    { "type": "crates", "at": [0, 0] },
+    { "type": "ship", "at": [-2, 2] }
+  ],
+  "variants": []
+}

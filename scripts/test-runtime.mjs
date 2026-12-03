@@ -167,5 +167,24 @@ check("teste ast max_calls", !r.tests[0].passed, r);
 r = rt.run({ code: 'print("oi', mode: "test", seals: W0, tests: [{ kind: "stdout", expect: "oi" }] });
 check("erro de sintaxe bloqueia os testes", r.status === "error" && r.error.rule === "syntax-unterminated", r);
 
+// Mapa 5Qs em comentários (W0-07+)
+const MAPA = "# ENTRADA: peso\n# FAZER: frete\n# Restrições: peso com casas decimais\n# RESULTADO: Frete: R$ X\n# PASSOS:\n# 1. ler\nprint(1)";
+r = rt.run({ code: MAPA, mode: "test", seals: W0, tests: [{ kind: "stdout", expect: "1" }], ritual_keywords: [["decima"], ["zero"]] });
+check("mapa 5Qs completo (acento e maiúsculas não importam)", r.ritual?.complete === true, r.ritual);
+check("restrição revela só o grupo certo", JSON.stringify(r.ritual?.revealed) === "[0]", r.ritual);
+r = rt.run({ code: "# ENTRADA: peso\n# FAZER:\nprint(1)", mode: "test", seals: W0, tests: [{ kind: "stdout", expect: "1" }], ritual_keywords: [] });
+check("mapa incompleto lista o que falta", r.ritual?.complete === false && r.ritual.missing.join() === "FAZER,RESTRIÇÕES,RESULTADO,PASSOS", r.ritual);
+r = rt.run({
+  code: "print(1)", mode: "test", seals: W0, ritual_keywords: [["zero"]],
+  tests: [{ kind: "stdout", expect: "1" }, { kind: "stdout", expect: "1", visible: false, revealed_by: 0, label_pt: "x" }],
+});
+check("sem mapa, o teste escondido continua escondido", r.tests[1].revealed === false, r.tests[1]);
+r = rt.run({
+  code: 'n = "Ana"\nw = "Terra"\nprint(n)\nprint(w)', mode: "test", seals: W0,
+  tests: [{ kind: "stdout", expect_var_lines: ["n", "w"] }, { kind: "ast", rule: "has_comment" }],
+});
+check("expect_var_lines confere os valores das variáveis", r.tests[0].passed, r.tests[0]);
+check("has_comment reprova código sem comentário", !r.tests[1].passed, r.tests[1]);
+
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

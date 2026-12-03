@@ -1,0 +1,12 @@
+{
+  "_doc": "Lojinha da Tia Nanda: cada selo aparece depois da missão 'after' ter pelo menos 1 estrela (seção 5.3 do GAME_DESIGN.md).",
+  "items": [
+    {
+      "seal": "voice",
+      "price": 30,
+      "after": "W0-06",
+      "desc_pt": "Libera input() (o programa pergunta e espera a resposta), as conversões int(), float(), str() e as f-strings.",
+      "nanda_pt": "Selo da Voz! Agora seus programas podem conversar com as pessoas. O Pip está doido pra te fazer perguntas."
+    }
+  ]
+}

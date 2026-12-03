@@ -1,36 +1,35 @@
-// Tela de Missão: liga editor + Python + cena 3D + console + variáveis + testes.
+// Tela de Missão: liga editor + Python + cena 3D + console + variáveis + testes,
+// e conduz as etapas do PRIMM: Briefing → Aula → Prever → Investigar → Modificar → (Mapa 5Qs) → Criar → Entregar.
 import { CodeEditor } from "../editor/editor";
 import { createSymbolBar } from "../editor/symbolbar";
 import { GameScene } from "../engine/scene3d";
+import { commentRitualFor, NPC, phasesOf, ritualOf, stageOf, stepLabel, stepsOf, type CodeStage, type Line, type Mission, type StepId } from "../game/mission";
+import { appearanceFromVars, type BadgeLook } from "../game/badge";
+import { awardMission, type Award } from "../game/progress";
 import { PythonBridge, TimeoutError } from "../python/bridge";
 import type { Action, HistoryEntry, Mode, PyError, RunResult, Scene, Vars } from "../python/types";
-import { storeSave, type SaveData } from "../state/save";
+import { newProgress, storeSave, type MissionProgress, type SaveData } from "../state/save";
 import { clear, h } from "./dom";
+import { renderMapForm } from "./map-form";
 
-const NPC: Record<string, { name: string; icon: string }> = {
-  pip: { name: "Pip", icon: "🤖" },
-  marga: { name: "Chefe Marga", icon: "👩‍💼" },
-  bento: { name: "Seu Bento", icon: "👴" },
-  nanda: { name: "Tia Nanda", icon: "🛍️" },
-};
+export type { Mission } from "../game/mission";
 
 const TIMEOUT_ERROR: PyError = {
   type: "Timeout", line: null, col: null, monster: "🎠 Carrossel Infinito",
   pt: "Carrossel Infinito! O programa demorou demais e o Pip puxou o freio de mão. Algum loop nunca termina?",
   original: "Timeout: the program took longer than 8 seconds",
 };
-
-export interface Mission {
-  id: string;
-  title: string;
-  scene?: string;
-  seals_required?: string[];
-  briefing?: { npc: string; pt: string }[];
-  hints?: string[];
-  create: { starter_code: string; task_pt: string; tests: unknown[]; two_star?: Record<string, unknown> };
-}
+const ALL_SEALS = ["badge", "voice", "label", "choice", "persistence", "repetition", "box", "silence", "dictionary", "organization", "shield", "file", "mold"];
+const SCRATCH = "# Rascunho livre: experimente o que quiser aqui.\n# O editor da missão abre na etapa Modificar ou Criar.\n";
 
 type Tab = "scene" | "code" | "console" | "lesson";
+
+export interface MissionNav {
+  back: () => void;               // volta ao mapa do mundo
+  backLabel?: string;
+  next?: () => void;              // próxima missão (quando existe e está liberada)
+  openManual?: () => void;
+}
 
 export class MissionScreen {
   private editor!: CodeEditor;
@@ -42,6 +41,12 @@ export class MissionScreen {
   private sameErrorCount = 0;
   private lastErrorRule: string | null = null;
   private mobile = matchMedia("(max-width: 820px)");
+  private steps: StepId[];
+  private step: StepId;
+  private prog: MissionProgress;
+  private cardIndex = 0;
+  private predictIndex = 0;
+  private lastAward: Award | null = null;
 
   constructor(
     private root: HTMLElement,
@@ -49,38 +54,48 @@ export class MissionScreen {
     private mission: Mission,
     private sceneData: Scene | null,
     private save: SaveData,
-    private onBack?: () => void,
+    private nav?: MissionNav,
   ) {
+    this.steps = stepsOf(mission);
+    this.prog = save.progress[mission.id] ??= newProgress();
+    this.step = (this.steps.includes(this.prog.step as StepId) ? this.prog.step : "briefing") as StepId;
     this.build();
+    this.goStep(this.step, false);
   }
 
   // ---------- montagem da tela ----------
   private build() {
     const s = this.save;
-    const tabs: [Tab, string][] = [["scene", "🎬 Cena"], ["code", "⌨️ Código"], ["console", "🖥️ Console"], ["lesson", "📘 Aula"]];
+    const tabs: [Tab, string][] = [["lesson", "📘 Missão"], ["scene", "🎬 Cena"], ["code", "⌨️ Código"], ["console", "🖥️ Console"]];
     const tabBar = h("nav", { class: "mobile-tabs", role: "tablist" },
       ...tabs.map(([id, label]) => h("button", { role: "tab", "data-tab": id, onclick: () => this.showTab(id) }, label)));
 
     this.els.pyStatus = h("span", { class: "pill py-status" }, "🐍 Carregando o Python…");
     this.els.fuel = h("span", { class: "pill", title: "Combustível gasto" }, "⛽ 0");
-    this.els.stars = h("span", { class: "pill", title: "Estrelas" }, "☆☆☆");
+    this.els.stars = h("span", { class: "pill", title: "Estrelas" }, starText(s.stars[this.mission.id] ?? 0));
+    this.els.tips = h("span", { class: "pill", title: "Gorjetas" }, `🪙 ${s.tips}`);
     const top = h("header", { class: "topbar" },
-      this.onBack
-        ? h("button", { class: "btn small back-btn", title: "Voltar ao mapa estelar", onclick: () => this.onBack?.() }, "🗺️ Mapa")
+      this.nav
+        ? h("button", { class: "btn small back-btn", title: "Voltar", onclick: () => this.nav?.back() }, this.nav.backLabel ?? "🗺️ Mapa")
         : h("div", { class: "brand" }, h("span", { class: "logo" }, "📦"), h("span", {}, "Correio da Trama")),
       h("div", { class: "mission-title" }, this.mission.title),
-      h("div", { class: "pills" }, this.els.fuel, this.els.stars, h("span", { class: "pill" }, `🪙 ${s.tips}`), this.els.pyStatus),
+      h("div", { class: "pills" }, this.els.fuel, this.els.stars, this.els.tips, this.els.pyStatus),
     );
 
     // painéis
     const sceneHost = h("div", { class: "scene-host" });
     const scenePane = h("section", { class: "pane pane-scene", "data-pane": "scene", "aria-label": "Cena" }, sceneHost);
 
-    this.els.lesson = h("div", { class: "lesson" });
-    const lessonPane = h("section", { class: "pane pane-lesson", "data-pane": "lesson", "aria-label": "Aula e diálogo" }, this.els.lesson);
+    this.els.flowSteps = h("ol", { class: "flow-steps", "aria-label": "Etapas da missão" });
+    this.els.flowBody = h("div", { class: "flow-body" });
+    this.els.pip = h("div", { class: "say pip-live", hidden: true });
+    this.els.flowFoot = h("div", { class: "flow-foot" });
+    this.els.lesson = h("div", { class: "lesson" }, this.els.flowSteps, this.els.flowBody, this.els.pip, this.els.flowFoot);
+    const lessonPane = h("section", { class: "pane pane-lesson", "data-pane": "lesson", "aria-label": "Missão" }, this.els.lesson);
 
     const editorHost = h("div", { class: "editor-host" });
-    const codePane = h("section", { class: "pane pane-code", "data-pane": "code", "aria-label": "Código" }, editorHost);
+    this.els.taskStrip = h("div", { class: "task-strip" });
+    const codePane = h("section", { class: "pane pane-code", "data-pane": "code", "aria-label": "Código" }, this.els.taskStrip, editorHost);
 
     this.els.console = h("div", { class: "console", role: "log", "aria-live": "polite" });
     this.els.vars = h("div", { class: "vars" });
@@ -99,6 +114,7 @@ export class MissionScreen {
       btn("step", "⏭ Passo", "Rodar linha por linha", () => this.execute("step")),
       btn("test", "🧪 Testar", "Testar (Ctrl+Shift+Enter)", () => this.execute("test")),
       btn("hint", "💡 Dica", "Pedir uma dica ao Pip", () => this.showHint()),
+      ...(this.nav?.openManual ? [btn("manual", "📖", "Manual do Entregador", () => this.nav?.openManual?.(), "small")] : []),
       btn("speed", `${s.settings.speed}×`, "Velocidade da animação", () => this.toggleSpeed(), "small"),
       btn("reset", "↺", "Voltar ao código inicial", () => this.resetCode(), "small"),
     );
@@ -112,16 +128,18 @@ export class MissionScreen {
     );
     const tools = h("div", { class: "tools" }, this.els.mainTools, this.els.stepTools);
 
-    this.els.main = h("main", { class: "mission", "data-tab": "code" }, scenePane, lessonPane, codePane, tools, consolePane);
+    this.els.main = h("main", { class: "mission", "data-tab": "lesson" }, scenePane, lessonPane, codePane, tools, consolePane);
     this.root.append(top, tabBar, this.els.main);
 
     // editor
-    const saved = s.codes[this.mission.id];
     this.editor = new CodeEditor({
       parent: editorHost,
-      doc: saved ?? this.mission.create.starter_code,
+      doc: "",
       fontSize: s.settings.fontSize,
-      onChange: (code) => { s.codes[this.mission.id] = code; storeSave(s); },
+      onChange: (code) => {
+        const key = this.codeKey();
+        if (key) { s.codes[key] = code; storeSave(s); }
+      },
       onRun: () => this.execute("run"),
       onTest: () => this.execute("test"),
     });
@@ -132,10 +150,9 @@ export class MissionScreen {
     this.scene3d = new GameScene(sceneHost, { lowPower, reducedMotion: s.settings.reducedMotion });
     this.scene3d.speed = s.settings.speed;
     if (this.sceneData) this.scene3d.load(this.sceneData);
+    this.applyBadge(s.appearance as BadgeLook, false);
 
-    this.renderLesson();
     this.showOut("console");
-    this.showTab("code");
     this.bridge.onStatus = (st) => {
       this.els.pyStatus.textContent = st === "ready" ? "🐍 Python pronto" : st === "loading" ? "🐍 Carregando o Python…" : "🐍 Reiniciando…";
       this.els.pyStatus.classList.toggle("ok", st === "ready");
@@ -148,7 +165,7 @@ export class MissionScreen {
 
   /** Chegada pela nave (depois da cinemática do mapa). */
   arrive() {
-    this.showTab("scene"); // no celular, mostra a cena para ver a nave pousar
+    this.showTab("scene");
     return this.scene3d.playArrival();
   }
 
@@ -160,27 +177,282 @@ export class MissionScreen {
     clear(this.root);
   }
 
-  private renderLesson() {
-    const L = this.els.lesson;
-    clear(L);
-    for (const line of this.mission.briefing ?? []) {
-      const npc = NPC[line.npc] ?? { name: line.npc, icon: "💬" };
-      L.append(h("div", { class: "say" }, h("span", { class: "who", "aria-hidden": "true" }, npc.icon),
-        h("div", {}, h("b", {}, npc.name), h("p", {}, line.pt))));
-    }
-    L.append(h("div", { class: "task" }, h("b", {}, "📦 Pedido: "), this.mission.create.task_pt));
-    this.els.pip = h("div", { class: "say pip-live", hidden: true });
-    L.append(this.els.pip);
+  // ---------- etapas (PRIMM) ----------
+  private get stage(): CodeStage | null {
+    return stageOf(this.mission, this.step);
   }
 
-  private pipSays(text: string) {
+  /** Chave do código salvo desta etapa (o rascunho é compartilhado pelas etapas sem editor próprio). */
+  private codeKey(): string | null {
+    if (this.step === "investigate") return null;
+    return `${this.mission.id}:${this.stage ? this.step : "scratch"}`;
+  }
+
+  goStep(step: StepId, save = true) {
+    if (this.stepper) this.exitStep();
+    this.step = step;
+    this.prog.step = step;
+    if (!this.prog.visited.includes(step)) this.prog.visited.push(step);
+    if (save) storeSave(this.save);
+    this.cardIndex = 0;
+    this.predictIndex = 0;
+    this.els.pip.hidden = true;
+    this.sameErrorCount = 0;
+    this.hintLevel = 0;
+
+    // editor e botões
+    const stage = this.stage;
+    const m = this.mission;
+    if (step === "investigate" && m.investigate) {
+      this.editor.setCode(m.investigate.code);
+    } else {
+      const key = this.codeKey()!;
+      this.editor.setCode(this.save.codes[key] ?? stage?.starter_code ?? SCRATCH);
+    }
+    this.editor.setReadOnly(step === "investigate");
+    (this.els.test as HTMLButtonElement).disabled = !stage;
+    this.els.test.title = stage ? "Testar (Ctrl+Shift+Enter)" : "Os testes ficam nas etapas Modificar e Criar";
+    this.renderTaskStrip();
+    this.renderSteps();
+    this.renderStep();
+    if (this.mobile.matches) this.showTab(stage ? "code" : "lesson");
+    else this.showTab("lesson");
+    this.els.lesson.scrollTop = 0;
+  }
+
+  private nextStep() {
+    const i = this.steps.indexOf(this.step);
+    if (i < this.steps.length - 1) this.goStep(this.steps[i + 1]);
+  }
+
+  private renderSteps() {
+    const L = this.els.flowSteps;
+    clear(L);
+    this.steps.forEach((id, i) => {
+      const can = this.prog.visited.includes(id);
+      L.append(h("li", { class: `${id === this.step ? "current" : ""} ${can ? "visited" : ""}` },
+        h("button", { disabled: !can, "data-step": id, title: stepLabel(id, this.mission), onclick: () => can && this.goStep(id) },
+          h("span", { class: "n" }, String(i + 1)), h("span", { class: "t" }, stepLabel(id, this.mission)))));
+    });
+  }
+
+  private renderTaskStrip() {
+    const S = this.els.taskStrip;
+    clear(S);
+    const stage = this.stage;
+    if (this.step === "investigate") {
+      S.append(h("b", {}, "🔍 Investigar: "), "rode com ⏭ Passo e veja cada linha acender e as variáveis mudarem.");
+    } else if (stage) {
+      const icon = this.step === "modify" ? "✏️" : this.step.startsWith("phase") ? "👑" : "📦";
+      S.append(h("b", {}, `${icon} ${stepLabel(this.step, this.mission)}: `), stage.task_pt);
+    } else {
+      S.append(h("span", { class: "muted" }, "📝 Rascunho livre. Siga a etapa "), h("b", {}, stepLabel(this.step, this.mission)), h("span", { class: "muted" }, " no painel da missão."));
+    }
+  }
+
+  private foot(...buttons: (HTMLElement | null)[]) {
+    clear(this.els.flowFoot);
+    this.els.flowFoot.append(...buttons.filter(Boolean) as HTMLElement[]);
+  }
+
+  private continueBtn(label = "Continuar ▶", enabled = true) {
+    const b = h("button", { class: "btn primary continue-btn", onclick: () => this.nextStep() }, label);
+    (b as HTMLButtonElement).disabled = !enabled;
+    return b;
+  }
+
+  private dialog(lines: Line[]) {
+    return lines.map((line) => {
+      const npc = NPC[line.npc] ?? { name: line.npc, icon: "💬" };
+      return h("div", { class: "say" }, h("span", { class: "who", "aria-hidden": "true" }, npc.icon),
+        h("div", {}, h("b", {}, npc.name), h("p", {}, line.pt)));
+    });
+  }
+
+  private renderStep() {
+    const B = this.els.flowBody;
+    clear(B);
+    const m = this.mission;
+    const step = this.step;
+    if (step === "briefing") {
+      B.append(...this.dialog(m.briefing ?? []));
+      if (m.boss) B.append(h("div", { class: "boss-intro" }, ...this.dialog(m.boss.intro)));
+      if (m.vocab?.length) B.append(vocabBox(m.vocab));
+      this.foot(this.continueBtn(this.prog.visited.length > 1 ? "Continuar ▶" : "Começar ▶"));
+    } else if (step === "lesson") this.renderCard();
+    else if (step === "predict") this.renderPredict();
+    else if (step === "investigate") {
+      B.append(h("div", { class: "say" }, h("span", { class: "who" }, "🤖"),
+        h("div", {}, h("b", {}, "Pip"), h("p", {}, m.investigate!.note_pt))),
+        h("pre", { class: "code-sample" }, m.investigate!.code));
+      const go = h("button", { class: "btn", onclick: () => this.execute("step") }, "⏭ Rodar passo a passo");
+      this.foot(go, this.continueBtn());
+    } else if (step === "map") {
+      const ritual = ritualOf(m)!;
+      renderMapForm(B, ritual.form!, this.prog, {
+        done: (revealed) => {
+          this.prog.mapDone = true;
+          this.prog.mapSkipped = false;
+          this.prog.revealed = revealed;
+          storeSave(this.save, true);
+          this.renderStep();
+        },
+        skip: () => {
+          this.prog.mapSkipped = true;
+          this.prog.mapDone = false;
+          this.prog.revealed = [];
+          storeSave(this.save, true);
+          this.nextStep();
+        },
+        restart: () => { this.prog.mapDone = false; this.renderStep(); },
+      });
+      this.foot(this.continueBtn("Continuar ▶", this.prog.mapDone || this.prog.mapSkipped));
+    } else if (step === "modify" || step === "create" || step.startsWith("phase")) {
+      this.renderCodeStep();
+    } else if (step === "deliver") this.renderDeliver();
+  }
+
+  private renderCodeStep() {
+    const B = this.els.flowBody;
+    const stage = this.stage!;
+    const m = this.mission;
+    if (m.boss) B.append(this.bossBar());
+    else if (m.parts) B.append(h("div", { class: "card-count" }, `${stepLabel(this.step, m)} de ${m.parts.length}`));
+    B.append(h("div", { class: "task" }, h("b", {}, `${this.step === "modify" ? "✏️" : "📦"} Pedido: `), stage.task_pt));
+    if (commentRitualFor(m, this.step)) {
+      B.append(h("div", { class: "say bento" }, h("span", { class: "who" }, "👴"), h("div", {}, h("b", {}, "Seu Bento"),
+        h("p", {}, "Antes de escrever, faça o mapa! No topo do código, 5 comentários: ENTRADA, FAZER, RESTRIÇÕES, RESULTADO e PASSOS. Cada restrição certa revela um teste escondido do Pip."))));
+    }
+    const revealed = this.revealedLabels(stage);
+    if (revealed.length) B.append(h("div", { class: "revealed" }, h("b", {}, "🔎 Pip vai testar também: "), revealed.join(" · ")));
+    const passed = this.stagePassed();
+    const isLast = this.steps[this.steps.indexOf(this.step) + 1] === "deliver";
+    const label = isLast ? "📦 Entregar ▶" : "Continuar ▶";
+    const mustPass = this.step !== "modify";
+    this.foot(this.continueBtn(label, !mustPass || passed));
+  }
+
+  private stagePassed() {
+    if (this.step === "create") return (this.save.stars[this.mission.id] ?? 0) > 0;
+    if (this.step.startsWith("phase")) return (this.prog.phaseStars[Number(this.step.slice(5))] ?? 0) > 0;
+    return this.prog.visited.includes(`${this.step}:ok`);
+  }
+
+  private revealedLabels(stage: CodeStage) {
+    return (stage.tests as { visible?: boolean; revealed_by?: number; label_pt?: string }[])
+      .filter((t) => t.visible === false && t.revealed_by !== undefined && this.prog.revealed.includes(t.revealed_by))
+      .map((t) => t.label_pt ?? "caso escondido");
+  }
+
+  private bossBar() {
+    const phases = phasesOf(this.mission)!;
+    const done = phases.filter((_, i) => (this.prog.phaseStars[i] ?? 0) > 0).length;
+    const hearts = phases.map((_, i) => ((this.prog.phaseStars[i] ?? 0) > 0 ? "🖤" : "❤️")).join("");
+    return h("div", { class: "boss-bar" }, h("span", { class: "boss-name" }, `👑 ${this.mission.boss!.name}`),
+      h("span", { class: "boss-life", "aria-label": `Vida ${phases.length - done} de ${phases.length}` }, hearts));
+  }
+
+  // ---------- aula: um cartão por vez ----------
+  private renderCard() {
+    const B = this.els.flowBody;
+    const cards = this.mission.lesson_cards!;
+    const c = cards[this.cardIndex];
+    const out = h("div", { class: "card-out", hidden: true });
+    const card = h("article", { class: "lesson-card" },
+      h("div", { class: "card-count" }, `Cartão ${this.cardIndex + 1} de ${cards.length}`),
+      h("h3", {}, c.title), h("p", {}, c.body_pt),
+      c.example ? h("pre", { class: "code-sample" }, c.example) : null,
+      c.example && c.runnable !== false ? h("button", { class: "btn small run-example", onclick: () => this.runSnippet(c.example!, c.example_inputs ?? [], out) }, "▶ Rodar exemplo") : null,
+      out);
+    B.append(h("div", { class: "say" }, h("span", { class: "who" }, "🤖"), h("div", {}, h("b", {}, "Aula do Pip"))), card);
+    const prev = this.cardIndex > 0 ? h("button", { class: "btn", onclick: () => { this.cardIndex--; this.renderStep(); } }, "◀") : null;
+    const last = this.cardIndex === cards.length - 1;
+    const next = last ? this.continueBtn() : h("button", { class: "btn primary continue-btn", onclick: () => { this.cardIndex++; this.renderStep(); } }, "Próximo cartão ▶");
+    this.foot(prev, next);
+  }
+
+  /** Roda um exemplo da aula e mostra a saída (ou o erro traduzido) dentro do cartão. */
+  private async runSnippet(code: string, inputs: string[], out: HTMLElement) {
+    out.hidden = false;
+    clear(out);
+    out.append(h("span", { class: "muted" }, "rodando…"));
+    try {
+      const res = await this.bridge.run({ code, mode: "run", inputs, seals: ALL_SEALS, scene: this.sceneData });
+      clear(out);
+      if (inputs.length) out.append(h("div", { class: "muted" }, `(o exemplo digitou: ${inputs.join(", ")})`));
+      if (res.stdout) out.append(h("pre", { class: "stdout" }, res.stdout));
+      if (res.status === "need_input") out.append(h("div", { class: "muted" }, "Este exemplo pede input(): rode no editor para responder."));
+      if (res.error) out.append(h("div", { class: "pip-error small" }, h("span", { class: "monster" }, res.error.monster || "🐛"), " ", res.error.pt));
+      if (!res.stdout && !res.error && res.status !== "need_input") out.append(h("span", { class: "muted" }, "(não mostrou nada)"));
+    } catch (e) {
+      clear(out);
+      out.append(h("div", { class: "pip-error small" }, e instanceof TimeoutError ? TIMEOUT_ERROR.pt : String(e)));
+    }
+  }
+
+  // ---------- prever ----------
+  private renderPredict() {
+    const B = this.els.flowBody;
+    const qs = this.mission.predict!;
+    const q = qs[this.predictIndex];
+    const out = h("div", { class: "card-out", hidden: true });
+    const feedback = h("div", { class: "predict-feedback", hidden: true });
+    const choices = h("div", { class: "choices" });
+    const last = this.predictIndex === qs.length - 1;
+    const nextBtn = last ? this.continueBtn("Continuar ▶", false)
+      : h("button", { class: "btn primary continue-btn", disabled: true, onclick: () => { this.predictIndex++; this.renderStep(); } }, "Próxima pergunta ▶");
+    q.choices.forEach((choice) => {
+      choices.append(h("button", {
+        class: "btn choice", onclick: (e) => {
+          const right = choice === q.answer;
+          choices.querySelectorAll("button").forEach((b) => ((b as HTMLButtonElement).disabled = true));
+          (e.currentTarget as HTMLElement).classList.add(right ? "right" : "wrong");
+          choices.querySelectorAll("button").forEach((b) => { if (b.textContent === q.answer) b.classList.add("right"); });
+          clear(feedback);
+          feedback.hidden = false;
+          feedback.append(h("p", {}, h("b", {}, right ? "✅ Isso mesmo! " : "🤔 Quase! "), q.explain_pt));
+          this.runSnippet(q.code, q.inputs ?? [], out);
+          (nextBtn as HTMLButtonElement).disabled = false;
+        },
+      }, choice));
+    });
+    B.append(h("article", { class: "lesson-card predict" },
+      h("div", { class: "card-count" }, `Prever ${this.predictIndex + 1} de ${qs.length}`),
+      h("h3", {}, q.question_pt), h("pre", { class: "code-sample" }, q.code), choices, feedback, out));
+    this.foot(nextBtn);
+  }
+
+  // ---------- entregar ----------
+  private renderDeliver() {
+    const B = this.els.flowBody;
+    const m = this.mission;
+    const award = this.lastAward ?? awardMission(this.save, m, this.prog);
+    this.lastAward = award;
+    storeSave(this.save, true);
+    this.els.tips.textContent = `🪙 ${this.save.tips}`;
+    this.els.stars.textContent = starText(award.stars);
+    if (award.stars > 0) this.scene3d.celebrate();
+    B.append(h("div", { class: "deliver" },
+      h("div", { class: "big-stars" }, starText(award.stars)),
+      h("p", { class: "muted" }, "⭐ entregue · ⭐⭐ no prazo · ⭐⭐⭐ sem avarias"),
+      award.lines.length ? h("ul", { class: "rewards" }, ...award.lines.map((l) => h("li", {}, l))) : h("p", { class: "muted" }, "As recompensas desta missão já foram recebidas."),
+    ), ...this.dialog(m.boss?.victory ?? m.outro ?? [{ npc: "marga", pt: "Entregue! Próximo pacote, novato." }]));
+    const improve = award.stars < 3 ? h("button", { class: "btn", onclick: () => this.goStep(this.steps[this.steps.length - 2]) }, "↺ Buscar mais estrelas") : null;
+    const next = this.nav?.next ? h("button", { class: "btn primary continue-btn next-mission", onclick: () => this.nav?.next?.() }, "➡️ Próxima missão") : null;
+    const back = this.nav ? h("button", { class: `btn ${next ? "" : "primary"}`, onclick: () => this.nav?.back() }, this.nav.backLabel ?? "🗺️ Mapa") : null;
+    this.foot(improve, back, next);
+  }
+
+  // ---------- painéis ----------
+  private pipSays(text: string, who = "pip") {
     const p = this.els.pip;
+    const npc = NPC[who];
     clear(p);
-    p.append(h("span", { class: "who", "aria-hidden": "true" }, "🤖"), h("div", {}, h("b", {}, "Pip"), h("p", {}, text)));
+    p.append(h("span", { class: "who", "aria-hidden": "true" }, npc.icon), h("div", {}, h("b", {}, npc.name), h("p", {}, text)));
     p.hidden = false;
   }
 
-  private showTab(tab: Tab) {
+  showTab(tab: Tab) {
     this.els.main.dataset.tab = tab;
     this.root.querySelectorAll<HTMLButtonElement>(".mobile-tabs button").forEach((b) =>
       b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
@@ -195,13 +467,15 @@ export class MissionScreen {
 
   private setBusy(b: boolean) {
     this.busy = b;
-    for (const id of ["run", "step", "test", "reset"]) (this.els[id] as HTMLButtonElement).disabled = b;
-    this.editor.setReadOnly(b);
+    for (const id of ["run", "step", "reset"]) (this.els[id] as HTMLButtonElement).disabled = b;
+    (this.els.test as HTMLButtonElement).disabled = b || !this.stage;
+    this.editor.setReadOnly(b || this.step === "investigate");
   }
 
   // ---------- rodar ----------
   private async execute(mode: Mode) {
     if (this.busy) return;
+    if (mode === "test" && !this.stage) return;
     if (this.stepper) this.exitStep();
     this.setBusy(true);
     this.playSignal.cancelled = true;
@@ -223,7 +497,9 @@ export class MissionScreen {
 
   /** Roda o programa; se ele pedir input(), pergunta ao jogador e roda de novo com as respostas. */
   private async runWithInputs(mode: Mode): Promise<RunResult | null> {
-    const inputs: string[] = [];
+    const inputs: string[] = [...(mode !== "test" && this.step === "investigate" ? this.mission.investigate?.inputs ?? [] : [])];
+    const stage = this.stage;
+    const ritual = mode === "test" ? commentRitualFor(this.mission, this.step) : null;
     for (;;) {
       let res: RunResult;
       try {
@@ -231,13 +507,15 @@ export class MissionScreen {
           code: this.editor.code, mode, inputs,
           seals: this.mission.seals_required ?? ["badge"],
           scene: this.sceneData,
-          tests: this.mission.create.tests,
-          two_star: this.mission.create.two_star,
+          tests: stage?.tests ?? [],
+          two_star: this.step === "modify" ? {} : stage?.two_star,
+          revealed: this.prog.revealed,
+          ritual_keywords: ritual ? ritual.restriction_keywords ?? [] : undefined,
         });
       } catch (err) {
         if (err instanceof TimeoutError) {
           this.showError(TIMEOUT_ERROR);
-          this.showTab("console");
+          if (this.mobile.matches) this.showTab("console");
           return null;
         }
         throw err;
@@ -275,8 +553,10 @@ export class MissionScreen {
     const isTest = res.mode === "test";
     if (!isTest) this.renderStdout(res.stdout);
     for (const w of res.warnings ?? []) this.els.console.append(h("div", { class: "warn" }, "⚠️ ", w.pt));
-    if (res.final_vars?.global) this.renderVars(res.final_vars);
-    if (isTest) this.renderTests(res);
+    if (res.final_vars?.global) {
+      this.renderVars(res.final_vars);
+      if (this.mission.badge) this.applyBadge(appearanceFromVars(res.final_vars), true);
+    }
 
     const hasActions = res.actions.length > 0;
     if (hasActions) {
@@ -288,15 +568,30 @@ export class MissionScreen {
       this.showError(res.error);
       if (this.mobile.matches) this.showTab("console");
     } else if (isTest) {
+      this.renderTests(res);
       this.showOut("tests");
       if (this.mobile.matches) this.showTab("console");
       this.sameErrorCount = 0;
     } else {
       if (res.world?.all_delivered) this.pipSays("Entrega feita! 🎉 Agora clique em 🧪 Testar para ganhar as estrelas.");
+      else if (this.stage) this.pipSays(res.stdout || hasActions ? "Rodou! Quando achar que está certo, clique em 🧪 Testar." : "Seu programa rodou, mas não mostrou nada nem mexeu no mundo.");
       else if (!res.stdout && !hasActions) this.pipSays("Seu programa rodou, mas não mostrou nada nem mexeu no mundo.");
       if (this.mobile.matches && !hasActions && res.stdout) this.showTab("console");
       this.sameErrorCount = 0;
     }
+  }
+
+  /** Crachá ao vivo: as variáveis viram altura, cor, antena, mochila e o nome flutuando. */
+  private applyBadge(a: BadgeLook, fresh: boolean) {
+    if (!a || !Object.keys(a).length) return;
+    const { name, warnings, ...look } = a;
+    this.scene3d.setAppearance(look as Record<string, unknown>);
+    this.scene3d.setNameTag(name ?? null);
+    if (!fresh) return;
+    this.save.appearance = { ...a, warnings: undefined };
+    storeSave(this.save);
+    if (name) this.scene3d.wave();
+    if (warnings?.length) this.pipSays(warnings.join(" "));
   }
 
   private onAction(a: Action) {
@@ -329,8 +624,10 @@ export class MissionScreen {
   private showHint() {
     const hints = this.mission.hints ?? [];
     if (!hints.length) return this.pipSays("Nesta missão eu não tenho dicas. Leia o pedido de novo, com calma!");
-    const text = hints[Math.min(this.hintLevel, hints.length - 1)];
-    this.pipSays(`💡 Dica ${Math.min(this.hintLevel + 1, hints.length)}/${hints.length}: ${text}`);
+    const level = Math.min(this.hintLevel, hints.length - 1);
+    this.pipSays(`💡 Dica ${level + 1}/${hints.length}: ${hints[level]}`);
+    // usar dica reduz a gorjeta (−20% por nível), nunca as estrelas
+    if (level + 1 > this.prog.hints) { this.prog.hints = level + 1; storeSave(this.save); }
     this.hintLevel = Math.min(this.hintLevel + 1, hints.length - 1);
     if (this.mobile.matches) this.showTab("lesson");
   }
@@ -351,10 +648,30 @@ export class MissionScreen {
   private renderTests(res: RunResult) {
     const T = this.els.tests;
     clear(T);
+    const isModify = this.step === "modify";
+    // Mapa 5Qs em comentários: obrigatório na etapa Criar (ou na fase 1 do boss)
+    const ritual = res.ritual;
+    if (ritual) {
+      if (ritual.complete) {
+        const newly = ritual.revealed.filter((r) => !this.prog.revealed.includes(r));
+        this.prog.revealed = [...new Set([...this.prog.revealed, ...ritual.revealed])];
+        this.prog.mapDone = true;
+        if (newly.length) this.pipSays(`O seu Mapa 5Qs revelou ${newly.length} teste(s) escondido(s). 🔎`, "bento");
+      } else if (!this.prog.mapSkipped) {
+        T.append(h("div", { class: "say bento" }, h("span", { class: "who" }, "👴"), h("div", {}, h("b", {}, "Seu Bento"),
+          h("p", {}, `Calma, novato! Antes de entregar, faça o Mapa 5Qs em comentários no topo do código. Faltou: ${ritual.missing.join(", ")}.`),
+          h("button", { class: "btn small skip-map", onclick: () => this.skipMap() }, "Pular o mapa (sem bônus nem testes revelados)"))));
+        this.pipSays("O Seu Bento quer ver o Mapa 5Qs antes da entrega. Veja a aba Testes.", "bento");
+        return;
+      }
+    }
     const stars = res.stars ?? [false, false, false];
-    const starLine = stars.map((s) => (s ? "⭐" : "☆")).join("");
-    T.append(h("div", { class: "stars-row" }, h("span", { class: "big-stars" }, starLine),
-      h("span", {}, ` ⭐ entregue · ⭐⭐ no prazo${res.two_star_note ? ` (${res.two_star_note})` : ""} · ⭐⭐⭐ sem avarias`)));
+    const count = res.star_count ?? 0;
+    if (!isModify) {
+      const starLine = stars.map((s) => (s ? "⭐" : "☆")).join("");
+      T.append(h("div", { class: "stars-row" }, h("span", { class: "big-stars" }, starLine),
+        h("span", {}, ` ⭐ entregue · ⭐⭐ no prazo${res.two_star_note ? ` (${res.two_star_note})` : ""} · ⭐⭐⭐ sem avarias`)));
+    }
     for (const t of res.tests ?? []) {
       const icon = t.passed ? "✅" : t.revealed ? "❌" : "🔒";
       const label = t.revealed ? t.label : "Teste escondido";
@@ -362,13 +679,34 @@ export class MissionScreen {
         h("div", {}, `${icon} ${label}`, t.inputs?.length ? h("span", { class: "muted" }, ` (digita: ${t.inputs.join(", ")})`) : null),
         !t.passed && t.message ? h("pre", {}, t.message) : null));
     }
-    const count = res.star_count ?? 0;
-    this.els.stars.textContent = starLine;
-    if (count > (this.save.stars[this.mission.id] ?? 0)) {
-      this.save.stars[this.mission.id] = count;
-      storeSave(this.save, true);
+    if (isModify) {
+      if (stars[0]) {
+        if (!this.prog.visited.includes("modify:ok")) this.prog.visited.push("modify:ok");
+        this.pipSays("Modificação certinha! ✅ Clique em Continuar ▶ para a próxima etapa.");
+      }
+    } else if (this.step.startsWith("phase")) {
+      const i = Number(this.step.slice(5));
+      const before = this.prog.phaseStars[i] ?? 0;
+      this.prog.phaseStars[i] = Math.max(before, count);
+      const boss = this.mission.boss;
+      if (!boss) this.pipSays(count > 0 ? `${stepLabel(this.step, this.mission)} entregue com ${count} estrela(s). Continue ▶` : "Ainda não. Confira os testes.");
+      else if (count > 0 && before === 0) this.pipSays(`💥 Acertou o ${boss.name}! Ele perdeu um coração.`);
+      else if (count > 0) this.pipSays(`Fase vencida com ${count} estrela(s).`);
+      else this.pipSays(`O ${boss.name} riu e se regenerou! Confira os testes.`);
+    } else {
+      if (count > (this.save.stars[this.mission.id] ?? 0)) this.save.stars[this.mission.id] = count;
+      this.els.stars.textContent = starText(this.save.stars[this.mission.id] ?? 0);
+      if (count > 0) this.pipSays(count === 3 ? "Três estrelas! Entrega perfeita. 🌟 Clique em 📦 Entregar." : `Entregue com ${count} estrela(s). Dá para melhorar, ou clique em 📦 Entregar.`);
     }
-    if (count > 0) this.pipSays(count === 3 ? "Três estrelas! Entrega perfeita. 🌟" : `Entregue com ${count} estrela(s). Dá para melhorar?`);
+    storeSave(this.save, true);
+    this.renderStep();
+  }
+
+  private skipMap() {
+    if (!confirm("Pular o Mapa 5Qs? Você perde o bônus de +10% e nenhum teste escondido é revelado.")) return;
+    this.prog.mapSkipped = true;
+    storeSave(this.save, true);
+    this.execute("test");
   }
 
   // ---------- passo a passo ----------
@@ -382,6 +720,7 @@ export class MissionScreen {
     this.els.stepTools.hidden = false;
     this.showOut("vars");
     this.editor.setReadOnly(true);
+    if (this.mobile.matches) this.showTab("code");
     this.stepTo(+1);
   }
 
@@ -416,6 +755,7 @@ export class MissionScreen {
       this.showError(st.res.error);
       this.showOut("vars");
     }
+    if (e.end && this.mission.badge) this.applyBadge(appearanceFromVars(e.vars), true);
   }
 
   private exitStep() {
@@ -423,7 +763,7 @@ export class MissionScreen {
     this.els.mainTools.hidden = false;
     this.els.stepTools.hidden = true;
     this.editor.highlightLine(null);
-    this.editor.setReadOnly(false);
+    this.editor.setReadOnly(this.step === "investigate");
   }
 
   // ---------- ganchos para testes automáticos (scripts/e2e.mjs) ----------
@@ -432,6 +772,9 @@ export class MissionScreen {
       setCode: (c: string) => this.editor.setCode(c),
       getCode: () => this.editor.code,
       setSpeed: (n: number) => { this.scene3d.speed = n; },
+      step: () => this.step,
+      steps: () => [...this.steps],
+      go: (s: StepId) => this.goStep(s),
     };
   }
 
@@ -446,8 +789,18 @@ export class MissionScreen {
   }
 
   private resetCode() {
-    if (!confirm("Voltar ao código inicial da missão? O seu código atual será apagado.")) return;
-    this.editor.setCode(this.mission.create.starter_code);
+    if (this.step === "investigate") return;
+    if (!confirm("Voltar ao código inicial desta etapa? O seu código atual será apagado.")) return;
+    this.editor.setCode(this.stage?.starter_code ?? SCRATCH);
     this.scene3d.reset();
   }
+}
+
+function starText(n: number) {
+  return "⭐".repeat(n) + "☆".repeat(3 - n);
+}
+
+function vocabBox(vocab: { en: string; pt: string }[]) {
+  return h("div", { class: "vocab" }, h("b", {}, "🇬🇧 Vocabulário: "),
+    ...vocab.map((v, i) => h("span", {}, `${i ? " · " : ""}`, h("i", {}, v.en), ` = ${v.pt}`)));
 }

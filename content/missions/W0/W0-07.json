@@ -1,0 +1,187 @@
+{
+  "id": "W0-07",
+  "world": 0,
+  "type": "concept",
+  "icon": "💬",
+  "title": "Conversa com o Pip",
+  "concepts": [
+    "input",
+    "conversion",
+    "f-strings",
+    "5qs"
+  ],
+  "requires_missions": [
+    "W0-06"
+  ],
+  "seals_required": [
+    "badge",
+    "voice"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Selo da Voz na mão? Então agora EU faço as perguntas! Quero te conhecer melhor."
+    },
+    {
+      "npc": "bento",
+      "pt": "E hoje você aprende uma coisa que eu ensino desde os tempos do papel carbono: primeiro o mapa, depois o código."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "input",
+      "pt": "entrada"
+    },
+    {
+      "en": "convert",
+      "pt": "converter"
+    },
+    {
+      "en": "prompt",
+      "pt": "a pergunta que aparece"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "input() pergunta e espera",
+      "body_pt": "nome = input(\"Seu nome: \") mostra a pergunta, espera a pessoa digitar e guarda a resposta em nome. No exemplo, o Pip digita Ana por você.",
+      "example": "nome = input(\"Seu nome: \")\nprint(\"Olá, \" + nome)",
+      "runnable": true,
+      "example_inputs": [
+        "Ana"
+      ]
+    },
+    {
+      "title": "input() SEMPRE devolve texto",
+      "body_pt": "Mesmo que a pessoa digite 23, o Python recebe \"23\" (str). Para fazer conta, é preciso converter.",
+      "example": "idade = input(\"Idade: \")\nprint(type(idade))",
+      "runnable": true,
+      "example_inputs": [
+        "23"
+      ]
+    },
+    {
+      "title": "Converter",
+      "body_pt": "int(\"23\") vira 23, float(\"1.78\") vira 1.78 e str(23) vira \"23\". É assim que o texto do input vira número.",
+      "example": "print(float(\"1.78\"))\nprint(int(\"23\") + 1)\nprint(str(23) + \"!\")",
+      "runnable": true,
+      "expect_output": "1.78\n24\n23!"
+    },
+    {
+      "title": "f-strings",
+      "body_pt": "Coloque f antes das aspas e as variáveis entre chaves: o Python troca cada {variável} pelo valor. Bem mais fácil que ficar juntando com +.",
+      "example": "nome = \"Ana\"\nidade = 23\nprint(f\"Olá, {nome}! Você tem {idade} anos.\")",
+      "runnable": true,
+      "expect_output": "Olá, Ana! Você tem 23 anos."
+    },
+    {
+      "title": "O Mapa 5Qs em comentários",
+      "body_pt": "Seu Bento: \"Antes de escrever, faça o mapa.\" Agora que você sabe comentários, o mapa vai no topo do código, em 5 linhas com #: ENTRADA, FAZER, RESTRIÇÕES, RESULTADO e PASSOS.",
+      "example": "# ENTRADA: o nome da pessoa\n# FAZER: dar boas-vindas\n# RESTRIÇÕES: nenhuma\n# RESULTADO: \"Bem-vinda, <nome>!\"\n# PASSOS: perguntar o nome e mostrar a frase\nprint(\"Mapa pronto!\")",
+      "runnable": true,
+      "expect_output": "Mapa pronto!"
+    }
+  ],
+  "predict": [
+    {
+      "code": "x = input()\nprint(x + x)",
+      "inputs": [
+        "5"
+      ],
+      "question_pt": "A pessoa digita 5. O que aparece?",
+      "choices": [
+        "55",
+        "10",
+        "Erro"
+      ],
+      "answer": "55",
+      "explain_pt": "x é o texto \"5\". Texto + texto junta: \"55\". Para dar 10, seria preciso converter com int()."
+    }
+  ],
+  "investigate": {
+    "code": "x = input(\"Número: \")\nprint(x + x)\n",
+    "inputs": [
+      "5"
+    ],
+    "note_pt": "O Pip vai digitar 5. Rode passo a passo e olhe o painel Variáveis: x aparece como '5', com aspas e tipo str."
+  },
+  "modify": {
+    "starter_code": "ano = input(\"Ano de nascimento: \")\nprint(2026 - ano)\n",
+    "task_pt": "Rode e veja o erro: o ano é texto disfarçado! Converta o ano para número antes da conta.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "inputs": [
+          "2000"
+        ],
+        "expect": "26",
+        "visible": true,
+        "label_pt": "nascido em 2000 → 26"
+      }
+    ],
+    "reference_solution": "ano = int(input(\"Ano de nascimento: \"))\nprint(2026 - ano)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Pergunte o nome e o ano de nascimento e responda: <nome>, em 2030 você terá <x> anos. Exemplo: Ana, em 2030 você terá 30 anos. Antes, complete o Mapa 5Qs nos comentários.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "convert",
+          "numero",
+          "int",
+          "inteiro"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "inputs": [
+          "Ana",
+          "2000"
+        ],
+        "expect": "Ana, em 2030 você terá 30 anos.",
+        "visible": true,
+        "label_pt": "Ana, 2000"
+      },
+      {
+        "kind": "stdout",
+        "inputs": [
+          "Bia",
+          "1999"
+        ],
+        "expect": "Bia, em 2030 você terá 31 anos.",
+        "visible": false,
+        "revealed_by": 0,
+        "label_pt": "outro ano (o ano precisa virar número)"
+      }
+    ],
+    "two_star": {
+      "max_lines": 3
+    },
+    "reference_solution": "# ENTRADA: nome e ano de nascimento\n# FAZER: calcular a idade em 2030\n# RESTRIÇÕES: converter o ano para número com int\n# RESULTADO: frase com o nome e a idade\n# PASSOS: perguntar o nome, perguntar o ano, converter, calcular e mostrar\nnome = input(\"Seu nome: \")\nano = int(input(\"Ano de nascimento: \"))\nprint(f\"{nome}, em 2030 você terá {2030 - ano} anos.\")\n"
+  },
+  "hints": [
+    "O que o input() devolve: número ou texto? Releia a RESTRIÇÃO do seu mapa.",
+    "Manual: conversão (int) e f-strings.",
+    "1) nome = input(...)  2) ano = int(input(...))  3) print(f\"{nome}, em 2030 você terá {2030 - ano} anos.\")"
+  ],
+  "rewards": {
+    "tips": 40,
+    "xp": 50,
+    "manual_pages": [
+      "input",
+      "conversion",
+      "f-strings",
+      "5qs"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Prazer em te conhecer! Bip bip. E o mapa ficou bonito, o Seu Bento até sorriu."
+    }
+  ]
+}
