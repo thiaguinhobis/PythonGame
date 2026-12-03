@@ -1,0 +1,237 @@
+{
+  "id": "W5-07",
+  "world": 5,
+  "type": "concept",
+  "icon": "🎛️",
+  "title": "Funções como valores",
+  "concepts": [
+    "higher-order"
+  ],
+  "requires_missions": [
+    "W5-06"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "faisca",
+      "pt": "Hoje quero os incêndios! Não, os urgentes! Não, os da noite! Toda hora muda a regra!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Uma função pode receber OUTRA função como argumento. Você escreve o filtro uma vez e troca só a regra."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "rule",
+      "pt": "regra"
+    },
+    {
+      "en": "higher-order function",
+      "pt": "função que recebe função"
+    },
+    {
+      "en": "any",
+      "pt": "algum"
+    },
+    {
+      "en": "all",
+      "pt": "todos"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Função é um valor",
+      "body_pt": "Sem parênteses, o nome da função é o próprio objeto: dá para guardar numa variável ou mandar para outra função, que chama quando quiser.",
+      "example": "def grita(t):\n    return t.upper()\n\nf = grita\nprint(f(\"raio\"))\n\ndef aplica(regra, valor):\n    return regra(valor)\n\nprint(aplica(len, \"trovão\"))",
+      "runnable": true,
+      "expect_output": "RAIO\n6"
+    },
+    {
+      "title": "map e filter (versão curta)",
+      "body_pt": "map(f, lista) aplica f em cada item; filter(f, lista) fica com os itens em que f deu True. Hoje, comprehensions fazem o mesmo de forma mais legível.",
+      "example": "nums = [1, 2, 3, 4]\nprint(list(map(lambda n: n * 10, nums)))\nprint(list(filter(lambda n: n % 2 == 0, nums)))",
+      "runnable": true,
+      "expect_output": "[10, 20, 30, 40]\n[2, 4]"
+    },
+    {
+      "title": "any, all e sum com expressão geradora",
+      "body_pt": "any(...) é True se ALGUM item for verdadeiro; all(...) se TODOS forem. Dentro dos parênteses pode ir uma expressão geradora: any(x > 8 for x in niveis).",
+      "example": "niveis = [2, 9, 4]\nprint(any(x > 8 for x in niveis))\nprint(all(x > 1 for x in niveis))\nprint(sum(x for x in niveis if x > 3))",
+      "runnable": true,
+      "expect_output": "True\nTrue\n13"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def dobro(x):\n    return x * 2\n\ndef usa(f):\n    return f(5)\n\nprint(usa(dobro))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "10",
+        "5",
+        "Erro"
+      ],
+      "answer": "10",
+      "explain_pt": "usa recebe a função dobro e chama f(5) = dobro(5)."
+    },
+    {
+      "code": "print(all([]), any([]))",
+      "question_pt": "E aqui (pegadinha)?",
+      "choices": [
+        "True False",
+        "False False",
+        "True True"
+      ],
+      "answer": "True False",
+      "explain_pt": "all de nada é True (ninguém reprovou); any de nada é False (ninguém aprovou)."
+    }
+  ],
+  "investigate": {
+    "code": "CALLS = [\n    {\"id\": \"C1\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14},\n    {\"id\": \"C2\", \"type\": \"enchente\", \"priority\": 3, \"time\": 21},\n    {\"id\": \"C3\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 19},\n    {\"id\": \"C4\", \"type\": \"resgate\", \"priority\": 4, \"time\": 8},\n]\n\ndef is_fire(call):\n    return call[\"type\"] == \"incêndio\"\n\nincendios = [c[\"id\"] for c in CALLS if is_fire(c)]\n",
+    "probes": [
+      "incendios",
+      "is_fire(CALLS[1])"
+    ],
+    "note_pt": "Rodar: a regra is_fire decide quem entra na lista. No passo a passo, veja ela ser chamada para cada chamado."
+  },
+  "modify": {
+    "starter_code": "def all_safe(levels):\n    for x in levels:\n        if x >= 5:\n            return False\n    return True\n\ndef any_danger(levels):\n    return False\n",
+    "task_pt": "Reescreva all_safe com all(...) numa linha e complete any_danger com any(...): True se algum nível for 8 ou mais.",
+    "task_en": "Rewrite all_safe with all(...) in one line and complete any_danger with any(...): True if any level is 8 or more.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "all_safe([1, 2, 4])",
+        "expect": true,
+        "visible": true,
+        "label_pt": "todos seguros"
+      },
+      {
+        "kind": "call",
+        "call": "all_safe([1, 7])",
+        "expect": false,
+        "visible": true,
+        "label_pt": "um perigoso"
+      },
+      {
+        "kind": "call",
+        "call": "any_danger([2, 9])",
+        "expect": true,
+        "visible": true,
+        "label_pt": "tem perigo"
+      },
+      {
+        "kind": "call",
+        "call": "any_danger([2, 3])",
+        "expect": false,
+        "visible": true,
+        "label_pt": "sem perigo"
+      }
+    ],
+    "probes": [
+      "all_safe([1, 2, 4])",
+      "any_danger([2, 9])"
+    ],
+    "reference_solution": "def all_safe(levels):\n    return all(x < 5 for x in levels)\n\ndef any_danger(levels):\n    return any(x >= 8 for x in levels)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nCALLS = [\n    {\"id\": \"C1\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14},\n    {\"id\": \"C2\", \"type\": \"enchente\", \"priority\": 3, \"time\": 21},\n    {\"id\": \"C3\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 19},\n    {\"id\": \"C4\", \"type\": \"resgate\", \"priority\": 4, \"time\": 8},\n]\n",
+    "task_pt": "Crie as regras is_fire(call) (tipo incêndio), is_urgent(call) (prioridade 4 ou mais) e is_night(call) (horário 18 ou mais). Depois apply_rule(calls, rule) devolve os ids dos chamados em que rule(chamado) é True.",
+    "task_en": "Create the rules is_fire(call) (type incêndio), is_urgent(call) (priority 4 or more) and is_night(call) (time 18 or later). Then apply_rule(calls, rule) returns the ids of the calls where rule(call) is True.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nenhum",
+          "vazia",
+          "ninguem passa"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "apply_rule(CALLS, is_fire)",
+        "expect": [
+          "C1",
+          "C3"
+        ],
+        "visible": true,
+        "label_pt": "regra: incêndio"
+      },
+      {
+        "kind": "call",
+        "call": "apply_rule(CALLS, is_urgent)",
+        "expect": [
+          "C1",
+          "C4"
+        ],
+        "visible": true,
+        "label_pt": "regra: urgente"
+      },
+      {
+        "kind": "call",
+        "call": "apply_rule(CALLS, is_night)",
+        "expect": [
+          "C2",
+          "C3"
+        ],
+        "visible": true,
+        "label_pt": "regra: noite"
+      },
+      {
+        "kind": "call",
+        "call": "apply_rule(CALLS, lambda c: c[\"type\"] == \"tornado\")",
+        "expect": [],
+        "visible": false,
+        "label_pt": "nenhum chamado passa",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "apply_rule([], is_fire)",
+        "expect": [],
+        "visible": false,
+        "label_pt": "lista vazia",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "apply_rule(CALLS, is_fire)",
+      "apply_rule(CALLS, is_night)"
+    ],
+    "two_star": {
+      "max_lines": 18
+    },
+    "reference_solution": "# ENTRADA: a lista de chamados e uma função-regra (recebe um chamado e devolve True ou False)\n# FAZER: aplicar a regra e devolver os ids dos chamados aprovados\n# RESTRIÇÕES: nenhum chamado passar na regra (lista vazia)\n# RESULTADO: lista de ids, na ordem original\n# PASSOS: criar 3 regras (is_fire, is_urgent, is_night); apply_rule filtra com a regra recebida\nCALLS = [\n    {\"id\": \"C1\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14},\n    {\"id\": \"C2\", \"type\": \"enchente\", \"priority\": 3, \"time\": 21},\n    {\"id\": \"C3\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 19},\n    {\"id\": \"C4\", \"type\": \"resgate\", \"priority\": 4, \"time\": 8},\n]\n\ndef is_fire(call):\n    return call[\"type\"] == \"incêndio\"\n\ndef is_urgent(call):\n    return call[\"priority\"] >= 4\n\ndef is_night(call):\n    return call[\"time\"] >= 18\n\ndef apply_rule(calls, rule):\n    return [c[\"id\"] for c in calls if rule(c)]\n"
+  },
+  "hints": [
+    "As regras devolvem a comparação direto: return call[\"time\"] >= 18.",
+    "Manual: funções como valores.",
+    "return [c[\"id\"] for c in calls if rule(c)]"
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "higher-order"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "faisca",
+      "pt": "Troquei a regra cinco vezes e o código nem piscou! Isso sim é velocidade!"
+    }
+  ]
+}

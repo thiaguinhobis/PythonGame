@@ -1,0 +1,259 @@
+{
+  "id": "W5-09",
+  "world": 5,
+  "type": "reading",
+  "icon": "🐛",
+  "title": "Caçar bugs",
+  "concepts": [
+    "debugging",
+    "syntax-errors"
+  ],
+  "requires_missions": [
+    "W5-08"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "brasa",
+      "pt": "Quatro programas da central estão dando resultado errado. Ninguém sabe por quê. Você vai virar detetive."
+    },
+    {
+      "npc": "pip",
+      "pt": "Depurar é um método: ler o erro de baixo para cima, colocar prints para espiar, usar o passo a passo e explicar o código em voz alta (o pato de borracha)."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "bug",
+      "pt": "defeito no código"
+    },
+    {
+      "en": "debug",
+      "pt": "depurar"
+    },
+    {
+      "en": "traceback",
+      "pt": "rastro do erro"
+    },
+    {
+      "en": "rubber duck",
+      "pt": "pato de borracha"
+    },
+    {
+      "en": "assert",
+      "pt": "afirmar (conferir)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Leia o traceback de baixo para cima",
+      "body_pt": "A ÚLTIMA linha do erro diz o tipo e a mensagem (o que aconteceu). As de cima mostram o caminho: em qual linha e dentro de qual função. Comece por baixo.",
+      "example": "def media(xs):\n    return sum(xs) / len(xs)\n\nprint(media([]))",
+      "runnable": true,
+      "expect_error": "ZeroDivisionError"
+    },
+    {
+      "title": "Erros antes de rodar: sintaxe e indentação",
+      "body_pt": "SyntaxError e IndentationError aparecem ANTES de o programa rodar: falta um parêntese, um dois-pontos, ou os espaços estão desalinhados. O Python aponta a linha, mas às vezes o defeito está na linha de cima.",
+      "example": "if 3 > 2\n    print(\"ok\")",
+      "runnable": true,
+      "expect_error": "SyntaxError"
+    },
+    {
+      "title": "Espiar com print, passo a passo e assert",
+      "body_pt": "Um print temporário mostra o valor no meio do caminho. O ⏭ Passo mostra tudo. assert condição, \"mensagem\" para o programa se a condição for falsa: uma conferência automática. E explicar linha por linha para um pato de borracha acha muito bug!",
+      "example": "leituras = [4, 8, 6]\ntotal = sum(leituras)\nprint(\"DEBUG total =\", total)\nassert total == 18, \"a soma devia ser 18\"\nprint(\"tudo certo\")",
+      "runnable": true,
+      "expect_output": "DEBUG total = 18\ntudo certo"
+    }
+  ],
+  "predict": [
+    {
+      "code": "leituras = [4, 8, 6]\nmedia = sum(leituras) / (len(leituras) - 1)\nprint(f\"Média: {media}\")\n",
+      "question_pt": "Bug A: o que este código mostra (a média de 4, 8 e 6 devia ser 6.0)?",
+      "choices": [
+        "Média: 9.0",
+        "Média: 6.0",
+        "Erro"
+      ],
+      "answer": "Média: 9.0",
+      "explain_pt": "Dividiu por len - 1 = 2 em vez de 3. Erro de um a menos (off-by-one)."
+    },
+    {
+      "code": "total = 7\nprint(\"Total de chamados: \" + total)\n",
+      "question_pt": "Bug B: e este?",
+      "choices": [
+        "Erro",
+        "Total de chamados: 7",
+        "Total de chamados: total"
+      ],
+      "answer": "Erro",
+      "explain_pt": "Somar texto com número dá TypeError. A f-string resolve."
+    },
+    {
+      "code": "equipes = [\"Alfa\", \"Beta\", \"Gama\"]\nfor i in range(1, len(equipes)):\n    print(equipes[i])\n",
+      "question_pt": "Bug C: o que aparece?",
+      "choices": [
+        "Beta\nGama",
+        "Alfa\nBeta\nGama",
+        "Alfa\nBeta"
+      ],
+      "answer": "Beta\nGama",
+      "explain_pt": "range(1, ...) começa no índice 1 e pula a Alfa."
+    },
+    {
+      "code": "def risco(nivel):\n    if nivel > 5:\n        return \"alto\"\n    \"baixo\"\n\nprint(risco(2).upper())\n",
+      "question_pt": "Bug D: e aqui?",
+      "choices": [
+        "Erro",
+        "BAIXO",
+        "baixo"
+      ],
+      "answer": "Erro",
+      "explain_pt": "Faltou o return no último ramo: a função devolve None, e None.upper() dá AttributeError."
+    }
+  ],
+  "parts": [
+    {
+      "title": "Bug A: a média",
+      "starter_code": "leituras = [4, 8, 6]\nmedia = sum(leituras) / (len(leituras) - 1)\nprint(f\"Média: {media}\")\n",
+      "task_pt": "Conserte o cálculo da média.",
+      "task_en": "Fix the average calculation.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "Média: 6.0",
+          "visible": true,
+          "label_pt": "média de 4, 8 e 6"
+        },
+        {
+          "kind": "stdout",
+          "expect": "Média: 15.0",
+          "visible": true,
+          "label_pt": "outra lista",
+          "inject": {
+            "leituras": [
+              10,
+              20
+            ]
+          }
+        }
+      ],
+      "two_star": {
+        "max_lines": 3
+      },
+      "reference_solution": "leituras = [4, 8, 6]\nmedia = sum(leituras) / len(leituras)\nprint(f\"Média: {media}\")\n"
+    },
+    {
+      "title": "Bug B: texto + número",
+      "starter_code": "total = 7\nprint(\"Total de chamados: \" + total)\n",
+      "task_pt": "Conserte o TypeError sem mudar o texto mostrado.",
+      "task_en": "Fix the TypeError without changing the displayed text.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "Total de chamados: 7",
+          "visible": true,
+          "label_pt": "total 7"
+        },
+        {
+          "kind": "stdout",
+          "expect": "Total de chamados: 12",
+          "visible": true,
+          "label_pt": "total 12",
+          "inject": {
+            "total": 12
+          }
+        }
+      ],
+      "two_star": {
+        "max_lines": 2
+      },
+      "reference_solution": "total = 7\nprint(f\"Total de chamados: {total}\")\n"
+    },
+    {
+      "title": "Bug C: a equipe sumida",
+      "starter_code": "equipes = [\"Alfa\", \"Beta\", \"Gama\"]\nfor i in range(1, len(equipes)):\n    print(equipes[i])\n",
+      "task_pt": "Faça o loop mostrar TODAS as equipes.",
+      "task_en": "Make the loop show ALL teams.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "Alfa\nBeta\nGama",
+          "visible": true,
+          "label_pt": "três equipes"
+        },
+        {
+          "kind": "stdout",
+          "expect": "Delta",
+          "visible": true,
+          "label_pt": "uma equipe só",
+          "inject": {
+            "equipes": [
+              "Delta"
+            ]
+          }
+        }
+      ],
+      "two_star": {
+        "max_lines": 3
+      },
+      "reference_solution": "equipes = [\"Alfa\", \"Beta\", \"Gama\"]\nfor i in range(len(equipes)):\n    print(equipes[i])\n"
+    },
+    {
+      "title": "Bug D: o None escondido",
+      "starter_code": "def risco(nivel):\n    if nivel > 5:\n        return \"alto\"\n    \"baixo\"\n\nprint(risco(2).upper())\n",
+      "task_pt": "Conserte a função para o programa mostrar BAIXO.",
+      "task_en": "Fix the function so the program shows BAIXO.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "BAIXO",
+          "visible": true,
+          "label_pt": "risco baixo"
+        },
+        {
+          "kind": "call",
+          "call": "risco(9)",
+          "expect": "alto",
+          "visible": true,
+          "label_pt": "risco alto continua alto"
+        }
+      ],
+      "two_star": {
+        "max_lines": 5
+      },
+      "reference_solution": "def risco(nivel):\n    if nivel > 5:\n        return \"alto\"\n    return \"baixo\"\n\nprint(risco(2).upper())\n"
+    }
+  ],
+  "hints": [
+    "Rode cada programa e leia a última linha do erro (ou compare a saída com o esperado).",
+    "Use o ⏭ Passo e olhe as variáveis.",
+    "A: len(leituras); B: f-string; C: range(len(equipes)); D: return \"baixo\"."
+  ],
+  "rewards": {
+    "tips": 80,
+    "xp": 90,
+    "manual_pages": [
+      "debugging",
+      "syntax-errors"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Quatro bugs, quatro tipos diferentes. Guarde o método: ler, espiar, passo a passo, explicar para o pato."
+    }
+  ]
+}

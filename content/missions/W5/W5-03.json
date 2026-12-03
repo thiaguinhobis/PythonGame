@@ -1,0 +1,223 @@
+{
+  "id": "W5-03",
+  "world": 5,
+  "type": "concept",
+  "icon": "🔀",
+  "title": "Ordenar o caos",
+  "concepts": [
+    "sorting-key"
+  ],
+  "requires_missions": [
+    "W5-02"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "faisca",
+      "pt": "TUDO FORA DE ORDEM! O raio caiu na central e embaralhou a fila! Quem atendo primeiro?!"
+    },
+    {
+      "npc": "brasa",
+      "pt": "Regra da central: maior prioridade primeiro. Empatou? Quem ligou mais cedo."
+    },
+    {
+      "npc": "pip",
+      "pt": "sorted com key: você diz POR QUAL critério ordenar. E com lambda dá para escrever o critério numa linha."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "sort",
+      "pt": "ordenar"
+    },
+    {
+      "en": "key",
+      "pt": "chave (critério)"
+    },
+    {
+      "en": "reverse",
+      "pt": "inverter"
+    },
+    {
+      "en": "tie",
+      "pt": "empate"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "sorted com key",
+      "body_pt": "sorted(lista, key=f) ordena pelo resultado de f em cada item. key=len ordena textos pelo tamanho. reverse=True inverte (maior primeiro).",
+      "example": "nomes = [\"Faísca\", \"Zé\", \"Brasa\"]\nprint(sorted(nomes))\nprint(sorted(nomes, key=len))\nprint(sorted([3, 1, 2], reverse=True))",
+      "runnable": true,
+      "expect_output": "['Brasa', 'Faísca', 'Zé']\n['Zé', 'Brasa', 'Faísca']\n[3, 2, 1]"
+    },
+    {
+      "title": "lambda: função de uma linha",
+      "body_pt": "lambda c: c[\"priority\"] é uma função sem nome que recebe c e devolve a prioridade. Perfeita para usar como key.",
+      "example": "calls = [{\"id\": \"A\", \"priority\": 2}, {\"id\": \"B\", \"priority\": 5}]\nfor c in sorted(calls, key=lambda c: c[\"priority\"], reverse=True):\n    print(c[\"id\"])",
+      "runnable": true,
+      "expect_output": "B\nA"
+    },
+    {
+      "title": "Vários critérios: tupla na key",
+      "body_pt": "A key pode devolver uma tupla: compara o 1º valor; empatou, o 2º. Para um critério ao contrário (maior primeiro), use o sinal de menos. sort() muda a lista; sorted() cria outra.",
+      "example": "calls = [{\"id\": \"A\", \"p\": 3, \"t\": 9}, {\"id\": \"B\", \"p\": 5, \"t\": 10}, {\"id\": \"C\", \"p\": 3, \"t\": 8}]\nfor c in sorted(calls, key=lambda c: (-c[\"p\"], c[\"t\"])):\n    print(c[\"id\"])",
+      "runnable": true,
+      "expect_output": "B\nC\nA"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(sorted([\"bb\", \"a\", \"ccc\"], key=len, reverse=True))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "['ccc', 'bb', 'a']",
+        "['a', 'bb', 'ccc']",
+        "['ccc', 'a', 'bb']"
+      ],
+      "answer": "['ccc', 'bb', 'a']",
+      "explain_pt": "Ordena pelo tamanho, do maior para o menor."
+    },
+    {
+      "code": "f = lambda x: x * 10\nprint(f(3))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "30",
+        "3",
+        "Erro"
+      ],
+      "answer": "30",
+      "explain_pt": "A lambda é uma função: f(3) devolve 3 * 10."
+    }
+  ],
+  "investigate": {
+    "code": "CALLS = [\n    {\"id\": \"C1\", \"priority\": 3, \"time\": 14},\n    {\"id\": \"C2\", \"priority\": 5, \"time\": 9},\n    {\"id\": \"C3\", \"priority\": 3, \"time\": 8},\n    {\"id\": \"C4\", \"priority\": 1, \"time\": 7},\n]\n\npor_horario = sorted(CALLS, key=lambda c: c[\"time\"])\n",
+    "probes": [
+      "por_horario[0][\"id\"]",
+      "por_horario[-1][\"id\"]",
+      "CALLS[0][\"id\"]"
+    ],
+    "note_pt": "Repare no console: a lista nova está ordenada pelo horário e a original CALLS continua igual."
+  },
+  "modify": {
+    "starter_code": "def by_length(names):\n    return sorted(names)\n",
+    "task_pt": "Faça by_length ordenar os nomes pelo tamanho (do menor para o maior), com key=len.",
+    "task_en": "Make by_length sort the names by length (shortest first), using key=len.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "by_length([\"Faísca\", \"Zé\", \"Brasa\"])",
+        "expect": [
+          "Zé",
+          "Brasa",
+          "Faísca"
+        ],
+        "visible": true,
+        "label_pt": "três nomes"
+      }
+    ],
+    "probes": [
+      "by_length([\"Faísca\", \"Zé\", \"Brasa\"])"
+    ],
+    "reference_solution": "def by_length(names):\n    return sorted(names, key=len)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nCALLS = [\n    {\"id\": \"C1\", \"priority\": 3, \"time\": 14},\n    {\"id\": \"C2\", \"priority\": 5, \"time\": 9},\n    {\"id\": \"C3\", \"priority\": 3, \"time\": 8},\n    {\"id\": \"C4\", \"priority\": 1, \"time\": 7},\n]\n",
+    "task_pt": "Crie sort_calls(calls): devolva os ids na ordem de atendimento: maior prioridade primeiro e, no empate, menor horário primeiro. Não mude a lista original.",
+    "task_en": "Create sort_calls(calls): return the ids in service order: highest priority first and, on ties, earliest time first. Do not change the original list.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "empate",
+          "empatad",
+          "mesma prioridade"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "sort_calls(CALLS)",
+        "expect": [
+          "C2",
+          "C3",
+          "C1",
+          "C4"
+        ],
+        "visible": true,
+        "label_pt": "a fila de exemplo"
+      },
+      {
+        "kind": "call",
+        "call": "sort_calls([{\"id\": \"X\", \"priority\": 1, \"time\": 1}])",
+        "expect": [
+          "X"
+        ],
+        "visible": true,
+        "label_pt": "um chamado só"
+      },
+      {
+        "kind": "call",
+        "call": "sort_calls([{\"id\": \"A\", \"priority\": 2, \"time\": 20}, {\"id\": \"B\", \"priority\": 2, \"time\": 5}, {\"id\": \"C\", \"priority\": 2, \"time\": 12}])",
+        "expect": [
+          "B",
+          "C",
+          "A"
+        ],
+        "visible": false,
+        "label_pt": "todos empatados na prioridade",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "sort_calls(CALLS) and [c[\"id\"] for c in CALLS]",
+        "expect": [
+          "C1",
+          "C2",
+          "C3",
+          "C4"
+        ],
+        "visible": false,
+        "label_pt": "a lista original continua na ordem de chegada",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "sort_calls(CALLS)"
+    ],
+    "two_star": {
+      "max_lines": 12
+    },
+    "reference_solution": "# ENTRADA: a lista de chamados (dicionários com id, priority e time)\n# FAZER: ordenar por prioridade (maior primeiro) e, no empate, por horário (mais cedo primeiro)\n# RESTRIÇÕES: empates de prioridade (o horário desempata); a lista original não deve mudar\n# RESULTADO: a lista dos ids na ordem de atendimento\n# PASSOS: sorted com key = (-prioridade, horário); pegar os ids\ndef sort_calls(calls):\n    ordered = sorted(calls, key=lambda c: (-c[\"priority\"], c[\"time\"]))\n    ids = []\n    for c in ordered:\n        ids.append(c[\"id\"])\n    return ids\n\nCALLS = [\n    {\"id\": \"C1\", \"priority\": 3, \"time\": 14},\n    {\"id\": \"C2\", \"priority\": 5, \"time\": 9},\n    {\"id\": \"C3\", \"priority\": 3, \"time\": 8},\n    {\"id\": \"C4\", \"priority\": 1, \"time\": 7},\n]\n"
+  },
+  "hints": [
+    "A key devolve (-prioridade, horário).",
+    "Manual: sorted com key.",
+    "sorted(calls, key=lambda c: (-c[\"priority\"], c[\"time\"]))"
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "sorting-key"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "faisca",
+      "pt": "C2, C3, C1, C4! ORDEM! Eu amo ordem! Quer dizer, eu amo VELOCIDADE, mas ordem também!"
+    }
+  ]
+}

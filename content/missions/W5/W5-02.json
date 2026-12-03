@@ -1,0 +1,218 @@
+{
+  "id": "W5-02",
+  "world": 5,
+  "type": "concept",
+  "icon": "🗂️",
+  "title": "Lista de dicionários",
+  "concepts": [
+    "nested-data"
+  ],
+  "requires_missions": [
+    "W5-01"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "brasa",
+      "pt": "Cada chamado é uma ficha: id, tipo, prioridade, horário. Uma pilha de fichas. E alguns atendentes esquecem de anotar a prioridade."
+    },
+    {
+      "npc": "pip",
+      "pt": "Uma ficha = um dicionário. A pilha = uma lista de dicionários. É o formato de dados mais comum do mundo real (é assim que vem um JSON)."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "record",
+      "pt": "registro, ficha"
+    },
+    {
+      "en": "call",
+      "pt": "chamado"
+    },
+    {
+      "en": "priority",
+      "pt": "prioridade"
+    },
+    {
+      "en": "filter",
+      "pt": "filtrar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Uma lista de fichas",
+      "body_pt": "Cada item da lista é um dicionário. calls[0] é a primeira ficha; calls[0][\"type\"] é o tipo dela.",
+      "example": "calls = [{\"id\": \"C1\", \"type\": \"incêndio\"}, {\"id\": \"C2\", \"type\": \"enchente\"}]\nprint(calls[0][\"type\"])\nprint(len(calls))",
+      "runnable": true,
+      "expect_output": "incêndio\n2"
+    },
+    {
+      "title": "Percorrer as fichas",
+      "body_pt": "for call in calls: dá uma ficha por volta. Dentro, call[\"chave\"] pega o campo.",
+      "example": "calls = [{\"id\": \"C1\", \"priority\": 5}, {\"id\": \"C2\", \"priority\": 2}]\nfor call in calls:\n    print(call[\"id\"], call[\"priority\"])",
+      "runnable": true,
+      "expect_output": "C1 5\nC2 2"
+    },
+    {
+      "title": "Campo faltando? .get",
+      "body_pt": "Se uma ficha não tem a chave, call[\"priority\"] dá KeyError. call.get(\"priority\", 0) usa 0 quando falta.",
+      "example": "call = {\"id\": \"C5\", \"type\": \"queda de árvore\"}\nprint(call.get(\"priority\", 0))",
+      "runnable": true,
+      "expect_output": "0"
+    }
+  ],
+  "predict": [
+    {
+      "code": "d = [{\"a\": 1}, {\"a\": 7}]\nprint(d[1][\"a\"])",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "7",
+        "1",
+        "Erro"
+      ],
+      "answer": "7",
+      "explain_pt": "d[1] é a segunda ficha; [\"a\"] pega o campo dela."
+    },
+    {
+      "code": "d = [{\"a\": 1}, {\"b\": 2}]\nfor x in d:\n    print(x.get(\"a\", 0))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "1\n0",
+        "1\nErro",
+        "1"
+      ],
+      "answer": "1\n0",
+      "explain_pt": "A segunda ficha não tem a: o get devolve o padrão 0."
+    }
+  ],
+  "investigate": {
+    "code": "CALLS = [\n    {\"id\": \"C1\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14},\n    {\"id\": \"C2\", \"type\": \"enchente\", \"priority\": 3, \"time\": 9},\n    {\"id\": \"C3\", \"type\": \"resgate\", \"priority\": 4, \"time\": 22},\n    {\"id\": \"C4\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 7},\n    {\"id\": \"C5\", \"type\": \"queda de árvore\", \"time\": 19},\n]\n\nprimeiro = CALLS[0]\ntipos = []\nfor call in CALLS:\n    tipos.append(call[\"type\"])\n",
+    "probes": [
+      "primeiro[\"id\"]",
+      "tipos",
+      "CALLS[4].get(\"priority\", 0)"
+    ],
+    "note_pt": "Passo a passo: veja a variável call apontar para uma ficha diferente a cada volta."
+  },
+  "modify": {
+    "starter_code": "CALLS = [\n    {\"id\": \"C1\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14},\n    {\"id\": \"C2\", \"type\": \"enchente\", \"priority\": 3, \"time\": 9},\n    {\"id\": \"C3\", \"type\": \"resgate\", \"priority\": 4, \"time\": 22},\n    {\"id\": \"C4\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 7},\n    {\"id\": \"C5\", \"type\": \"queda de árvore\", \"time\": 19},\n]\n\ndef total_priority(calls):\n    total = 0\n    return total\n",
+    "task_pt": "Faça total_priority somar a prioridade de todos os chamados (quem não tem prioridade conta 0).",
+    "task_en": "Make total_priority add up the priority of every call (a call without priority counts as 0).",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "total_priority(CALLS)",
+        "expect": 14,
+        "visible": true,
+        "label_pt": "soma das prioridades"
+      },
+      {
+        "kind": "call",
+        "call": "total_priority([])",
+        "expect": 0,
+        "visible": true,
+        "label_pt": "lista vazia"
+      }
+    ],
+    "probes": [
+      "total_priority(CALLS)"
+    ],
+    "reference_solution": "CALLS = [\n    {\"id\": \"C1\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14},\n    {\"id\": \"C2\", \"type\": \"enchente\", \"priority\": 3, \"time\": 9},\n    {\"id\": \"C3\", \"type\": \"resgate\", \"priority\": 4, \"time\": 22},\n    {\"id\": \"C4\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 7},\n    {\"id\": \"C5\", \"type\": \"queda de árvore\", \"time\": 19},\n]\n\ndef total_priority(calls):\n    total = 0\n    for call in calls:\n        total += call.get(\"priority\", 0)\n    return total\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nCALLS = [\n    {\"id\": \"C1\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14},\n    {\"id\": \"C2\", \"type\": \"enchente\", \"priority\": 3, \"time\": 9},\n    {\"id\": \"C3\", \"type\": \"resgate\", \"priority\": 4, \"time\": 22},\n    {\"id\": \"C4\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 7},\n    {\"id\": \"C5\", \"type\": \"queda de árvore\", \"time\": 19},\n]\n",
+    "task_pt": "Crie urgent_calls(calls) que devolve a lista com os ids dos chamados de prioridade 4 ou mais, na ordem em que chegaram.",
+    "task_en": "Create urgent_calls(calls) that returns the list of ids of calls with priority 4 or higher, in arrival order.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "nenhum chamado"
+        ],
+        [
+          "sem prioridade",
+          "faltando",
+          "falta",
+          "get"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "urgent_calls(CALLS)",
+        "expect": [
+          "C1",
+          "C3"
+        ],
+        "visible": true,
+        "label_pt": "os chamados de exemplo"
+      },
+      {
+        "kind": "call",
+        "call": "urgent_calls([{\"id\": \"X\", \"priority\": 4}])",
+        "expect": [
+          "X"
+        ],
+        "visible": true,
+        "label_pt": "prioridade exatamente 4"
+      },
+      {
+        "kind": "call",
+        "call": "urgent_calls([])",
+        "expect": [],
+        "visible": false,
+        "label_pt": "lista vazia",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "urgent_calls([{\"id\": \"A\"}, {\"id\": \"B\", \"priority\": 9}])",
+        "expect": [
+          "B"
+        ],
+        "visible": false,
+        "label_pt": "chamado sem prioridade",
+        "revealed_by": 1
+      }
+    ],
+    "probes": [
+      "urgent_calls(CALLS)"
+    ],
+    "two_star": {
+      "max_lines": 14
+    },
+    "reference_solution": "# ENTRADA: a lista de chamados (cada um é um dicionário)\n# FAZER: filtrar os chamados urgentes (prioridade 4 ou mais)\n# RESTRIÇÕES: lista vazia; chamado sem a chave priority (usar .get com 0)\n# RESULTADO: a lista com os ids dos chamados urgentes, na ordem em que chegaram\n# PASSOS: para cada chamado, pegar a prioridade com get; se >= 4, guardar o id\ndef urgent_calls(calls):\n    ids = []\n    for call in calls:\n        if call.get(\"priority\", 0) >= 4:\n            ids.append(call[\"id\"])\n    return ids\n\nCALLS = [\n    {\"id\": \"C1\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14},\n    {\"id\": \"C2\", \"type\": \"enchente\", \"priority\": 3, \"time\": 9},\n    {\"id\": \"C3\", \"type\": \"resgate\", \"priority\": 4, \"time\": 22},\n    {\"id\": \"C4\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 7},\n    {\"id\": \"C5\", \"type\": \"queda de árvore\", \"time\": 19},\n]\n"
+  },
+  "hints": [
+    "call.get(\"priority\", 0) nunca dá KeyError.",
+    "Manual: lista de dicionários.",
+    "if call.get(\"priority\", 0) >= 4: ids.append(call[\"id\"])"
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "nested-data"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "brasa",
+      "pt": "C1 e C3 primeiro. Bom. A queda de árvore sem prioridade vai para a triagem."
+    }
+  ]
+}

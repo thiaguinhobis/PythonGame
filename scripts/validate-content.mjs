@@ -127,25 +127,25 @@ function checkSolutions({ m }) {
   }
 }
 
-// Nym: o código de investigar e as sondas do "Rodar" funcionam em silêncio, sem erro
+// Sondas (o Rodar mostra os valores devolvidos): rodam sem erro com a solução. Em Nym (silent) são obrigatórias.
 function checkSilence({ m }) {
-  if (!m.silent) {
-    if (m.investigate?.probes || codeStages(m).some(([, p]) => p.probes)) bad(m.id, "tem probes, mas não é uma missão silent");
-    return;
-  }
+  const anyProbes = m.investigate?.probes || codeStages(m).some(([, p]) => p.probes);
+  if (!m.silent && !anyProbes) return;
   const seals = m.seals_required ?? ["badge"];
   const scene = m.scene ? loadScene(m.scene) : null;
+  const silent = m.silent ?? false;
   if (m.investigate) {
-    const r = rt.run({ code: m.investigate.code, mode: "run", seals, silent: true, scene, inputs: m.investigate.inputs ?? [], probes: m.investigate.probes });
-    if (r.error) bad(m.id, `investigar: o código dá erro em silêncio: ${r.error.pt}`);
+    const r = rt.run({ code: m.investigate.code, mode: "run", seals, silent, scene, inputs: m.investigate.inputs ?? [], probes: m.investigate.probes });
+    if (r.error) bad(m.id, `investigar: o código dá erro${silent ? " em silêncio" : ""}: ${r.error.pt}`);
     for (const pr of r.probes ?? []) if (pr.error) bad(m.id, `investigar: a sonda ${pr.call} deu erro: ${pr.error}`);
   }
   for (const [part, p] of codeStages(m)) {
     if (!p.reference_solution) continue;
-    if (!p.probes?.length && !p.tests.some((t) => t.kind === "world")) bad(m.id, `${part}: missão silenciosa sem probes (o Rodar não mostraria nada)`);
-    const r = rt.run({ code: p.reference_solution, mode: "run", seals, silent: true, scene, inputs: [], probes: p.probes ?? [] });
+    if (silent && !p.probes?.length && !p.tests.some((t) => t.kind === "world")) bad(m.id, `${part}: missão silenciosa sem probes (o Rodar não mostraria nada)`);
+    if (!p.probes?.length) continue;
+    const r = rt.run({ code: p.reference_solution, mode: "run", seals, silent, scene, inputs: [], probes: p.probes });
     if (r.status === "need_input") continue;
-    if (r.error) { bad(m.id, `${part}: a solução dá erro ao Rodar em silêncio: ${r.error.pt}`); continue; }
+    if (r.error) { bad(m.id, `${part}: a solução dá erro ao Rodar: ${r.error.pt}`); continue; }
     for (const pr of r.probes ?? []) if (pr.error) bad(m.id, `${part}: a sonda ${pr.call} deu erro com a solução: ${pr.error}`);
   }
 }

@@ -1,0 +1,218 @@
+{
+  "id": "W5-10",
+  "world": 5,
+  "type": "expedition",
+  "icon": "🧭",
+  "title": "Central de resgate",
+  "concepts": [
+    "nested-data",
+    "sorting-key",
+    "sets",
+    "list-comprehension"
+  ],
+  "requires_missions": [
+    "W5-09"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "brasa",
+      "pt": "A tempestade do século. 40 chamados de uma vez, com duplicados e fichas mal preenchidas. Quero o painel da central funcionando."
+    },
+    {
+      "npc": "faisca",
+      "pt": "SEM DUPLICADOS! ORDENADOS! AGRUPADOS! E as 3 equipes que mais trabalharam, que elas merecem um café!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Expedição de Caligo: tuplas na key, sets, dicionários de listas, comprehensions. Mapa 5Qs primeiro."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "dashboard",
+      "pt": "painel"
+    },
+    {
+      "en": "duplicate",
+      "pt": "duplicado"
+    },
+    {
+      "en": "group",
+      "pt": "agrupar"
+    },
+    {
+      "en": "ranking",
+      "pt": "classificação"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "setdefault: dicionário de listas",
+      "body_pt": "d.setdefault(chave, []) devolve a lista da chave, criando uma vazia se ainda não existir. Aí é só dar append.",
+      "example": "grupos = {}\nfor tipo, cid in [(\"incêndio\", \"C1\"), (\"enchente\", \"C2\"), (\"incêndio\", \"C3\")]:\n    grupos.setdefault(tipo, []).append(cid)\nprint(grupos)",
+      "runnable": true,
+      "expect_output": "{'incêndio': ['C1', 'C3'], 'enchente': ['C2']}"
+    },
+    {
+      "title": "Ranking com desempate",
+      "body_pt": "sorted(contagem, key=lambda t: (-contagem[t], t)) ordena as chaves do dicionário pela quantidade (maior primeiro) e, no empate, pelo nome.",
+      "example": "contagem = {\"Beta\": 3, \"Alfa\": 3, \"Gama\": 5}\nprint(sorted(contagem, key=lambda t: (-contagem[t], t)))",
+      "runnable": true,
+      "expect_output": "['Gama', 'Alfa', 'Beta']"
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nCALLS = [\n    {\"id\": \"C01\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 4, \"team\": \"Gama\"},\n    {\"id\": \"C02\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 9, \"team\": \"Alfa\"},\n    {\"id\": \"C03\", \"type\": \"resgate\", \"priority\": 4, \"time\": 17, \"team\": \"Delta\"},\n    {\"id\": \"C04\", \"type\": \"queda de árvore\", \"priority\": 5, \"time\": 12, \"team\": \"Gama\"},\n    {\"id\": \"C05\", \"type\": \"queda de árvore\", \"priority\": 5, \"time\": 20, \"team\": \"Alfa\"},\n    {\"id\": \"C06\", \"priority\": 1, \"time\": 7, \"team\": \"Ômega\"},\n    {\"id\": \"C07\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14, \"team\": \"Beta\"},\n    {\"id\": \"C08\", \"type\": \"incêndio\", \"priority\": 4, \"time\": 7, \"team\": \"Alfa\"},\n    {\"id\": \"C09\", \"type\": \"falta de luz\", \"priority\": 4, \"time\": 6, \"team\": \"Beta\"},\n    {\"id\": \"C10\", \"type\": \"enchente\", \"priority\": 4, \"time\": 5, \"team\": \"Gama\"},\n    {\"id\": \"C11\", \"type\": \"resgate\", \"priority\": 1, \"time\": 3, \"team\": \"Delta\"},\n    {\"id\": \"C12\", \"type\": \"resgate\", \"priority\": 3, \"time\": 11},\n    {\"id\": \"C13\", \"type\": \"enchente\", \"priority\": 2, \"time\": 14, \"team\": \"Beta\"},\n    {\"id\": \"C14\", \"type\": \"enchente\", \"priority\": 2, \"time\": 9, \"team\": \"Ômega\"},\n    {\"id\": \"C15\", \"type\": \"enchente\", \"priority\": 4, \"time\": 6, \"team\": \"Gama\"},\n    {\"id\": \"C16\", \"type\": \"enchente\", \"priority\": 4, \"time\": 15, \"team\": \"Ômega\"},\n    {\"id\": \"C17\", \"type\": \"falta de luz\", \"priority\": 1, \"time\": 12, \"team\": \"Alfa\"},\n    {\"id\": \"C18\", \"type\": \"resgate\", \"time\": 22, \"team\": \"Gama\"},\n    {\"id\": \"C19\", \"type\": \"resgate\", \"priority\": 3, \"time\": 8, \"team\": \"Beta\"},\n    {\"id\": \"C20\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 13, \"team\": \"Delta\"},\n    {\"id\": \"C10\", \"type\": \"enchente\", \"priority\": 4, \"time\": 5, \"team\": \"Gama\"},\n    {\"id\": \"C21\", \"type\": \"queda de árvore\", \"priority\": 4, \"time\": 2, \"team\": \"Delta\"},\n    {\"id\": \"C22\", \"type\": \"resgate\", \"priority\": 5, \"time\": 11, \"team\": \"Alfa\"},\n    {\"id\": \"C23\", \"type\": \"resgate\", \"priority\": 2, \"time\": 12, \"team\": \"Ômega\"},\n    {\"id\": \"C24\", \"type\": \"queda de árvore\", \"priority\": 4, \"time\": 18, \"team\": \"Beta\"},\n    {\"id\": \"C25\", \"type\": \"resgate\", \"priority\": 1, \"time\": 7, \"team\": \"Gama\"},\n    {\"id\": \"C26\", \"type\": \"queda de árvore\", \"priority\": 3, \"time\": 22, \"team\": \"Gama\"},\n    {\"id\": \"C27\", \"type\": \"falta de luz\", \"priority\": 1, \"time\": 1, \"team\": \"Gama\"},\n    {\"id\": \"C28\", \"type\": \"enchente\", \"priority\": 4, \"time\": 10, \"team\": \"Delta\"},\n    {\"id\": \"C29\", \"type\": \"falta de luz\", \"priority\": 3, \"time\": 16, \"team\": \"Delta\"},\n    {\"id\": \"C30\", \"type\": \"resgate\", \"priority\": 4, \"time\": 6, \"team\": \"Beta\"},\n    {\"id\": \"C31\", \"type\": \"enchente\", \"priority\": 5, \"time\": 6, \"team\": \"Gama\"},\n    {\"id\": \"C32\", \"type\": \"queda de árvore\", \"priority\": 5, \"time\": 20, \"team\": \"Delta\"},\n    {\"id\": \"C33\", \"type\": \"incêndio\", \"priority\": 1, \"time\": 17, \"team\": \"Alfa\"},\n    {\"id\": \"C34\", \"type\": \"falta de luz\", \"priority\": 5, \"time\": 8, \"team\": \"Beta\"},\n    {\"id\": \"C35\", \"type\": \"queda de árvore\", \"priority\": 2, \"time\": 20, \"team\": \"Delta\"},\n    {\"id\": \"C36\", \"type\": \"incêndio\", \"priority\": 4, \"time\": 6, \"team\": \"Gama\"},\n    {\"id\": \"C37\", \"type\": \"enchente\", \"priority\": 5, \"time\": 0, \"team\": \"Beta\"},\n    {\"id\": \"C38\", \"type\": \"queda de árvore\", \"priority\": 5, \"time\": 15, \"team\": \"Ômega\"},\n    {\"id\": \"C03\", \"type\": \"resgate\", \"priority\": 4, \"time\": 17, \"team\": \"Delta\"},\n]\n",
+    "task_pt": "Crie dedupe(calls) (sem ids repetidos, fica o primeiro), sort_calls(calls) (ids por prioridade desc, depois horário, depois id; sem prioridade = 0), group_by_type(calls) ({tipo: [ids]}, sem tipo = \"desconhecido\"), summary(calls) ({tipo: quantidade}) e top_teams(calls, n=3) (as equipes mais acionadas, empate em ordem alfabética; chamado sem equipe não conta).",
+    "task_en": "Create dedupe(calls) (no repeated ids, keep the first), sort_calls(calls) (ids by priority desc, then time, then id; missing priority = 0), group_by_type(calls) ({type: [ids]}, missing type = \"desconhecido\"), summary(calls) ({type: count}) and top_teams(calls, n=3) (most dispatched teams, ties alphabetical; calls without a team don't count).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "faltando",
+          "falta",
+          "sem tipo",
+          "sem equipe",
+          "campo"
+        ],
+        [
+          "empate",
+          "empatad"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "len(dedupe(CALLS))",
+        "expect": 38,
+        "visible": true,
+        "label_pt": "38 chamados sem duplicados"
+      },
+      {
+        "kind": "call",
+        "call": "sort_calls(dedupe(CALLS))[:5]",
+        "expect": [
+          "C37",
+          "C31",
+          "C34",
+          "C22",
+          "C04"
+        ],
+        "visible": true,
+        "label_pt": "os 5 primeiros da fila"
+      },
+      {
+        "kind": "call",
+        "call": "summary(dedupe(CALLS))",
+        "expect": {
+          "incêndio": 7,
+          "resgate": 9,
+          "queda de árvore": 8,
+          "desconhecido": 1,
+          "falta de luz": 5,
+          "enchente": 8
+        },
+        "visible": true,
+        "label_pt": "resumo por tipo"
+      },
+      {
+        "kind": "call",
+        "call": "top_teams(dedupe(CALLS))",
+        "expect": [
+          "Gama",
+          "Beta",
+          "Delta"
+        ],
+        "visible": true,
+        "label_pt": "as 3 equipes mais acionadas"
+      },
+      {
+        "kind": "call",
+        "call": "group_by_type([{\"id\": \"X1\"}, {\"id\": \"X2\", \"type\": \"resgate\"}])",
+        "expect": {
+          "desconhecido": [
+            "X1"
+          ],
+          "resgate": [
+            "X2"
+          ]
+        },
+        "visible": false,
+        "label_pt": "chamado sem tipo",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "sort_calls([{\"id\": \"B\", \"time\": 3}, {\"id\": \"A\", \"priority\": 1, \"time\": 9}])",
+        "expect": [
+          "A",
+          "B"
+        ],
+        "visible": false,
+        "label_pt": "chamado sem prioridade",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "top_teams([{\"id\": \"1\", \"team\": \"Beta\"}, {\"id\": \"2\", \"team\": \"Alfa\"}, {\"id\": \"3\"}], 2)",
+        "expect": [
+          "Alfa",
+          "Beta"
+        ],
+        "visible": false,
+        "label_pt": "empate entre equipes e chamado sem equipe",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "sort_calls([{\"id\": \"Z\", \"priority\": 3, \"time\": 5}, {\"id\": \"Y\", \"priority\": 3, \"time\": 5}])",
+        "expect": [
+          "Y",
+          "Z"
+        ],
+        "visible": false,
+        "label_pt": "empate total (desempata pelo id)",
+        "revealed_by": 1
+      }
+    ],
+    "probes": [
+      "len(dedupe(CALLS))",
+      "top_teams(dedupe(CALLS))"
+    ],
+    "two_star": {
+      "max_lines": 76
+    },
+    "reference_solution": "# ENTRADA: 40 chamados (dicionários), alguns duplicados (mesmo id) e alguns com campos faltando\n# FAZER: tirar duplicados, ordenar, agrupar por tipo, resumir e achar as 3 equipes mais acionadas\n# RESTRIÇÕES: campos faltando (tipo vira desconhecido, prioridade 0, sem equipe não conta); empates de horário e de equipe\n# RESULTADO: funções que devolvem listas e dicionários prontos para o painel da central\n# PASSOS: dedupe pelo id (fica o primeiro); sorted com key; dict de listas; contagem; ordenar equipes por (-qtd, nome)\nCALLS = [\n    {\"id\": \"C01\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 4, \"team\": \"Gama\"},\n    {\"id\": \"C02\", \"type\": \"incêndio\", \"priority\": 2, \"time\": 9, \"team\": \"Alfa\"},\n    {\"id\": \"C03\", \"type\": \"resgate\", \"priority\": 4, \"time\": 17, \"team\": \"Delta\"},\n    {\"id\": \"C04\", \"type\": \"queda de árvore\", \"priority\": 5, \"time\": 12, \"team\": \"Gama\"},\n    {\"id\": \"C05\", \"type\": \"queda de árvore\", \"priority\": 5, \"time\": 20, \"team\": \"Alfa\"},\n    {\"id\": \"C06\", \"priority\": 1, \"time\": 7, \"team\": \"Ômega\"},\n    {\"id\": \"C07\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 14, \"team\": \"Beta\"},\n    {\"id\": \"C08\", \"type\": \"incêndio\", \"priority\": 4, \"time\": 7, \"team\": \"Alfa\"},\n    {\"id\": \"C09\", \"type\": \"falta de luz\", \"priority\": 4, \"time\": 6, \"team\": \"Beta\"},\n    {\"id\": \"C10\", \"type\": \"enchente\", \"priority\": 4, \"time\": 5, \"team\": \"Gama\"},\n    {\"id\": \"C11\", \"type\": \"resgate\", \"priority\": 1, \"time\": 3, \"team\": \"Delta\"},\n    {\"id\": \"C12\", \"type\": \"resgate\", \"priority\": 3, \"time\": 11},\n    {\"id\": \"C13\", \"type\": \"enchente\", \"priority\": 2, \"time\": 14, \"team\": \"Beta\"},\n    {\"id\": \"C14\", \"type\": \"enchente\", \"priority\": 2, \"time\": 9, \"team\": \"Ômega\"},\n    {\"id\": \"C15\", \"type\": \"enchente\", \"priority\": 4, \"time\": 6, \"team\": \"Gama\"},\n    {\"id\": \"C16\", \"type\": \"enchente\", \"priority\": 4, \"time\": 15, \"team\": \"Ômega\"},\n    {\"id\": \"C17\", \"type\": \"falta de luz\", \"priority\": 1, \"time\": 12, \"team\": \"Alfa\"},\n    {\"id\": \"C18\", \"type\": \"resgate\", \"time\": 22, \"team\": \"Gama\"},\n    {\"id\": \"C19\", \"type\": \"resgate\", \"priority\": 3, \"time\": 8, \"team\": \"Beta\"},\n    {\"id\": \"C20\", \"type\": \"incêndio\", \"priority\": 5, \"time\": 13, \"team\": \"Delta\"},\n    {\"id\": \"C10\", \"type\": \"enchente\", \"priority\": 4, \"time\": 5, \"team\": \"Gama\"},\n    {\"id\": \"C21\", \"type\": \"queda de árvore\", \"priority\": 4, \"time\": 2, \"team\": \"Delta\"},\n    {\"id\": \"C22\", \"type\": \"resgate\", \"priority\": 5, \"time\": 11, \"team\": \"Alfa\"},\n    {\"id\": \"C23\", \"type\": \"resgate\", \"priority\": 2, \"time\": 12, \"team\": \"Ômega\"},\n    {\"id\": \"C24\", \"type\": \"queda de árvore\", \"priority\": 4, \"time\": 18, \"team\": \"Beta\"},\n    {\"id\": \"C25\", \"type\": \"resgate\", \"priority\": 1, \"time\": 7, \"team\": \"Gama\"},\n    {\"id\": \"C26\", \"type\": \"queda de árvore\", \"priority\": 3, \"time\": 22, \"team\": \"Gama\"},\n    {\"id\": \"C27\", \"type\": \"falta de luz\", \"priority\": 1, \"time\": 1, \"team\": \"Gama\"},\n    {\"id\": \"C28\", \"type\": \"enchente\", \"priority\": 4, \"time\": 10, \"team\": \"Delta\"},\n    {\"id\": \"C29\", \"type\": \"falta de luz\", \"priority\": 3, \"time\": 16, \"team\": \"Delta\"},\n    {\"id\": \"C30\", \"type\": \"resgate\", \"priority\": 4, \"time\": 6, \"team\": \"Beta\"},\n    {\"id\": \"C31\", \"type\": \"enchente\", \"priority\": 5, \"time\": 6, \"team\": \"Gama\"},\n    {\"id\": \"C32\", \"type\": \"queda de árvore\", \"priority\": 5, \"time\": 20, \"team\": \"Delta\"},\n    {\"id\": \"C33\", \"type\": \"incêndio\", \"priority\": 1, \"time\": 17, \"team\": \"Alfa\"},\n    {\"id\": \"C34\", \"type\": \"falta de luz\", \"priority\": 5, \"time\": 8, \"team\": \"Beta\"},\n    {\"id\": \"C35\", \"type\": \"queda de árvore\", \"priority\": 2, \"time\": 20, \"team\": \"Delta\"},\n    {\"id\": \"C36\", \"type\": \"incêndio\", \"priority\": 4, \"time\": 6, \"team\": \"Gama\"},\n    {\"id\": \"C37\", \"type\": \"enchente\", \"priority\": 5, \"time\": 0, \"team\": \"Beta\"},\n    {\"id\": \"C38\", \"type\": \"queda de árvore\", \"priority\": 5, \"time\": 15, \"team\": \"Ômega\"},\n    {\"id\": \"C03\", \"type\": \"resgate\", \"priority\": 4, \"time\": 17, \"team\": \"Delta\"},\n]\n\ndef dedupe(calls):\n    seen = set()\n    out = []\n    for c in calls:\n        if c[\"id\"] not in seen:\n            seen.add(c[\"id\"])\n            out.append(c)\n    return out\n\ndef sort_calls(calls):\n    ordered = sorted(calls, key=lambda c: (-c.get(\"priority\", 0), c[\"time\"], c[\"id\"]))\n    return [c[\"id\"] for c in ordered]\n\ndef group_by_type(calls):\n    groups = {}\n    for c in calls:\n        groups.setdefault(c.get(\"type\", \"desconhecido\"), []).append(c[\"id\"])\n    return groups\n\ndef summary(calls):\n    return {kind: len(ids) for kind, ids in group_by_type(calls).items()}\n\ndef top_teams(calls, n=3):\n    counts = {}\n    for c in calls:\n        if \"team\" in c:\n            counts[c[\"team\"]] = counts.get(c[\"team\"], 0) + 1\n    ranking = sorted(counts, key=lambda t: (-counts[t], t))\n    return ranking[:n]\n"
+  },
+  "hints": [
+    "dedupe: um set com os ids já vistos.",
+    "group_by_type: c.get(\"type\", \"desconhecido\") com setdefault.",
+    "top_teams: conte num dicionário e ordene com key=lambda t: (-counts[t], t)."
+  ],
+  "rewards": {
+    "tips": 130,
+    "xp": 150,
+    "manual_pages": [
+      "data-cleaning"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "brasa",
+      "pt": "Pela primeira vez, a central sabe o que está acontecendo na tempestade. Obrigada, entregador."
+    }
+  ]
+}

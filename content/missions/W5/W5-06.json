@@ -1,0 +1,211 @@
+{
+  "id": "W5-06",
+  "world": 5,
+  "type": "concept",
+  "icon": "📝",
+  "title": "Quantos argumentos?",
+  "concepts": [
+    "args-kwargs"
+  ],
+  "requires_missions": [
+    "W5-05"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "brasa",
+      "pt": "O livro de registro: às vezes vai uma equipe, às vezes cinco. Às vezes tem local, risco, vítimas... às vezes nada."
+    },
+    {
+      "npc": "pip",
+      "pt": "*args recebe quantos argumentos vierem (numa tupla). **kwargs recebe os nomeados (num dicionário). Funções flexíveis como o print."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "args",
+      "pt": "argumentos (posicionais extras)"
+    },
+    {
+      "en": "kwargs",
+      "pt": "argumentos nomeados extras"
+    },
+    {
+      "en": "log",
+      "pt": "registro"
+    },
+    {
+      "en": "team",
+      "pt": "equipe"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "*args: quantos vierem",
+      "body_pt": "def f(*nums): junta todos os argumentos posicionais numa tupla chamada nums. Pode vir zero, um ou cem.",
+      "example": "def soma(*nums):\n    print(nums)\n    return sum(nums)\n\nprint(soma(1, 2, 3))\nprint(soma())",
+      "runnable": true,
+      "expect_output": "(1, 2, 3)\n6\n()\n0"
+    },
+    {
+      "title": "**kwargs: os nomeados",
+      "body_pt": "def f(**info): junta os argumentos nomeados num dicionário. f(local=\"Centro\", risco=\"alto\") vira {\"local\": \"Centro\", \"risco\": \"alto\"}.",
+      "example": "def ficha(**info):\n    for k, v in info.items():\n        print(k, \"=\", v)\n\nficha(local=\"Centro\", risco=\"alto\")",
+      "runnable": true,
+      "expect_output": "local = Centro\nrisco = alto"
+    },
+    {
+      "title": "* e ** na chamada",
+      "body_pt": "O contrário também existe: f(*lista) espalha a lista como argumentos; f(**dic) espalha o dicionário como nomeados. Ordem na definição: normais, *args, **kwargs.",
+      "example": "def ponto(x, y):\n    return x + y\n\ncoords = [3, 4]\nprint(ponto(*coords))\nprint(ponto(**{\"x\": 1, \"y\": 2}))",
+      "runnable": true,
+      "expect_output": "7\n3"
+    }
+  ],
+  "predict": [
+    {
+      "code": "def f(*a):\n    return len(a)\n\nprint(f(5, 6, 7))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "3",
+        "1",
+        "(5, 6, 7)"
+      ],
+      "answer": "3",
+      "explain_pt": "a é a tupla (5, 6, 7), com 3 itens."
+    },
+    {
+      "code": "def f(**k):\n    return list(k)\n\nprint(f(x=1, y=2))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "['x', 'y']",
+        "[1, 2]",
+        "Erro"
+      ],
+      "answer": "['x', 'y']",
+      "explain_pt": "k é um dicionário; list(k) pega as chaves."
+    }
+  ],
+  "investigate": {
+    "code": "def ficha(tipo, *equipes, **info):\n    return tipo, equipes, info\n\nr = ficha(\"incêndio\", \"A\", \"B\", local=\"Centro\")\n",
+    "probes": [
+      "ficha(\"incêndio\", \"A\", \"B\", local=\"Centro\")",
+      "ficha(\"enchente\")"
+    ],
+    "note_pt": "Rodar: veja como os argumentos se dividem entre tipo, a tupla equipes e o dicionário info."
+  },
+  "modify": {
+    "starter_code": "def total(a, b):\n    return a + b\n",
+    "task_pt": "Faça total aceitar quantos números vierem (*nums) e devolver a soma deles. total() devolve 0.",
+    "task_en": "Make total accept any amount of numbers (*nums) and return their sum. total() returns 0.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "total(1, 2, 3)",
+        "expect": 6,
+        "visible": true,
+        "label_pt": "três números"
+      },
+      {
+        "kind": "call",
+        "call": "total()",
+        "expect": 0,
+        "visible": true,
+        "label_pt": "nenhum número"
+      }
+    ],
+    "probes": [
+      "total(1, 2, 3)",
+      "total()"
+    ],
+    "reference_solution": "def total(*nums):\n    return sum(nums)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie log_call(kind, *teams, **details) que devolve \"tipo | equipes: A, B | chave=valor\" (um pedaço por detalhe, na ordem em que vieram). Sem equipes, escreva \"equipes: nenhuma\".",
+    "task_en": "Create log_call(kind, *teams, **details) that returns \"type | equipes: A, B | key=value\" (one part per detail, in the order given). With no teams, write \"equipes: nenhuma\".",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nenhuma equipe",
+          "sem equipe",
+          "nenhum time"
+        ],
+        [
+          "sem detalhe",
+          "nenhum detalhe",
+          "detalhes vazios"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "log_call(\"incêndio\", \"Alfa\", \"Beta\", local=\"Centro\", risco=\"alto\")",
+        "expect": "incêndio | equipes: Alfa, Beta | local=Centro | risco=alto",
+        "visible": true,
+        "label_pt": "duas equipes e dois detalhes"
+      },
+      {
+        "kind": "call",
+        "call": "log_call(\"resgate\", \"Gama\", vitimas=2)",
+        "expect": "resgate | equipes: Gama | vitimas=2",
+        "visible": true,
+        "label_pt": "uma equipe"
+      },
+      {
+        "kind": "call",
+        "call": "log_call(\"enchente\", local=\"Porto\")",
+        "expect": "enchente | equipes: nenhuma | local=Porto",
+        "visible": false,
+        "label_pt": "nenhuma equipe",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "log_call(\"queda de árvore\", \"Alfa\")",
+        "expect": "queda de árvore | equipes: Alfa",
+        "visible": false,
+        "label_pt": "nenhum detalhe",
+        "revealed_by": 1
+      }
+    ],
+    "probes": [
+      "log_call(\"incêndio\", \"Alfa\", \"Beta\", local=\"Centro\", risco=\"alto\")"
+    ],
+    "two_star": {
+      "max_lines": 6
+    },
+    "reference_solution": "# ENTRADA: o tipo do chamado, qualquer número de equipes e detalhes nomeados\n# FAZER: montar uma linha de registro\n# RESTRIÇÕES: nenhuma equipe (escrever nenhuma); nenhum detalhe (a linha termina nas equipes)\n# RESULTADO: \"tipo | equipes: A, B | chave=valor | ...\"\n# PASSOS: começar com o tipo; juntar as equipes (ou nenhuma); um pedaço por detalhe; juntar com \" | \"\ndef log_call(kind, *teams, **details):\n    parts = [kind]\n    parts.append(\"equipes: \" + (\", \".join(teams) if teams else \"nenhuma\"))\n    for key, value in details.items():\n        parts.append(f\"{key}={value}\")\n    return \" | \".join(parts)\n"
+  },
+  "hints": [
+    "teams é uma tupla de textos: \", \".join(teams).",
+    "Manual: *args e **kwargs.",
+    "for key, value in details.items(): parts.append(f\"{key}={value}\")"
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "args-kwargs"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "brasa",
+      "pt": "O livro de registro nunca esteve tão limpo. Nem quando eu era cadete."
+    }
+  ]
+}

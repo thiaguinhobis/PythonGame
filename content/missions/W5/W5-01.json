@@ -1,0 +1,225 @@
+{
+  "id": "W5-01",
+  "world": 5,
+  "type": "concept",
+  "icon": "📍",
+  "title": "Tuplas",
+  "concepts": [
+    "tuples"
+  ],
+  "requires_missions": [
+    "W4-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "brasa",
+      "pt": "Bem-vindo a Caligo, entregador. Aqui os raios embaralham tudo: os chamados chegam fora de ordem e as equipes se perdem."
+    },
+    {
+      "npc": "faisca",
+      "pt": "PRIMEIRA COISA! Cada chamado tem um endereço (x, y)! Preciso saber a distância em quarteirões! Rápido rápido rápido!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Selo da Organização na licença. Começamos pelas TUPLAS: um pacote de valores fixos, perfeito para coordenadas. E agora os pedidos vêm em inglês e português."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "tuple",
+      "pt": "tupla"
+    },
+    {
+      "en": "immutable",
+      "pt": "imutável"
+    },
+    {
+      "en": "distance",
+      "pt": "distância"
+    },
+    {
+      "en": "swap",
+      "pt": "trocar"
+    },
+    {
+      "en": "point",
+      "pt": "ponto"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Tupla: valores entre parênteses",
+      "body_pt": "Uma tupla é como uma lista, mas entre parênteses e IMUTÁVEL: não dá para trocar um item depois de criada. Ótima para registros que não mudam, como uma coordenada.",
+      "example": "ponto = (3, 7)\nprint(ponto[0], ponto[1])\nprint(len(ponto))",
+      "runnable": true,
+      "expect_output": "3 7\n2"
+    },
+    {
+      "title": "Imutável de verdade",
+      "body_pt": "ponto[0] = 5 dá TypeError: a tupla não aceita mudança. Para \"mudar\", crie uma tupla nova.",
+      "example": "ponto = (3, 7)\nponto[0] = 5",
+      "runnable": true,
+      "expect_error": "TypeError"
+    },
+    {
+      "title": "Desempacotar e trocar",
+      "body_pt": "x, y = ponto separa os valores. E o truque clássico do Python: a, b = b, a troca duas variáveis sem precisar de uma terceira.",
+      "example": "ponto = (3, 7)\nx, y = ponto\nprint(x, y)\na, b = 1, 2\na, b = b, a\nprint(a, b)",
+      "runnable": true,
+      "expect_output": "3 7\n2 1"
+    }
+  ],
+  "predict": [
+    {
+      "code": "t = (1, 2, 3)\nprint(t[-1], len(t))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "3 3",
+        "1 3",
+        "Erro"
+      ],
+      "answer": "3 3",
+      "explain_pt": "Índices funcionam igual aos da lista: t[-1] é o último."
+    },
+    {
+      "code": "a, b = 5, 9\na, b = b, a\nprint(a)",
+      "question_pt": "E aqui?",
+      "choices": [
+        "9",
+        "5",
+        "Erro"
+      ],
+      "answer": "9",
+      "explain_pt": "A troca a, b = b, a inverte os dois de uma vez."
+    }
+  ],
+  "investigate": {
+    "code": "origem = (0, 0)\ndestino = (3, 4)\nx1, y1 = origem\nx2, y2 = destino\ndx = abs(x1 - x2)\n",
+    "probes": [
+      "origem",
+      "destino[1]",
+      "dx"
+    ],
+    "note_pt": "Passo a passo: veja as tuplas sendo desempacotadas em x1, y1, x2, y2 no painel de variáveis."
+  },
+  "modify": {
+    "starter_code": "def swap(pair):\n    return pair\n",
+    "task_pt": "Faça swap devolver a tupla com os valores trocados: swap((1, 2)) devolve (2, 1).",
+    "task_en": "Make swap return the tuple with its values swapped: swap((1, 2)) returns (2, 1).",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "swap((1, 2))",
+        "expect": [
+          2,
+          1
+        ],
+        "visible": true,
+        "label_pt": "swap((1, 2))"
+      },
+      {
+        "kind": "call",
+        "call": "swap((\"a\", \"b\"))",
+        "expect": [
+          "b",
+          "a"
+        ],
+        "visible": true,
+        "label_pt": "com textos"
+      }
+    ],
+    "probes": [
+      "swap((1, 2))"
+    ],
+    "reference_solution": "def swap(pair):\n    a, b = pair\n    return b, a\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie distance(p1, p2): p1 e p2 são tuplas (x, y). Devolva a distância em quarteirões: |x1 - x2| + |y1 - y2|.",
+    "task_en": "Create distance(p1, p2): p1 and p2 are (x, y) tuples. Return the block distance: |x1 - x2| + |y1 - y2|.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "mesmo ponto",
+          "iguais",
+          "zero",
+          "0"
+        ],
+        [
+          "negativ"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "distance((1, 2), (4, 6))",
+        "expect": 7,
+        "visible": true,
+        "label_pt": "(1, 2) → (4, 6)"
+      },
+      {
+        "kind": "call",
+        "call": "distance((0, 0), (3, 0))",
+        "expect": 3,
+        "visible": true,
+        "label_pt": "na mesma rua"
+      },
+      {
+        "kind": "call",
+        "call": "distance((5, 5), (5, 5))",
+        "expect": 0,
+        "visible": false,
+        "label_pt": "mesmo ponto",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "distance((-2, 3), (1, -1))",
+        "expect": 7,
+        "visible": false,
+        "label_pt": "coordenadas negativas",
+        "revealed_by": 1
+      }
+    ],
+    "probes": [
+      "distance((1, 2), (4, 6))",
+      "distance((5, 5), (5, 5))"
+    ],
+    "two_star": {
+      "max_lines": 4
+    },
+    "reference_solution": "# ENTRADA: dois pontos, cada um uma tupla (x, y)\n# FAZER: calcular a distância de quarteirões (Manhattan) entre eles\n# RESTRIÇÕES: o mesmo ponto dá 0; coordenadas negativas (a diferença vira positiva com abs)\n# RESULTADO: um número inteiro\n# PASSOS: desempacotar os dois pontos; somar as diferenças absolutas de x e de y\ndef distance(p1, p2):\n    x1, y1 = p1\n    x2, y2 = p2\n    return abs(x1 - x2) + abs(y1 - y2)\n"
+  },
+  "hints": [
+    "Desempacote: x1, y1 = p1.",
+    "Manual: tuplas.",
+    "return abs(x1 - x2) + abs(y1 - y2)"
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "tuples"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "faisca",
+      "pt": "SETE QUARTEIRÕES! Já mandei a equipe! Próximo próximo próximo!"
+    }
+  ]
+}

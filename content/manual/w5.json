@@ -1,0 +1,238 @@
+{
+ "_doc": "Manual do Entregador, Mundo 5 (Caligo).",
+ "pages": [
+  {
+   "id": "tuples",
+   "world": 5,
+   "title": "Tuplas",
+   "body_pt": "Valores entre parênteses, IMUTÁVEIS: não dá para trocar um item. Bom para registros fixos, como coordenadas (x, y). Desempacote com x, y = ponto e troque variáveis com a, b = b, a.",
+   "example": "ponto = (3, 7)\nx, y = ponto\nprint(x, y)\na, b = 1, 2\na, b = b, a\nprint(a, b)",
+   "vocab": [
+    {
+     "en": "tuple",
+     "pt": "tupla"
+    },
+    {
+     "en": "immutable",
+     "pt": "imutável"
+    },
+    {
+     "en": "swap",
+     "pt": "trocar"
+    }
+   ],
+   "common_error": "Tupla de um item só precisa de vírgula: (5,) é tupla; (5) é só o número 5.",
+   "read_more": "Automate the Boring Stuff, cap. 6 e 7. CS50P, semanas 2 e 6."
+  },
+  {
+   "id": "nested-data",
+   "world": 5,
+   "title": "Lista de dicionários",
+   "body_pt": "Cada ficha é um dicionário; a pilha de fichas é uma lista. for c in calls percorre as fichas; c[\"campo\"] pega um campo; c.get(\"campo\", padrão) não quebra se o campo faltar.",
+   "example": "calls = [{\"id\": \"C1\", \"priority\": 5}, {\"id\": \"C2\"}]\nfor c in calls:\n    print(c[\"id\"], c.get(\"priority\", 0))",
+   "vocab": [
+    {
+     "en": "record",
+     "pt": "registro"
+    },
+    {
+     "en": "field",
+     "pt": "campo"
+    }
+   ],
+   "common_error": "Usar c[\"campo\"] quando algumas fichas não têm esse campo: KeyError no meio do loop.",
+   "read_more": "Automate the Boring Stuff, cap. 6 e 7. CS50P, semanas 2 e 6."
+  },
+  {
+   "id": "sorting-key",
+   "world": 5,
+   "title": "sorted com key e lambda",
+   "body_pt": "sorted(lista, key=f) ordena pelo resultado de f. lambda x: expressão cria uma função de uma linha. A key pode devolver uma tupla (vários critérios); use - para inverter um critério numérico. reverse=True inverte tudo.",
+   "example": "calls = [{\"id\": \"A\", \"p\": 3, \"t\": 9}, {\"id\": \"B\", \"p\": 5, \"t\": 10}, {\"id\": \"C\", \"p\": 3, \"t\": 8}]\nfor c in sorted(calls, key=lambda c: (-c[\"p\"], c[\"t\"])):\n    print(c[\"id\"])",
+   "vocab": [
+    {
+     "en": "sort",
+     "pt": "ordenar"
+    },
+    {
+     "en": "key",
+     "pt": "critério"
+    },
+    {
+     "en": "lambda",
+     "pt": "função sem nome"
+    }
+   ],
+   "common_error": "lista.sort() devolve None: x = lista.sort() deixa x vazio. Use sorted() quando quiser uma lista nova.",
+   "read_more": "Automate the Boring Stuff, cap. 6 e 7. CS50P, semanas 2 e 6."
+  },
+  {
+   "id": "sets",
+   "world": 5,
+   "title": "Sets (conjuntos)",
+   "body_pt": "Coleção sem repetidos e sem ordem. set(lista) tira repetições; add coloca; discard tira; in pergunta (rápido). a | b união, a & b interseção, a - b diferença. Vazio é set(), porque {} é dicionário.",
+   "example": "hoje = {\"Centro\", \"Porto\"}\nontem = {\"Porto\", \"Lago\"}\nprint(sorted(hoje - ontem), sorted(hoje & ontem))",
+   "vocab": [
+    {
+     "en": "set",
+     "pt": "conjunto"
+    },
+    {
+     "en": "union",
+     "pt": "união"
+    },
+    {
+     "en": "intersection",
+     "pt": "interseção"
+    }
+   ],
+   "common_error": "Esperar ordem num set: a ordem de exibição não é garantida. Use sorted() para mostrar.",
+   "read_more": "Automate the Boring Stuff, cap. 6 e 7. CS50P, semanas 2 e 6."
+  },
+  {
+   "id": "comprehensions",
+   "world": 5,
+   "title": "Comprehensions",
+   "body_pt": "[expr for x in lista if cond] cria uma lista numa linha; {k: v for x in lista} cria dicionário; {expr for x in lista} cria set. Se ficar difícil de ler, volte para o for normal.",
+   "example": "nums = [1, 2, 3, 4]\nprint([n * n for n in nums if n % 2 == 0])\nprint({n: n * 10 for n in nums})",
+   "vocab": [
+    {
+     "en": "comprehension",
+     "pt": "coleção numa linha"
+    },
+    {
+     "en": "filter",
+     "pt": "filtro"
+    }
+   ],
+   "common_error": "Colocar o if antes do for ([x if x > 0 for x in xs]) dá SyntaxError. O filtro vai no fim.",
+   "read_more": "Automate the Boring Stuff, cap. 6 e 7. CS50P, semanas 2 e 6."
+  },
+  {
+   "id": "args-kwargs",
+   "world": 5,
+   "title": "*args e **kwargs",
+   "body_pt": "def f(*args) junta argumentos extras numa tupla; def f(**kwargs) junta os nomeados num dicionário. Na chamada, f(*lista) e f(**dic) espalham os valores. Ordem: normais, *args, **kwargs.",
+   "example": "def ficha(tipo, *equipes, **info):\n    return tipo, equipes, info\n\nprint(ficha(\"incêndio\", \"A\", \"B\", local=\"Centro\"))",
+   "vocab": [
+    {
+     "en": "args",
+     "pt": "argumentos extras"
+    },
+    {
+     "en": "kwargs",
+     "pt": "nomeados extras"
+    }
+   ],
+   "common_error": "Esquecer que args é uma tupla: args.append(x) dá AttributeError.",
+   "read_more": "Automate the Boring Stuff, cap. 6 e 7. CS50P, semanas 2 e 6."
+  },
+  {
+   "id": "higher-order",
+   "world": 5,
+   "title": "Funções como valores, any e all",
+   "body_pt": "Sem parênteses, o nome da função é um valor: dá para passar para outra função. map/filter aplicam e filtram. any(...) é True se algum for verdadeiro; all(...) se todos forem.",
+   "example": "def is_night(c):\n    return c[\"time\"] >= 18\n\ncalls = [{\"time\": 20}, {\"time\": 9}]\nprint([c[\"time\"] for c in calls if is_night(c)])\nprint(any(is_night(c) for c in calls), all(is_night(c) for c in calls))",
+   "vocab": [
+    {
+     "en": "higher-order",
+     "pt": "recebe função"
+    },
+    {
+     "en": "any",
+     "pt": "algum"
+    },
+    {
+     "en": "all",
+     "pt": "todos"
+    }
+   ],
+   "common_error": "Mandar regra() com parênteses: aí você manda o RESULTADO da função, não a função.",
+   "read_more": "Automate the Boring Stuff, cap. 6 e 7. CS50P, semanas 2 e 6."
+  },
+  {
+   "id": "recursion",
+   "world": 5,
+   "title": "Recursão",
+   "body_pt": "Uma função que chama a si mesma num pedaço menor do problema. Precisa de um caso base, que responde sem se chamar. Ótima para estruturas aninhadas (pastas dentro de pastas).",
+   "example": "def fatorial(n):\n    if n <= 1:\n        return 1\n    return n * fatorial(n - 1)\n\nprint(fatorial(5))",
+   "vocab": [
+    {
+     "en": "recursion",
+     "pt": "recursão"
+    },
+    {
+     "en": "base case",
+     "pt": "caso base"
+    }
+   ],
+   "common_error": "Esquecer o caso base, ou não diminuir o problema: RecursionError (maximum recursion depth exceeded).",
+   "read_more": "CS50P, semana 5. Automate the Boring Stuff, cap. 4."
+  },
+  {
+   "id": "debugging",
+   "world": 5,
+   "title": "Depurar: o método",
+   "body_pt": "1) Leia o erro de baixo para cima (a última linha diz o tipo). 2) Coloque prints temporários para espiar valores. 3) Use o ⏭ Passo. 4) Explique o código linha por linha para um pato de borracha. assert condição, \"msg\" confere uma suposição.",
+   "example": "leituras = [4, 8, 6]\ntotal = sum(leituras)\nprint(\"DEBUG total =\", total)\nassert total == 18, \"a soma devia ser 18\"",
+   "vocab": [
+    {
+     "en": "bug",
+     "pt": "defeito"
+    },
+    {
+     "en": "debug",
+     "pt": "depurar"
+    },
+    {
+     "en": "traceback",
+     "pt": "rastro do erro"
+    }
+   ],
+   "common_error": "Mudar coisas aleatoriamente até funcionar. Entenda o erro primeiro: o tipo e a linha contam a história.",
+   "read_more": "Automate the Boring Stuff, cap. 5 (depuração). CS50P, semana 3."
+  },
+  {
+   "id": "syntax-errors",
+   "world": 5,
+   "title": "Erros de sintaxe e indentação",
+   "body_pt": "SyntaxError e IndentationError aparecem antes de rodar: parêntese que não fecha, : faltando no if/for/def, = no lugar de ==, espaços desalinhados. Se a linha apontada parece certa, olhe a linha de cima.",
+   "example": "if 3 > 2:\n    print(\"dois-pontos e 4 espaços\")",
+   "vocab": [
+    {
+     "en": "syntax",
+     "pt": "sintaxe (gramática)"
+    },
+    {
+     "en": "indentation",
+     "pt": "recuo"
+    }
+   ],
+   "common_error": "Misturar Tab e espaços: TabError. No VS Code, deixe 'Insert Spaces' ligado.",
+   "read_more": "Automate the Boring Stuff, cap. 1 e 2."
+  },
+  {
+   "id": "data-cleaning",
+   "world": 5,
+   "title": "Limpar e resumir dados",
+   "body_pt": "Receitas do dia a dia: tirar duplicados com um set de ids vistos; agrupar com setdefault(chave, []).append(...); contar com d.get(k, 0) + 1; ranking com sorted(d, key=lambda k: (-d[k], k)).",
+   "example": "grupos = {}\nfor tipo, cid in [(\"incêndio\", \"C1\"), (\"enchente\", \"C2\"), (\"incêndio\", \"C3\")]:\n    grupos.setdefault(tipo, []).append(cid)\nprint(grupos)",
+   "vocab": [
+    {
+     "en": "duplicate",
+     "pt": "duplicado"
+    },
+    {
+     "en": "group",
+     "pt": "agrupar"
+    },
+    {
+     "en": "ranking",
+     "pt": "classificação"
+    }
+   ],
+   "common_error": "Remover itens de uma lista enquanto percorre ela com for: pula itens. Monte uma lista nova.",
+   "read_more": "Automate the Boring Stuff, cap. 6 e 7. CS50P, semanas 2 e 6."
+  }
+ ]
+}

@@ -409,3 +409,4 @@ button { font: inherit; color: inherit; }
 .probe .arrow { color: #8fd3f5; }
 .probe .val { color: #b6f5c9; }
 .probe.bad { color: #ffb4a8; }
+.task.task-en { border-left-color: #5b8cff; opacity: 0.95; margin-bottom: 6px; }

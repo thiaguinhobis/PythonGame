@@ -369,6 +369,7 @@ export class MissionScreen {
     const m = this.mission;
     if (m.boss) B.append(this.bossBar());
     else if (m.parts) B.append(h("div", { class: "card-count" }, `${stepLabel(this.step, m)} de ${m.parts.length}`));
+    if (stage.task_en) B.append(h("div", { class: "task task-en", lang: "en" }, h("b", {}, "🇬🇧 Request: "), stage.task_en));
     B.append(h("div", { class: "task" }, h("b", {}, `${this.step === "modify" ? "✏️" : "📦"} Pedido: `), stage.task_pt));
     if (commentRitualFor(m, this.step)) {
       B.append(h("div", { class: "say bento" }, h("span", { class: "who" }, "👴"), h("div", {}, h("b", {}, "Seu Bento"),
@@ -653,7 +654,9 @@ export class MissionScreen {
       this.sameErrorCount = 0;
     } else {
       if (res.world?.all_delivered) this.pipSays("Entrega feita! 🎉 Agora clique em 🧪 Testar para ganhar as estrelas.");
-      else if (res.probes?.length) this.pipSays("🤫 Rodou em silêncio! No console estão os valores que suas funções DEVOLVERAM (return). Quando estiver certo, 🧪 Testar.");
+      else if (res.probes?.length) this.pipSays(this.mission.silent
+        ? "🤫 Rodou em silêncio! No console estão os valores que suas funções DEVOLVERAM (return). Quando estiver certo, 🧪 Testar."
+        : "Rodou! No console aparecem também os valores que suas funções devolvem. Quando estiver certo, 🧪 Testar.");
       else if (this.stage) this.pipSays(res.stdout || hasActions ? "Rodou! Quando achar que está certo, clique em 🧪 Testar." : "Seu programa rodou, mas não mostrou nada nem mexeu no mundo.");
       else if (!res.stdout && !hasActions) this.pipSays("Seu programa rodou, mas não mostrou nada nem mexeu no mundo.");
       if (this.mobile.matches && !hasActions && (res.stdout || res.probes?.length)) this.showTab("console");

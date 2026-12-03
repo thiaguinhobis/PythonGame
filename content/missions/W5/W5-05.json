@@ -1,0 +1,255 @@
+{
+  "id": "W5-05",
+  "world": 5,
+  "type": "concept",
+  "icon": "⚡",
+  "title": "Comprehensions",
+  "concepts": [
+    "list-comprehension"
+  ],
+  "requires_missions": [
+    "W5-04"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "faisca",
+      "pt": "Eu escrevo loops de 4 linhas o dia inteiro! Cria lista vazia, for, if, append... Não tem um jeito MAIS RÁPIDO?!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Tem: comprehension. O loop que constrói uma coleção cabe numa linha só. Mas cuidado: se ficar difícil de ler, volte para o for normal."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "comprehension",
+      "pt": "compreensão (coleção numa linha)"
+    },
+    {
+      "en": "square",
+      "pt": "quadrado"
+    },
+    {
+      "en": "even",
+      "pt": "par"
+    },
+    {
+      "en": "initial",
+      "pt": "inicial"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "O loop que vira uma linha",
+      "body_pt": "Este padrão: nova = [] / for x in lista: / nova.append(expr). Vira: nova = [expr for x in lista].",
+      "example": "nums = [1, 2, 3]\ndobro = []\nfor n in nums:\n    dobro.append(n * 2)\nprint(dobro)\nprint([n * 2 for n in nums])",
+      "runnable": true,
+      "expect_output": "[2, 4, 6]\n[2, 4, 6]"
+    },
+    {
+      "title": "Com filtro: if no fim",
+      "body_pt": "[expr for x in lista if condição] só inclui os itens que passam na condição.",
+      "example": "nums = [1, 2, 3, 4, 5, 6]\nprint([n for n in nums if n % 2 == 0])\nprint([n * n for n in nums if n > 3])",
+      "runnable": true,
+      "expect_output": "[2, 4, 6]\n[16, 25, 36]"
+    },
+    {
+      "title": "De dicionário e de set; e quando NÃO usar",
+      "body_pt": "{k: v for x in lista} cria dicionário; {expr for x in lista} cria set. Se precisar de vários ifs, prints ou passos, use o for normal: legibilidade vem primeiro.",
+      "example": "palavras = [\"luz\", \"raio\"]\nprint({p: len(p) for p in palavras})\nprint(sorted({p[0] for p in [\"ana\", \"alan\", \"bia\"]}))",
+      "runnable": true,
+      "expect_output": "{'luz': 3, 'raio': 4}\n['a', 'b']"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print([x + 1 for x in range(3)])",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "[1, 2, 3]",
+        "[0, 1, 2]",
+        "[1, 2, 3, 4]"
+      ],
+      "answer": "[1, 2, 3]",
+      "explain_pt": "range(3) dá 0, 1, 2; cada um + 1."
+    },
+    {
+      "code": "print([c for c in \"raio\" if c in \"aeiou\"])",
+      "question_pt": "E aqui?",
+      "choices": [
+        "['a', 'i', 'o']",
+        "['r']",
+        "aio"
+      ],
+      "answer": "['a', 'i', 'o']",
+      "explain_pt": "Só as letras que são vogais entram na lista."
+    }
+  ],
+  "investigate": {
+    "code": "nums = [1, 2, 3, 4]\npares = [n for n in nums if n % 2 == 0]\nquadrados = {n: n * n for n in nums}\n",
+    "probes": [
+      "pares",
+      "quadrados"
+    ],
+    "note_pt": "Rodar: veja a lista e o dicionário criados em uma linha cada."
+  },
+  "modify": {
+    "starter_code": "def doubled(nums):\n    out = []\n    for n in nums:\n        out.append(n * 2)\n    return out\n",
+    "task_pt": "Reescreva doubled com uma list comprehension (uma linha no return).",
+    "task_en": "Rewrite doubled with a list comprehension (one line in the return).",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "doubled([1, 2, 3])",
+        "expect": [
+          2,
+          4,
+          6
+        ],
+        "visible": true,
+        "label_pt": "[1, 2, 3]"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "label_pt": "uma list comprehension",
+        "visible": true,
+        "node": "ListComp"
+      }
+    ],
+    "probes": [
+      "doubled([1, 2, 3])"
+    ],
+    "reference_solution": "def doubled(nums):\n    return [n * 2 for n in nums]\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\ndef squares_even(nums):\n    out = []\n    for n in nums:\n        if n % 2 == 0:\n            out.append(n * n)\n    return out\n\ndef word_lengths(words):\n    d = {}\n    for w in words:\n        d[w] = len(w)\n    return d\n\ndef initials(names):\n    s = set()\n    for n in names:\n        s.add(n[0].upper())\n    return s\n",
+    "task_pt": "Reescreva as três funções com comprehensions: squares_even com list comprehension, word_lengths com dict comprehension e initials com set comprehension. O resultado tem que continuar igual.",
+    "task_en": "Rewrite the three functions with comprehensions: squares_even with a list comprehension, word_lengths with a dict comprehension and initials with a set comprehension. The results must stay the same.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "vazio"
+        ],
+        [
+          "mesma letra",
+          "repetid",
+          "uma inicial"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "squares_even([1, 2, 3, 4])",
+        "expect": [
+          4,
+          16
+        ],
+        "visible": true,
+        "label_pt": "squares_even"
+      },
+      {
+        "kind": "call",
+        "call": "word_lengths([\"luz\", \"raio\"])",
+        "expect": {
+          "luz": 3,
+          "raio": 4
+        },
+        "visible": true,
+        "label_pt": "word_lengths"
+      },
+      {
+        "kind": "call",
+        "call": "sorted(initials([\"bia\", \"ana\"]))",
+        "expect": [
+          "A",
+          "B"
+        ],
+        "visible": true,
+        "label_pt": "initials"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "label_pt": "uma list comprehension",
+        "visible": true,
+        "node": "ListComp"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "label_pt": "uma dict comprehension",
+        "visible": true,
+        "node": "DictComp"
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "label_pt": "uma set comprehension",
+        "visible": true,
+        "node": "SetComp"
+      },
+      {
+        "kind": "call",
+        "call": "squares_even([]) + sorted(word_lengths([])) + sorted(initials([]))",
+        "expect": [],
+        "visible": false,
+        "label_pt": "tudo vazio",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "sorted(initials([\"ana\", \"Alan\", \"bia\"]))",
+        "expect": [
+          "A",
+          "B"
+        ],
+        "visible": false,
+        "label_pt": "nomes com a mesma inicial",
+        "revealed_by": 1
+      }
+    ],
+    "probes": [
+      "squares_even([1, 2, 3, 4])",
+      "word_lengths([\"luz\", \"raio\"])",
+      "sorted(initials([\"bia\", \"ana\"]))"
+    ],
+    "two_star": {
+      "max_lines": 6
+    },
+    "reference_solution": "# ENTRADA: listas de números, de palavras e de nomes\n# FAZER: reescrever três loops como comprehensions (lista, dicionário e set)\n# RESTRIÇÕES: listas vazias devolvem coleções vazias; nomes que começam com a mesma letra viram uma inicial só\n# RESULTADO: squares_even devolve lista, word_lengths devolve dict, initials devolve set\n# PASSOS: [expr for x in lista if cond]; {chave: valor for x in lista}; {expr for x in lista}\ndef squares_even(nums):\n    return [n * n for n in nums if n % 2 == 0]\n\ndef word_lengths(words):\n    return {w: len(w) for w in words}\n\ndef initials(names):\n    return {n[0].upper() for n in names}\n"
+  },
+  "hints": [
+    "O if do loop vai para o fim da comprehension.",
+    "Manual: comprehensions.",
+    "return [n * n for n in nums if n % 2 == 0] / return {w: len(w) for w in words} / return {n[0].upper() for n in names}"
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "comprehensions"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "faisca",
+      "pt": "UMA LINHA! Uma linhazinha! Vou reescrever a central inteira! (Pip: não vai, não.)"
+    }
+  ]
+}

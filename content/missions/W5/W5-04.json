@@ -1,0 +1,235 @@
+{
+  "id": "W5-04",
+  "world": 5,
+  "type": "concept",
+  "icon": "🔵",
+  "title": "Sem repetidos",
+  "concepts": [
+    "sets"
+  ],
+  "requires_missions": [
+    "W5-03"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "brasa",
+      "pt": "Quero saber quais bairros atendemos hoje pela primeira vez, quais se repetiram de ontem e quais ficaram esquecidos."
+    },
+    {
+      "npc": "pip",
+      "pt": "SETS! Um conjunto não tem repetidos e responde rapidinho: o que tem em um e não no outro, o que tem nos dois..."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "set",
+      "pt": "conjunto"
+    },
+    {
+      "en": "union",
+      "pt": "união"
+    },
+    {
+      "en": "intersection",
+      "pt": "interseção"
+    },
+    {
+      "en": "difference",
+      "pt": "diferença"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "set: sem repetidos, sem ordem",
+      "body_pt": "Um set fica entre chaves e não guarda repetidos. set(lista) tira as repetições. Atenção: {} vazio é DICIONÁRIO; set vazio é set().",
+      "example": "bairros = set([\"Centro\", \"Porto\", \"Centro\"])\nprint(len(bairros))\nprint(type({}), type(set()))",
+      "runnable": true,
+      "expect_output": "2\n<class 'dict'> <class 'set'>"
+    },
+    {
+      "title": "add, discard e in",
+      "body_pt": "s.add(x) coloca; s.discard(x) tira (sem erro se não existir; remove dá KeyError); x in s pergunta, e é muito rápido.",
+      "example": "atendidos = set()\natendidos.add(\"Porto\")\natendidos.add(\"Porto\")\natendidos.discard(\"Lago\")\nprint(\"Porto\" in atendidos, len(atendidos))",
+      "runnable": true,
+      "expect_output": "True 1"
+    },
+    {
+      "title": "| & -: união, interseção, diferença",
+      "body_pt": "a | b: tudo dos dois. a & b: o que está nos dois. a - b: o que está em a e não em b. Como sets não têm ordem, use sorted() para mostrar arrumado.",
+      "example": "hoje = {\"Centro\", \"Porto\", \"Vila\"}\nontem = {\"Porto\", \"Lago\"}\nprint(sorted(hoje | ontem))\nprint(sorted(hoje & ontem))\nprint(sorted(hoje - ontem))",
+      "runnable": true,
+      "expect_output": "['Centro', 'Lago', 'Porto', 'Vila']\n['Porto']\n['Centro', 'Vila']"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(len({1, 2, 2, 3, 3, 3}))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "3",
+        "6",
+        "Erro"
+      ],
+      "answer": "3",
+      "explain_pt": "O set guarda cada valor uma vez só."
+    },
+    {
+      "code": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(sorted(a - b))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "[1]",
+        "[4]",
+        "[1, 4]"
+      ],
+      "answer": "[1]",
+      "explain_pt": "a - b: o que está em a e não está em b."
+    }
+  ],
+  "investigate": {
+    "code": "hoje = {\"Centro\", \"Porto\", \"Vila\"}\nontem = {\"Porto\", \"Lago\"}\nnovos = hoje - ontem\n",
+    "probes": [
+      "sorted(novos)",
+      "sorted(hoje & ontem)",
+      "sorted(hoje | ontem)"
+    ],
+    "note_pt": "Rodar: compare no console as três operações. Os sorted são só para mostrar em ordem."
+  },
+  "modify": {
+    "starter_code": "def unique_count(items):\n    return len(items)\n",
+    "task_pt": "Faça unique_count contar só os itens DIFERENTES (sem repetidos), usando set.",
+    "task_en": "Make unique_count count only the DIFFERENT items (no repeats), using a set.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "unique_count([\"Centro\", \"Porto\", \"Centro\"])",
+        "expect": 2,
+        "visible": true,
+        "label_pt": "com repetido"
+      },
+      {
+        "kind": "call",
+        "call": "unique_count([])",
+        "expect": 0,
+        "visible": true,
+        "label_pt": "vazio"
+      }
+    ],
+    "probes": [
+      "unique_count([\"Centro\", \"Porto\", \"Centro\"])"
+    ],
+    "reference_solution": "def unique_count(items):\n    return len(set(items))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie compare(today, yesterday) (duas listas de bairros, podendo repetir) que devolve {\"novos\": [...], \"repetidos\": [...], \"esquecidos\": [...]}, cada lista em ordem alfabética.",
+    "task_en": "Create compare(today, yesterday) (two lists of neighborhoods, repeats allowed) that returns {\"novos\": [...], \"repetidos\": [...], \"esquecidos\": [...]}, each list in alphabetical order.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "vazio",
+          "nenhum bairro"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "compare([\"Centro\", \"Porto\", \"Vila\"], [\"Porto\", \"Lago\"])",
+        "expect": {
+          "novos": [
+            "Centro",
+            "Vila"
+          ],
+          "repetidos": [
+            "Porto"
+          ],
+          "esquecidos": [
+            "Lago"
+          ]
+        },
+        "visible": true,
+        "label_pt": "hoje × ontem"
+      },
+      {
+        "kind": "call",
+        "call": "compare([\"Porto\", \"Porto\", \"Lago\"], [\"Lago\"])",
+        "expect": {
+          "novos": [
+            "Porto"
+          ],
+          "repetidos": [
+            "Lago"
+          ],
+          "esquecidos": []
+        },
+        "visible": true,
+        "label_pt": "com repetidos na lista"
+      },
+      {
+        "kind": "call",
+        "call": "compare([], [\"Lago\"])",
+        "expect": {
+          "novos": [],
+          "repetidos": [],
+          "esquecidos": [
+            "Lago"
+          ]
+        },
+        "visible": false,
+        "label_pt": "nada atendido hoje",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "compare([], [])",
+        "expect": {
+          "novos": [],
+          "repetidos": [],
+          "esquecidos": []
+        },
+        "visible": false,
+        "label_pt": "os dois dias vazios",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "compare([\"Centro\", \"Porto\", \"Vila\"], [\"Porto\", \"Lago\"])"
+    ],
+    "two_star": {
+      "max_lines": 8
+    },
+    "reference_solution": "# ENTRADA: duas listas de bairros atendidos (hoje e ontem), podendo ter repetidos\n# FAZER: comparar com sets: bairros novos, repetidos e esquecidos\n# RESTRIÇÕES: listas vazias (os resultados ficam vazios)\n# RESULTADO: um dicionário com três listas em ordem alfabética\n# PASSOS: virar sets; diferença (hoje - ontem), interseção (&), diferença (ontem - hoje); ordenar\ndef compare(today, yesterday):\n    t = set(today)\n    y = set(yesterday)\n    return {\n        \"novos\": sorted(t - y),\n        \"repetidos\": sorted(t & y),\n        \"esquecidos\": sorted(y - t),\n    }\n"
+  },
+  "hints": [
+    "Transforme as duas listas em sets logo no começo.",
+    "Manual: sets.",
+    "\"novos\": sorted(t - y), \"repetidos\": sorted(t & y), \"esquecidos\": sorted(y - t)"
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 80,
+    "manual_pages": [
+      "sets"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "brasa",
+      "pt": "O Lago ficou esquecido ontem e hoje. Faísca, manda alguém lá agora."
+    }
+  ]
+}

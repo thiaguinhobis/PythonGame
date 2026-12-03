@@ -37,6 +37,7 @@ export interface CodeStage {
   title?: string;
   starter_code: string;
   task_pt: string;
+  task_en?: string;              // Mundos 5+: enunciado bilíngue (EN em cima, PT embaixo)
   tests: unknown[];
   two_star?: Record<string, unknown>;
   reference_solution?: string;

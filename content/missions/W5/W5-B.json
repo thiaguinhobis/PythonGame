@@ -1,0 +1,164 @@
+{
+  "id": "W5-B",
+  "world": 5,
+  "type": "boss",
+  "icon": "🧾",
+  "title": "Fiscal da Alfândega",
+  "concepts": [
+    "syntax-errors",
+    "debugging"
+  ],
+  "requires_missions": [
+    "W5-10"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "unlocks_seals": [
+    "shield"
+  ],
+  "briefing": [
+    {
+      "npc": "brasa",
+      "pt": "O Fiscal da Alfândega bloqueou a saída de Caligo. Ele só deixa passar código sem erro nenhum."
+    },
+    {
+      "npc": "pip",
+      "pt": "Ele tem cinco cabeças, uma para cada tipo de bug: parêntese, dois-pontos, indentação, = no lugar de ==, e nome errado. Cada correção arranca uma."
+    }
+  ],
+  "boss": {
+    "name": "🧾 Fiscal da Alfândega",
+    "intro": [
+      {
+        "npc": "fiscal",
+        "pt": "PAPÉIS, POR FAVOR. Cada linha será inspecionada. Cada erro será CARIMBADO. Ninguém sai de Caligo com código torto."
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "sem chamados"
+        ],
+        [
+          "linha de cima",
+          "linha anterior",
+          "acima"
+        ]
+      ]
+    },
+    "phases": [
+      {
+        "title": "Cabeças 1 e 2: parêntese e dois-pontos",
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\ndef resumo(chamados):\n    total = len(chamados\n    if total == 0\n        return \"Sem chamados\"\n    return f\"{total} chamados\"\n\nprint(resumo([\"C1\", \"C2\"]))\nprint(resumo([]))\n",
+        "task_pt": "O Fiscal carimbou um SyntaxError. Arranque as duas cabeças: o parêntese que não fecha e o dois-pontos que falta.",
+        "task_en": "The Inspector stamped a SyntaxError. Remove both heads: the unclosed parenthesis and the missing colon.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "2 chamados\nSem chamados",
+            "visible": true,
+            "label_pt": "os dois resumos"
+          },
+          {
+            "kind": "call",
+            "call": "resumo([\"a\", \"b\", \"c\"])",
+            "expect": "3 chamados",
+            "visible": true,
+            "label_pt": "três chamados"
+          },
+          {
+            "kind": "ast",
+            "rule": "defines_function",
+            "label_pt": "a função resumo continua lá",
+            "visible": true,
+            "name": "resumo"
+          }
+        ],
+        "two_star": {
+          "max_lines": 7
+        },
+        "reference_solution": "# ENTRADA: listas de chamados\n# FAZER: arrancar as cabeças de sintaxe do Fiscal (parêntese e dois-pontos)\n# RESTRIÇÕES: lista vazia mostra Sem chamados; o erro pode estar na linha de cima da apontada\n# RESULTADO: o programa roda e mostra os dois resumos\n# PASSOS: ler o SyntaxError, fechar o parêntese, colocar o dois-pontos, rodar de novo\ndef resumo(chamados):\n    total = len(chamados)\n    if total == 0:\n        return \"Sem chamados\"\n    return f\"{total} chamados\"\n\nprint(resumo([\"C1\", \"C2\"]))\nprint(resumo([]))\n"
+      },
+      {
+        "title": "Cabeças 3 e 4: = no lugar de == e indentação",
+        "starter_code": "def urgente(prioridade):\n    if prioridade = 5:\n        return \"URGENTE\"\n   return \"normal\"\n\nfor p in [5, 3]:\n    print(urgente(p))\n",
+        "task_pt": "Mais duas cabeças: um = onde devia ser == e um return desalinhado (3 espaços em vez de 4).",
+        "task_en": "Two more heads: an = where it should be == and a misaligned return (3 spaces instead of 4).",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "URGENTE\nnormal",
+            "visible": true,
+            "label_pt": "URGENTE e normal"
+          }
+        ],
+        "two_star": {
+          "max_lines": 7
+        },
+        "reference_solution": "def urgente(prioridade):\n    if prioridade == 5:\n        return \"URGENTE\"\n    return \"normal\"\n\nfor p in [5, 3]:\n    print(urgente(p))\n"
+      },
+      {
+        "title": "Cabeça 5: o relatório completo",
+        "starter_code": "CHAMADOS = [\n    {\"id\": \"C1\", \"tipo\": \"incêndio\", \"prioridade\": 5},\n    {\"id\": \"C2\", \"tipo\": \"enchente\", \"prioridade\": 2},\n    {\"id\": \"C3\", \"tipo\": \"incêndio\", \"prioridade\": 4},\n    {\"id\": \"C4\", \"tipo\": \"resgate\", \"prioridade\": 3},\n]\n\ndef por_tipo(chamados):\n    grupos = {}\n    for c in chamados:\n        grupos.setdefault(c[\"tipo\"], []).append(c[\"id\"])\n    return grupos\n\ndef urgentes(chamados):\n    return [c[\"id\"] for c in chamados if c[\"prioridade\"] >= 4]\n\ndef relatorio(chamados):\n    linhas = []\n    for tipo, ids in sorted(por_tipo(chamados).items()):\n        linhas.append(f\"{tipo}: {len(ids)}\")\n    linhas.append(\"Urgentes: \" + \", \".join(urgente(chamados)))\n    return \"\\n\".join(linhas)\n\nprint(relatorio(CHAMADOS)\n",
+        "task_pt": "A última cabeça se esconde num programa maior: um nome errado (NameError) e mais um parêntese. Faça o relatório aparecer inteiro.",
+        "task_en": "The last head hides in a bigger program: a wrong name (NameError) and one more parenthesis. Make the full report appear.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "enchente: 1\nincêndio: 2\nresgate: 1\nUrgentes: C1, C3",
+            "visible": true,
+            "label_pt": "relatório da central"
+          },
+          {
+            "kind": "call",
+            "call": "urgentes(CHAMADOS)",
+            "expect": [
+              "C1",
+              "C3"
+            ],
+            "visible": true,
+            "label_pt": "urgentes() continua certa"
+          }
+        ],
+        "two_star": {
+          "max_lines": 24
+        },
+        "reference_solution": "CHAMADOS = [\n    {\"id\": \"C1\", \"tipo\": \"incêndio\", \"prioridade\": 5},\n    {\"id\": \"C2\", \"tipo\": \"enchente\", \"prioridade\": 2},\n    {\"id\": \"C3\", \"tipo\": \"incêndio\", \"prioridade\": 4},\n    {\"id\": \"C4\", \"tipo\": \"resgate\", \"prioridade\": 3},\n]\n\ndef por_tipo(chamados):\n    grupos = {}\n    for c in chamados:\n        grupos.setdefault(c[\"tipo\"], []).append(c[\"id\"])\n    return grupos\n\ndef urgentes(chamados):\n    return [c[\"id\"] for c in chamados if c[\"prioridade\"] >= 4]\n\ndef relatorio(chamados):\n    linhas = []\n    for tipo, ids in sorted(por_tipo(chamados).items()):\n        linhas.append(f\"{tipo}: {len(ids)}\")\n    linhas.append(\"Urgentes: \" + \", \".join(urgentes(chamados)))\n    return \"\\n\".join(linhas)\n\nprint(relatorio(CHAMADOS))\n"
+      }
+    ],
+    "victory": [
+      {
+        "npc": "fiscal",
+        "pt": "...Nenhum erro. NENHUM. (O Fiscal guarda o carimbo, tira o chapéu e abre o portão.) Pode passar, entregador. Com louvor."
+      },
+      {
+        "npc": "brasa",
+        "pt": "A tempestade está passando. Caligo está reconectada. E dizem que no Castelo das Portas as portas lembram de tudo..."
+      }
+    ]
+  },
+  "hints": [
+    "Leia o erro: ele aponta a linha. Se a linha parece certa, olhe a de cima.",
+    "Fase 2: dentro do if, comparação é ==. E os blocos têm 4 espaços.",
+    "Fase 3: a função se chama urgentes (com s). E o print do fim precisa de dois parênteses fechando."
+  ],
+  "rewards": {
+    "tips": 130,
+    "xp": 180,
+    "manual_pages": [
+      "syntax-errors"
+    ]
+  }
+}
