@@ -1,0 +1,39 @@
+{
+  "federated": {
+    "title": "Final Federado: a Trama de muitos jeitos",
+    "lines": [
+      {"npc": "matriz", "pt": "Reconexão federada iniciada. Cada mundo recebe as funções do entregador... com os PRÓPRIOS parâmetros. Isto não estava no meu plano."},
+      {"npc": "sora", "pt": "Tarsis usa o detector de anomalias com o limite das nossas cisternas, não o de Vela. Ninguém mais desperdiça água à noite."},
+      {"npc": "tiao", "pt": "Em Vela, a análise do campo roda com os nossos tratamentos. A cooperativa ajustou sozinha, sem pedir para a Estação."},
+      {"npc": "mare", "pt": "Em Nym, o leitor de mensagens entende o nosso jeito de escrever. Os clientes são respondidos no mesmo dia."},
+      {"npc": "zeno", "pt": "Eu dependia da AutoRota para tudo. Agora eu leio o código antes de rodar. Obrigado por não desistir de mim."},
+      {"npc": "marga", "pt": "Funções com parâmetros, sem números mágicos, reuso. Parecia detalhe, novato. Foi isso que deixou cada mundo decidir por si."}
+    ]
+  },
+  "central": {
+    "title": "Final Central: a MATRIZ consertada",
+    "lines": [
+      {"npc": "matriz", "pt": "Reconexão central concluída. Bugs corrigidos: todos os que o entregador encontrou. Eu decido por todos os mundos, de um jeito só."},
+      {"npc": "marga", "pt": "Funciona. Os portais abrem, as mensagens chegam inteiras, o Eco parou de repetir."},
+      {"npc": "sora", "pt": "Só que o limite de consumo de Tarsis é o mesmo de Vela... e aqui chove dez vezes menos. Vamos pedir um ajuste para a Estação. De novo."},
+      {"npc": "tiao", "pt": "A cooperativa queria mudar os tratamentos do experimento. A MATRIZ respondeu: 'parâmetro não previsto'."},
+      {"npc": "pip", "pt": "Não é um final errado. É uma escolha com custos: tudo mais simples, mas cada mundo depende de um só código."}
+    ],
+    "fallback_pt": "Você pediu a reconexão federada, mas o Índice de Adaptabilidade está em {a}/{goal}: os mundos ainda não sabem adaptar as soluções, e a MATRIZ assumiu. Faça desafios de melhoria nos projetos do Mundo 9 e reconecte de novo."
+  },
+  "secret": {
+    "title": "Final secreto: o Diário de Pacotes",
+    "lines": [
+      {"npc": "marga", "pt": "Você abriu todos os pacotes lacrados. Leu o meu mapa inteiro: cada endereço errado era um lugar por onde o Eco passou."},
+      {"npc": "marga", "pt": "Eu mapeei o problema. Você entendeu o código. Quem entende o código é quem decide."},
+      {"npc": "marga", "pt": "A Agência é sua, chefe. Eu fico com as entregas difíceis. Alguém precisa mandar os endereços errados."}
+    ]
+  },
+  "next_steps": [
+    "🎓 Marque a prova PCEP-30-03 (o Painel recomenda quando você faz 85%+ em 2 simulados seguidos).",
+    "🐙 Deixe 3 projetos no GitHub com README em inglês (exporte os projetos do Mundo 9).",
+    "💼 Candidate-se: Technical Customer Success, Support Engineer, Data/Ops Analyst Jr, avaliação de código em português.",
+    "📚 Continue: Automate the Boring Stuff (3ª ed.) e CS50P têm muito mais. Faça um projeto com dados do seu estágio ou do TCC.",
+    "🔁 O Desafio do Dia continua: 15 minutos por dia mantêm tudo fresco."
+  ]
+}

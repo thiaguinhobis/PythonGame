@@ -429,6 +429,8 @@ export const THEMES: Record<string, Theme> = {
   castle: { deckA: 0x8a8ca4, deckB: 0x7c7e96, rim: 0x5c5e78, rock: 0x45475e, rockDark: 0x34364a, deco: "castle" },
   observatory: { deckA: 0xb8875a, deckB: 0xa8784e, rim: 0x8a5e38, rock: 0x5e4630, rockDark: 0x463424, deco: "observatory" },
   desk: { deckA: 0xc9a27a, deckB: 0xbd956c, rim: 0x9a7350, rock: 0x6e5238, rockDark: 0x56402c, deco: "desk" },
+  hangar: { deckA: 0x8f9bb0, deckB: 0x818da2, rim: 0x5d6880, rock: 0x434c60, rockDark: 0x313848, deco: "space" },
+  core: { deckA: 0x5b4f8a, deckB: 0x51467c, rim: 0x3c3366, rock: 0x2c2650, rockDark: 0x1f1a3c, deco: "space" },
 };
 
 /** Cisterna de Tarsis: tanque com a água aparecendo pela janela de vidro. */

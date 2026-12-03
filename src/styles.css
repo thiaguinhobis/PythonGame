@@ -473,3 +473,48 @@ button { font: inherit; color: inherit; }
 .file-tag.novo { background: #1d3b2c; color: var(--ok); }
 .file-tag.mudou { background: #3a2f14; color: var(--warn); }
 .files-note { margin-top: 6px; }
+
+/* ---------- Mundo 9: projetos, melhorias, critérios de aceite, rota ---------- */
+.acceptance { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+.acceptance summary { cursor: pointer; font-weight: 600; }
+.acceptance ul { margin: 6px 0 2px; padding-left: 20px; }
+.project-box { background: var(--panel-2); border: 1px solid var(--teal); border-radius: var(--radius); padding: 10px 12px; margin: 10px 0; }
+.project-box h3 { margin: 4px 0 6px; font-size: 16px; }
+.improve-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.improve-btn { text-align: left; }
+.improve-btn.done { border-color: var(--ok); }
+.final-box { border-color: #b88a2a; }
+.route-btn { margin: 8px auto; display: block; }
+.route-banner {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: calc(100% - 32px);
+  background: rgba(18, 29, 39, 0.92); border: 1px solid var(--warn); border-radius: var(--radius);
+  padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; z-index: 5;
+}
+.diary { padding-left: 22px; margin: 4px 0; }
+.diary-page { margin: 3px 0; color: var(--muted); }
+.diary-page.open { color: var(--text); }
+.diary-page summary { cursor: pointer; }
+
+/* ---------- final e créditos ---------- */
+.app-ending { height: 100dvh; }
+.ending { position: relative; height: 100%; overflow-y: auto; background: radial-gradient(ellipse at 50% 120%, #2b1d4a 0%, #0b1220 60%, #05080f 100%); }
+.ending-federated { background: radial-gradient(ellipse at 50% 120%, #11463f 0%, #0b1a24 60%, #05080f 100%); }
+.ending-stars {
+  position: fixed; inset: 0; pointer-events: none; opacity: 0.7;
+  background-image: radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 70% 30%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%, #ffd, transparent), radial-gradient(1px 1px at 85% 65%, #fff, transparent),
+    radial-gradient(1px 1px at 25% 55%, #cff, transparent), radial-gradient(1.5px 1.5px at 55% 10%, #fff, transparent);
+  background-size: 300px 300px;
+}
+.ending-body { position: relative; max-width: 680px; margin: 0 auto; padding: 32px 16px 48px; display: flex; flex-direction: column; gap: 12px; }
+.ending-title { text-align: center; color: var(--warn); margin: 18px 0 4px; }
+.ending-say { background: rgba(31, 49, 66, 0.85); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; animation: fade-up 0.5s ease; }
+.ending-note { background: #2e2614; border: 1px solid #b88a2a; color: #ffd98a; border-radius: 8px; padding: 8px 12px; }
+.ending-next { align-self: center; margin-top: 8px; }
+.credits-roll { text-align: center; animation: fade-up 0.8s ease; }
+.credits-roll ul { list-style: none; padding: 0; }
+.credits-roll li { margin: 4px 0; }
+.next-steps li { text-align: left; background: rgba(31, 49, 66, 0.7); border-radius: 8px; padding: 6px 10px; }
+.ending-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ending-say, .credits-roll { animation: none; } }

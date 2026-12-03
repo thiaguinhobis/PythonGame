@@ -21,7 +21,7 @@ const SEAL_ORDER = ["badge", "voice", "label", "choice", "persistence", "repetit
 const anyPandas = readdirSync(MISSION_DIR).some((d) => readdirSync(join(MISSION_DIR, d)).some((f) => /import pandas|from pandas/.test(readFileSync(join(MISSION_DIR, d, f), "utf8"))));
 const rt = await createRuntime({ packages: anyPandas ? ["pandas"] : [] });
 // pasta virtual da missão (Mundo 7+): os arquivos da etapa ou os da missão; undefined nas missões sem pasta
-const hasFiles = (m) => !!(m.files || m.investigate?.files || m.modify?.files || m.create?.files || (m.parts ?? []).some((p) => p.files) || (m.boss?.phases ?? []).some((p) => p.files));
+const hasFiles = (m) => !!(m.files || (m.improvements ?? []).some((p) => p.files) || m.investigate?.files || m.modify?.files || m.create?.files || (m.parts ?? []).some((p) => p.files) || (m.boss?.phases ?? []).some((p) => p.files));
 const filesOf = (m, stage) => (hasFiles(m) ? stage?.files ?? m.files ?? {} : undefined);
 const problems = [];
 let checked = 0;
@@ -62,6 +62,60 @@ function checkSchema({ m, path }) {
     if (m.type !== "exam") bad(id, "missão com exam: true precisa do type \"exam\"");
   } else if (!codeStages(m).some(([part]) => part !== "modify")) bad(id, "a missão não tem etapa Criar (create, parts ou boss.phases)");
   checkRitual(m);
+  checkProjectSchema(m);
+}
+
+const WORLD_NAMES = JSON.parse(readFileSync("content/worlds/worlds.json", "utf8")).worlds.map((w) => w.name.toLowerCase());
+const lastStage = (m) => (m.parts?.length ? m.parts[m.parts.length - 1] : m.boss?.phases?.length ? m.boss.phases[m.boss.phases.length - 1] : m.create);
+
+// Mundo 9+: projetos (melhorias + exportação), pacotes misteriosos, missão final e rotas no mapa
+function checkProjectSchema(m) {
+  const id = m.id;
+  if (m.type === "project") {
+    if (!m.client) bad(id, "projeto sem client (quem fez o pedido)");
+    if (!(m.acceptance ?? []).length) bad(id, "projeto sem critérios de aceite");
+    if ((m.improvements ?? []).length !== 3) bad(id, "projeto precisa de 3 desafios de melhoria");
+  }
+  for (const [i, imp] of (m.improvements ?? []).entries()) if (!imp.title || !imp.why_pt) bad(id, `melhoria ${i + 1} sem title/why_pt`);
+  if (m.export) {
+    const ex = m.export;
+    for (const k of ["repo", "main_file", "readme", "tests_file", "tests"]) if (!ex[k]) bad(id, `export sem "${k}"`);
+    if (!/^[a-z0-9-]+$/.test(ex.repo ?? "")) bad(id, "export.repo: use só letras minúsculas, números e hífen");
+    for (const k of ["{name}", "{date}", "{improvement}", "## How to run", "pytest"]) if (!ex.readme?.includes(k)) bad(id, `README do export sem "${k}"`);
+    if (/\b(você|não|arquivo|função)\b/i.test(ex.readme ?? "")) bad(id, "README do export precisa estar em inglês");
+  }
+  if (m.type === "mystery") {
+    if (!m.extra) bad(id, "pacote misterioso é opcional: marque extra: true");
+    if (!m.fragment?.title || !m.fragment?.text_pt) bad(id, "pacote misterioso sem fragment {title, text_pt}");
+  }
+  if (m.type === "final" && !/^MODE\s*=\s*["'](federated|central)["']/m.test(m.create?.reference_solution ?? "")) bad(id, "missão final: a solução precisa terminar com MODE = \"federated\" ou \"central\"");
+}
+
+// O pacote exportado funciona no PC: os testes pytest do export passam com o código final (referência e cada melhoria)
+function checkExport({ m }) {
+  if (!m.export) return;
+  const ex = m.export;
+  const module = ex.main_file.replace(/\.py$/, "");
+  const runner = `${ex.tests}\n\n_ok = 0\nfor _n, _f in list(globals().items()):\n    if _n.startswith("test_") and callable(_f):\n        _f()\n        _ok += 1\nprint("PYTEST_OK", _ok)\n`;
+  const codes = [["referência", lastStage(m)?.reference_solution], ...(m.improvements ?? []).map((p, i) => [`melhoria ${i + 1}`, p.reference_solution])];
+  for (const [label, code] of codes) {
+    if (!code) continue;
+    const r = rt.run({ code: `${runner}\n# ===== arquivo: ${module}.py =====\n${code}`, mode: "run", seals: SEAL_ORDER, files: filesOf(m, lastStage(m)) ?? {} });
+    if (r.error) bad(m.id, `export (${label}): os testes de ${ex.tests_file} falharam: ${r.error.pt}`);
+    else if (!/PYTEST_OK [1-9]/.test(r.stdout)) bad(m.id, `export (${label}): ${ex.tests_file} não tem funções test_*`);
+  }
+}
+
+// Rota animada no Mapa da Trama: a função do jogador devolve uma lista de nomes de mundos
+function checkRoute({ m }) {
+  if (!m.route_call) return;
+  const st = lastStage(m);
+  const r = rt.run({ code: st.reference_solution, mode: "run", seals: m.seals_required ?? [], probes: [m.route_call], files: filesOf(m, st) });
+  const v = r.probes?.[0]?.value;
+  let names = [];
+  try { names = JSON.parse(String(v).replace(/'/g, '"')); } catch { /* inválido */ }
+  if (!Array.isArray(names) || names.length < 2) bad(m.id, `route_call não devolveu uma lista de mundos (veio ${v ?? r.probes?.[0]?.error})`);
+  else for (const n of names) if (!WORLD_NAMES.includes(String(n).toLowerCase())) bad(m.id, `route_call: "${n}" não é um mundo do Mapa da Trama`);
 }
 
 // Etapas com código: modify, create, parts[i] (Parte A, B...) e boss.phases[i]
@@ -71,6 +125,7 @@ function codeStages(m) {
   if (m.create) out.push(["create", m.create]);
   (m.parts ?? []).forEach((p, i) => out.push([`parte ${"ABCDEF"[i]}`, p]));
   (m.boss?.phases ?? []).forEach((p, i) => out.push([`fase ${i + 1}`, p]));
+  (m.improvements ?? []).forEach((p, i) => out.push([`melhoria ${i + 1}`, p]));
   return out;
 }
 
@@ -403,6 +458,8 @@ for (const e of entries) {
   checkSolutions(e);
   checkExamples(e);
   checkSilence(e);
+  checkExport(e);
+  checkRoute(e);
 }
 checkConcepts(entries);
 checkSealOrder(entries);

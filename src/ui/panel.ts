@@ -8,6 +8,7 @@ import type { World } from "./star-map";
 import { modal } from "./overlays";
 import { EXAM, passed, recommendReal } from "../game/exam";
 import { h } from "./dom";
+import { ADAPTABILITY_GOAL, adaptability, diary } from "../game/project";
 
 export interface PanelConcept extends ConceptInfo { pcep: string | null }
 export interface PanelData {
@@ -107,5 +108,20 @@ export function openPanel(save: SaveData, data: PanelData) {
       ...cs.map((c) => save.mastery[c.id] ? bar(save.mastery[c.id].score, c.name_pt) : h("div", { class: "bar-row locked" }, h("span", { class: "bar-label" }, c.name_pt), h("span", { class: "muted" }, "🔒 ainda não praticado"))));
   }
 
-  modal("🪪 Painel da Licença", () => {}, h("div", { class: "panel-grid" }, pcepBox, examBox, streakBox, degrausBox, statsBox, masteryBox));
+  // Seções 5.9 e 5.10: Índice de Adaptabilidade (desafios de melhoria) e Diário de Pacotes (fragmentos da história)
+  const a = adaptability(save);
+  const pages = diary(save, data.missions);
+  const opened = pages.filter((p) => p.open).length;
+  const storyBox = h("section", { class: "panel-box story-box" },
+    h("h3", {}, "🔧 Índice de Adaptabilidade"),
+    bar(Math.min(100, Math.round((100 * a) / ADAPTABILITY_GOAL)), `${a} de ${ADAPTABILITY_GOAL} melhorias`),
+    h("p", { class: "muted" }, a >= ADAPTABILITY_GOAL ? "Meta atingida: o final federado está ao seu alcance." : "Cada desafio de melhoria nos projetos do Mundo 9 soma 1. A meta libera o final federado."),
+    h("h3", {}, `📔 Diário de Pacotes (${opened}/${pages.length})`),
+    pages.length ? h("ol", { class: "diary" }, ...pages.map((p) => p.open && p.mission.fragment
+      ? h("li", { class: "diary-page open" }, h("details", {}, h("summary", {}, `🎁 ${p.mission.fragment.title}`), h("p", {}, p.mission.fragment.text_pt)))
+      : h("li", { class: "diary-page" }, `🔒 Pacote lacrado no Mundo ${p.mission.world}`)))
+      : h("p", { class: "muted" }, "Nenhum pacote misterioso ainda."),
+    pages.length && opened === pages.length ? h("p", { class: "recommend-line" }, "🗝️ Diário completo! Algo muda no final...") : null);
+
+  modal("🪪 Painel da Licença", () => {}, h("div", { class: "panel-grid" }, pcepBox, examBox, streakBox, degrausBox, statsBox, storyBox, masteryBox));
 }

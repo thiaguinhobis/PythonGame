@@ -32,6 +32,8 @@ export interface StarMapOptions {
   onDaily?: () => void;
   onPanel?: () => void;
   due?: number;               // revisões vencidas hoje
+  route?: number[];           // Mundo 9: rota encontrada pela BFS/Dijkstra do jogador (ids dos mundos)
+  onRouteDone?: () => void;   // botão "Voltar à missão" do cartaz da rota
 }
 
 interface PlanetView { world: World; group: THREE.Group; hit: THREE.Mesh; radius: number; label: HTMLButtonElement; locked: boolean }
@@ -53,6 +55,7 @@ export class StarMap {
   private traveling = false;
   private skip = false;
   private glowTex = glowTexture();
+  private routeRunner: { mesh: THREE.Mesh; curve: THREE.CatmullRomCurve3; t: number } | null = null;
 
   constructor(private root: HTMLElement, private worlds: World[], private opts: StarMapOptions) {
     this.host = h("div", { class: "starmap-host" });
@@ -105,6 +108,28 @@ export class StarMap {
       this.animate(dt, time);
     });
     this.frame();
+    if (opts.route && opts.route.length > 1) this.showRoute(opts.route);
+  }
+
+  /** Seção 5.11: a rota que o código do jogador achou vira um fio dourado com uma luz percorrendo. */
+  private showRoute(ids: number[]) {
+    const pts = ids.map((id) => this.position(id).add(new THREE.Vector3(0, 0.9, 0)));
+    const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.2);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40 * ids.length, 0.09, 8),
+      new THREE.MeshStandardMaterial({ color: PALETTE.yellow, emissive: 0xffb020, emissiveIntensity: 2.5 }));
+    tube.name = "route";
+    this.stage.scene.add(tube);
+    const runner = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffd27a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    halo.scale.setScalar(2.2);
+    runner.add(halo);
+    this.stage.scene.add(runner);
+    this.routeRunner = { mesh: runner, curve, t: 0 };
+    const names = ids.map((id) => this.worlds[id]?.name ?? `?${id}`);
+    const banner = h("div", { class: "route-banner", role: "status" },
+      h("b", {}, `🧭 Rota com ${ids.length - 1} salto(s): `), names.join(" → "),
+      this.opts.onRouteDone ? h("button", { class: "btn small primary route-back", onclick: () => this.opts.onRouteDone!() }, "↩ Voltar à missão") : null);
+    this.host.parentElement?.append(banner);
   }
 
   // ---------- montar ----------
@@ -415,6 +440,11 @@ export class StarMap {
       this.courier.update(time);
       this.controls.update();
       this.placeLabels();
+    }
+    if (this.routeRunner) {
+      const r = this.routeRunner;
+      r.t = (r.t + dt * (this.opts.reducedMotion ? 0.05 : 0.18)) % 1;
+      r.mesh.position.copy(r.curve.getPointAt(r.t));
     }
     this.ship.traverse((o) => { if (o.name === "ship-fire") o.scale.y = 0.8 + Math.random() * 0.5; });
   }

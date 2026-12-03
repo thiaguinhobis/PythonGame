@@ -4,6 +4,10 @@ import { CodeEditor } from "../editor/editor";
 import { createSymbolBar } from "../editor/symbolbar";
 import { GameScene } from "../engine/scene3d";
 import { commentRitualFor, NPC, phasesOf, ritualOf, stageOf, stepLabel, stepsOf, type CodeStage, type Line, type Mission, type StepId } from "../game/mission";
+import { chosenMode, parseRoute, projectCode, projectFiles, type EndingId } from "../game/project";
+import { makeZip } from "../game/zip";
+
+const IMPROVEMENT_TIPS = 40;
 import { appearanceFromVars, type BadgeLook } from "../game/badge";
 import { awardMission, type Award } from "../game/progress";
 import { PythonBridge, TimeoutError } from "../python/bridge";
@@ -29,6 +33,8 @@ export interface MissionNav {
   backLabel?: string;
   next?: () => void;              // próxima missão (quando existe e está liberada)
   openManual?: () => void;
+  route?: (names: string[]) => void;          // Mundo 9: animar a rota encontrada no Mapa da Trama
+  ending?: (asked: EndingId) => void;          // missão final: abrir o final e os créditos
 }
 
 export class MissionScreen {
@@ -59,7 +65,8 @@ export class MissionScreen {
   ) {
     this.steps = stepsOf(mission);
     this.prog = save.progress[mission.id] ??= newProgress();
-    this.step = (this.steps.includes(this.prog.step as StepId) ? this.prog.step : "briefing") as StepId;
+    const resume = this.steps.includes(this.prog.step as StepId) || (this.prog.step.startsWith("improve") && !!stageOf(mission, this.prog.step as StepId));
+    this.step = (resume ? this.prog.step : "briefing") as StepId;
     this.build();
     this.goStep(this.step, false);
   }
@@ -214,7 +221,7 @@ export class MissionScreen {
       this.editor.setCode(m.investigate.code);
     } else {
       const key = this.codeKey()!;
-      this.editor.setCode(this.save.codes[key] ?? stage?.starter_code ?? SCRATCH);
+      this.editor.setCode(this.save.codes[key] ?? this.carriedCode() ?? stage?.starter_code ?? SCRATCH);
     }
     this.editor.setReadOnly(step === "investigate");
     (this.els.test as HTMLButtonElement).disabled = !stage;
@@ -228,6 +235,7 @@ export class MissionScreen {
   }
 
   private nextStep() {
+    if (this.step.startsWith("improve")) { this.goStep("deliver"); return; }
     const i = this.steps.indexOf(this.step);
     if (i < this.steps.length - 1) this.goStep(this.steps[i + 1]);
   }
@@ -315,7 +323,7 @@ export class MissionScreen {
         restart: () => { this.prog.mapDone = false; this.renderStep(); },
       });
       this.foot(this.continueBtn("Continuar ▶", this.prog.mapDone || this.prog.mapSkipped));
-    } else if (step === "modify" || step === "create" || step.startsWith("phase")) {
+    } else if (step === "modify" || step === "create" || step.startsWith("phase") || step.startsWith("improve")) {
       this.renderCodeStep();
     } else if (step === "terra") this.renderTerra();
     else if (step === "deliver") this.renderDeliver();
@@ -381,7 +389,15 @@ export class MissionScreen {
       const start = this.filesFor(this.step) ?? {};
       this.renderFiles(Object.fromEntries(Object.entries(start).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v, null, 2)])));
     }
-    if (!m.boss && m.parts) B.append(h("div", { class: "card-count" }, `${stepLabel(this.step, m)} de ${m.parts.length}`));
+    if (!m.boss && m.parts && this.step.startsWith("phase")) B.append(h("div", { class: "card-count" }, `${stepLabel(this.step, m)} de ${m.parts.length}`));
+    if (this.step.startsWith("improve")) {
+      const imp = m.improvements![Number(this.step.slice(7))];
+      B.append(h("div", { class: "card-count" }, `🔧 Desafio de melhoria: ${imp.title}`), h("p", { class: "muted" }, imp.why_pt));
+    } else if (m.acceptance?.length) {
+      B.append(h("details", { class: "acceptance", open: this.step === "phase0" || this.step === "create" },
+        h("summary", {}, `✅ Critérios de aceite (${m.acceptance.length})`),
+        h("ul", {}, ...m.acceptance.map((a) => h("li", {}, a)))));
+    }
     if (stage.task_en) B.append(h("div", { class: "task task-en", lang: "en" }, h("b", {}, "🇬🇧 Request: "), stage.task_en));
     const pedido = h("div", { class: "task" }, h("b", {}, `${this.step === "modify" ? "✏️" : "📦"} Pedido: `), stage.task_pt);
     // Mundo 7+: o pedido vem em inglês; o português fica a um toque (seção 8 do GAME_DESIGN.md)
@@ -395,14 +411,24 @@ export class MissionScreen {
     const revealed = this.revealedLabels(stage);
     if (revealed.length) B.append(h("div", { class: "revealed" }, h("b", {}, "🔎 Pip vai testar também: "), revealed.join(" · ")));
     const passed = this.stagePassed();
-    const isLast = this.steps[this.steps.indexOf(this.step) + 1] === "deliver";
+    const isLast = this.step.startsWith("improve") || this.steps[this.steps.indexOf(this.step) + 1] === "deliver";
     const label = isLast ? "📦 Entregar ▶" : "Continuar ▶";
     const mustPass = this.step !== "modify";
     this.foot(this.continueBtn(label, !mustPass || passed));
   }
 
+  /** Mundo 9: a parte com carry começa do código da parte anterior; a melhoria começa do projeto entregue. */
+  private carriedCode(): string | undefined {
+    const m = this.mission;
+    if (this.step.startsWith("improve")) return projectCode(m, this.save, false) || undefined;
+    if (!this.step.startsWith("phase") || !this.stage?.carry) return undefined;
+    const i = Number(this.step.slice(5));
+    return i > 0 ? this.save.codes[`${m.id}:phase${i - 1}`] : undefined;
+  }
+
   private stagePassed() {
     if (this.step === "create") return (this.save.stars[this.mission.id] ?? 0) > 0;
+    if (this.step.startsWith("improve")) return this.save.projects.improvements[this.mission.id] === Number(this.step.slice(7));
     if (this.step.startsWith("phase")) return (this.prog.phaseStars[Number(this.step.slice(5))] ?? 0) > 0;
     return this.prog.visited.includes(`${this.step}:ok`);
   }
@@ -507,10 +533,67 @@ export class MissionScreen {
       h("p", { class: "muted" }, "⭐ entregue · ⭐⭐ no prazo · ⭐⭐⭐ sem avarias"),
       award.lines.length ? h("ul", { class: "rewards" }, ...award.lines.map((l) => h("li", {}, l))) : h("p", { class: "muted" }, "As recompensas desta missão já foram recebidas."),
     ), ...this.dialog(m.boss?.victory ?? m.outro ?? [{ npc: "marga", pt: "Entregue! Próximo pacote, novato." }]));
+    if (award.stars > 0 && (m.improvements?.length || m.export)) B.append(this.projectBox());
+    if (award.stars > 0 && m.route_call && this.nav?.route) {
+      B.append(h("button", { class: "btn route-btn", onclick: () => this.showRoute() }, "🗺️ Ver a rota no Mapa da Trama"));
+    }
+    if (award.stars > 0 && m.type === "final") {
+      const mode = chosenMode(this.save.codes[`${m.id}:create`] ?? projectCode(m, this.save));
+      B.append(h("div", { class: "project-box final-box" },
+        h("h3", {}, "🌌 A escolha está feita"),
+        h("p", {}, mode === "federated" ? "MODE = \"federated\": cada mundo adapta as próprias soluções." : mode === "central" ? "MODE = \"central\": a MATRIZ consertada decide por todos." : "Escreva MODE = \"federated\" ou MODE = \"central\" no fim do código e entregue de novo."),
+        mode ? h("button", { class: "btn primary ending-btn", onclick: () => this.nav?.ending?.(mode) }, "🌌 Reconectar a Trama") : null));
+    }
     const improve = award.stars < 3 ? h("button", { class: "btn", onclick: () => this.goStep(this.steps[this.steps.length - 2]) }, "↺ Buscar mais estrelas") : null;
     const next = this.nav?.next ? h("button", { class: "btn primary continue-btn next-mission", onclick: () => this.nav?.next?.() }, "➡️ Próxima missão") : null;
     const back = this.nav ? h("button", { class: `btn ${next ? "" : "primary"}`, onclick: () => this.nav?.back() }, this.nav.backLabel ?? "🗺️ Mapa") : null;
     this.foot(improve, back, next);
+  }
+
+  /** Mundo 9: desafio de melhoria (1 de 3) e exportar o projeto para o GitHub. */
+  private projectBox() {
+    const m = this.mission;
+    const done = this.save.projects.improvements[m.id];
+    const box = h("div", { class: "project-box" });
+    if (m.improvements?.length) {
+      box.append(h("h3", {}, "🔧 Desafio de melhoria"),
+        h("p", { class: "muted" }, done === undefined
+          ? "O Pip sugere 3 melhorias. Escolha UMA: vale gorjeta, +1 no Índice de Adaptabilidade e vai junto na exportação."
+          : `Feita: ${m.improvements[done].title}. Quer trocar? Escolha outra.`),
+        h("div", { class: "improve-list" }, ...m.improvements.map((imp, i) =>
+          h("button", { class: `btn improve-btn ${done === i ? "done" : ""}`, "data-improve": String(i), onclick: () => this.goStep(`improve${i}`) },
+            `${done === i ? "✅" : "🔧"} ${imp.title}`))));
+    }
+    if (m.export) {
+      const exported = this.save.projects.exported.includes(m.id);
+      box.append(h("h3", {}, "🐙 Levar para o GitHub"),
+        h("p", { class: "muted" }, `Baixe a pasta ${m.export.repo} (seu código, README em inglês, testes pytest e os dados). No PC: descompacte, rode pytest e suba com git push, como na W8-06.`),
+        h("button", { class: "btn primary export-btn", onclick: () => this.exportProject() }, exported ? "⬇️ Baixar de novo (.zip)" : "⬇️ Exportar projeto (.zip)"));
+    }
+    return box;
+  }
+
+  private async showRoute() {
+    const m = this.mission;
+    const code = projectCode(m, this.save);
+    const res = await this.bridge.run({ code, mode: "run", seals: this.save.seals, silent: true, probes: [m.route_call!], files: this.filesFor("create") });
+    const names = parseRoute(res.probes?.[0]?.value);
+    if (names.length < 2) { this.pipSays("Não consegui ler a rota que a sua função devolveu. Ela devolve uma lista de nomes?"); return; }
+    this.nav?.route?.(names);
+  }
+
+  private exportProject() {
+    const m = this.mission;
+    const zip = makeZip(projectFiles(m, this.save));
+    const url = URL.createObjectURL(new Blob([zip], { type: "application/zip" }));
+    const a = h("a", { href: url, download: `${m.export!.repo}.zip` }) as HTMLAnchorElement;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    if (!this.save.projects.exported.includes(m.id)) this.save.projects.exported.push(m.id);
+    storeSave(this.save, true);
+    this.pipSays(`Pasta ${m.export!.repo}.zip baixada! Descompacte, rode pytest e faça o push. 🐙`);
   }
 
   // ---------- painéis ----------
@@ -828,6 +911,14 @@ export class MissionScreen {
         if (!this.prog.visited.includes("modify:ok")) this.prog.visited.push("modify:ok");
         this.pipSays("Modificação certinha! ✅ Clique em Continuar ▶ para a próxima etapa.");
       }
+    } else if (this.step.startsWith("improve")) {
+      const i = Number(this.step.slice(7));
+      const first = this.save.projects.improvements[this.mission.id] === undefined;
+      if (stars[0]) {
+        this.save.projects.improvements[this.mission.id] = i;
+        if (first) { this.save.tips += IMPROVEMENT_TIPS; this.els.tips.textContent = `🪙 ${this.save.tips}`; }
+        this.pipSays(first ? `Melhoria entregue! +${IMPROVEMENT_TIPS} 🪙 e +1 no Índice de Adaptabilidade. 🔧` : "Melhoria atualizada. Ela vai junto na exportação.");
+      } else this.pipSays("A melhoria ainda não passou nos testes.");
     } else if (this.step.startsWith("phase")) {
       const i = Number(this.step.slice(5));
       const before = this.prog.phaseStars[i] ?? 0;
@@ -846,7 +937,7 @@ export class MissionScreen {
     this.renderStep();
     // atalho: o botão de seguir também aparece embaixo dos testes (no celular a aba Missão fica escondida)
     if (this.stagePassed()) {
-      const isLast = this.steps[this.steps.indexOf(this.step) + 1] === "deliver";
+      const isLast = this.step.startsWith("improve") || this.steps[this.steps.indexOf(this.step) + 1] === "deliver";
       T.append(h("button", { class: "btn primary continue-btn tests-continue", onclick: () => this.nextStep() }, isLast ? "📦 Entregar ▶" : "Continuar ▶"));
     }
   }

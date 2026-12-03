@@ -21,6 +21,14 @@ export interface SaveData {
   daily: DailyState;                  // Desafio do Dia: sequência 🔥 e histórico
   stats: Stats;                       // Painel da Licença
   exam: ExamState;                    // Exame de Licença (W6-EX)
+  projects: ProjectsState;            // Mundo 9+: melhorias, exportações e o final
+}
+
+/** Mundo 9+: desafios de melhoria feitos, projetos exportados e o final escolhido. */
+export interface ProjectsState {
+  improvements: Record<string, number>; // missão → índice da melhoria concluída
+  exported: string[];                   // projetos baixados como pasta para o GitHub
+  ending: string | null;                // "federated" | "central" | "secret" (W10-F)
 }
 
 export interface ExamAttempt {
@@ -76,6 +84,7 @@ export function defaultSave(): SaveData {
     daily: newDaily(),
     stats: { seconds: 0, runs: 0, defeated: {} },
     exam: { history: [], licensed: false },
+    projects: { improvements: {}, exported: [], ending: null },
   };
 }
 
@@ -97,7 +106,8 @@ export function migrate(raw: any): SaveData {
   }
   const d = defaultSave();
   return { ...d, ...s, settings: { ...d.settings, ...s.settings }, streak: { ...d.streak, ...s.streak },
-    daily: { ...d.daily, ...s.daily }, stats: { ...d.stats, ...s.stats }, exam: { ...d.exam, ...s.exam } };
+    daily: { ...d.daily, ...s.daily }, stats: { ...d.stats, ...s.stats }, exam: { ...d.exam, ...s.exam },
+    projects: { ...d.projects, ...s.projects } };
 }
 
 export function loadSave(): SaveData {

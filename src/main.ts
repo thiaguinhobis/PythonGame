@@ -17,6 +17,8 @@ import { MissionScreen } from "./ui/mission-screen";
 import { openManual, openShop, type ManualPage, type ShopItem } from "./ui/overlays";
 import { StarMap, travelFlash, type World } from "./ui/star-map";
 import { WorldScreen } from "./ui/world-screen";
+import { EndingScreen } from "./ui/ending-screen";
+import { computeEnding, type EndingId } from "./game/project";
 import worldsData from "../content/worlds/worlds.json";
 import shopData from "../content/shop.json";
 import conceptsData from "../content/concepts.json";
@@ -69,7 +71,8 @@ function fadeIn() {
   });
 }
 
-function openMap() {
+/** route: ids dos mundos da rota achada pelo código do jogador (Mundo 9); back: volta para a missão. */
+function openMap(route?: number[], back?: () => void) {
   current?.dispose();
   app.className = "app-map";
   const map = new StarMap(app, WORLDS, {
@@ -79,9 +82,11 @@ function openMap() {
     reducedMotion: save.settings.reducedMotion,
     appearance: save.appearance,
     onTravel: (w) => openWorld(w.id, true),
-    onDaily: () => openDaily("daily", openMap, "🌌 Trama"),
+    onDaily: () => openDaily("daily", () => openMap(), "🌌 Trama"),
     onPanel: panel,
     due: dueConcepts(save.mastery, today()).length,
+    route,
+    onRouteDone: back,
   });
   current = map;
   game.__game = { screen: "map", select: (id: number) => map.select(id) };
@@ -93,7 +98,7 @@ function openWorld(id: number, arriving = false) {
   const world = WORLDS[id];
   const list = worldMissions(id);
   const screen: WorldScreen = new WorldScreen(app, world, list, SCENES[world.scene ?? "agency_lobby"] ?? null, save, {
-    back: openMap,
+    back: () => openMap(),
     play: (m) => openMission(m.id),
     shop: () => openShop(save, SHOP, MISSIONS, () => screen.refresh()),
     manual: () => openManual(save, MANUAL, bridge),
@@ -127,9 +132,26 @@ function openMission(id: string) {
       return n ? () => openMission(n.id) : undefined;
     },
     openManual: () => openManual(save, MANUAL, bridge),
+    route: (names) => {
+      const ids = names.map((n) => WORLDS.findIndex((w) => w.name.toLowerCase() === n.toLowerCase()));
+      openMap(ids.filter((i) => i >= 0), () => openMission(id));
+    },
+    ending: (asked) => openEnding(asked, id),
   });
   current = screen;
   game.__game = { screen: "mission", ...screen.testHooks() };
+  fadeIn();
+}
+
+function openEnding(asked: EndingId, missionId: string) {
+  current?.dispose();
+  app.className = "app-ending";
+  const screen = new EndingScreen(app, computeEnding(asked, save, realMissions), save, realMissions, {
+    map: () => openMap(),
+    mission: () => openMission(missionId),
+  });
+  current = screen;
+  game.__game = { screen: "ending" };
   fadeIn();
 }
 
@@ -151,7 +173,7 @@ function openDaily(mode: "daily" | "train", back: () => void, backLabel: string)
 }
 
 const params = new URLSearchParams(location.search);
-if (params.get("d")) openDaily("daily", openMap, "🌌 Trama");
+if (params.get("d")) openDaily("daily", () => openMap(), "🌌 Trama");
 else if (params.get("m")) openMission(params.get("m")!);
 else if (params.get("w")) openWorld(Number(params.get("w")));
 else openMap();

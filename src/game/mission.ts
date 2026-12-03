@@ -48,16 +48,36 @@ export interface CodeStage {
   ritual?: Ritual;
   probes?: string[];             // Nym: chamadas que o "Rodar" faz para mostrar o que as funções devolvem
   files?: MissionFiles;          // Mundo 7+: arquivos desta etapa (senão, os da missão)
+  carry?: boolean;               // Mundo 9: a parte começa com o código da parte anterior (o projeto cresce)
+}
+
+/** Mundo 9: desafio de melhoria depois de entregar um projeto (o jogador escolhe 1 de 3). */
+export interface Improvement extends CodeStage { title: string; why_pt: string }
+
+/** Mundo 9: o projeto vira uma pasta para o GitHub (código do jogador + README em inglês + testes). */
+export interface ProjectExport {
+  repo: string;                  // nome da pasta / do repositório (ex.: water-anomaly-detector)
+  main_file: string;             // onde vai o código do jogador (ex.: detector.py)
+  readme: string;                // README em inglês; {name}, {date}, {improvement} são preenchidos
+  tests_file: string;            // ex.: tests/test_detector.py
+  tests: string;                 // testes pytest (importam de main_file)
+  requirements?: string;
 }
 
 export interface Mission {
   id: string;
   world: number;
-  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra" | "exam";
+  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra" | "exam" | "project" | "mystery" | "final";
   order?: string;                // posição no caminho do mundo (padrão: o id). Ex.: T-01 vem depois do boss
   extra?: boolean;               // ⭐extra: opcional, não conta para liberar o boss
   reconnects?: boolean;          // boss: false = não reconecta o próximo mundo (o 1º boss de um mundo com 2); true numa missão comum = reconecta (Mundo 8)
   terra?: TerraTask;             // missão na Terra (no computador do jogador)
+  client?: string;               // Mundo 9: NPC que encomendou o projeto
+  acceptance?: string[];         // Mundo 9: critérios de aceite (checklist do pedido)
+  improvements?: Improvement[];  // Mundo 9: desafio de melhoria (escolhe 1 de 3)
+  export?: ProjectExport;        // Mundo 9: exportar para o GitHub
+  fragment?: { title: string; text_pt: string };  // pacote misterioso: o fragmento que vai para o Diário de Pacotes
+  route_call?: string;           // W9-11/W9-12: chamada que devolve a rota (lista de mundos) para animar no Mapa da Trama
   silent?: boolean;              // regra de Nym: print e courier.say proibidos (a informação sai por return)
   exam?: boolean;                // Exame de Licença (abre a tela do simulado)
   files?: MissionFiles;          // Mundo 7+: arquivos da pasta da missão (painel 📁 Arquivos)
@@ -94,7 +114,7 @@ export interface TerraTask {
   download?: { name: string; content: string };  // arquivo que o jogador baixa do jogo (ex.: um CSV)
 }
 
-export type StepId = "briefing" | "lesson" | "predict" | "investigate" | "modify" | "map" | "create" | "terra" | `phase${number}` | "deliver";
+export type StepId = "briefing" | "lesson" | "predict" | "investigate" | "modify" | "map" | "create" | "terra" | `phase${number}` | `improve${number}` | "deliver";
 
 export const STEP_LABEL: Record<string, string> = {
   briefing: "Briefing", lesson: "Aula", predict: "Prever", investigate: "Investigar",
@@ -102,6 +122,7 @@ export const STEP_LABEL: Record<string, string> = {
 };
 
 export function stepLabel(id: StepId, m?: Mission) {
+  if (id.startsWith("improve")) return "Melhoria";
   if (!id.startsWith("phase")) return STEP_LABEL[id];
   const i = Number(id.slice(5));
   return m && !m.boss ? `Parte ${"ABCDEF"[i]}` : `Fase ${i + 1}`;
@@ -134,6 +155,7 @@ export function stageOf(m: Mission, step: StepId): CodeStage | null {
   if (step === "modify") return m.modify ?? null;
   if (step === "create") return m.create ?? null;
   if (step.startsWith("phase")) return phasesOf(m)?.[Number(step.slice(5))] ?? null;
+  if (step.startsWith("improve")) return m.improvements?.[Number(step.slice(7))] ?? null;
   return null;
 }
 
@@ -179,8 +201,13 @@ export const NPC: Record<string, { name: string; icon: string }> = {
   nox: { name: "Arquivista Nox", icon: "🧙" },
   lumi: { name: "Lumi", icon: "🔭" },
   corrompido: { name: "Arquivista Corrompido", icon: "📚" },
+  zeno: { name: "Zeno", icon: "🧑‍💻" },
+  matriz: { name: "MATRIZ", icon: "🔷" },
+  colosso: { name: "Colosso da Rota", icon: "⚙️" },
+  eco: { name: "O Eco", icon: "🔁" },
 };
 
 export const TYPE_ICON: Record<string, string> = {
   concept: "📘", practice: "📦", expedition: "🧭", boss: "👑", scene: "🚀", reading: "🔍", terra: "🌍", exam: "🎓",
+  project: "💼", mystery: "🎁", final: "🌌",
 };
