@@ -1,0 +1,176 @@
+# ROADMAP: Correio da Trama
+### Construir o jogo + aprender Python, numa linha do tempo só · 26 semanas (07/12/2026 → 06/06/2027)
+
+> **Para o Claude Code:** ao terminar cada fase, marque as caixinhas ☑ deste arquivo, preencha a data real em "Concluído em" e faça commit. Se uma fase atrasar, ajuste as semanas seguintes e anote o motivo em "Ajustes". Nunca marque uma fase como concluída sem os critérios de aceite da seção 14 do `GAME_DESIGN.md` (validador 100% + teste no navegador desktop e celular).
+
+---
+
+## Regras do roadmap
+1. **Jogar > construir.** Construção com o Claude Code: **no máximo 1 a 2h por semana**. O resto do tempo de Python é **jogando** (é quando o aprendizado acontece).
+2. **A construção fica sempre um mundo à frente.** Nunca construir 3 mundos que eu ainda não joguei.
+3. **Revisão de domingo à noite** (com o Claude, no chat): marcar o progresso aqui, ver o Painel da Licença do jogo e planejar a semana.
+4. **Semana ruim não quebra o plano.** Se perder uma semana, empurra tudo uma semana. Não tentar compensar em dobro.
+5. **Rotina base:** dias úteis com 15 a 20 min (Desafio do Dia ou 1 missão) e sábado/domingo das 12h às 14h (missões maiores, expedições ou construção).
+
+---
+
+## Marcos principais
+| # | Marco | Semana | Data-alvo | Status |
+|---|---|---|---|---|
+| M1 | Mundo 0 jogável (motor + primeiras missões) | 2 | 20/12/2026 | ☐ |
+| M2 | Primeiro programa completo (calculadora de frete) + Pacote-Mímico vencido | 4 | 03/01/2027 | ☐ |
+| M3 | Fundamentos de decisão e repetição (Mundos 1 a 3 concluídos) | 11 | 21/02/2027 | ☐ |
+| M4 | **Exame de Licença** (simulado PCEP) aprovado no jogo | 16 | 28/03/2027 | ☐ |
+| M5 | **Prova PCEP real** feita (com ≥ 85% em 2 simulados seguidos) | 19 | 18/04/2027 | ☐ |
+| M6 | Python no PC de verdade: venv, Git, GitHub, pytest (Mundo 8) | 21 | 02/05/2027 | ☐ |
+| M7 | **3 projetos no GitHub** com README em inglês | 25 | 30/05/2027 | ☐ |
+| M8 | Jogo zerado + currículo atualizado + candidaturas com Python | 26 | 06/06/2027 | ☐ |
+
+---
+
+## Linha do tempo semana a semana
+
+### 🏗️ Bloco 1: Começar (semanas 1 a 4)
+**Semana 1 · 07/12 → 13/12**
+- Construção: ☐ **F1: Motor** (cena 3D, editor, Pyodide no worker, API do entregador, passo a passo, tradutor de erros, testes, selos, save)
+- Estudo: ☐ Assistir à parte de **lógica** do curso de Lógica de Programação 2.0 (método 5Qs + os 4 pilares), cerca de 2h, pode ser em 1.5x
+- Concluído em: ____
+
+**Semana 2 · 14/12 → 20/12**
+- Construção: ☐ **F2: Mundo 0 completo** (W0-01 a W0-09 + boss Pacote-Mímico, crachá 3D, Mapa 5Qs, lojinha, Manual)
+- Estudo: ☐ Jogar W0-01 a W0-04 assim que ficarem prontas
+- ☐ **M1 atingido**
+- Concluído em: ____
+
+**Semana 3 · 21/12 → 27/12** *(Natal, semana leve)*
+- Construção: pausa, ou ☐ ajustes do Mundo 0 a partir do que eu achei jogando
+- Estudo: ☐ Jogar W0-05 a W0-07
+- Concluído em: ____
+
+**Semana 4 · 28/12 → 03/01** *(Ano-Novo, semana leve)*
+- Estudo: ☐ W0-08 Calculadora de frete ☐ W0-09 Câmbio ☐ Boss **Pacote-Mímico**
+- ☐ **M2 atingido**
+- Concluído em: ____
+
+### 🧠 Bloco 2: Fundamentos (semanas 5 a 11)
+**Semana 5 · 04/01 → 10/01**
+- Construção: ☐ **F3: Mundos 1 e 2** + Desafio do Dia + revisão espaçada + Painel da Licença
+- Estudo: ☐ Desafio do Dia diário (revisão do Mundo 0)
+- Concluído em: ____
+
+**Semana 6 · 11/01 → 17/01**
+- Estudo: ☐ **Mundo 1, Tarsis** (W1-01 a W1-06 + boss Miragem do Índice)
+- Concluído em: ____
+
+**Semana 7 · 18/01 → 24/01**
+- Construção: ☐ **F4: Mundo 3** (Miral, mochila, grade 3D) + portal da Terra
+- Estudo: ☐ **Mundo 2, Vela** (W2-01 a W2-05)
+- Concluído em: ____
+
+**Semana 8 · 25/01 → 31/01**
+- Estudo: ☐ Vela W2-06 a W2-10 ☐ Boss **Cata-vento Contraditório** ☐ T-01 Olá da Terra (primeiro script no VS Code)
+- Concluído em: ____
+
+**Semana 9 · 01/02 → 07/02**
+- Estudo: ☐ **Mundo 3, Miral**: W3-01 a W3-08 (while, for, listas)
+- Concluído em: ____
+
+**Semana 10 · 08/02 → 14/02** *(Carnaval, semana leve)*
+- Construção: ☐ início da **F5: Mundos 4 a 6** (Nym primeiro)
+- Estudo: ☐ Miral W3-09 a W3-13
+- Concluído em: ____
+
+**Semana 11 · 15/02 → 21/02**
+- Estudo: ☐ Miral W3-14 a W3-18 ☐ Bosses **Carrossel Infinito** e **Portal Um-a-Mais** ☐ T-02 REPL
+- ☐ **M3 atingido**
+- Concluído em: ____
+
+### 🎓 Bloco 3: Funções, dados e certificação (semanas 12 a 19)
+**Semana 12 · 22/02 → 28/02**
+- Construção: ☐ **F5** continua (Caligo, Castelo, banco de 150+ questões do Exame)
+- Estudo: ☐ **Mundo 4, Nym**: W4-01 a W4-07 (funções, `return`)
+- Concluído em: ____
+
+**Semana 13 · 01/03 → 07/03**
+- Estudo: ☐ Nym W4-08 a W4-11 ☐ Boss **O Mudo** ☐ T-03
+- Concluído em: ____
+
+**Semana 14 · 08/03 → 14/03**
+- Estudo: ☐ **Mundo 5, Caligo** completo + boss **Fiscal da Alfândega**
+- Concluído em: ____
+
+**Semana 15 · 15/03 → 21/03**
+- Construção: ☐ **F6: Mundos 7 e 8** (Orun + Terra)
+- Estudo: ☐ **Mundo 6, Castelo das Portas** (W6-01 a W6-09) + boss **Porteiro Desmemoriado**
+- Concluído em: ____
+
+**Semana 16 · 22/03 → 28/03**
+- Estudo: ☐ **Exame de Licença** (35 questões, 50 min, mínimo 70%). Refazer até passar
+- ☐ **M4 atingido**
+- Concluído em: ____
+
+**Semana 17 · 29/03 → 04/04**
+- Estudo: ☐ **Mundo 7, Orun** W7-01 a W7-06 ☐ Simulados extras (meta: ≥ 85% duas vezes seguidas)
+- Concluído em: ____
+
+**Semana 18 · 05/04 → 11/04**
+- Construção: ☐ **F7: Mundos 9 e 10** (projetos, rotas, final)
+- Estudo: ☐ Orun W7-07 a W7-12 + boss **Arquivista Corrompido**
+- Concluído em: ____
+
+**Semana 19 · 12/04 → 18/04**
+- Estudo: ☐ **Fazer a prova PCEP real** (online pela OpenEDG; conferir preço e regras atuais antes)
+- ☐ **M5 atingido**
+- Concluído em: ____
+
+### 🌍 Bloco 4: Mundo real e portfólio (semanas 20 a 26)
+**Semana 20 · 19/04 → 25/04**
+- Estudo: ☐ **Mundo 8, Terra** W8-01 a W8-04 (terminal, venv, pip, PEP 8)
+- Concluído em: ____
+
+**Semana 21 · 26/04 → 02/05**
+- Construção: ☐ **F8: Publicação** (PWA, link para abrir no celular)
+- Estudo: ☐ Terra W8-05 a W8-08 (Git, GitHub, pytest, depurador)
+- ☐ **M6 atingido**
+- Concluído em: ____
+
+**Semana 22 · 03/05 → 09/05**
+- Estudo: ☐ **Mundo 9** aulas W9-01 a W9-08 (classes, testes)
+- Concluído em: ____
+
+**Semana 23 · 10/05 → 16/05**
+- Estudo: ☐ W9-09 a W9-12 (geradores, algoritmos, rotas) ☐ **Projeto P1: Detector de anomalias de consumo**
+- Concluído em: ____
+
+**Semana 24 · 17/05 → 23/05**
+- Estudo: ☐ **Projeto P2: Análise do campo experimental** (usar os dados do TCC) ☐ **Projeto P3: Leitor de mensagens de clientes**
+- Concluído em: ____
+
+**Semana 25 · 24/05 → 30/05**
+- Estudo: ☐ P4 Health score (ou P5 Otimizador) ☐ Boss **Colosso da Rota** ☐ Publicar 3 projetos no GitHub com README em inglês
+- ☐ **M7 atingido**
+- Concluído em: ____
+
+**Semana 26 · 31/05 → 06/06**
+- Estudo: ☐ **Mundo 10, Estação da Trama** + boss final **O Eco** + escolha final
+- Carreira: ☐ Atualizar o currículo (PCEP + GitHub + projetos) ☐ Post no LinkedIn em inglês ☐ Candidatar-se a 5 vagas que pedem Python
+- ☐ **M8 atingido**
+- Concluído em: ____
+
+---
+
+## Painel rápido (atualizar no domingo)
+| Indicador | Meta | Atual |
+|---|---|---|
+| Semana do roadmap | — | 1 |
+| Fase de construção concluída | F8 | — |
+| Último mundo vencido | 10 | — |
+| Domínio médio no Painel da Licença | ≥ 80 | — |
+| Prontidão PCEP (painel do jogo) | ≥ 85% | — |
+| Sequência de dias 🔥 | ≥ 5 dias/semana | — |
+| Projetos no GitHub | 3 | 0 |
+
+## Ajustes
+| Data | O que mudou | Por quê |
+|---|---|---|
+| 03/12/2026 | F1 (Motor) começou antes da Semana 1 | Sobrou tempo antes de 07/12; adiantar o motor dá folga para a F2 |
