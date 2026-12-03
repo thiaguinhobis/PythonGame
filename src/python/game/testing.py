@@ -62,6 +62,17 @@ def _check_stdout(test, res):
     return False, f"Quando testamos \"{_label(test)}\", seu programa mostrou:\n{shown}\nO cliente esperava outra coisa."
 
 
+def _check_same_as(test, res):
+    """Desafio do Dia: a saída tem que ser igual à da solução, com as mesmas respostas do input()."""
+    ref = execute(test["solution"], inputs=test.get("inputs", []), echo=False, record=False,
+                  owned_seals=tuple(seals.SEALS), scene=None)
+    want, out = _norm(ref.stdout), _norm(res.stdout)
+    if out == want:
+        return True, ""
+    typed = f" (digitando {', '.join(repr(i) for i in test['inputs'])})" if test.get("inputs") else ""
+    return False, f"Esperado{typed}:\n{want or '(nada)'}\n\nSeu programa mostrou:\n{out or '(nada)'}"
+
+
 def _check_variables(test, res):
     ns = res.namespace
     name = test["var"]
@@ -185,6 +196,8 @@ def evaluate(code, test, res):
         return _check_ast(test, res, code)
     if kind == "call":
         return _check_call(test, res)
+    if kind == "same_as":
+        return _check_same_as(test, res)
     if kind == "steps":
         return res.steps <= test["max"], f"Seu programa executou {res.steps} passos; o limite é {test['max']}."
     return False, f"Tipo de teste desconhecido: {kind}"

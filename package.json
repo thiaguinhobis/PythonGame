@@ -12,8 +12,9 @@
     "copy-pyodide": "node scripts/copy-pyodide.mjs",
     "postinstall": "node scripts/copy-pyodide.mjs",
     "validate": "node scripts/validate-content.mjs",
-    "test:e2e": "node scripts/e2e.mjs && node scripts/e2e-world0.mjs",
-    "check": "npm run typecheck && npm run test:py && npm run validate"
+    "test:e2e": "node scripts/e2e.mjs && node scripts/e2e-daily.mjs && node scripts/e2e-world0.mjs",
+    "test:review": "node scripts/test-review.mjs",
+    "check": "npm run typecheck && npm run test:py && npm run test:review && npm run validate"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

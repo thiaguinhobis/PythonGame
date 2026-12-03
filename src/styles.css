@@ -319,3 +319,56 @@ button { font: inherit; color: inherit; }
 .btn.choice:disabled { opacity: 0.8; }
 .btn.choice:disabled:not(.right):not(.wrong) { opacity: 0.45; }
 .tests-continue { margin-top: 8px; width: 100%; }
+
+/* ---------- Desafio do Dia (celular primeiro) ---------- */
+.daily { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 40px; }
+.daily-col { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.daily-dots { display: flex; gap: 8px; justify-content: center; }
+.daily-dots .dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  background: var(--panel-2); border: 2px solid var(--line); color: var(--muted); }
+.daily-dots .dot.now { border-color: var(--orange); color: var(--text); }
+.daily-dots .dot.ok { background: #1d3b2c; border-color: var(--ok); color: var(--ok); }
+.daily-dots .dot.bad { background: #3a1f24; border-color: var(--bad); color: var(--bad); }
+.daily-body { display: flex; flex-direction: column; gap: 10px; }
+.daily-tag { align-self: flex-start; font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); }
+.daily-tag.returned { border-color: var(--orange); }
+.daily-tag.echo { border-color: var(--warn); }
+.daily-tag.interleaved { border-color: var(--teal); }
+.daily-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.daily-card > p { margin: 0; }
+.daily-card .choices { flex-direction: column; }
+.daily-card .btn.choice pre { margin: 0; font: inherit; white-space: pre-wrap; }
+.daily-editor { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-height: 120px; display: flex; flex-direction: column; }
+.daily-editor .cm-editor { min-height: 110px; max-height: 40dvh; }
+.daily-tools { gap: 8px; flex-wrap: wrap; }
+.daily-out pre { margin: 4px 0; }
+.daily-summary .reward-list { text-align: left; }
+.daily-btn, .panel-btn { white-space: nowrap; }
+.topbar .daily-btn, .topbar .panel-btn { padding: 2px 10px; }
+
+/* ---------- Painel da Licença ---------- */
+.modal:has(.panel-grid) { width: min(920px, 100%); }
+.panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.panel-box { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+.panel-box h3 { margin: 0 0 6px; font-size: 16px; }
+.panel-box h4 { margin: 10px 0 4px; font-size: 14px; color: var(--muted); }
+.panel-box p { margin: 4px 0; }
+.mastery-box { grid-column: 1 / -1; }
+.pcep-big { font-size: 40px; font-weight: 800; color: var(--orange); line-height: 1.1; }
+.bar-row { display: grid; grid-template-columns: minmax(110px, 1.2fr) 2fr 42px; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
+.bar-row.locked { grid-template-columns: minmax(110px, 1.2fr) 2fr; opacity: 0.6; }
+.bar { height: 10px; background: #13202b; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+.bar-fill { display: block; height: 100%; border-radius: 999px; }
+.bar-fill.low { background: var(--bad); }
+.bar-fill.mid { background: var(--warn); }
+.bar-fill.high { background: var(--ok); }
+.bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+.day-strip { display: flex; gap: 3px; flex-wrap: wrap; margin: 6px 0; }
+.day-strip .day { width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; font-size: 11px; background: #13202b; border: 1px solid var(--line); color: var(--muted); }
+.day-strip .day.done { background: #1d3b2c; border-color: var(--ok); color: var(--ok); }
+.day-strip .day.today { outline: 2px solid var(--orange); }
+.stat-list { margin: 4px 0; padding-left: 18px; }
+@media (max-width: 820px) {
+  .topbar .daily-btn, .topbar .panel-btn { font-size: 13px; }
+  .bar-row { grid-template-columns: minmax(90px, 1fr) 1.4fr 36px; }
+}

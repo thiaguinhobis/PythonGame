@@ -39,6 +39,7 @@ export class MissionScreen {
   private stepper: { res: RunResult; i: number } | null = null;
   private playSignal = { cancelled: false };
   private sameErrorCount = 0;
+  private pendingError: string | null = null;  // tipo do último erro, para contar "erros derrotados"
   private lastErrorRule: string | null = null;
   private mobile = matchMedia("(max-width: 820px)");
   private steps: StepId[];
@@ -491,11 +492,24 @@ export class MissionScreen {
     try {
       const res = await this.runWithInputs(mode);
       if (!res) return;
+      this.trackStats(res);
       if (mode === "step") return this.startStep(res);
       await this.present(res);
     } finally {
       this.setBusy(false);
     }
+  }
+
+  /** Painel da Licença: conta execuções e erros derrotados (deu erro e depois rodou sem erro). */
+  private trackStats(res: RunResult) {
+    const st = this.save.stats;
+    st.runs++;
+    if (res.error) this.pendingError = res.error.type || "Erro";
+    else if (this.pendingError && res.status !== "need_input") {
+      st.defeated[this.pendingError] = (st.defeated[this.pendingError] ?? 0) + 1;
+      this.pendingError = null;
+    }
+    storeSave(this.save);
   }
 
   /** Roda o programa; se ele pedir input(), pergunta ao jogador e roda de novo com as respostas. */

@@ -27,6 +27,9 @@ export interface StarMapOptions {
   reducedMotion: boolean;
   appearance?: Partial<Appearance>;
   onTravel: (world: World) => void;
+  onDaily?: () => void;
+  onPanel?: () => void;
+  due?: number;               // revisões vencidas hoje
 }
 
 interface PlanetView { world: World; group: THREE.Group; hit: THREE.Mesh; radius: number; label: HTMLButtonElement; locked: boolean }
@@ -57,7 +60,10 @@ export class StarMap {
     const top = h("header", { class: "topbar" },
       h("div", { class: "brand" }, h("span", { class: "logo" }, "📦"), h("span", {}, "Correio da Trama")),
       h("div", { class: "mission-title" }, "🗺️ Mapa da Trama"),
-      h("div", { class: "pills" }, h("span", { class: "pill" }, `🪙 ${opts.tips}`)));
+      h("div", { class: "pills" },
+        opts.onDaily ? h("button", { class: "btn small daily-btn", onclick: () => opts.onDaily!() }, `📅 Desafio${opts.due ? ` (${opts.due})` : ""}`) : null,
+        opts.onPanel ? h("button", { class: "btn small panel-btn", onclick: () => opts.onPanel!() }, "🪪 Painel") : null,
+        h("span", { class: "pill" }, `🪙 ${opts.tips}`)));
     const hint = h("div", { class: "map-hint" }, "👩‍💼 ", h("b", {}, "Marga: "), "Novato! Toque num planeta para ver o problema de lá. O seu primeiro destino é a Agência Central.");
     const screen = h("div", { class: "starmap" }, this.host, this.layer, hint, this.card, this.skipBtn);
     root.append(top, screen);

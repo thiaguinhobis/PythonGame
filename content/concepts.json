@@ -1,0 +1,497 @@
+{
+ "_doc": "Conceitos do jogo: domínio por conceito (seção 2.3), Painel da Licença e prontidão PCEP (seção 7.4). pcep = área do syllabus PCEP-30-03 (fund 18%, flow 29%, coll 25%, func 28%) ou null.",
+ "pcep_weights": {
+  "fund": 18,
+  "flow": 29,
+  "coll": 25,
+  "func": 28
+ },
+ "concepts": [
+  {
+   "id": "program",
+   "name_pt": "O que é um programa",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "print",
+   "name_pt": "print()",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "console",
+   "name_pt": "Console",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "string",
+   "name_pt": "Strings (texto)",
+   "world": 0,
+   "pcep": "coll"
+  },
+  {
+   "id": "comments",
+   "name_pt": "Comentários #",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "empty-print",
+   "name_pt": "print() vazio",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "quotes",
+   "name_pt": "Aspas dentro de texto",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "escape-chars",
+   "name_pt": "\\n e \\t",
+   "world": 0,
+   "pcep": "coll"
+  },
+  {
+   "id": "variables",
+   "name_pt": "Variáveis",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "assignment",
+   "name_pt": "Atribuição =",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "naming",
+   "name_pt": "Nomes de variáveis",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "types",
+   "name_pt": "Tipos int/float/str/bool",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "type-function",
+   "name_pt": "type()",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "bool",
+   "name_pt": "bool (True/False)",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "function-call",
+   "name_pt": "Chamar funções",
+   "world": 0,
+   "pcep": "func"
+  },
+  {
+   "id": "argument",
+   "name_pt": "Argumentos",
+   "world": 0,
+   "pcep": "func"
+  },
+  {
+   "id": "algorithm",
+   "name_pt": "Algoritmo (passo a passo)",
+   "world": 0,
+   "pcep": null
+  },
+  {
+   "id": "5qs",
+   "name_pt": "Mapa 5Qs",
+   "world": 0,
+   "pcep": null
+  },
+  {
+   "id": "arithmetic",
+   "name_pt": "Operações + - * /",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "int-division",
+   "name_pt": "Divisão inteira //",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "modulo",
+   "name_pt": "Resto %",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "power",
+   "name_pt": "Potência **",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "precedence",
+   "name_pt": "Precedência",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "augmented-assignment",
+   "name_pt": "+= e -=",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "string-ops",
+   "name_pt": "Texto + e *",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "input",
+   "name_pt": "input()",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "conversion",
+   "name_pt": "int() e float()",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "f-strings",
+   "name_pt": "f-strings",
+   "world": 0,
+   "pcep": "coll"
+  },
+  {
+   "id": "format-2f",
+   "name_pt": "Formato :.2f",
+   "world": 0,
+   "pcep": "coll"
+  },
+  {
+   "id": "round",
+   "name_pt": "round()",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "builtins-return",
+   "name_pt": "Funções que devolvem valor (abs, min, max)",
+   "world": 1,
+   "pcep": "func"
+  },
+  {
+   "id": "string-methods",
+   "name_pt": "Métodos de string",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "len",
+   "name_pt": "len()",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "immutability",
+   "name_pt": "Strings não mudam",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "indexing",
+   "name_pt": "Índice [0]",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "negative-index",
+   "name_pt": "Índice negativo",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "slicing",
+   "name_pt": "Fatiamento [a:b]",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "step-slicing",
+   "name_pt": "Fatia com passo [::-1]",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "in-operator",
+   "name_pt": "in / not in",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "find-count",
+   "name_pt": "find, rfind e count",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "startswith",
+   "name_pt": "startswith / endswith",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "f-string-align",
+   "name_pt": "Alinhamento em f-string",
+   "world": 1,
+   "pcep": "coll"
+  },
+  {
+   "id": "index-error",
+   "name_pt": "IndexError",
+   "world": 1,
+   "pcep": "func"
+  },
+  {
+   "id": "comparisons",
+   "name_pt": "Comparações == != < >",
+   "world": 2,
+   "pcep": "fund"
+  },
+  {
+   "id": "logic-ops",
+   "name_pt": "and, or, not",
+   "world": 2,
+   "pcep": "fund"
+  },
+  {
+   "id": "chained-comparison",
+   "name_pt": "Comparação encadeada",
+   "world": 2,
+   "pcep": "fund"
+  },
+  {
+   "id": "if",
+   "name_pt": "if",
+   "world": 2,
+   "pcep": "flow"
+  },
+  {
+   "id": "indentation",
+   "name_pt": "Indentação (blocos)",
+   "world": 2,
+   "pcep": "flow"
+  },
+  {
+   "id": "else",
+   "name_pt": "else",
+   "world": 2,
+   "pcep": "flow"
+  },
+  {
+   "id": "elif",
+   "name_pt": "elif",
+   "world": 2,
+   "pcep": "flow"
+  },
+  {
+   "id": "truthiness",
+   "name_pt": "Valor verdadeiro/falso",
+   "world": 2,
+   "pcep": "flow"
+  },
+  {
+   "id": "nested-if",
+   "name_pt": "if aninhado",
+   "world": 2,
+   "pcep": "flow"
+  },
+  {
+   "id": "ternary",
+   "name_pt": "Expressão condicional",
+   "world": 2,
+   "pcep": "flow"
+  },
+  {
+   "id": "match-case",
+   "name_pt": "match / case",
+   "world": 2,
+   "pcep": "flow"
+  },
+  {
+   "id": "sensor-decisions",
+   "name_pt": "Decidir com courier.look()",
+   "world": 2,
+   "pcep": "flow"
+  },
+  {
+   "id": "string-checks",
+   "name_pt": "isdigit / isalpha",
+   "world": 2,
+   "pcep": "coll"
+  },
+  {
+   "id": "while",
+   "name_pt": "while",
+   "world": 3,
+   "pcep": "flow"
+  },
+  {
+   "id": "for-range",
+   "name_pt": "for e range()",
+   "world": 3,
+   "pcep": "flow"
+  },
+  {
+   "id": "break-continue",
+   "name_pt": "break / continue",
+   "world": 3,
+   "pcep": "flow"
+  },
+  {
+   "id": "loop-else",
+   "name_pt": "else em laços",
+   "world": 3,
+   "pcep": "flow"
+  },
+  {
+   "id": "nested-loops",
+   "name_pt": "Laços aninhados",
+   "world": 3,
+   "pcep": "flow"
+  },
+  {
+   "id": "lists",
+   "name_pt": "Listas",
+   "world": 3,
+   "pcep": "coll"
+  },
+  {
+   "id": "list-methods",
+   "name_pt": "Métodos de lista",
+   "world": 3,
+   "pcep": "coll"
+  },
+  {
+   "id": "list-slicing",
+   "name_pt": "Fatiar listas",
+   "world": 3,
+   "pcep": "coll"
+  },
+  {
+   "id": "list-comprehension",
+   "name_pt": "Compreensão de lista",
+   "world": 3,
+   "pcep": "coll"
+  },
+  {
+   "id": "def",
+   "name_pt": "def (criar funções)",
+   "world": 4,
+   "pcep": "func"
+  },
+  {
+   "id": "parameters",
+   "name_pt": "Parâmetros",
+   "world": 4,
+   "pcep": "func"
+  },
+  {
+   "id": "return",
+   "name_pt": "return",
+   "world": 4,
+   "pcep": "func"
+  },
+  {
+   "id": "none",
+   "name_pt": "None",
+   "world": 4,
+   "pcep": "func"
+  },
+  {
+   "id": "scope",
+   "name_pt": "Escopo e global",
+   "world": 4,
+   "pcep": "func"
+  },
+  {
+   "id": "default-args",
+   "name_pt": "Argumentos padrão e nomeados",
+   "world": 4,
+   "pcep": "func"
+  },
+  {
+   "id": "recursion",
+   "name_pt": "Recursão",
+   "world": 4,
+   "pcep": "func"
+  },
+  {
+   "id": "tuples",
+   "name_pt": "Tuplas",
+   "world": 5,
+   "pcep": "coll"
+  },
+  {
+   "id": "dicts",
+   "name_pt": "Dicionários",
+   "world": 5,
+   "pcep": "coll"
+  },
+  {
+   "id": "dict-methods",
+   "name_pt": "Métodos de dicionário",
+   "world": 5,
+   "pcep": "coll"
+  },
+  {
+   "id": "try-except",
+   "name_pt": "try / except",
+   "world": 5,
+   "pcep": "func"
+  },
+  {
+   "id": "exception-types",
+   "name_pt": "Tipos de exceção",
+   "world": 5,
+   "pcep": "func"
+  },
+  {
+   "id": "raise",
+   "name_pt": "raise",
+   "world": 5,
+   "pcep": "func"
+  },
+  {
+   "id": "literals",
+   "name_pt": "Literais 0b 0o 0x 1e3",
+   "world": 6,
+   "pcep": "fund"
+  },
+  {
+   "id": "bitwise",
+   "name_pt": "Operadores bit a bit",
+   "world": 6,
+   "pcep": "fund"
+  },
+  {
+   "id": "print-sep-end",
+   "name_pt": "print(sep=, end=)",
+   "world": 6,
+   "pcep": "fund"
+  }
+ ]
+}

@@ -13,6 +13,8 @@ export interface WorldNav {
   play: (m: Mission) => void;
   shop: () => void;
   manual: () => void;
+  daily: () => void;
+  panel: () => void;
 }
 
 export class WorldScreen {
@@ -33,7 +35,9 @@ export class WorldScreen {
       h("div", { class: "world-rule" }, h("b", {}, "🌀 Regra estranha: "), `"${world.rule_pt}"`),
       h("div", { class: "world-actions" },
         h("button", { class: "btn shop-btn", onclick: () => nav.shop() }, "🛍️ Lojinha da Tia Nanda"),
-        h("button", { class: "btn manual-btn", onclick: () => nav.manual() }, "📖 Manual")),
+        h("button", { class: "btn manual-btn", onclick: () => nav.manual() }, "📖 Manual"),
+        h("button", { class: "btn daily-btn", onclick: () => nav.daily() }, "📅 Desafio do Dia"),
+        h("button", { class: "btn panel-btn", onclick: () => nav.panel() }, "🪪 Painel")),
       this.list);
     root.append(top, h("main", { class: "world" }, h("section", { class: "world-scene" }, sceneHost), panel));
 

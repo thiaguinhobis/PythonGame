@@ -1,5 +1,6 @@
 // Save do jogo no localStorage, com número de versão e migração.
 // Regra: nunca apagar o progresso do jogador. Se o formato mudar, escreva uma migração.
+import { newDaily, type DailyState, type MasteryMap } from "./review.ts";
 
 export interface SaveData {
   version: number;
@@ -9,13 +10,22 @@ export interface SaveData {
   tips: number;                       // gorjetas (🪙)
   xp: number;
   settings: { fontSize: number; speed: number; reducedMotion: boolean };
-  streak: { days: number; last: string | null };
+  streak: { days: number; last: string | null }; // (v1/v2; a sequência agora mora em daily)
   unlockedWorlds: number[];           // mundos ligados à Trama no mapa estelar
   progress: Record<string, MissionProgress>; // onde parou em cada missão
   manual: string[];                   // páginas do Manual liberadas
   rank: string;                       // cargo (Novato → Entregador → ...)
   rewarded: Record<string, number>;   // estrelas que já renderam gorjeta
   appearance: Record<string, unknown>; // último crachá rodado (W0-03/W0-04)
+  mastery: MasteryMap;                // domínio e revisão espaçada por conceito
+  daily: DailyState;                  // Desafio do Dia: sequência 🔥 e histórico
+  stats: Stats;                       // Painel da Licença
+}
+
+export interface Stats {
+  seconds: number;                    // tempo jogado
+  runs: number;                       // vezes que clicou em Rodar/Testar
+  defeated: Record<string, number>;   // erros derrotados por tipo (deu erro e depois rodou sem erro)
 }
 
 export interface MissionProgress {
@@ -32,7 +42,7 @@ export function newProgress(): MissionProgress {
   return { step: "briefing", visited: ["briefing"], mapDone: false, mapSkipped: false, revealed: [], hints: 0, phaseStars: [] };
 }
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 const KEY = "correio-da-trama/save";
 
 export function defaultSave(): SaveData {
@@ -51,12 +61,18 @@ export function defaultSave(): SaveData {
     rank: "Novato",
     rewarded: {},
     appearance: {},
+    mastery: {},
+    daily: newDaily(),
+    stats: { seconds: 0, runs: 0, defeated: {} },
   };
 }
 
 // Cada função leva o save da versão N para a N+1.
 const MIGRATIONS: Record<number, (old: any) => any> = {
   1: (s) => ({ ...s, version: 2, unlockedWorlds: [0] }),
+  // v3: domínio por conceito (preenchido a partir das estrelas no main.ts), Desafio do Dia e estatísticas
+  2: (s) => ({ ...s, version: 3, mastery: {}, daily: { ...newDaily(), streak: s.streak?.days ?? 0, last: s.streak?.last ?? null },
+    stats: { seconds: 0, runs: 0, defeated: {} } }),
 };
 
 export function migrate(raw: any): SaveData {
@@ -68,7 +84,8 @@ export function migrate(raw: any): SaveData {
     s = step(s);
   }
   const d = defaultSave();
-  return { ...d, ...s, settings: { ...d.settings, ...s.settings }, streak: { ...d.streak, ...s.streak } };
+  return { ...d, ...s, settings: { ...d.settings, ...s.settings }, streak: { ...d.streak, ...s.streak },
+    daily: { ...d.daily, ...s.daily }, stats: { ...d.stats, ...s.stats } };
 }
 
 export function loadSave(): SaveData {

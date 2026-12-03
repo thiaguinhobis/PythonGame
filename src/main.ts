@@ -1,8 +1,13 @@
 // Ponto de entrada do jogo: Mapa da Trama → (viagem) → Mapa do Mundo → Missão.
-// Atalhos para testes: ?m=ID abre uma missão direto; ?w=N abre o mapa do mundo N.
+// Também: Desafio do Dia / Treino livre e o Painel da Licença.
+// Atalhos para testes: ?m=ID abre uma missão direto; ?w=N abre o mapa do mundo N; ?d=1 abre o Desafio do Dia.
 import "./styles.css";
 import type { Mission } from "./game/mission";
-import { missionLock } from "./game/progress";
+import { backfillMastery, missionLock, missionStars } from "./game/progress";
+import type { DailyTemplate } from "./game/daily.ts";
+import { dueConcepts, today } from "./state/review.ts";
+import { DailyScreen } from "./ui/daily-screen";
+import { openPanel, type PanelConcept } from "./ui/panel";
 import { PythonBridge } from "./python/bridge";
 import type { Scene } from "./python/types";
 import { loadSave, storeSave } from "./state/save";
@@ -12,10 +17,12 @@ import { StarMap, travelFlash, type World } from "./ui/star-map";
 import { WorldScreen } from "./ui/world-screen";
 import worldsData from "../content/worlds/worlds.json";
 import shopData from "../content/shop.json";
+import conceptsData from "../content/concepts.json";
 
 const scenes = import.meta.glob("../content/scenes/*.json", { eager: true, import: "default" }) as Record<string, Scene>;
 const missionFiles = import.meta.glob("../content/missions/**/*.json", { eager: true, import: "default" }) as Record<string, Mission>;
 const manualFiles = import.meta.glob("../content/manual/*.json", { eager: true, import: "default" }) as Record<string, { pages: ManualPage[] }>;
+const dailyFiles = import.meta.glob("../content/daily/*.json", { eager: true, import: "default" }) as Record<string, { templates: DailyTemplate[] }>;
 
 const byId = <T extends { id: string }>(items: T[]) => Object.fromEntries(items.map((f) => [f.id, f]));
 const SCENES = byId(Object.values(scenes));
@@ -23,12 +30,25 @@ const MISSIONS = byId(Object.values(missionFiles));
 const WORLDS = worldsData.worlds as World[];
 const SHOP = shopData.items as ShopItem[];
 const MANUAL = Object.values(manualFiles).flatMap((f) => f.pages);
+const DAILY = Object.values(dailyFiles).flatMap((f) => f.templates);
+const CONCEPTS = conceptsData.concepts as PanelConcept[];
+const CONCEPT_BY_ID = byId(CONCEPTS);
 const order = (a: Mission, b: Mission) => a.id.localeCompare(b.id, "en", { numeric: true });
 const worldMissions = (w: number) =>
   Object.entries(missionFiles).filter(([path, m]) => m.world === w && !path.includes("/dev/")).map(([, m]) => m).sort(order);
 
 const save = loadSave();
+const realMissions = Object.entries(missionFiles).filter(([path]) => !path.includes("/dev/")).map(([, m]) => m);
+backfillMastery(save, realMissions);
 storeSave(save, true);
+// tempo jogado (Painel da Licença): conta só com a aba visível
+setInterval(() => {
+  if (document.visibilityState !== "visible") return;
+  save.stats.seconds += 15;
+  storeSave(save);
+}, 15000);
+const bossesBeaten = () => realMissions.filter((m) => m.type === "boss" && missionStars(save, m) > 0).map((m) => m.id);
+const panel = () => openPanel(save, { concepts: CONCEPTS, pcepWeights: conceptsData.pcep_weights, worlds: WORLDS, missions: realMissions });
 const bridge = new PythonBridge();
 const app = document.getElementById("app")!;
 const lowPower = matchMedia("(max-width: 820px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4;
@@ -55,6 +75,9 @@ function openMap() {
     reducedMotion: save.settings.reducedMotion,
     appearance: save.appearance,
     onTravel: (w) => openWorld(w.id, true),
+    onDaily: () => openDaily("daily", openMap, "🌌 Trama"),
+    onPanel: panel,
+    due: dueConcepts(save.mastery, today()).length,
   });
   current = map;
   game.__game = { screen: "map", select: (id: number) => map.select(id) };
@@ -70,6 +93,8 @@ function openWorld(id: number, arriving = false) {
     play: (m) => openMission(m.id),
     shop: () => openShop(save, SHOP, MISSIONS, () => screen.refresh()),
     manual: () => openManual(save, MANUAL, bridge),
+    daily: () => openDaily("daily", () => openWorld(id), "🗺️ Mundo"),
+    panel,
   });
   current = screen;
   game.__game = { screen: "world", play: (mid: string) => openMission(mid) };
@@ -103,7 +128,17 @@ function openMission(id: string) {
   fadeIn();
 }
 
+function openDaily(mode: "daily" | "train", back: () => void, backLabel: string) {
+  current?.dispose();
+  app.className = "app-daily";
+  const screen = new DailyScreen(app, bridge, DAILY, CONCEPT_BY_ID, save, bossesBeaten(), mode, { back, backLabel, panel });
+  current = screen;
+  game.__game = { screen: "daily", ...screen.testHooks() };
+  fadeIn();
+}
+
 const params = new URLSearchParams(location.search);
-if (params.get("m")) openMission(params.get("m")!);
+if (params.get("d")) openDaily("daily", openMap, "🌌 Trama");
+else if (params.get("m")) openMission(params.get("m")!);
 else if (params.get("w")) openWorld(Number(params.get("w")));
 else openMap();

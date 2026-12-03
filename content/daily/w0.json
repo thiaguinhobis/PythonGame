@@ -1,0 +1,594 @@
+{
+ "_doc": "Templates do Desafio do Dia do Mundo 0. $nome = parâmetro sorteado; $$ = cifrão. kind: predict | fix | complete | write.",
+ "templates": [
+  {
+   "id": "w0-print-text",
+   "concept": "print",
+   "kind": "predict",
+   "code": "print(\"$nome chegou\")",
+   "wrong": [
+    "print(\"nome chegou\")",
+    "print(nome chegou)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O print mostra exatamente o texto entre aspas, trocado aqui pelo nome do cliente.",
+   "params": {
+    "nome": [
+     "Ana",
+     "Beto",
+     "Caio",
+     "Duda",
+     "Lia"
+    ]
+   }
+  },
+  {
+   "id": "w0-fix-quote",
+   "concept": "print",
+   "kind": "fix",
+   "code": "print(\"Entrega para $nome)",
+   "solution": "print(\"Entrega para $nome\")",
+   "task_pt": "Este print tem um erro. Conserte para mostrar: Entrega para $nome",
+   "explain_pt": "Todo texto que abre aspas precisa fechar aspas.",
+   "params": {
+    "nome": [
+     "Ana",
+     "Beto",
+     "Caio",
+     "Duda",
+     "Lia"
+    ]
+   }
+  },
+  {
+   "id": "w0-fix-paren",
+   "concept": "print",
+   "kind": "fix",
+   "code": "print(\"Pacote saiu\"",
+   "solution": "print(\"Pacote saiu\")",
+   "task_pt": "Conserte o print: falta alguma coisa no fim.",
+   "explain_pt": "Todo parêntese aberto precisa ser fechado."
+  },
+  {
+   "id": "w0-string-concat",
+   "concept": "string-ops",
+   "kind": "predict",
+   "code": "print(\"$a\" + \"$b\")",
+   "wrong": [
+    "print(\"$a\" + \" \" + \"$b\")",
+    "print(\"$b\" + \"$a\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "O + junta textos colados, sem espaço no meio.",
+   "params": {
+    "a": [
+     "Tar",
+     "Ve",
+     "Mi"
+    ],
+    "b": [
+     "sis",
+     "la",
+     "ral"
+    ]
+   }
+  },
+  {
+   "id": "w0-string-mult",
+   "concept": "string-ops",
+   "kind": "predict",
+   "code": "print(\"$s\" * $n)",
+   "wrong": [
+    "print(\"$s\" * 1)",
+    "print(\"$s\" + \"$n\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Texto vezes número repete o texto.",
+   "params": {
+    "s": [
+     "ab",
+     "oi",
+     "*"
+    ],
+    "n": [
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w0-comment",
+   "concept": "comments",
+   "kind": "predict",
+   "code": "# print(\"escondido\")\nprint(\"$nome\")",
+   "wrong": [
+    "print(\"escondido\")\nprint(\"$nome\")",
+    "print(\"escondido\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A linha que começa com # é um comentário: o Python ignora.",
+   "params": {
+    "nome": [
+     "Ana",
+     "Beto",
+     "Caio",
+     "Duda",
+     "Lia"
+    ]
+   }
+  },
+  {
+   "id": "w0-newline",
+   "concept": "escape-chars",
+   "kind": "predict",
+   "code": "print(\"$a\\n$b\")",
+   "wrong": [
+    "print(\"$a $b\")",
+    "print(\"$a\\\\n$b\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "\\n quebra a linha: o que vem depois aparece embaixo.",
+   "params": {
+    "a": [
+     "Norte",
+     "Rua 1"
+    ],
+    "b": [
+     "Sul",
+     "Rua 2"
+    ]
+   }
+  },
+  {
+   "id": "w0-empty-print",
+   "concept": "empty-print",
+   "kind": "predict",
+   "code": "print(\"A\")\nprint()\nprint(\"B\")",
+   "wrong": [
+    "print(\"A\")\nprint(\"B\")",
+    "print(\"A\")\nprint(\" \")\nprint(\"B\")\nprint()"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "print() sozinho mostra uma linha vazia."
+  },
+  {
+   "id": "w0-quotes",
+   "concept": "quotes",
+   "kind": "predict",
+   "code": "print('Ele disse \"$nome\"')",
+   "wrong": [
+    "print('Ele disse $nome')",
+    "print('Ele disse \\'$nome\\'')"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Aspas simples por fora deixam usar aspas duplas por dentro.",
+   "params": {
+    "nome": [
+     "Ana",
+     "Beto",
+     "Caio",
+     "Duda",
+     "Lia"
+    ]
+   }
+  },
+  {
+   "id": "w0-var-reassign",
+   "concept": "variables",
+   "kind": "predict",
+   "code": "x = $a\nx = $b\nprint(x)",
+   "wrong": [
+    "x = $a\nprint(x)",
+    "print(\"x\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A variável guarda só o último valor que recebeu.",
+   "params": {
+    "a": [
+     3,
+     5,
+     7
+    ],
+    "b": [
+     10,
+     20,
+     30
+    ]
+   }
+  },
+  {
+   "id": "w0-var-name",
+   "concept": "variables",
+   "kind": "predict",
+   "code": "cidade = \"$nome\"\nprint(\"cidade\")",
+   "wrong": [
+    "cidade = \"$nome\"\nprint(cidade)",
+    "print(\"$nome cidade\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Com aspas é texto, sem aspas é o nome da variável. Aqui o print tem aspas!",
+   "params": {
+    "nome": [
+     "Tarsis",
+     "Vela",
+     "Miral"
+    ]
+   }
+  },
+  {
+   "id": "w0-assign-copy",
+   "concept": "assignment",
+   "kind": "predict",
+   "code": "a = $a\nb = a\na = $b\nprint(b)",
+   "wrong": [
+    "print($b)",
+    "a = \"a\"\nprint(a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "b recebeu o valor de a naquele momento. Mudar a depois não muda b.",
+   "params": {
+    "a": [
+     1,
+     2,
+     4
+    ],
+    "b": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w0-type-int",
+   "concept": "types",
+   "kind": "predict",
+   "code": "print(type($n))",
+   "wrong": [
+    "print(type($n.5))",
+    "print(type(\"$n\"))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Número sem ponto é int (inteiro).",
+   "params": {
+    "n": [
+     3,
+     42,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w0-type-str",
+   "concept": "type-function",
+   "kind": "predict",
+   "code": "print(type(\"$n\"))",
+   "wrong": [
+    "print(type($n))",
+    "print(type($n.0))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Entre aspas é sempre texto (str), mesmo que pareça número.",
+   "params": {
+    "n": [
+     5,
+     12,
+     99
+    ]
+   }
+  },
+  {
+   "id": "w0-type-bool",
+   "concept": "bool",
+   "kind": "predict",
+   "code": "print(type(True))",
+   "wrong": [
+    "print(type(\"True\"))",
+    "print(type(1))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "True sem aspas é bool."
+  },
+  {
+   "id": "w0-arith",
+   "concept": "arithmetic",
+   "kind": "predict",
+   "code": "print($a + $b * 2)",
+   "wrong": [
+    "print(($a + $b) * 2)",
+    "print(\"$a + $b * 2\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A multiplicação vem antes da soma.",
+   "params": {
+    "a": [
+     1,
+     2,
+     3
+    ],
+    "b": [
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w0-div",
+   "concept": "arithmetic",
+   "kind": "predict",
+   "code": "print($a / 2)",
+   "wrong": [
+    "print($a // 2)",
+    "print($a % 2)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A divisão / sempre dá float (com ponto).",
+   "params": {
+    "a": [
+     8,
+     10,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w0-intdiv",
+   "concept": "int-division",
+   "kind": "predict",
+   "code": "print($a // $b)",
+   "wrong": [
+    "print($a / $b)",
+    "print($a % $b)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "// é a divisão inteira: corta a parte depois da vírgula.",
+   "params": {
+    "a": [
+     17,
+     23,
+     29
+    ],
+    "b": [
+     5,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w0-mod",
+   "concept": "modulo",
+   "kind": "predict",
+   "code": "print($a % $b)",
+   "wrong": [
+    "print($a // $b)",
+    "print($b % $a)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "% é o resto da divisão.",
+   "params": {
+    "a": [
+     17,
+     23,
+     29
+    ],
+    "b": [
+     5,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w0-power",
+   "concept": "power",
+   "kind": "predict",
+   "code": "print($a ** 2)",
+   "wrong": [
+    "print($a * 2)",
+    "print($a + 2)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "** é potência: a elevado a 2.",
+   "params": {
+    "a": [
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w0-prec",
+   "concept": "precedence",
+   "kind": "predict",
+   "code": "print(($a + $b) // 2)",
+   "wrong": [
+    "print($a + $b // 2)",
+    "print(($a + $b) / 2)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Os parênteses fazem a soma primeiro.",
+   "params": {
+    "a": [
+     3,
+     5
+    ],
+    "b": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w0-aug",
+   "concept": "augmented-assignment",
+   "kind": "predict",
+   "code": "x = $a\nx += $b\nx -= 1\nprint(x)",
+   "wrong": [
+    "x = $a\nprint(x)",
+    "print($a + $b)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "x += b é o mesmo que x = x + b.",
+   "params": {
+    "a": [
+     10,
+     20
+    ],
+    "b": [
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w0-input-hello",
+   "concept": "input",
+   "kind": "write",
+   "code": "nome = input(\"Nome: \")\n",
+   "solution": "nome = input(\"Nome: \")\nprint(\"Olá, \" + nome)",
+   "task_pt": "Complete: depois de pedir o nome, mostre Olá, <nome> (com vírgula e espaço).",
+   "explain_pt": "Use + para juntar \"Olá, \" com a variável.",
+   "inputs": [
+    [
+     "Sora"
+    ],
+    [
+     "Dudu"
+    ]
+   ]
+  },
+  {
+   "id": "w0-input-str",
+   "concept": "conversion",
+   "kind": "predict",
+   "code": "x = \"$n\"  # é isso que o input() devolve quando alguém digita $n\nprint(x * 2)",
+   "wrong": [
+    "x = $n\nprint(x * 2)",
+    "x = \"$n\"\nprint(x + \"2\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "input() sempre devolve texto: \"$n\" * 2 repete o texto!",
+   "params": {
+    "n": [
+     3,
+     4,
+     6
+    ]
+   }
+  },
+  {
+   "id": "w0-fix-int",
+   "concept": "conversion",
+   "kind": "fix",
+   "code": "idade = input(\"Idade: \")\nprint(idade + 1)",
+   "solution": "idade = int(input(\"Idade: \"))\nprint(idade + 1)",
+   "task_pt": "O programa quebra: texto + número não dá. Conserte para mostrar a idade do ano que vem.",
+   "explain_pt": "int() transforma o texto do input em número.",
+   "inputs": [
+    [
+     "20"
+    ],
+    [
+     "35"
+    ]
+   ]
+  },
+  {
+   "id": "w0-fstring",
+   "concept": "f-strings",
+   "kind": "predict",
+   "code": "nome = \"$nome\"\nkg = $k\nprint(f\"{nome}: {kg} kg\")",
+   "wrong": [
+    "print(\"{nome}: {kg} kg\")",
+    "nome = \"$nome\"\nkg = $k\nprint(f\"nome: kg kg\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Na f-string, o que está entre { } vira o valor da variável.",
+   "params": {
+    "nome": [
+     "Ana",
+     "Leo"
+    ],
+    "k": [
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "id": "w0-fstring-write",
+   "concept": "f-strings",
+   "kind": "complete",
+   "code": "cidade = \"$nome\"\ndias = $n\nprint(___)",
+   "solution": "cidade = \"$nome\"\ndias = $n\nprint(f\"Chega em {cidade} em {dias} dias\")",
+   "task_pt": "Troque ___ por uma f-string que mostre: Chega em $nome em $n dias",
+   "explain_pt": "f\"...{variavel}...\" coloca o valor no meio do texto.",
+   "params": {
+    "nome": [
+     "Tarsis",
+     "Vela"
+    ],
+    "n": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "w0-2f",
+   "concept": "format-2f",
+   "kind": "predict",
+   "code": "preco = $v\nprint(f\"R$$ {preco:.2f}\")",
+   "wrong": [
+    "preco = $v\nprint(f\"R$$ {preco}\")",
+    "preco = $v\nprint(f\"R$$ {preco:.1f}\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": ":.2f mostra sempre 2 casas depois do ponto.",
+   "params": {
+    "v": [
+     7.5,
+     12.0,
+     3.456
+    ]
+   }
+  },
+  {
+   "id": "w0-round",
+   "concept": "round",
+   "kind": "predict",
+   "code": "print(round($v, 1))",
+   "wrong": [
+    "print(round($v))",
+    "print(round($v, 2))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "round(x, 1) arredonda para 1 casa.",
+   "params": {
+    "v": [
+     2.46,
+     7.83,
+     1.25
+    ]
+   }
+  },
+  {
+   "id": "w0b-echo-frete",
+   "concept": "conversion",
+   "kind": "write",
+   "code": "peso = input(\"Peso: \")\n",
+   "solution": "peso = float(input(\"Peso: \"))\nfrete = 5 + 2 * peso\nprint(f\"Frete: R$$ {frete:.2f}\")",
+   "task_pt": "O Mímico voltou pequenininho! Peça o peso (pode ter ponto) e mostre Frete: R$ X.XX, com frete = 5 + 2 × peso.",
+   "explain_pt": "Use float(), não int(): o Mímico digita pesos como 0.25.",
+   "inputs": [
+    [
+     "3"
+    ],
+    [
+     "0.25"
+    ]
+   ],
+   "echo": "W0-B"
+  }
+ ]
+}

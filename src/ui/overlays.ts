@@ -11,7 +11,7 @@ export interface ManualPage {
   vocab?: { en: string; pt: string }[]; common_error?: string; read_more?: string;
 }
 
-function modal(title: string, onClose: () => void, ...body: (HTMLElement | null)[]) {
+export function modal(title: string, onClose: () => void, ...body: (HTMLElement | null)[]) {
   const close = () => { wrap.remove(); onClose(); };
   const wrap = h("div", { class: "modal-wrap", onclick: (e) => { if (e.target === wrap) close(); } },
     h("div", { class: "modal", role: "dialog", "aria-label": title },

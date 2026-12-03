@@ -1,6 +1,7 @@
 // Recompensas e liberação de missões (seções 2.5, 5.5 e 5.7 do GAME_DESIGN.md).
 import { phasesOf, type Mission } from "./mission";
 import type { MissionProgress, SaveData } from "../state/save";
+import { averageMastery, practice, today } from "../state/review.ts";
 
 export interface Award { stars: number; lines: string[] }
 
@@ -43,6 +44,10 @@ export function awardMission(save: SaveData, m: Mission, prog: MissionProgress):
     lines.push(`🪙 +${bonus} por estrela nova`);
   }
   save.rewarded[m.id] = Math.max(prev, stars);
+  // domínio: os conceitos da missão entram na revisão espaçada (o primeiro "pacote devolvido" vem amanhã)
+  const fresh = (m.concepts ?? []).filter((c) => !save.mastery[c]);
+  practice(save.mastery, m.concepts ?? [], stars, today());
+  if (stars > 0 && fresh.length && prev === 0) lines.push(`📅 ${fresh.length} conceito(s) entraram na revisão: voltam amanhã no Desafio do Dia`);
   return { stars, lines };
 }
 
@@ -52,6 +57,9 @@ export function missionLock(save: SaveData, m: Mission, worldMissions: Mission[]
   if (m.type === "boss") {
     const pending = worldMissions.filter((x) => x.type !== "boss" && !done(x.id));
     if (pending.length) return `Termine todas as missões do mundo com pelo menos ⭐ (faltam ${pending.length}).`;
+    // seção 2.5: domínio médio ≥ 60 nos conceitos do mundo
+    const avg = averageMastery(save.mastery, worldConcepts(worldMissions));
+    if (avg < MASTERY_GATE) return `Domínio médio do mundo: ${avg}/${MASTERY_GATE}. Faça o Desafio do Dia ou o Treino para revisar.`;
   }
   const req = m.requires_missions ?? [];
   const missing = req.filter((id) => !done(id));
@@ -59,6 +67,22 @@ export function missionLock(save: SaveData, m: Mission, worldMissions: Mission[]
   const seals = (m.seals_required ?? []).filter((s) => !save.seals.includes(s));
   if (seals.length) return `Precisa do Selo ${seals.map(sealName).join(", ")} (lojinha da Tia Nanda).`;
   return null;
+}
+
+export const MASTERY_GATE = 60;
+
+/** Conceitos ensinados nas missões do mundo (sem o boss). */
+export function worldConcepts(worldMissions: Mission[]): string[] {
+  return [...new Set(worldMissions.filter((m) => m.type !== "boss").flatMap((m) => m.concepts ?? []))];
+}
+
+/** Save antigo (antes da v3): o domínio nasce das estrelas que o jogador já tem. */
+export function backfillMastery(save: SaveData, missions: Mission[]) {
+  if (Object.keys(save.mastery).length) return;
+  for (const m of missions) {
+    const stars = missionStars(save, m);
+    if (stars > 0) practice(save.mastery, m.concepts ?? [], stars, today());
+  }
 }
 
 export const SEAL_NAMES: Record<string, string> = {

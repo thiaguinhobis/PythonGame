@@ -9,9 +9,10 @@
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { createRuntime, loadScene } from "./lib/pyrun.mjs";
+import { allValues, dailyTests, fill } from "../src/game/daily.ts";
 
 const MISSION_DIR = "content/missions";
-const TEST_KINDS = new Set(["stdout", "call", "world", "variables", "no_print", "ast", "file", "steps"]);
+const TEST_KINDS = new Set(["same_as", "stdout", "call", "world", "variables", "no_print", "ast", "file", "steps"]);
 const SEAL_ORDER = ["badge", "voice", "label", "choice", "persistence", "repetition", "box", "silence",
   "dictionary", "organization", "shield", "file", "mold", "autoroute"];
 
@@ -215,6 +216,67 @@ function checkManual(entries) {
   for (const { m } of entries) for (const p of m.rewards?.manual_pages ?? []) if (!ids.has(p)) bad(m.id, `página do Manual "${p}" não existe`);
 }
 
+// 7. (F3) Conceitos registrados em content/concepts.json e templates do Desafio do Dia:
+// cada combinação de parâmetros roda; no "prever", as alternativas erradas são diferentes da certa;
+// nos itens de código, a solução passa e o código inicial não; só usa selos que o jogador já tem naquele conceito.
+export function predictOutput(r) {
+  return r.error ? "💥 Dá erro" : r.stdout.trimEnd() || "(nada)";
+}
+function checkDaily(entries) {
+  const registry = JSON.parse(readFileSync("content/concepts.json", "utf8")).concepts;
+  const known = new Set(registry.map((c) => c.id));
+  for (const { m, dir } of entries) if (dir !== "dev") for (const c of m.concepts ?? []) if (!known.has(c)) bad(m.id, `conceito "${c}" não está em content/concepts.json`);
+  // selos que o jogador tem quando aprende cada conceito
+  const sealsAt = {};
+  const owned = new Set(["badge"]);
+  const byId = {};
+  for (const { m, dir } of entries) {
+    if (dir === "dev") continue;
+    byId[m.id] = m;
+    for (const s of m.seals_required ?? []) owned.add(s);
+    for (const c of m.concepts ?? []) if (!sealsAt[c]) sealsAt[c] = [...owned];
+  }
+  let n = 0, runs = 0;
+  for (const f of readdirSync("content/daily").filter((f) => f.endsWith(".json")).sort()) {
+    const ids = new Set();
+    for (const t of JSON.parse(readFileSync(join("content/daily", f), "utf8")).templates) {
+      n++;
+      const id = `diário ${t.id}`;
+      if (ids.has(t.id)) bad(id, "id repetido");
+      ids.add(t.id);
+      if (!known.has(t.concept)) { bad(id, `conceito "${t.concept}" não está em content/concepts.json`); continue; }
+      if (!sealsAt[t.concept]) { bad(id, `conceito "${t.concept}" ainda não é ensinado em nenhuma missão`); continue; }
+      if (t.echo && !byId[t.echo]) { bad(id, `eco de boss "${t.echo}" não existe`); continue; }
+      const seals = t.echo ? [...new Set(["badge", ...(byId[t.echo].seals_required ?? [])])] : sealsAt[t.concept];
+      if (!t.explain_pt) bad(id, "falta explain_pt");
+      const combos = allValues(t);
+      if (combos.length > 80) bad(id, `${combos.length} combinações de parâmetros (máximo 80)`);
+      for (const v of combos) {
+        const tag = Object.keys(v).length ? ` com ${JSON.stringify(v)}` : "";
+        if (t.kind === "predict") {
+          const run = (code) => { runs++; return rt.run({ code: fill(code, v), mode: "run", seals, inputs: [] }); };
+          const right = run(t.code);
+          if (right.error) { bad(id, `o código dá erro${tag}: ${right.error.pt}`); continue; }
+          const correct = predictOutput(right);
+          const wrong = new Set((t.wrong ?? []).map((w) => predictOutput(run(w))));
+          if (wrong.has(correct)) bad(id, `uma alternativa errada mostra a mesma coisa que a certa${tag}: ${JSON.stringify(correct)}`);
+          if (wrong.size < 1 || (t.wrong ?? []).length < 2) bad(id, "o prever precisa de pelo menos 2 alternativas erradas");
+        } else if (["fix", "complete", "write"].includes(t.kind)) {
+          if (!t.solution || !t.task_pt) { bad(id, "falta solution ou task_pt"); break; }
+          const tests = dailyTests(t, v);
+          runs += 2;
+          const ok = rt.run({ code: fill(t.solution, v), mode: "test", seals, tests });
+          if (ok.status === "error") bad(id, `a solução dá erro${tag}: ${ok.error.pt}`);
+          else if (ok.star_count < 1) bad(id, `a solução não passa${tag}: ${ok.tests.find((x) => !x.passed)?.message}`);
+          const starter = rt.run({ code: fill(t.code, v), mode: "test", seals, tests });
+          if (starter.star_count > 0) bad(id, `o código inicial já passa nos testes${tag} (não sobra nada para o jogador fazer)`);
+        } else bad(id, `kind desconhecido "${t.kind}"`);
+      }
+    }
+  }
+  console.log(`Desafio do Dia: ${n} template(s), ${runs} execuções conferidas.`);
+}
+
 const entries = loadMissions();
 // ordem do currículo: W0 antes de W1..., e dentro do mundo pela ordem do id
 entries.sort((a, b) => (a.m.world - b.m.world) || String(a.m.order ?? a.m.id).localeCompare(String(b.m.order ?? b.m.id), "en", { numeric: true }));
@@ -227,6 +289,7 @@ for (const e of entries) {
 checkConcepts(entries);
 checkSealOrder(entries);
 checkManual(entries);
+checkDaily(entries);
 coverageReport(entries);
 
 console.log(`Validador: ${checked} missão(ões) verificada(s).`);
