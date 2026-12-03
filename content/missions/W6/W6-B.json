@@ -1,0 +1,228 @@
+{
+  "id": "W6-B",
+  "world": 6,
+  "type": "boss",
+  "icon": "💂",
+  "title": "Porteiro Desmemoriado",
+  "concepts": [
+    "nested-data",
+    "try-except",
+    "exception-types"
+  ],
+  "requires_missions": [
+    "W6-09"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield"
+  ],
+  "briefing": [
+    {
+      "npc": "vespera",
+      "pt": "O Porteiro-Mor enlouqueceu. Ele guarda as permissões de todas as alas, salas e pessoas... e esquece tudo. Cada pergunta errada, um KeyError."
+    },
+    {
+      "npc": "pip",
+      "pt": "Três fases: consultar o dicionário aninhado, atualizar criando o que falta, e resistir a chaves que não existem em QUALQUER nível."
+    }
+  ],
+  "boss": {
+    "name": "💂 Porteiro Desmemoriado",
+    "intro": [
+      {
+        "npc": "porteiro",
+        "pt": "QUEM VEM LÁ? Ala? Sala? Nome? Hã... qual era a pergunta? KEYERROR! KEYERROR PARA TODOS!"
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "sem acesso",
+          "nao tem acesso",
+          "pessoa nao",
+          "0"
+        ]
+      ]
+    },
+    "phases": [
+      {
+        "title": "Consultar",
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nCASTLE = {\n    \"norte\": {\"torre\": {\"Ana\": 3, \"Zé\": 1}, \"biblioteca\": {\"Ana\": 2}},\n    \"sul\": {\"cripta\": {\"Vlad\": 5}},\n}\n",
+        "task_pt": "Crie get_level(castle, wing, room, person): o nível de acesso da pessoa na sala, ou 0 se a pessoa não tiver acesso (a ala e a sala existem).",
+        "task_en": "Create get_level(castle, wing, room, person): the person's access level in that room, or 0 if the person has no access (the wing and room exist).",
+        "tests": [
+          {
+            "kind": "call",
+            "call": "get_level(CASTLE, \"norte\", \"torre\", \"Ana\")",
+            "expect": 3,
+            "visible": true,
+            "label_pt": "Ana na torre"
+          },
+          {
+            "kind": "call",
+            "call": "get_level(CASTLE, \"sul\", \"cripta\", \"Vlad\")",
+            "expect": 5,
+            "visible": true,
+            "label_pt": "Vlad na cripta"
+          },
+          {
+            "kind": "call",
+            "call": "get_level(CASTLE, \"norte\", \"biblioteca\", \"Zé\")",
+            "expect": 0,
+            "visible": false,
+            "label_pt": "Zé sem acesso à biblioteca",
+            "revealed_by": 0
+          }
+        ],
+        "probes": [
+          "get_level(CASTLE, \"norte\", \"torre\", \"Ana\")"
+        ],
+        "two_star": {
+          "max_lines": 7
+        },
+        "reference_solution": "# ENTRADA: o castelo (alas → salas → pessoa → nível de acesso)\n# FAZER: consultar o nível de acesso de uma pessoa numa sala\n# RESTRIÇÕES: pessoa sem acesso naquela sala devolve 0 (a sala existe, a pessoa não)\n# RESULTADO: o número do nível\n# PASSOS: descer ala, sala e pessoa; usar get com 0 no último nível\nCASTLE = {\n    \"norte\": {\"torre\": {\"Ana\": 3, \"Zé\": 1}, \"biblioteca\": {\"Ana\": 2}},\n    \"sul\": {\"cripta\": {\"Vlad\": 5}},\n}\n\ndef get_level(castle, wing, room, person):\n    return castle[wing][room].get(person, 0)\n"
+      },
+      {
+        "title": "Atualizar (criando o que falta)",
+        "starter_code": "CASTLE = {\n    \"norte\": {\"torre\": {\"Ana\": 3, \"Zé\": 1}, \"biblioteca\": {\"Ana\": 2}},\n    \"sul\": {\"cripta\": {\"Vlad\": 5}},\n}\n",
+        "task_pt": "Crie set_level(castle, wing, room, person, level) que grava o nível, criando a ala e a sala se ainda não existirem (setdefault), e devolve o castelo.",
+        "task_en": "Create set_level(castle, wing, room, person, level) that stores the level, creating the wing and room if they don't exist yet (setdefault), and returns the castle.",
+        "tests": [
+          {
+            "kind": "call",
+            "call": "set_level(CASTLE, \"norte\", \"torre\", \"Zé\", 4)[\"norte\"][\"torre\"]",
+            "expect": {
+              "Ana": 3,
+              "Zé": 4
+            },
+            "visible": true,
+            "label_pt": "atualiza Zé na torre"
+          },
+          {
+            "kind": "call",
+            "call": "set_level(CASTLE, \"leste\", \"jardim\", \"Mia\", 2)[\"leste\"]",
+            "expect": {
+              "jardim": {
+                "Mia": 2
+              }
+            },
+            "visible": true,
+            "label_pt": "cria ala e sala novas"
+          },
+          {
+            "kind": "call",
+            "call": "set_level({}, \"oeste\", \"poço\", \"Otto\", 1)",
+            "expect": {
+              "oeste": {
+                "poço": {
+                  "Otto": 1
+                }
+              }
+            },
+            "visible": true,
+            "label_pt": "castelo vazio"
+          }
+        ],
+        "probes": [
+          "set_level({}, \"oeste\", \"poço\", \"Otto\", 1)"
+        ],
+        "two_star": {
+          "max_lines": 9
+        },
+        "reference_solution": "CASTLE = {\n    \"norte\": {\"torre\": {\"Ana\": 3, \"Zé\": 1}, \"biblioteca\": {\"Ana\": 2}},\n    \"sul\": {\"cripta\": {\"Vlad\": 5}},\n}\n\ndef set_level(castle, wing, room, person, level):\n    castle.setdefault(wing, {}).setdefault(room, {})[person] = level\n    return castle\n"
+      },
+      {
+        "title": "Resistir ao esquecimento",
+        "starter_code": "CASTLE = {\n    \"norte\": {\"torre\": {\"Ana\": 3, \"Zé\": 1}, \"biblioteca\": {\"Ana\": 2}},\n    \"sul\": {\"cripta\": {\"Vlad\": 5}},\n}\n",
+        "task_pt": "Crie safe_get(castle, *keys, default=None): desce pelas chaves uma a uma e devolve o valor; se faltar uma chave em QUALQUER nível (KeyError) ou se tentar entrar num número (TypeError), devolve default.",
+        "task_en": "Create safe_get(castle, *keys, default=None): walk down the keys one by one and return the value; if a key is missing at ANY level (KeyError) or you try to go inside a number (TypeError), return default.",
+        "tests": [
+          {
+            "kind": "call",
+            "call": "safe_get(CASTLE, \"norte\", \"torre\", \"Ana\")",
+            "expect": 3,
+            "visible": true,
+            "label_pt": "caminho completo"
+          },
+          {
+            "kind": "call",
+            "call": "safe_get(CASTLE, \"norte\", \"biblioteca\")",
+            "expect": {
+              "Ana": 2
+            },
+            "visible": true,
+            "label_pt": "só até a sala"
+          },
+          {
+            "kind": "call",
+            "call": "safe_get(CASTLE, \"leste\", \"torre\", \"Ana\", default=0)",
+            "expect": 0,
+            "visible": true,
+            "label_pt": "ala que não existe"
+          },
+          {
+            "kind": "call",
+            "call": "safe_get(CASTLE, \"norte\", \"porão\", \"Ana\", default=0)",
+            "expect": 0,
+            "visible": true,
+            "label_pt": "sala que não existe"
+          },
+          {
+            "kind": "call",
+            "call": "safe_get(CASTLE, \"sul\", \"cripta\", \"Zé\", default=0)",
+            "expect": 0,
+            "visible": true,
+            "label_pt": "pessoa que não existe"
+          },
+          {
+            "kind": "call",
+            "call": "safe_get(CASTLE, \"norte\", \"torre\", \"Ana\", \"mais\")",
+            "expect": null,
+            "visible": true,
+            "label_pt": "chave dentro de um número"
+          }
+        ],
+        "probes": [
+          "safe_get(CASTLE, \"norte\", \"torre\", \"Ana\")",
+          "safe_get(CASTLE, \"leste\", \"torre\", \"Ana\", default=0)"
+        ],
+        "two_star": {
+          "max_lines": 13
+        },
+        "reference_solution": "CASTLE = {\n    \"norte\": {\"torre\": {\"Ana\": 3, \"Zé\": 1}, \"biblioteca\": {\"Ana\": 2}},\n    \"sul\": {\"cripta\": {\"Vlad\": 5}},\n}\n\ndef safe_get(castle, *keys, default=None):\n    value = castle\n    try:\n        for k in keys:\n            value = value[k]\n    except (KeyError, TypeError):\n        return default\n    return value\n"
+      }
+    ],
+    "victory": [
+      {
+        "npc": "porteiro",
+        "pt": "...Ala norte, torre, Ana, nível 3. Eu... eu lembro! Eu LEMBRO! (O Porteiro chora de alívio e abre todas as portas do castelo.)"
+      },
+      {
+        "npc": "vespera",
+        "pt": "O castelo está reconectado, entregador. Só falta uma coisa antes de você ganhar a licença de verdade: o Exame."
+      }
+    ]
+  },
+  "hints": [
+    "Fase 1: castle[wing][room] é o dicionário das pessoas: use .get(person, 0).",
+    "Fase 2: castle.setdefault(wing, {}).setdefault(room, {})[person] = level.",
+    "Fase 3: value = castle; para cada k: value = value[k]; tudo dentro de um try com except (KeyError, TypeError)."
+  ],
+  "rewards": {
+    "tips": 150,
+    "xp": 200,
+    "manual_pages": [
+      "safe-nested"
+    ]
+  }
+}

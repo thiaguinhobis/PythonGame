@@ -1,0 +1,245 @@
+{
+ "_doc": "Manual do Mundo 6: Castelo das Portas (dicionários com memória, mutabilidade, exceções, detalhes PCEP).",
+ "pages": [
+  {
+   "id": "setdefault",
+   "world": 6,
+   "title": "Contadores e setdefault",
+   "body_pt": "d[k] = d.get(k, 0) + 1 conta ocorrências. d.setdefault(k, padrão) devolve d[k] e, se a chave não existe, cria com o padrão antes. Para agrupar: d.setdefault(grupo, []).append(item).",
+   "example": "salas = {}\nfor sala, nome in [(\"torre\", \"Ana\"), (\"torre\", \"Zé\"), (\"cripta\", \"Bia\")]:\n    salas.setdefault(sala, []).append(nome)\nprint(salas)",
+   "vocab": [
+    {
+     "en": "counter",
+     "pt": "contador"
+    },
+    {
+     "en": "default",
+     "pt": "padrão"
+    }
+   ],
+   "common_error": "Fazer d[k] += 1 sem a chave existir: KeyError. Use get(k, 0) ou setdefault.",
+   "read_more": "Automate the Boring Stuff, cap. 3 e 7. CS50P, semana 3 (Exceptions)."
+  },
+  {
+   "id": "nested-json",
+   "world": 6,
+   "title": "Dados aninhados (JSON)",
+   "body_pt": "Dicionários e listas uns dentro dos outros. Desça um nível por vez: d[\"sala\"][\"guardas\"][0]. Pergunte com in (ou use get) antes de descer quando a chave pode faltar.",
+   "example": "castelo = {\"torre\": {\"guardas\": [\"Vlad\"]}}\nprint(castelo[\"torre\"][\"guardas\"][0])\nprint(\"cripta\" in castelo)",
+   "vocab": [
+    {
+     "en": "nested",
+     "pt": "aninhado"
+    },
+    {
+     "en": "JSON",
+     "pt": "formato de dados com dicionários e listas"
+    }
+   ],
+   "common_error": "Descer numa chave que não existe: KeyError logo no nível que faltou.",
+   "read_more": "Automate the Boring Stuff, cap. 3 e 7. CS50P, semana 3 (Exceptions)."
+  },
+  {
+   "id": "mutability",
+   "world": 6,
+   "title": "Mutabilidade, is e cópias",
+   "body_pt": "Listas, dicionários e sets são mutáveis; textos, números e tuplas, imutáveis. b = a não copia: os dois nomes apontam para o mesmo objeto. a[:], list(a), a.copy(), dict(d) fazem cópia rasa. == compara valores; is compara identidade (use com None).",
+   "example": "a = [1, 2]\nb = a\nc = a[:]\nb.append(3)\nprint(a, c, a is b, a == c)",
+   "vocab": [
+    {
+     "en": "mutable",
+     "pt": "mutável"
+    },
+    {
+     "en": "copy",
+     "pt": "cópia"
+    },
+    {
+     "en": "identity",
+     "pt": "identidade"
+    }
+   ],
+   "common_error": "Função que faz lista.append() no parâmetro: muda a lista de quem chamou. Devolva uma nova (lista + [x]).",
+   "read_more": "Automate the Boring Stuff, cap. 3 e 7. CS50P, semana 3 (Exceptions)."
+  },
+  {
+   "id": "try-except",
+   "world": 6,
+   "title": "try / except / else / finally",
+   "body_pt": "try: o código arriscado. except Tipo: o que fazer se der aquele erro. else: só se NÃO deu erro. finally: sempre, com ou sem erro.",
+   "example": "for t in [\"20\", \"vinte\"]:\n    try:\n        n = int(t)\n    except ValueError:\n        print(\"inválido\")\n    else:\n        print(\"idade\", n)\n    finally:\n        print(\"fim\")",
+   "vocab": [
+    {
+     "en": "try",
+     "pt": "tentar"
+    },
+    {
+     "en": "except",
+     "pt": "exceto"
+    },
+    {
+     "en": "finally",
+     "pt": "finalmente"
+    }
+   ],
+   "common_error": "except: sem tipo pega TUDO e esconde bugs. Diga o tipo: except ValueError.",
+   "read_more": "Automate the Boring Stuff, cap. 3 e 7. CS50P, semana 3 (Exceptions)."
+  },
+  {
+   "id": "exception-types",
+   "world": 6,
+   "title": "Tipos de exceção",
+   "body_pt": "ValueError (valor errado: int(\"a\")), TypeError (tipo errado: \"a\" + 1), KeyError (chave falta), IndexError (índice fora), ZeroDivisionError. Vários except por try; except X as e guarda o erro; except (A, B) pega dois; Exception pega quase todos.",
+   "example": "for b in [2, 0, \"x\"]:\n    try:\n        print(10 / b)\n    except ZeroDivisionError:\n        print(\"zero\")\n    except TypeError as e:\n        print(\"tipo:\", e)",
+   "vocab": [
+    {
+     "en": "exception",
+     "pt": "exceção"
+    },
+    {
+     "en": "hierarchy",
+     "pt": "hierarquia"
+    }
+   ],
+   "common_error": "Colocar except Exception antes dos específicos: ele pega tudo e os de baixo nunca rodam.",
+   "read_more": "Automate the Boring Stuff, cap. 3 e 7. CS50P, semana 3 (Exceptions)."
+  },
+  {
+   "id": "raise",
+   "world": 6,
+   "title": "raise: levantar um erro",
+   "body_pt": "raise ValueError(\"mensagem\") interrompe a função e manda o erro para quem chamou, que trata com try/except. Use para recusar dados ruins em vez de devolver valores estranhos.",
+   "example": "def idade(n):\n    if n < 0:\n        raise ValueError(\"idade negativa\")\n    return n\n\ntry:\n    idade(-1)\nexcept ValueError as e:\n    print(\"Recusado:\", e)",
+   "vocab": [
+    {
+     "en": "raise",
+     "pt": "levantar"
+    },
+    {
+     "en": "validate",
+     "pt": "validar"
+    }
+   ],
+   "common_error": "Escrever raise ValueError sem a mensagem: funciona, mas quem lê o erro não sabe o motivo.",
+   "read_more": "Automate the Boring Stuff, cap. 3 e 7. CS50P, semana 3 (Exceptions)."
+  },
+  {
+   "id": "input-validation",
+   "world": 6,
+   "title": "Entrada robusta",
+   "body_pt": "while True + try + break: pergunta, tenta converter, avisa no except e só sai com break quando der certo. Um contador limita as tentativas.",
+   "example": "tentativas = 0\nwhile tentativas < 3:\n    tentativas += 1\n    texto = input(\"Número: \")\n    try:\n        n = int(texto)\n    except ValueError:\n        print(\"Só números!\")\n        continue\n    print(\"ok\", n)\n    break",
+   "vocab": [
+    {
+     "en": "attempt",
+     "pt": "tentativa"
+    },
+    {
+     "en": "robust",
+     "pt": "robusto"
+    }
+   ],
+   "common_error": "Esquecer o break (ou o limite): o programa pergunta para sempre.",
+   "read_more": "Automate the Boring Stuff, cap. 3 e 7. CS50P, semana 3 (Exceptions)."
+  },
+  {
+   "id": "literals",
+   "world": 6,
+   "title": "Literais numéricos",
+   "body_pt": "0b101 (binário = 5), 0o17 (octal = 15), 0x1F (hexadecimal = 31), 1e3 (notação científica = 1000.0, sempre float), 1_000 (o _ só separa visualmente). bin(), oct() e hex() fazem o caminho de volta.",
+   "example": "print(0b101, 0o17, 0x1F)\nprint(1e3, 1_000)\nprint(bin(5), hex(31))",
+   "vocab": [
+    {
+     "en": "binary",
+     "pt": "binário"
+    },
+    {
+     "en": "literal",
+     "pt": "valor escrito no código"
+    }
+   ],
+   "common_error": "Achar que 1e3 é int: é float (1000.0).",
+   "read_more": "PCEP-30-03, bloco 1. Python docs: Numeric literals."
+  },
+  {
+   "id": "bitwise",
+   "world": 6,
+   "title": "Operadores bit a bit e precedência",
+   "body_pt": "& (E), | (OU), ^ (OU exclusivo, NÃO é potência), ~x (= -x - 1), << (×2 por casa), >> (÷2 por casa). Precedência: ** > sinal - > * / // % > + - > << >> > & > ^ > | > comparações > not > and > or. ** vai da direita para a esquerda.",
+   "example": "print(6 & 3, 6 | 3, 6 ^ 3, ~5)\nprint(1 << 3, 16 >> 2)\nprint(2 ** 3 ** 2, -2 ** 2)",
+   "vocab": [
+    {
+     "en": "bitwise",
+     "pt": "bit a bit"
+    },
+    {
+     "en": "precedence",
+     "pt": "precedência"
+    }
+   ],
+   "common_error": "Usar ^ para potência: 2 ^ 3 dá 1, não 8. Potência é **.",
+   "read_more": "PCEP-30-03, bloco 1. Python docs: Operator precedence."
+  },
+  {
+   "id": "print-sep-end",
+   "world": 6,
+   "title": "print: sep, end e bool()",
+   "body_pt": "print(a, b, sep=\"-\") troca o espaço entre os itens; end=\"!\" troca a quebra de linha do fim. bool(x) é False só para 0, 0.0, \"\", [], {}, set() e None; qualquer outro valor é True, até \"False\" e \"0\".",
+   "example": "print(\"a\", \"b\", sep=\"-\", end=\"!\\n\")\nprint(bool(\"False\"), bool(\"0\"), bool(0), bool([]))",
+   "vocab": [
+    {
+     "en": "separator",
+     "pt": "separador"
+    },
+    {
+     "en": "truthy",
+     "pt": "verdadeiro"
+    },
+    {
+     "en": "falsy",
+     "pt": "falso"
+    }
+   ],
+   "common_error": "Esperar que bool(\"False\") seja False: texto não vazio é sempre True.",
+   "read_more": "PCEP-30-03, bloco 1."
+  },
+  {
+   "id": "access-system",
+   "world": 6,
+   "title": "Projeto: sistema de acesso",
+   "body_pt": "Separe em funções pequenas: register valida e levanta ValueError; can_enter consulta com get e nunca quebra; log_entry anota no log; suspects conta os negados. Teste as entradas ruins primeiro.",
+   "example": "def can_enter(db, nome, sala):\n    return sala in db.get(nome, [])\n\ndb = {\"Ana\": [\"torre\"]}\nprint(can_enter(db, \"Ana\", \"torre\"), can_enter(db, \"Zé\", \"torre\"))",
+   "vocab": [
+    {
+     "en": "access control",
+     "pt": "controle de acesso"
+    },
+    {
+     "en": "log",
+     "pt": "registro"
+    }
+   ],
+   "common_error": "Validar só no final: se o cadastro aceitar lixo, todas as outras funções sofrem.",
+   "read_more": "Automate the Boring Stuff, cap. 3 e 7. CS50P, semana 3 (Exceptions)."
+  },
+  {
+   "id": "safe-nested",
+   "world": 6,
+   "title": "Consulta segura em vários níveis",
+   "body_pt": "Desça pelas chaves num for dentro de um try; except (KeyError, TypeError) devolve um padrão. *keys junta quantas chaves vierem; default=None é um parâmetro nomeado depois do *keys.",
+   "example": "def safe_get(d, *keys, default=None):\n    try:\n        for k in keys:\n            d = d[k]\n    except (KeyError, TypeError):\n        return default\n    return d\n\nc = {\"norte\": {\"torre\": {\"Ana\": 3}}}\nprint(safe_get(c, \"norte\", \"torre\", \"Ana\"), safe_get(c, \"sul\", \"x\", default=0))",
+   "vocab": [
+    {
+     "en": "safe",
+     "pt": "seguro"
+    },
+    {
+     "en": "fallback",
+     "pt": "valor reserva"
+    }
+   ],
+   "common_error": "Esquecer o TypeError: tentar entrar dentro de um número (3[\"x\"]) não é KeyError.",
+   "read_more": "Automate the Boring Stuff, cap. 3 e 7. CS50P, semana 3 (Exceptions)."
+  }
+ ]
+}

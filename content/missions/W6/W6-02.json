@@ -1,0 +1,210 @@
+{
+  "id": "W6-02",
+  "world": 6,
+  "type": "concept",
+  "icon": "🏰",
+  "title": "Salas dentro de salas",
+  "concepts": [
+    "nested-data"
+  ],
+  "requires_missions": [
+    "W6-01"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "vespera",
+      "pt": "Meu castelo tem salas, cada sala tem guardas e visitantes. Preciso saber quem está onde. Sempre."
+    },
+    {
+      "npc": "pip",
+      "pt": "Dicionários e listas uns dentro dos outros: é o formato JSON que você vai ver em toda API. O segredo é ir um nível por vez."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "room",
+      "pt": "sala"
+    },
+    {
+      "en": "guard",
+      "pt": "guarda"
+    },
+    {
+      "en": "nested",
+      "pt": "aninhado"
+    },
+    {
+      "en": "JSON",
+      "pt": "formato de dados com dicionários e listas"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Um nível por vez",
+      "body_pt": "CASTLE[\"torre\"] é o dicionário da torre; CASTLE[\"torre\"][\"guardas\"] é a lista; [0] é o primeiro guarda. Leia da esquerda para a direita.",
+      "example": "CASTLE = {\n    \"torre\": {\"guardas\": [\"Vlad\"], \"visitantes\": [\"Ana\", \"Zé\"]},\n    \"salão\": {\"guardas\": [\"Mia\", \"Otto\"], \"visitantes\": []},\n    \"cripta\": {\"guardas\": [], \"visitantes\": [\"Bia\"]},\n}\nprint(CASTLE[\"torre\"][\"guardas\"][0])\nprint(len(CASTLE[\"salão\"][\"guardas\"]))",
+      "runnable": true,
+      "expect_output": "Vlad\n2"
+    },
+    {
+      "title": "Percorrer o aninhado",
+      "body_pt": "for sala, info in CASTLE.items(): dá cada sala e o dicionário dela. Dentro, mais um for se precisar.",
+      "example": "CASTLE = {\n    \"torre\": {\"guardas\": [\"Vlad\"], \"visitantes\": [\"Ana\", \"Zé\"]},\n    \"salão\": {\"guardas\": [\"Mia\", \"Otto\"], \"visitantes\": []},\n    \"cripta\": {\"guardas\": [], \"visitantes\": [\"Bia\"]},\n}\nfor sala, info in CASTLE.items():\n    print(sala, len(info[\"visitantes\"]))",
+      "runnable": true,
+      "expect_output": "torre 2\nsalão 0\ncripta 1"
+    }
+  ],
+  "predict": [
+    {
+      "code": "CASTLE = {\n    \"torre\": {\"guardas\": [\"Vlad\"], \"visitantes\": [\"Ana\", \"Zé\"]},\n    \"salão\": {\"guardas\": [\"Mia\", \"Otto\"], \"visitantes\": []},\n    \"cripta\": {\"guardas\": [], \"visitantes\": [\"Bia\"]},\n}\nprint(CASTLE[\"cripta\"][\"visitantes\"])",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "['Bia']",
+        "[]",
+        "Bia"
+      ],
+      "answer": "['Bia']",
+      "explain_pt": "A cripta tem a lista de visitantes com Bia."
+    },
+    {
+      "code": "CASTLE = {\n    \"torre\": {\"guardas\": [\"Vlad\"], \"visitantes\": [\"Ana\", \"Zé\"]},\n    \"salão\": {\"guardas\": [\"Mia\", \"Otto\"], \"visitantes\": []},\n    \"cripta\": {\"guardas\": [], \"visitantes\": [\"Bia\"]},\n}\nprint(CASTLE[\"sotão\"][\"guardas\"])",
+      "question_pt": "E aqui?",
+      "choices": [
+        "Erro",
+        "[]",
+        "None"
+      ],
+      "answer": "Erro",
+      "explain_pt": "Não existe sala sotão: KeyError no primeiro nível."
+    }
+  ],
+  "investigate": {
+    "code": "CASTLE = {\n    \"torre\": {\"guardas\": [\"Vlad\"], \"visitantes\": [\"Ana\", \"Zé\"]},\n    \"salão\": {\"guardas\": [\"Mia\", \"Otto\"], \"visitantes\": []},\n    \"cripta\": {\"guardas\": [], \"visitantes\": [\"Bia\"]},\n}\n\ntorre = CASTLE[\"torre\"]\nprimeiro = torre[\"visitantes\"][0]\n",
+    "probes": [
+      "torre",
+      "primeiro",
+      "\"cripta\" in CASTLE"
+    ],
+    "note_pt": "Passo a passo: veja torre receber o dicionário da sala, e primeiro receber o texto."
+  },
+  "modify": {
+    "starter_code": "CASTLE = {\n    \"torre\": {\"guardas\": [\"Vlad\"], \"visitantes\": [\"Ana\", \"Zé\"]},\n    \"salão\": {\"guardas\": [\"Mia\", \"Otto\"], \"visitantes\": []},\n    \"cripta\": {\"guardas\": [], \"visitantes\": [\"Bia\"]},\n}\n\ndef guards_of(castle, room):\n    return castle[room]\n",
+    "task_pt": "guards_of devolve a sala inteira. Faça devolver só a lista de guardas da sala.",
+    "task_en": "guards_of returns the whole room. Make it return only the room's list of guards.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "guards_of(CASTLE, \"salão\")",
+        "expect": [
+          "Mia",
+          "Otto"
+        ],
+        "visible": true,
+        "label_pt": "guardas do salão"
+      }
+    ],
+    "probes": [
+      "guards_of(CASTLE, \"salão\")"
+    ],
+    "reference_solution": "CASTLE = {\n    \"torre\": {\"guardas\": [\"Vlad\"], \"visitantes\": [\"Ana\", \"Zé\"]},\n    \"salão\": {\"guardas\": [\"Mia\", \"Otto\"], \"visitantes\": []},\n    \"cripta\": {\"guardas\": [], \"visitantes\": [\"Bia\"]},\n}\n\ndef guards_of(castle, room):\n    return castle[room][\"guardas\"]\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nCASTLE = {\n    \"torre\": {\"guardas\": [\"Vlad\"], \"visitantes\": [\"Ana\", \"Zé\"]},\n    \"salão\": {\"guardas\": [\"Mia\", \"Otto\"], \"visitantes\": []},\n    \"cripta\": {\"guardas\": [], \"visitantes\": [\"Bia\"]},\n}\n",
+    "task_pt": "Crie who_is_in(castle, room) (todos da sala, guardas e visitantes, em ordem alfabética; sala inexistente devolve []) e count_people(castle) (total de pessoas no castelo).",
+    "task_en": "Create who_is_in(castle, room) (everyone in the room, guards and visitors, alphabetically; a missing room returns []) and count_people(castle) (total people in the castle).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "inexistente",
+          "nao existe",
+          "sala que nao"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "who_is_in(CASTLE, \"torre\")",
+        "expect": [
+          "Ana",
+          "Vlad",
+          "Zé"
+        ],
+        "visible": true,
+        "label_pt": "torre"
+      },
+      {
+        "kind": "call",
+        "call": "who_is_in(CASTLE, \"salão\")",
+        "expect": [
+          "Mia",
+          "Otto"
+        ],
+        "visible": true,
+        "label_pt": "salão (sem visitantes)"
+      },
+      {
+        "kind": "call",
+        "call": "count_people(CASTLE)",
+        "expect": 6,
+        "visible": true,
+        "label_pt": "total do castelo"
+      },
+      {
+        "kind": "call",
+        "call": "who_is_in(CASTLE, \"sotão\")",
+        "expect": [],
+        "visible": false,
+        "label_pt": "sala inexistente",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "count_people({})",
+        "expect": 0,
+        "visible": false,
+        "label_pt": "castelo vazio",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "who_is_in(CASTLE, \"torre\")",
+      "count_people(CASTLE)"
+    ],
+    "two_star": {
+      "max_lines": 17
+    },
+    "reference_solution": "# ENTRADA: o castelo (dicionário de salas, cada sala com listas de guardas e visitantes) e o nome da sala\n# FAZER: devolver todo mundo que está na sala\n# RESTRIÇÕES: sala inexistente devolve []; sala vazia também\n# RESULTADO: lista de nomes em ordem alfabética\n# PASSOS: se a sala não existe, []; senão juntar guardas e visitantes e ordenar\nCASTLE = {\n    \"torre\": {\"guardas\": [\"Vlad\"], \"visitantes\": [\"Ana\", \"Zé\"]},\n    \"salão\": {\"guardas\": [\"Mia\", \"Otto\"], \"visitantes\": []},\n    \"cripta\": {\"guardas\": [], \"visitantes\": [\"Bia\"]},\n}\n\ndef who_is_in(castle, room):\n    if room not in castle:\n        return []\n    info = castle[room]\n    return sorted(info[\"guardas\"] + info[\"visitantes\"])\n\ndef count_people(castle):\n    total = 0\n    for info in castle.values():\n        total += len(info[\"guardas\"]) + len(info[\"visitantes\"])\n    return total\n"
+  },
+  "hints": [
+    "Pergunte room in castle antes de entrar na sala.",
+    "Manual: dados aninhados.",
+    "info = castle[room] / return sorted(info[\"guardas\"] + info[\"visitantes\"])"
+  ],
+  "rewards": {
+    "tips": 80,
+    "xp": 90,
+    "manual_pages": [
+      "nested-json"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "porta13",
+      "pt": "Ana na torre! Eu sabia! Quer dizer, eu tinha esquecido, mas agora eu sei!"
+    }
+  ]
+}

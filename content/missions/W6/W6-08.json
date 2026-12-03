@@ -1,0 +1,422 @@
+{
+  "id": "W6-08",
+  "world": 6,
+  "type": "reading",
+  "icon": "🧾",
+  "title": "Detalhes da Alfândega (PCEP)",
+  "concepts": [
+    "literals",
+    "bitwise",
+    "print-sep-end"
+  ],
+  "requires_missions": [
+    "W6-07"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield"
+  ],
+  "briefing": [
+    {
+      "npc": "vespera",
+      "pt": "Antes do Exame de Licença, a Alfândega do castelo cobra os detalhes que todo mundo esquece."
+    },
+    {
+      "npc": "pip",
+      "pt": "Pegadinhas da prova PCEP: números em binário e hexadecimal, operadores bit a bit, precedência, bool de valores estranhos, sep e end do print. Vamos treinar 20 delas."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "binary",
+      "pt": "binário"
+    },
+    {
+      "en": "hexadecimal",
+      "pt": "hexadecimal"
+    },
+    {
+      "en": "bitwise",
+      "pt": "bit a bit"
+    },
+    {
+      "en": "precedence",
+      "pt": "precedência (ordem)"
+    },
+    {
+      "en": "separator",
+      "pt": "separador"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Literais: outras bases e formatos",
+      "body_pt": "0b1010 (binário), 0o17 (octal), 0x1F (hexadecimal), 1e3 (científico, float), 1_000 (separador visual). Todos são só jeitos de escrever números.",
+      "example": "print(0b1010, 0o17, 0x1F)\nprint(1e3, 1_000_000)",
+      "runnable": true,
+      "expect_output": "10 15 31\n1000.0 1000000"
+    },
+    {
+      "title": "Bit a bit: & | ^ ~ << >>",
+      "body_pt": "Operam nos bits: & (E), | (OU), ^ (OU exclusivo), ~ (inverte: ~x = -x - 1), << e >> (deslocam: multiplicam ou dividem por 2).",
+      "example": "print(6 & 3, 6 | 3, 6 ^ 3)\nprint(~5, 1 << 3, 16 >> 2)\nprint(bin(6))",
+      "runnable": true,
+      "expect_output": "2 7 5\n-6 8 4\n0b110"
+    },
+    {
+      "title": "Precedência, bool() e print(sep, end)",
+      "body_pt": "Ordem: ** > - (sinal) > * / // % > + - > << >> > & > ^ > | > comparações > not > and > or. bool(x) é False só para zero, vazio e None. print(sep=\"-\", end=\"!\") troca o separador e o final.",
+      "example": "print(2 ** 3 ** 2, -2 ** 2)\nprint(bool(\"False\"), bool(0))\nprint(\"a\", \"b\", sep=\"-\", end=\"!\\n\")",
+      "runnable": true,
+      "expect_output": "512 -4\nTrue False\na-b!"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(0b101)",
+      "question_pt": "1. O que aparece?",
+      "choices": [
+        "5",
+        "101",
+        "0b101"
+      ],
+      "answer": "5",
+      "explain_pt": "0b é binário: 101 em binário é 4 + 1 = 5."
+    },
+    {
+      "code": "print(0o17)",
+      "question_pt": "2. O que aparece?",
+      "choices": [
+        "15",
+        "17",
+        "Erro"
+      ],
+      "answer": "15",
+      "explain_pt": "0o é octal: 1 × 8 + 7 = 15."
+    },
+    {
+      "code": "print(0x1F)",
+      "question_pt": "3. O que aparece?",
+      "choices": [
+        "31",
+        "1F",
+        "16"
+      ],
+      "answer": "31",
+      "explain_pt": "0x é hexadecimal: 1 × 16 + 15 = 31."
+    },
+    {
+      "code": "print(1e3)",
+      "question_pt": "4. O que aparece?",
+      "choices": [
+        "1000.0",
+        "1000",
+        "13"
+      ],
+      "answer": "1000.0",
+      "explain_pt": "1e3 é 1 × 10³, e notação científica sempre dá float."
+    },
+    {
+      "code": "print(1_000 + 1)",
+      "question_pt": "5. O que aparece?",
+      "choices": [
+        "1001",
+        "Erro",
+        "2"
+      ],
+      "answer": "1001",
+      "explain_pt": "O _ só separa os milhares para ler melhor: 1_000 é 1000."
+    },
+    {
+      "code": "print(6 & 3)",
+      "question_pt": "6. O que aparece?",
+      "choices": [
+        "2",
+        "7",
+        "5"
+      ],
+      "answer": "2",
+      "explain_pt": "& é E bit a bit: 110 & 011 = 010 = 2."
+    },
+    {
+      "code": "print(6 | 3)",
+      "question_pt": "7. O que aparece?",
+      "choices": [
+        "7",
+        "2",
+        "9"
+      ],
+      "answer": "7",
+      "explain_pt": "| é OU bit a bit: 110 | 011 = 111 = 7."
+    },
+    {
+      "code": "print(6 ^ 3)",
+      "question_pt": "8. O que aparece?",
+      "choices": [
+        "5",
+        "7",
+        "3"
+      ],
+      "answer": "5",
+      "explain_pt": "^ é OU exclusivo: 110 ^ 011 = 101 = 5. (Não é potência!)"
+    },
+    {
+      "code": "print(~5)",
+      "question_pt": "9. O que aparece?",
+      "choices": [
+        "-6",
+        "-5",
+        "5"
+      ],
+      "answer": "-6",
+      "explain_pt": "~x é sempre -x - 1."
+    },
+    {
+      "code": "print(1 << 3)",
+      "question_pt": "10. O que aparece?",
+      "choices": [
+        "8",
+        "3",
+        "4"
+      ],
+      "answer": "8",
+      "explain_pt": "<< desloca os bits para a esquerda: multiplica por 2 a cada casa (1 × 2³)."
+    },
+    {
+      "code": "print(16 >> 2)",
+      "question_pt": "11. O que aparece?",
+      "choices": [
+        "4",
+        "8",
+        "64"
+      ],
+      "answer": "4",
+      "explain_pt": ">> desloca para a direita: divide por 2 a cada casa (16 // 4)."
+    },
+    {
+      "code": "print(2 ** 3 ** 2)",
+      "question_pt": "12. O que aparece?",
+      "choices": [
+        "512",
+        "64",
+        "Erro"
+      ],
+      "answer": "512",
+      "explain_pt": "Potência é da direita para a esquerda: 3 ** 2 = 9, depois 2 ** 9 = 512."
+    },
+    {
+      "code": "print(-2 ** 2)",
+      "question_pt": "13. O que aparece?",
+      "choices": [
+        "-4",
+        "4",
+        "Erro"
+      ],
+      "answer": "-4",
+      "explain_pt": "A potência vem antes do sinal de menos: -(2 ** 2)."
+    },
+    {
+      "code": "print(not 1 == 2)",
+      "question_pt": "14. O que aparece?",
+      "choices": [
+        "True",
+        "False",
+        "Erro"
+      ],
+      "answer": "True",
+      "explain_pt": "== vem antes do not: not (1 == 2) = not False = True."
+    },
+    {
+      "code": "print(bool(\"False\"))",
+      "question_pt": "15. O que aparece?",
+      "choices": [
+        "True",
+        "False",
+        "Erro"
+      ],
+      "answer": "True",
+      "explain_pt": "Qualquer texto que não está vazio é True, até o texto \"False\"!"
+    },
+    {
+      "code": "print(bool(0.0), bool([]))",
+      "question_pt": "16. O que aparece?",
+      "choices": [
+        "False False",
+        "True False",
+        "True True"
+      ],
+      "answer": "False False",
+      "explain_pt": "Zero, vazio e None são falsos."
+    },
+    {
+      "code": "print(\"a\", \"b\", sep=\"-\")",
+      "question_pt": "17. O que aparece?",
+      "choices": [
+        "a-b",
+        "a b",
+        "a-b-"
+      ],
+      "answer": "a-b",
+      "explain_pt": "sep troca o espaço entre os itens."
+    },
+    {
+      "code": "print(\"x\", end=\"!\")\nprint(\"y\")",
+      "question_pt": "18. O que aparece?",
+      "choices": [
+        "x!y",
+        "x!\ny",
+        "x\ny"
+      ],
+      "answer": "x!y",
+      "explain_pt": "end troca a quebra de linha do fim: o próximo print continua na mesma linha."
+    },
+    {
+      "code": "print(10 // 3 * 3 + 10 % 3)",
+      "question_pt": "19. O que aparece?",
+      "choices": [
+        "10",
+        "9",
+        "1"
+      ],
+      "answer": "10",
+      "explain_pt": "10 // 3 = 3; 3 * 3 = 9; 10 % 3 = 1; 9 + 1 = 10."
+    },
+    {
+      "code": "x = 1\ndef f():\n    global x\n    x = 5\n\nf()\nprint(x)",
+      "question_pt": "20. O que aparece?",
+      "choices": [
+        "5",
+        "1",
+        "Erro"
+      ],
+      "answer": "5",
+      "explain_pt": "global x faz a função mudar a variável de fora. Funciona, mas evite."
+    }
+  ],
+  "parts": [
+    {
+      "title": "Mini-tarefa A: sep",
+      "starter_code": "dia = 3\nmes = 12\nano = 2026\nprint(dia, mes, ano)\n",
+      "task_pt": "Mostre a data com barras (3/12/2026) usando sep no print.",
+      "task_en": "Show the date with slashes (3/12/2026) using sep in print.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "3/12/2026",
+          "visible": true,
+          "label_pt": "3/12/2026"
+        },
+        {
+          "kind": "stdout",
+          "expect": "25/8/2027",
+          "visible": true,
+          "label_pt": "outra data",
+          "inject": {
+            "dia": 25,
+            "mes": 8,
+            "ano": 2027
+          }
+        },
+        {
+          "kind": "ast",
+          "rule": "max_calls",
+          "label_pt": "um print só",
+          "visible": true,
+          "func": "print",
+          "max": 1
+        }
+      ],
+      "two_star": {
+        "max_lines": 4
+      },
+      "reference_solution": "dia = 3\nmes = 12\nano = 2026\nprint(dia, mes, ano, sep=\"/\")\n"
+    },
+    {
+      "title": "Mini-tarefa B: bits de permissão",
+      "starter_code": "READ = 1\nWRITE = 2\nperm = 5\n",
+      "task_pt": "Mostre True se perm tem o bit de escrita ((perm & WRITE) != 0) e, na linha de baixo, perm com o bit de escrita ligado (perm | WRITE).",
+      "task_en": "Show True if perm has the write bit ((perm & WRITE) != 0) and, on the next line, perm with the write bit turned on (perm | WRITE).",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "False\n7",
+          "visible": true,
+          "label_pt": "perm 5"
+        },
+        {
+          "kind": "stdout",
+          "expect": "True\n3",
+          "visible": true,
+          "label_pt": "perm 3",
+          "inject": {
+            "perm": 3
+          }
+        }
+      ],
+      "two_star": {
+        "max_lines": 5
+      },
+      "reference_solution": "READ = 1\nWRITE = 2\nperm = 5\nprint((perm & WRITE) != 0)\nprint(perm | WRITE)\n"
+    },
+    {
+      "title": "Mini-tarefa C: verdadeiros",
+      "starter_code": "valores = [0, \"\", \"0\", [], [0], None, \"False\"]\n",
+      "task_pt": "Conte quantos valores da lista são verdadeiros (bool(v) é True) e mostre o número.",
+      "task_en": "Count how many values in the list are truthy (bool(v) is True) and show the number.",
+      "tests": [
+        {
+          "kind": "stdout",
+          "expect": "3",
+          "visible": true,
+          "label_pt": "a lista da Alfândega"
+        },
+        {
+          "kind": "stdout",
+          "expect": "2",
+          "visible": true,
+          "label_pt": "outra lista",
+          "inject": {
+            "valores": [
+              1,
+              0,
+              "a"
+            ]
+          }
+        }
+      ],
+      "two_star": {
+        "max_lines": 6
+      },
+      "reference_solution": "valores = [0, \"\", \"0\", [], [0], None, \"False\"]\nverdadeiros = 0\nfor v in valores:\n    if bool(v):\n        verdadeiros += 1\nprint(verdadeiros)\n"
+    }
+  ],
+  "hints": [
+    "Na dúvida, rode a linha no rascunho (ou no REPL do seu PC).",
+    "Manual: literais, bit a bit, print.",
+    "A: sep=\"/\"; B: (perm & WRITE) != 0 e perm | WRITE; C: if bool(v): contador += 1."
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 110,
+    "manual_pages": [
+      "literals",
+      "bitwise",
+      "print-sep-end"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Se o ^ te enganou, você não está sozinho: metade dos candidatos da PCEP acha que é potência."
+    }
+  ]
+}

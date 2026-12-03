@@ -1,0 +1,221 @@
+{
+  "id": "W6-03",
+  "world": 6,
+  "type": "concept",
+  "icon": "🪞",
+  "title": "Quem mudou a porta?",
+  "concepts": [
+    "mutability"
+  ],
+  "requires_missions": [
+    "W6-02"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "vespera",
+      "pt": "Alguém está mexendo na minha lista de convidados! Eu passo a lista para uma função e ela volta diferente."
+    },
+    {
+      "npc": "pip",
+      "pt": "Mistério da mutabilidade: listas e dicionários podem mudar (mutáveis); textos, números e tuplas não (imutáveis). E duas variáveis podem apontar para o MESMO objeto."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "mutable",
+      "pt": "mutável"
+    },
+    {
+      "en": "immutable",
+      "pt": "imutável"
+    },
+    {
+      "en": "copy",
+      "pt": "cópia"
+    },
+    {
+      "en": "identity",
+      "pt": "identidade (o mesmo objeto)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Mutável × imutável",
+      "body_pt": "Listas, dicionários e sets são MUTÁVEIS: append, del, [i] = mudam o próprio objeto. Textos, números e tuplas são IMUTÁVEIS: toda \"mudança\" cria um objeto novo.",
+      "example": "texto = \"porta\"\ntexto.upper()\nprint(texto)\nlista = [\"porta\"]\nlista.append(\"janela\")\nprint(lista)",
+      "runnable": true,
+      "expect_output": "porta\n['porta', 'janela']"
+    },
+    {
+      "title": "A função recebe o MESMO objeto",
+      "body_pt": "Passar uma lista para uma função não copia: a função mexe na mesma lista de quem chamou. Para não estragar, crie uma nova (lista + [x], lista[:], lista.copy() ou dict(d)). A cópia é RASA: listas dentro da lista continuam compartilhadas.",
+      "example": "def estraga(xs):\n    xs.append(\"intruso\")\n\nconvidados = [\"Ana\"]\nestraga(convidados)\nprint(convidados)",
+      "runnable": true,
+      "expect_output": "['Ana', 'intruso']"
+    },
+    {
+      "title": "is × ==",
+      "body_pt": "== pergunta se os VALORES são iguais. is pergunta se é o MESMO objeto na memória. Use is só com None: if x is None.",
+      "example": "a = [1, 2]\nb = [1, 2]\nc = a\nprint(a == b, a is b, a is c)\nprint(None is None)",
+      "runnable": true,
+      "expect_output": "True False True\nTrue"
+    }
+  ],
+  "predict": [
+    {
+      "code": "a = [1]\nb = a\nb.append(2)\nprint(a)",
+      "question_pt": "1. O que aparece?",
+      "choices": [
+        "[1, 2]",
+        "[1]",
+        "Erro"
+      ],
+      "answer": "[1, 2]",
+      "explain_pt": "b = a não copia: os dois nomes são a mesma lista."
+    },
+    {
+      "code": "a = [1]\nb = a[:]\nb.append(2)\nprint(a)",
+      "question_pt": "2. E com [:]?",
+      "choices": [
+        "[1]",
+        "[1, 2]",
+        "Erro"
+      ],
+      "answer": "[1]",
+      "explain_pt": "[:] cria uma cópia: mexer em b não muda a."
+    },
+    {
+      "code": "t = \"oi\"\nu = t\nu = u + \"!\"\nprint(t)",
+      "question_pt": "3. E com texto?",
+      "choices": [
+        "oi",
+        "oi!",
+        "Erro"
+      ],
+      "answer": "oi",
+      "explain_pt": "Texto é imutável: u + \"!\" cria um texto novo e só u muda."
+    },
+    {
+      "code": "def f(d):\n    d[\"x\"] = 1\n\nd = {}\nf(d)\nprint(d)",
+      "question_pt": "4. E com dicionário numa função?",
+      "choices": [
+        "{'x': 1}",
+        "{}",
+        "Erro"
+      ],
+      "answer": "{'x': 1}",
+      "explain_pt": "A função recebe o mesmo dicionário e muda ele."
+    },
+    {
+      "code": "a = [1, 2]\nb = [1, 2]\nprint(a == b, a is b)",
+      "question_pt": "5. E este?",
+      "choices": [
+        "True False",
+        "True True",
+        "False False"
+      ],
+      "answer": "True False",
+      "explain_pt": "Mesmos valores (==), mas objetos diferentes (is)."
+    }
+  ],
+  "investigate": {
+    "code": "convidados = [\"Ana\"]\ncopia = convidados[:]\nmesmo = convidados\nmesmo.append(\"Zé\")\n",
+    "probes": [
+      "convidados",
+      "copia",
+      "mesmo is convidados",
+      "copia is convidados"
+    ],
+    "note_pt": "Rodar: convidados mudou porque mesmo é o mesmo objeto; copia ficou intacta."
+  },
+  "create": {
+    "starter_code": "def add_guest(guests, name):\n    guests.append(name)\n    return guests\n",
+    "task_pt": "add_guest estraga a lista original de quem chamou. Conserte: devolva uma lista NOVA com o nome no fim, sem mudar a original.",
+    "task_en": "add_guest damages the caller's original list. Fix it: return a NEW list with the name at the end, without changing the original.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "original",
+          "nao pode mudar",
+          "mutavel",
+          "copia"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "add_guest([\"Ana\"], \"Zé\")",
+        "expect": [
+          "Ana",
+          "Zé"
+        ],
+        "visible": true,
+        "label_pt": "a lista nova"
+      },
+      {
+        "kind": "call",
+        "call": "(lambda g: [add_guest(g, \"Zé\"), g])([\"Ana\"])",
+        "expect": [
+          [
+            "Ana",
+            "Zé"
+          ],
+          [
+            "Ana"
+          ]
+        ],
+        "visible": false,
+        "label_pt": "a lista original não muda",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "add_guest([], \"Bia\")",
+        "expect": [
+          "Bia"
+        ],
+        "visible": true,
+        "label_pt": "lista vazia"
+      }
+    ],
+    "probes": [
+      "add_guest([\"Ana\"], \"Zé\")"
+    ],
+    "two_star": {
+      "max_lines": 2
+    },
+    "reference_solution": "# ENTRADA: a lista de convidados e um nome novo\n# FAZER: devolver uma lista NOVA com o nome no fim, sem alterar a original\n# RESTRIÇÕES: a lista original é mutável e não pode mudar (quem chamou ainda usa ela); lista vazia\n# RESULTADO: a nova lista; a original igualzinha\n# PASSOS: criar uma cópia somando listas (guests + [name]) e devolver\ndef add_guest(guests, name):\n    return guests + [name]\n"
+  },
+  "hints": [
+    "guests + [name] cria uma lista nova.",
+    "Manual: mutabilidade.",
+    "return guests + [name]"
+  ],
+  "rewards": {
+    "tips": 80,
+    "xp": 90,
+    "manual_pages": [
+      "mutability"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "vespera",
+      "pt": "Então ninguém invadia a lista... era a própria função. Que vergonha. Para a função, claro."
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "id": "W6-01",
+  "world": 6,
+  "type": "concept",
+  "icon": "🚪",
+  "title": "Portas que lembram",
+  "concepts": [
+    "dict-methods",
+    "sets"
+  ],
+  "requires_missions": [
+    "W5-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization"
+  ],
+  "briefing": [
+    {
+      "npc": "vespera",
+      "pt": "Bem-vindo ao meu castelo, entregador. Aqui as portas lembram de quem passou. E eu desconfio de quem passa demais."
+    },
+    {
+      "npc": "porta13",
+      "pt": "Oi! Eu sou a Porta 13! Eu lembro de tudo! Quer dizer... de quase tudo. Quem era você mesmo?"
+    },
+    {
+      "npc": "pip",
+      "pt": "Hoje: dicionário como memória. Contar entradas, guardar quem já passou com um set, e o setdefault."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "visitor",
+      "pt": "visitante"
+    },
+    {
+      "en": "entry",
+      "pt": "entrada"
+    },
+    {
+      "en": "memory",
+      "pt": "memória"
+    },
+    {
+      "en": "suspicious",
+      "pt": "suspeito"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Contador: get com 0",
+      "body_pt": "d[k] = d.get(k, 0) + 1 conta quantas vezes k apareceu. É a memória mais simples que uma porta pode ter.",
+      "example": "entradas = [\"Ana\", \"Zé\", \"Ana\"]\ncontagem = {}\nfor nome in entradas:\n    contagem[nome] = contagem.get(nome, 0) + 1\nprint(contagem)",
+      "runnable": true,
+      "expect_output": "{'Ana': 2, 'Zé': 1}"
+    },
+    {
+      "title": "setdefault: cria se não existe",
+      "body_pt": "d.setdefault(k, padrão) devolve d[k]; se k não existe, cria com o padrão antes. Ótimo para listas: d.setdefault(sala, []).append(nome).",
+      "example": "salas = {}\nsalas.setdefault(\"torre\", []).append(\"Ana\")\nsalas.setdefault(\"torre\", []).append(\"Zé\")\nprint(salas)",
+      "runnable": true,
+      "expect_output": "{'torre': ['Ana', 'Zé']}"
+    },
+    {
+      "title": "Set de visitantes",
+      "body_pt": "Um set guarda cada nome uma vez: perfeito para saber QUEM passou, sem se importar com quantas vezes.",
+      "example": "vistos = set()\nfor nome in [\"Ana\", \"Zé\", \"Ana\"]:\n    vistos.add(nome)\nprint(sorted(vistos), len(vistos))",
+      "runnable": true,
+      "expect_output": "['Ana', 'Zé'] 2"
+    }
+  ],
+  "predict": [
+    {
+      "code": "d = {}\nd.setdefault(\"a\", 0)\nd.setdefault(\"a\", 9)\nprint(d)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "{'a': 0}",
+        "{'a': 9}",
+        "Erro"
+      ],
+      "answer": "{'a': 0}",
+      "explain_pt": "O segundo setdefault não muda nada: a chave já existia."
+    },
+    {
+      "code": "c = {\"Ana\": 4, \"Zé\": 3}\nprint([n for n in c if c[n] > 3])",
+      "question_pt": "E aqui?",
+      "choices": [
+        "['Ana']",
+        "['Ana', 'Zé']",
+        "[4]"
+      ],
+      "answer": "['Ana']",
+      "explain_pt": "Só Ana passou de 3. O for no dicionário percorre as chaves."
+    }
+  ],
+  "investigate": {
+    "code": "entradas = [\"Ana\", \"Zé\", \"Ana\", \"Bia\"]\ncontagem = {}\nfor nome in entradas:\n    contagem[nome] = contagem.get(nome, 0) + 1\nvistos = set(entradas)\n",
+    "probes": [
+      "contagem",
+      "sorted(vistos)"
+    ],
+    "note_pt": "Passo a passo: veja a contagem de Ana subir para 2 na terceira volta."
+  },
+  "modify": {
+    "starter_code": "def visitors(entries):\n    return entries\n",
+    "task_pt": "Faça visitors devolver os nomes SEM repetição, em ordem alfabética.",
+    "task_en": "Make visitors return the names WITHOUT repeats, in alphabetical order.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "visitors([\"Zé\", \"Ana\", \"Zé\"])",
+        "expect": [
+          "Ana",
+          "Zé"
+        ],
+        "visible": true,
+        "label_pt": "com repetição"
+      },
+      {
+        "kind": "call",
+        "call": "visitors([])",
+        "expect": [],
+        "visible": true,
+        "label_pt": "vazio"
+      }
+    ],
+    "probes": [
+      "visitors([\"Zé\", \"Ana\", \"Zé\"])"
+    ],
+    "reference_solution": "def visitors(entries):\n    return sorted(set(entries))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie frequent_visitors(entries) que devolve, em ordem alfabética, quem entrou MAIS de 3 vezes.",
+    "task_en": "Create frequent_visitors(entries) that returns, in alphabetical order, everyone who entered MORE than 3 times.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nenhum visitante",
+          "vazia",
+          "ninguem"
+        ],
+        [
+          "exatamente 3",
+          "3 vezes",
+          "tres vezes"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "frequent_visitors([\"Ana\"] * 4 + [\"Zé\"] * 5 + [\"Bia\"])",
+        "expect": [
+          "Ana",
+          "Zé"
+        ],
+        "visible": true,
+        "label_pt": "Ana e Zé passaram muito"
+      },
+      {
+        "kind": "call",
+        "call": "frequent_visitors([\"Lu\", \"Lu\"])",
+        "expect": [],
+        "visible": true,
+        "label_pt": "ninguém passou de 3"
+      },
+      {
+        "kind": "call",
+        "call": "frequent_visitors([])",
+        "expect": [],
+        "visible": false,
+        "label_pt": "nenhum visitante",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "frequent_visitors([\"Vlad\"] * 3 + [\"Mia\"] * 4)",
+        "expect": [
+          "Mia"
+        ],
+        "visible": false,
+        "label_pt": "exatamente 3 não conta",
+        "revealed_by": 1
+      }
+    ],
+    "probes": [
+      "frequent_visitors([\"Ana\"] * 4 + [\"Zé\"] * 5 + [\"Bia\"])"
+    ],
+    "two_star": {
+      "max_lines": 5
+    },
+    "reference_solution": "# ENTRADA: a lista de entradas (nomes de quem passou pela porta, com repetição)\n# FAZER: contar as entradas de cada visitante e devolver quem entrou mais de 3 vezes\n# RESTRIÇÕES: nenhum visitante (lista vazia devolve []); exatamente 3 entradas ainda não conta\n# RESULTADO: lista de nomes em ordem alfabética\n# PASSOS: contar com get; filtrar quem tem mais de 3; ordenar\ndef frequent_visitors(entries):\n    counts = {}\n    for name in entries:\n        counts[name] = counts.get(name, 0) + 1\n    return sorted(n for n in counts if counts[n] > 3)\n"
+  },
+  "hints": [
+    "Primeiro conte, depois filtre.",
+    "Manual: métodos de dicionário.",
+    "return sorted(n for n in counts if counts[n] > 3)"
+  ],
+  "rewards": {
+    "tips": 80,
+    "xp": 90,
+    "manual_pages": [
+      "setdefault"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "vespera",
+      "pt": "Zé, cinco vezes? Interessante. Muito interessante."
+    }
+  ]
+}

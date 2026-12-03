@@ -1,0 +1,239 @@
+{
+  "id": "W6-04",
+  "world": 6,
+  "type": "concept",
+  "icon": "🛡️",
+  "title": "O escudo",
+  "concepts": [
+    "try-except"
+  ],
+  "requires_missions": [
+    "W6-03"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield"
+  ],
+  "briefing": [
+    {
+      "npc": "porta13",
+      "pt": "Eu pergunto a idade e as pessoas respondem \"vinte\", \"vinte e poucos\", nada... e eu QUEBRO. ValueError! Dói!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Selo do Escudo! try tenta; se der erro, o except segura. O programa não quebra: ele trata o erro e segue."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "try",
+      "pt": "tentar"
+    },
+    {
+      "en": "except",
+      "pt": "exceto (se der erro)"
+    },
+    {
+      "en": "finally",
+      "pt": "finalmente (sempre)"
+    },
+    {
+      "en": "age",
+      "pt": "idade"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "try / except",
+      "body_pt": "O código arriscado vai no try. Se der o erro do except, o Python pula para lá em vez de quebrar.",
+      "example": "try:\n    n = int(\"vinte\")\n    print(\"convertido!\")\nexcept ValueError:\n    print(\"isso não é número\")\nprint(\"o programa continua\")",
+      "runnable": true,
+      "expect_output": "isso não é número\no programa continua"
+    },
+    {
+      "title": "else: só se deu certo",
+      "body_pt": "O else roda só quando o try NÃO deu erro. Deixa o try curtinho (só a linha arriscada) e o resto no else.",
+      "example": "try:\n    n = int(\"20\")\nexcept ValueError:\n    print(\"inválido\")\nelse:\n    print(\"idade\", n)",
+      "runnable": true,
+      "expect_output": "idade 20"
+    },
+    {
+      "title": "finally: sempre",
+      "body_pt": "O finally roda SEMPRE, com erro ou sem. Bom para fechar coisas, registrar, avisar que terminou.",
+      "example": "for t in [\"7\", \"sete\"]:\n    try:\n        print(int(t) * 2)\n    except ValueError:\n        print(\"erro\")\n    finally:\n        print(\"fim da tentativa\")",
+      "runnable": true,
+      "expect_output": "14\nfim da tentativa\nerro\nfim da tentativa"
+    }
+  ],
+  "predict": [
+    {
+      "code": "try:\n    print(int(\"3.5\"))\nexcept ValueError:\n    print(\"X\")",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "X",
+        "3",
+        "3.5"
+      ],
+      "answer": "X",
+      "explain_pt": "int(\"3.5\") dá ValueError: int só converte texto de número inteiro."
+    },
+    {
+      "code": "try:\n    x = 1\nexcept ValueError:\n    print(\"A\")\nelse:\n    print(\"B\")\nfinally:\n    print(\"C\")",
+      "question_pt": "E aqui?",
+      "choices": [
+        "B\nC",
+        "A\nC",
+        "C"
+      ],
+      "answer": "B\nC",
+      "explain_pt": "Sem erro: roda o else e depois o finally."
+    }
+  ],
+  "investigate": {
+    "code": "for texto in [\"12\", \"doze\", \"\"]:\n    try:\n        n = int(texto)\n        print(\"ok\", n)\n    except ValueError:\n        print(\"inválido:\", repr(texto))\n",
+    "note_pt": "Passo a passo: veja a seta pular do int() direto para o except quando o texto não é número."
+  },
+  "modify": {
+    "starter_code": "texto = input(\"Quantas pessoas? \")\nn = int(texto)\nprint(n * 2)\n",
+    "task_pt": "Proteja o programa: se o texto não for um número inteiro, mostre Não é número em vez de quebrar.",
+    "task_en": "Protect the program: if the text is not a whole number, show Não é número instead of crashing.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "8",
+        "visible": true,
+        "label_pt": "número",
+        "inputs": [
+          "4"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Não é número",
+        "visible": true,
+        "label_pt": "texto",
+        "inputs": [
+          "quatro"
+        ]
+      }
+    ],
+    "reference_solution": "texto = input(\"Quantas pessoas? \")\ntry:\n    n = int(texto)\n    print(n * 2)\nexcept ValueError:\n    print(\"Não é número\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça a idade (input com \"Idade: \"). Se for um inteiro, mostre Idade: N; se não, Idade inválida. Em qualquer caso, termine com Verificação concluída.",
+    "task_en": "Ask for the age (input with \"Idade: \"). If it is an integer, show Idade: N; otherwise Idade inválida. Either way, end with Verificação concluída.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vinte",
+          "texto",
+          "nao e numero",
+          "palavra"
+        ],
+        [
+          "vazio",
+          "nada"
+        ],
+        [
+          "decimal",
+          "20.5",
+          "quebrado",
+          "virgula"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Idade: 20\nVerificação concluída",
+        "visible": true,
+        "label_pt": "idade 20",
+        "inputs": [
+          "20"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Idade: 7\nVerificação concluída",
+        "visible": true,
+        "label_pt": "idade 7",
+        "inputs": [
+          "7"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Idade inválida\nVerificação concluída",
+        "visible": false,
+        "label_pt": "escreveu vinte",
+        "inputs": [
+          "vinte"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Idade inválida\nVerificação concluída",
+        "visible": false,
+        "label_pt": "não digitou nada",
+        "inputs": [
+          ""
+        ],
+        "revealed_by": 1
+      },
+      {
+        "kind": "stdout",
+        "expect": "Idade inválida\nVerificação concluída",
+        "visible": false,
+        "label_pt": "idade 20.5",
+        "inputs": [
+          "20.5"
+        ],
+        "revealed_by": 2
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "label_pt": "try/except",
+        "visible": true,
+        "node": "Try",
+        "inputs": [
+          "20"
+        ]
+      }
+    ],
+    "two_star": {
+      "max_lines": 9
+    },
+    "reference_solution": "# ENTRADA: a idade digitada pelo visitante (texto)\n# FAZER: converter com segurança e responder\n# RESTRIÇÕES: texto que não é número (vinte), vazio, decimal (20.5): tudo vira Idade inválida, sem quebrar\n# RESULTADO: Idade: N ou Idade inválida, e sempre Verificação concluída no fim\n# PASSOS: try: int(input); except ValueError: inválida; else: mostrar; finally: concluída\ntexto = input(\"Idade: \")\ntry:\n    idade = int(texto)\nexcept ValueError:\n    print(\"Idade inválida\")\nelse:\n    print(f\"Idade: {idade}\")\nfinally:\n    print(\"Verificação concluída\")\n"
+  },
+  "hints": [
+    "Só a conversão vai no try.",
+    "Manual: try/except.",
+    "try: idade = int(texto) / except ValueError: ... / else: ... / finally: ..."
+  ],
+  "rewards": {
+    "tips": 80,
+    "xp": 90,
+    "manual_pages": [
+      "try-except"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "porta13",
+      "pt": "Alguém disse \"banana\" e eu NÃO quebrei! Eu sou uma porta nova!"
+    }
+  ]
+}
