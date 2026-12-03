@@ -240,5 +240,9 @@ r = rt.run({ code: 'def sq():\n    for i in range(4):\n        courier.walk(1)\n
   tests: [{ kind: "world", check: "min_walked", args: [4] }] });
 check("min_walked reprova quem definiu a função mas não chamou", r.tests[0].passed === false, r.tests);
 
+r = rt.run({ code: 'def v(x):\n    if not x:\n        raise ValueError("crachá vazio")\n    return True', mode: "test", seals: ALL,
+  tests: [{ kind: "call", call: 'v("")', expect: null, expect_error: "ValueError", expect_message: "vazio" }, { kind: "call", call: 'v("a")', expect: null, expect_error: "ValueError" }] });
+check("call com expect_error: aprova o raise certo e reprova quem não levanta", r.tests[0].passed && !r.tests[1].passed, r.tests);
+
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

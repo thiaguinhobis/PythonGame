@@ -195,12 +195,22 @@ def _check_call(test, res):
     ns = res.namespace
     tracer = Tracer(max_steps=200_000)
     tracer.start()
+    want_err = test.get("expect_error")
     try:
         got = eval(compile(test["call"], "<teste>", "eval"), ns)
-    except BaseException as e:  # noqa: BLE001 - qualquer erro reprova o teste
+    except BaseException as e:  # noqa: BLE001 - qualquer erro reprova o teste (ou é o erro esperado)
         tracer.stop()
+        if want_err and type(e).__name__ == want_err:
+            msg = test.get("expect_message")
+            if msg and msg.lower() not in str(e).lower():
+                return False, f"Deu {want_err}, certo, mas a mensagem devia ter {msg!r} (veio {str(e)!r})."
+            return True, ""
+        if want_err:
+            return False, f"Era para dar {want_err}, mas deu {type(e).__name__}: {e}"
         return False, f"Chamando {test['call']} deu erro: {type(e).__name__}: {e}"
     tracer.stop()
+    if want_err:
+        return False, f"Era para a função levantar {want_err} (raise), mas ela devolveu {got!r}."
     if _same(got, test["expect"]):
         return True, ""
     if test.get("visible", True):
