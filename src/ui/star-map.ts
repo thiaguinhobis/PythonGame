@@ -32,6 +32,7 @@ export interface StarMapOptions {
   onTravel: (world: World) => void;
   onDaily?: () => void;
   onPanel?: () => void;
+  onSettings?: () => void;
   due?: number;               // revisões vencidas hoje
   route?: number[];           // Mundo 9: rota encontrada pela BFS/Dijkstra do jogador (ids dos mundos)
   onRouteDone?: () => void;   // botão "Voltar à missão" do cartaz da rota
@@ -75,6 +76,7 @@ export class StarMap {
         opts.onDaily ? h("button", { class: "btn small daily-btn", onclick: () => opts.onDaily!() }, `📅 Desafio${opts.due ? ` (${opts.due})` : ""}`) : null,
         opts.onPanel ? h("button", { class: "btn small panel-btn", onclick: () => opts.onPanel!() }, "🪪 Painel") : null,
         this.installBtn,
+        opts.onSettings ? h("button", { class: "btn small settings-btn", "aria-label": "Configurações", title: "Configurações", onclick: () => opts.onSettings!() }, "⚙️") : null,
         h("span", { class: "pill" }, `🪙 ${opts.tips}`)));
     const hint = h("div", { class: "map-hint" }, "👩‍💼 ", h("b", {}, "Marga: "), "Novato! Toque num planeta para ver o problema de lá. O seu primeiro destino é a Agência Central.");
     const screen = h("div", { class: "starmap" }, this.host, this.layer, hint, this.card, this.skipBtn);
@@ -487,6 +489,9 @@ export class StarMap {
       s.p.label.style.transform = `translate(-50%, 0) translate(${s.x}px, ${s.y}px)`;
     }
   }
+
+  /** Configurações: "menos animação" vale já na próxima viagem. */
+  setReducedMotion(v: boolean) { this.opts.reducedMotion = v; }
 
   dispose() {
     this.offInstall();

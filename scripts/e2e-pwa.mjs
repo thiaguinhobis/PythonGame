@@ -12,7 +12,7 @@ const ok = (name, cond, info = "") => { console.log(`${cond ? "✅" : "❌"} ${n
 
 async function journey(label, opts) {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext(opts);
+  const ctx = await browser.newContext({ ...opts, acceptDownloads: true });
   const page = await ctx.newPage();
   page.setDefaultTimeout(60000);
   const errors = [];
@@ -62,6 +62,33 @@ async function journey(label, opts) {
   await page.click(".install-btn");
   await page.waitForFunction(() => window.__prompted === true);
   ok(`[${label}] com o convite, "📲 Instalar" aparece e abre a instalação do navegador`, !(await page.isVisible(".install-btn")));
+
+  // ⚙️ Configurações: letra maior e levar o save para outro aparelho (exportar → importar)
+  const KEY = "correio-da-trama/save";
+  await page.evaluate((k) => {
+    const s = JSON.parse(localStorage.getItem(k) ?? "{}");
+    localStorage.setItem(k, JSON.stringify({ ...s, tips: 77, stars: { ...(s.stars ?? {}), "W0-01": 3 } }));
+  }, KEY);
+  await page.reload();
+  await page.click(".settings-btn");
+  const font0 = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).settings.fontSize, KEY);
+  await page.click(".font-up");
+  const font1 = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).settings.fontSize, KEY);
+  ok(`[${label}] Configurações: A+ aumenta a letra do código (${font0} → ${font1})`, font1 === font0 + 1);
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click(".export-save-btn")]);
+  const file = (process.env.TMPDIR ?? "/tmp") + `/save-${label}.json`;
+  await dl.saveAs(file);
+  ok(`[${label}] Exportar save baixa um .json`, /correio-da-trama-save-.*\.json$/.test(dl.suggestedFilename()));
+  await page.evaluate((k) => localStorage.removeItem(k), KEY);
+  await page.reload();
+  await page.waitForSelector(".planet-label");
+  ok(`[${label}] save apagado (aparelho novo): 🪙 0`, (await page.textContent(".topbar .pill")).includes("🪙 0"));
+  await page.click(".settings-btn");
+  page.once("dialog", (d) => d.accept());
+  await Promise.all([page.waitForEvent("load"), page.setInputFiles(".import-save-input", file)]);
+  await page.waitForSelector(".planet-label");
+  ok(`[${label}] Importar save devolve o progresso (🪙 77 e a letra ${font1}px)`, (await page.textContent(".topbar .pill")).includes("🪙 77")
+    && (await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).settings.fontSize, KEY)) === font1);
 
   // sem internet: o jogo abre uma missão e o Python roda
   await ctx.setOffline(true);

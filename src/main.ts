@@ -16,6 +16,7 @@ import type { Scene } from "./python/types";
 import { loadSave, storeSave } from "./state/save";
 import { MissionScreen } from "./ui/mission-screen";
 import { openManual, openShop, type ManualPage, type ShopItem } from "./ui/overlays";
+import { openSettings } from "./ui/settings";
 import { StarMap, travelFlash, type World } from "./ui/star-map";
 import { WorldScreen } from "./ui/world-screen";
 import { EndingScreen } from "./ui/ending-screen";
@@ -86,6 +87,7 @@ function openMap(route?: number[], back?: () => void) {
     onTravel: (w) => openWorld(w.id, true),
     onDaily: () => openDaily("daily", () => openMap(), "🌌 Trama"),
     onPanel: panel,
+    onSettings: () => openSettings(save, () => map.setReducedMotion(save.settings.reducedMotion)),
     due: dueConcepts(save.mastery, today()).length,
     route,
     onRouteDone: back,
