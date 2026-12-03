@@ -75,6 +75,35 @@ def _check_same_as(test, res):
     return False, f"Esperado{typed}:\n{want or '(nada)'}\n\nSeu programa mostrou:\n{out or '(nada)'}"
 
 
+def _check_file(test, res):
+    """Mundo 7+: o arquivo que o programa criou (ou mudou) na pasta da missão."""
+    path = test["path"]
+    files = res.files or {}
+    if test.get("absent"):
+        return path not in files, f"O arquivo {path} não deveria existir."
+    if path not in files:
+        return False, f"O arquivo {path} não foi criado. Arquivos na pasta: {', '.join(sorted(files)) or '(nenhum)'}."
+    text = files[path]
+    if "expect_json" in test:
+        import json
+        try:
+            got = json.loads(text)
+        except ValueError as e:
+            return False, f"{path} não é um JSON válido ({e})."
+        return _same(got, test["expect_json"]), (f"{path} tem:\n{text.strip()}\n\nEsperado:\n{json.dumps(test['expect_json'], ensure_ascii=False, indent=2)}"
+                                                if test.get("visible", True) else f"{path} não tem o conteúdo esperado em \"{_label(test)}\".")
+    if "expect" in test:
+        if _norm(text) == _norm(test["expect"]):
+            return True, ""
+        return False, (f"{path} tem:\n{_norm(text) or '(vazio)'}\n\nEsperado:\n{_norm(test['expect'])}"
+                       if test.get("visible", True) else f"{path} não tem o conteúdo esperado em \"{_label(test)}\".")
+    if "expect_contains" in test:
+        items = test["expect_contains"] if isinstance(test["expect_contains"], list) else [test["expect_contains"]]
+        missing = [i for i in items if str(i) not in text]
+        return not missing, f"Faltou em {path}: {', '.join(repr(m) for m in missing)}"
+    return True, ""
+
+
 def _check_variables(test, res):
     ns = res.namespace
     name = test["var"]
@@ -224,6 +253,8 @@ def run_one(code, test, common):
         variant = scene.get("variants", [])[test["variant"]]
         scene = {**scene, **variant}
     params = dict(common, scene=scene)
+    if "files" in test:  # Mundo 7+: o teste troca os arquivos da pasta (arquivo vazio, faltando, sujo...)
+        params["files"] = test["files"]
     res = execute(code, inputs=test.get("inputs", []), echo=False, record=False,
                   inject=test.get("inject"), **params)
     return res
@@ -251,6 +282,8 @@ def evaluate(code, test, res):
         return _check_call(test, res)
     if kind == "same_as":
         return _check_same_as(test, res)
+    if kind == "file":
+        return _check_file(test, res)
     if kind == "steps":
         return res.steps <= test["max"], f"Seu programa executou {res.steps} passos; o limite é {test['max']}."
     return False, f"Tipo de teste desconhecido: {kind}"

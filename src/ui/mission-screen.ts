@@ -101,11 +101,13 @@ export class MissionScreen {
     this.els.console = h("div", { class: "console", role: "log", "aria-live": "polite" });
     this.els.vars = h("div", { class: "vars" });
     this.els.tests = h("div", { class: "tests" });
+    this.els.files = h("div", { class: "files-panel" });
     const outTabs: [string, string][] = [["console", "Console"], ["vars", "Variáveis"], ["tests", "Testes"]];
+    if (this.hasFiles) outTabs.push(["files", "📁 Arquivos"]);
     this.els.outTabs = h("div", { class: "out-tabs", role: "tablist" },
       ...outTabs.map(([id, label]) => h("button", { role: "tab", "data-out": id, onclick: () => this.showOut(id) }, label)));
     const consolePane = h("section", { class: "pane pane-console", "data-pane": "console", "aria-label": "Console" },
-      this.els.outTabs, h("div", { class: "out-body" }, this.els.console, this.els.vars, this.els.tests));
+      this.els.outTabs, h("div", { class: "out-body" }, this.els.console, this.els.vars, this.els.tests, this.els.files));
 
     // barra de botões
     const btn = (id: string, label: string, title: string, fn: () => void, cls = "") =>
@@ -155,7 +157,8 @@ export class MissionScreen {
 
     this.showOut("console");
     this.bridge.onStatus = (st) => {
-      this.els.pyStatus.textContent = st === "ready" ? "🐍 Python pronto" : st === "loading" ? "🐍 Carregando o Python…" : "🐍 Reiniciando…";
+      this.els.pyStatus.textContent = st === "ready" ? "🐍 Python pronto" : st === "loading" ? "🐍 Carregando o Python…"
+        : st === "packages" ? "🐦 Pardal reabastecendo… (carregando o pandas)" : "🐍 Reiniciando…";
       this.els.pyStatus.classList.toggle("ok", st === "ready");
     };
     this.bridge.ready().then(() => this.bridge.onStatus("ready")).catch((e) => {
@@ -430,7 +433,7 @@ export class MissionScreen {
     clear(out);
     out.append(h("span", { class: "muted" }, "rodando…"));
     try {
-      const res = await this.bridge.run({ code, mode: "run", inputs, seals: ALL_SEALS, scene: this.sceneData });
+      const res = await this.bridge.run({ code, mode: "run", inputs, seals: ALL_SEALS, scene: this.sceneData, files: this.filesFor("lesson") });
       clear(out);
       if (inputs.length) out.append(h("div", { class: "muted" }, `(o exemplo digitou: ${inputs.join(", ")})`));
       if (res.stdout) out.append(h("pre", { class: "stdout" }, res.stdout));
@@ -513,7 +516,7 @@ export class MissionScreen {
   }
 
   private showOut(id: string) {
-    for (const k of ["console", "vars", "tests"]) this.els[k].hidden = k !== id;
+    for (const k of ["console", "vars", "tests", "files"]) this.els[k].hidden = k !== id;
     this.els.outTabs.querySelectorAll<HTMLButtonElement>("button").forEach((b) =>
       b.setAttribute("aria-selected", String(b.dataset.out === id)));
   }
@@ -574,6 +577,7 @@ export class MissionScreen {
           seals: this.mission.seals_required ?? ["badge"],
           scene: this.sceneData,
           silent: this.mission.silent ?? false,
+          files: this.filesFor(this.step),
           probes: mode === "test" ? undefined : (this.step === "investigate" ? this.mission.investigate?.probes : stage?.probes),
           tests: stage?.tests ?? [],
           two_star: this.step === "modify" ? {} : stage?.two_star,
@@ -616,6 +620,36 @@ export class MissionScreen {
     if (text) this.els.console.append(h("pre", { class: "stdout" }, text));
   }
 
+  /** Mundo 7+: há pasta virtual nesta missão? */
+  private get hasFiles() {
+    const m = this.mission;
+    return !!(m.files || m.investigate?.files || m.modify?.files || m.create?.files || m.parts?.some((p) => p.files) || m.boss?.phases?.some((p) => p.files));
+  }
+
+  /** Arquivos da etapa (ou os da missão). undefined = missão sem pasta (Mundos 0-6). */
+  private filesFor(step: string): Record<string, unknown> | undefined {
+    if (!this.hasFiles) return undefined;
+    const own = step === "investigate" ? this.mission.investigate?.files : step === "lesson" ? undefined : this.stage?.files;
+    return own ?? this.mission.files ?? {};
+  }
+
+  /** Painel 📁 Arquivos: a pasta da missão depois de rodar (arquivos novos e alterados marcados). */
+  private renderFiles(files: Record<string, string>) {
+    clear(this.els.files);
+    const before = this.filesFor(this.step) ?? {};
+    const names = Object.keys(files);
+    if (!names.length) { this.els.files.append(h("p", { class: "muted" }, "A pasta da missão está vazia.")); return; }
+    for (const name of names) {
+      const orig = before[name];
+      const origText = typeof orig === "string" ? orig : orig === undefined ? undefined : JSON.stringify(orig, null, 2);
+      const tag = origText === undefined ? "novo" : origText.trim() !== files[name].trim() && typeof orig === "string" ? "mudou" : "";
+      const lines = files[name].split("\n").length;
+      this.els.files.append(h("details", { class: "file-item", "data-file": name, open: !!tag },
+        h("summary", {}, "📄 ", h("code", {}, name), " ", h("span", { class: "muted" }, `${lines} linha(s)`), tag ? h("span", { class: `file-tag ${tag}` }, tag) : null),
+        h("pre", { class: "file-body" }, files[name] || "(vazio)")));
+    }
+  }
+
   /** Console de Nym: o que cada chamada de teste devolveu (ninguém fala, só devolve). */
   private renderProbes(probes: NonNullable<RunResult["probes"]>) {
     const box = h("div", { class: "probes" }, h("div", { class: "probes-title" }, "↩️ Valores devolvidos"));
@@ -632,6 +666,11 @@ export class MissionScreen {
     const isTest = res.mode === "test";
     if (!isTest) this.renderStdout(res.stdout);
     if (!isTest && res.probes?.length) this.renderProbes(res.probes);
+    if (!isTest && res.files) {
+      this.renderFiles(res.files);
+      const changed = this.els.files.querySelector(".file-tag");
+      if (changed && !res.error) this.els.console.append(h("div", { class: "muted files-note" }, "📁 Seu programa criou ou mudou arquivos: veja a aba Arquivos."));
+    }
     for (const w of res.warnings ?? []) this.els.console.append(h("div", { class: "warn" }, "⚠️ ", w.pt));
     if (res.final_vars?.global) {
       this.renderVars(res.final_vars);

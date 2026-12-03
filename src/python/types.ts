@@ -15,6 +15,7 @@ export interface RunRequest {
   api?: string[];
   silent?: boolean;
   probes?: string[];
+  files?: Record<string, unknown>;    // Mundo 7+: arquivos da pasta da missão (texto ou objeto → .json)
 }
 
 export type Var = [name: string, type: string, value: string];
@@ -82,6 +83,7 @@ export interface RunResult {
   two_star_note?: string;
   ritual?: { complete: boolean; missing: string[]; revealed: number[] } | null;
   probes?: { call: string; value?: string; error?: string }[];
+  files?: Record<string, string> | null; // Mundo 7+: a pasta da missão depois de rodar
 }
 
 export interface SceneObject { id: string; type: string; at: [number, number]; to?: string; label?: string }

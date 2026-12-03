@@ -17,7 +17,12 @@ const TEST_KINDS = new Set(["same_as", "stdout", "call", "world", "variables", "
 const SEAL_ORDER = ["badge", "voice", "label", "choice", "persistence", "repetition", "box", "silence",
   "dictionary", "organization", "shield", "file", "mold", "autoroute"];
 
-const rt = await createRuntime();
+// Mundo 7+: se alguma missão usa pandas, o runner carrega o pacote antes (dos .whl locais)
+const anyPandas = readdirSync(MISSION_DIR).some((d) => readdirSync(join(MISSION_DIR, d)).some((f) => /import pandas|from pandas/.test(readFileSync(join(MISSION_DIR, d, f), "utf8"))));
+const rt = await createRuntime({ packages: anyPandas ? ["pandas"] : [] });
+// pasta virtual da missão (Mundo 7+): os arquivos da etapa ou os da missão; undefined nas missões sem pasta
+const hasFiles = (m) => !!(m.files || m.investigate?.files || m.modify?.files || m.create?.files || (m.parts ?? []).some((p) => p.files) || (m.boss?.phases ?? []).some((p) => p.files));
+const filesOf = (m, stage) => (hasFiles(m) ? stage?.files ?? m.files ?? {} : undefined);
 const problems = [];
 let checked = 0;
 const bad = (id, msg) => problems.push(`${id}: ${msg}`);
@@ -114,7 +119,7 @@ function checkSolutions({ m }) {
     const formReveals = [m.create?.ritual, m.boss?.ritual].filter((r) => r?.mode === "form")
       .flatMap((r) => r.form.restricoes.options.filter((o) => o.reveals !== undefined).map((o) => o.reveals));
     const r = rt.run({
-      code: sol, mode: "test", seals: m.seals_required ?? ["badge"], silent: m.silent ?? false,
+      code: sol, mode: "test", seals: m.seals_required ?? ["badge"], silent: m.silent ?? false, files: filesOf(m, p),
       scene: m.scene ? loadScene(m.scene) : null, tests: p.tests, two_star: part === "modify" ? {} : p.two_star ?? {},
       revealed: formReveals, ritual_keywords: ritual ? ritual.restriction_keywords ?? [] : undefined,
     });
@@ -138,7 +143,7 @@ function checkSilence({ m }) {
   const scene = m.scene ? loadScene(m.scene) : null;
   const silent = m.silent ?? false;
   if (m.investigate) {
-    const r = rt.run({ code: m.investigate.code, mode: "run", seals, silent, scene, inputs: m.investigate.inputs ?? [], probes: m.investigate.probes });
+    const r = rt.run({ code: m.investigate.code, mode: "run", seals, silent, scene, inputs: m.investigate.inputs ?? [], probes: m.investigate.probes, files: filesOf(m, m.investigate) });
     if (r.error) bad(m.id, `investigar: o código dá erro${silent ? " em silêncio" : ""}: ${r.error.pt}`);
     for (const pr of r.probes ?? []) if (pr.error) bad(m.id, `investigar: a sonda ${pr.call} deu erro: ${pr.error}`);
   }
@@ -146,7 +151,7 @@ function checkSilence({ m }) {
     if (!p.reference_solution) continue;
     if (silent && !p.probes?.length && !p.tests.some((t) => t.kind === "world")) bad(m.id, `${part}: missão silenciosa sem probes (o Rodar não mostraria nada)`);
     if (!p.probes?.length) continue;
-    const r = rt.run({ code: p.reference_solution, mode: "run", seals, silent, scene, inputs: [], probes: p.probes });
+    const r = rt.run({ code: p.reference_solution, mode: "run", seals, silent, scene, inputs: [], probes: p.probes, files: filesOf(m, p) });
     if (r.status === "need_input") continue;
     if (r.error) { bad(m.id, `${part}: a solução dá erro ao Rodar: ${r.error.pt}`); continue; }
     for (const pr of r.probes ?? []) if (pr.error) bad(m.id, `${part}: a sonda ${pr.call} deu erro com a solução: ${pr.error}`);
@@ -157,7 +162,7 @@ function checkExamples({ m }) {
   const seals = SEAL_ORDER; // exemplos podem mostrar erros de propósito; só conferimos a saída declarada
   for (const [i, card] of (m.lesson_cards ?? []).entries()) {
     if (!card.example || card.runnable === false) continue;
-    const r = rt.run({ code: card.example, mode: "run", seals, inputs: card.example_inputs ?? [], scene: m.scene ? loadScene(m.scene) : null });
+    const r = rt.run({ code: card.example, mode: "run", seals, inputs: card.example_inputs ?? [], scene: m.scene ? loadScene(m.scene) : null, files: hasFiles(m) ? card.files ?? m.files ?? {} : undefined });
     if (r.status === "need_input") bad(m.id, `cartão ${i + 1}: o exemplo pede input() e não tem example_inputs suficientes`);
     if (card.expect_output !== undefined && r.stdout.trimEnd() !== card.expect_output.trimEnd()) {
       bad(m.id, `cartão ${i + 1}: saída ${JSON.stringify(r.stdout)} ≠ esperada ${JSON.stringify(card.expect_output)}`);
@@ -168,7 +173,7 @@ function checkExamples({ m }) {
   for (const [i, q] of (m.predict ?? []).entries()) {
     if (!q.choices?.includes(q.answer) && q.choices) bad(m.id, `prever ${i + 1}: a resposta não está entre as opções`);
     if (!q.code || q.check === false) continue;
-    const r = rt.run({ code: q.code, mode: "run", seals, inputs: q.inputs ?? [], scene: m.scene ? loadScene(m.scene) : null });
+    const r = rt.run({ code: q.code, mode: "run", seals, inputs: q.inputs ?? [], scene: m.scene ? loadScene(m.scene) : null, files: filesOf(m, q) });
     const out = r.stdout.trimEnd();
     const isErrorAnswer = /^erro/i.test(q.answer);
     if (isErrorAnswer && !r.error) bad(m.id, `prever ${i + 1}: a resposta é "${q.answer}", mas o código não dá erro`);

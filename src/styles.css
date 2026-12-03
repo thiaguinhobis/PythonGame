@@ -462,3 +462,13 @@ button { font: inherit; color: inherit; }
   .exam-code { font-size: 13px; }
   .exam-nav .btn { flex: 1; }
 }
+
+/* ---------- Mundo 7+: painel de arquivos ---------- */
+.files-panel { display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow: auto; }
+.file-item { border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.file-item summary { cursor: pointer; padding: 6px 10px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.file-body { margin: 0; padding: 8px 10px; border-top: 1px solid var(--line); background: #0b141c; font-family: var(--mono); font-size: 13px; max-height: 260px; overflow: auto; white-space: pre; }
+.file-tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: auto; }
+.file-tag.novo { background: #1d3b2c; color: var(--ok); }
+.file-tag.mudou { background: #3a2f14; color: var(--warn); }
+.files-note { margin-top: 6px; }

@@ -13,7 +13,12 @@ import contextlib
 import io
 import json
 import linecache
+import os
 import random
+import re
+import shutil
+import sys
+import tempfile
 
 import errors
 import seals
@@ -49,6 +54,7 @@ class ExecResult:
         self.tree = None
         self.lines_hit = []
         self.probes = []
+        self.files = None           # Mundo 7+: arquivos da pasta da missão depois de rodar {caminho: texto}
 
     def to_dict(self):
         return {
@@ -57,7 +63,7 @@ class ExecResult:
             "final_vars": self.final_vars, "error": self.error, "warnings": self.warnings,
             "steps": self.steps, "prompt": self.prompt,
             "world": self.world.summary() if self.world else None,
-            "lines_hit": self.lines_hit, "probes": self.probes,
+            "lines_hit": self.lines_hit, "probes": self.probes, "files": self.files,
         }
 
 
@@ -99,9 +105,91 @@ def _make_input(answers, out, echo):
     return input
 
 
+# ---------------- Mundo 7+: pasta virtual da missão e módulos do jogador ----------------
+# Uma linha "# ===== arquivo: ferramentas.py =====" começa outro arquivo dentro do mesmo editor.
+# O que vem antes do primeiro marcador é o programa principal.
+FILE_MARK = re.compile(r"^#\s*=+\s*arquivo:\s*([\w./-]+\.py)\s*=+\s*$")
+MAX_FILE_CHARS = 20_000
+_sandbox = {"dir": None, "home": None}
+
+
+def split_modules(code):
+    """Separa o código em programa principal + módulos. Mantém os números de linha do editor:
+    o principal ganha linhas vazias no lugar dos módulos e cada módulo começa com linhas vazias."""
+    lines = code.splitlines(True)
+    marks = [(i, m.group(1)) for i, line in enumerate(lines) if (m := FILE_MARK.match(line.strip()))]
+    if not marks:
+        return code, {}
+    main = "".join(lines[:marks[0][0]]) + "\n" * (len(lines) - marks[0][0])
+    modules = {}
+    for k, (i, name) in enumerate(marks):
+        end = marks[k + 1][0] if k + 1 < len(marks) else len(lines)
+        modules[name] = "\n" * (i + 1) + "".join(lines[i + 1:end])
+    return main, modules
+
+
+def _leave_sandbox():
+    old = _sandbox["dir"]
+    if not old:
+        return
+    for name, mod in list(sys.modules.items()):
+        if (getattr(mod, "__file__", None) or "").startswith(old):
+            del sys.modules[name]
+    if old in sys.path:
+        sys.path.remove(old)
+    os.chdir(_sandbox["home"])
+    shutil.rmtree(old, ignore_errors=True)
+    _sandbox["dir"] = None
+    errors.player_dir["path"] = None
+
+
+def _enter_sandbox(files, modules):
+    """Cria a pasta da missão (com os arquivos dela e os módulos do jogador) e entra nela.
+    Ela fica ativa até a próxima execução, para os testes chamarem funções que abrem arquivos."""
+    _leave_sandbox()
+    _sandbox["home"] = _sandbox["home"] or os.getcwd()
+    base = tempfile.mkdtemp(prefix="missao_")
+    for rel, content in {**files, **modules}.items():
+        path = os.path.join(base, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(content if isinstance(content, str) else json.dumps(content, ensure_ascii=False, indent=2))
+    os.chdir(base)
+    sys.path.insert(0, base)
+    _sandbox["dir"] = base
+    errors.player_dir["path"] = base
+    return base
+
+
+def snapshot_files(skip=()):
+    """Arquivos da pasta da missão agora (para o painel Arquivos e para os testes de arquivo)."""
+    base = _sandbox["dir"]
+    if not base:
+        return None
+    found = {}
+    for root, dirs, names in os.walk(base):
+        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+        for n in sorted(names):
+            rel = os.path.relpath(os.path.join(root, n), base).replace(os.sep, "/")
+            if rel in skip or len(found) >= 60:
+                continue
+            try:
+                with open(os.path.join(root, n), encoding="utf-8", errors="replace") as f:
+                    text = f.read(MAX_FILE_CHARS + 1)
+            except OSError:
+                continue
+            found[rel] = text if len(text) <= MAX_FILE_CHARS else text[:MAX_FILE_CHARS] + "\n… (cortado)"
+    return found
+
+
 def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, record=False,
-            max_steps=DEFAULT_MAX_STEPS, inject=None, api=API_NAMES, silent=False, probes=None):
+            max_steps=DEFAULT_MAX_STEPS, inject=None, api=API_NAMES, silent=False, probes=None, files=None):
     res = ExecResult()
+    modules = {}
+    if files is not None:
+        code_main, modules = split_modules(code)
+    else:
+        _leave_sandbox()
     linecache.cache[PLAYER_FILE] = (len(code), None, code.splitlines(True), PLAYER_FILE)
 
     # 1. sintaxe
@@ -125,6 +213,10 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
             return res
     res.warnings = seals.warnings_for(tree)
 
+    if modules:
+        tree = ast.parse(code_main, PLAYER_FILE)
+        res.tree = tree
+
     # 3. injeção de valores (testes)
     if inject:
         tree = ast.fix_missing_locations(_Inject(inject).visit(tree))
@@ -145,6 +237,8 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
         ns["robot"] = world.robot
     res.namespace = ns
     random.seed(2026)  # programas determinísticos (necessário para reexecutar com input)
+    if files is not None:
+        _enter_sandbox(files, modules)
 
     with contextlib.redirect_stdout(out):
         tracer.start()
@@ -165,6 +259,8 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
         res.error["phase"] = "runtime"
     elif probes and res.status == "ok":
         res.probes = _run_probes(probes, ns, code)
+    if files is not None:
+        res.files = snapshot_files(skip=set(modules))
     res.stdout = out.getvalue()
     res.actions = world.actions
     res.steps = tracer.steps
@@ -205,7 +301,7 @@ def handle(request_json):
     mode = req.get("mode", "run")
     common = dict(scene=req.get("scene"), owned_seals=req.get("seals", ["badge"]),
                   max_steps=req.get("max_steps", DEFAULT_MAX_STEPS), api=tuple(req.get("api", API_NAMES)),
-                  silent=bool(req.get("silent", False)))
+                  silent=bool(req.get("silent", False)), files=req.get("files"))
     if mode == "test":
         import testing
         out = testing.run_tests(req["code"], req.get("tests", []), req.get("two_star", {}),

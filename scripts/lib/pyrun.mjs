@@ -5,8 +5,10 @@ import { join } from "node:path";
 
 const GAME_DIR = "src/python/game";
 
-export async function createRuntime() {
+/** packages: pacotes extras para carregar antes (ex.: ["pandas"] no Mundo 7). Vêm dos .whl locais em node_modules/pyodide. */
+export async function createRuntime({ packages = [] } = {}) {
   const py = await loadPyodide();
+  if (packages.length) await py.loadPackage(packages, { messageCallback: () => {} });
   py.FS.mkdirTree("/game");
   for (const f of readdirSync(GAME_DIR).filter((f) => f.endsWith(".py"))) {
     py.FS.writeFile(`/game/${f}`, readFileSync(join(GAME_DIR, f), "utf8"));

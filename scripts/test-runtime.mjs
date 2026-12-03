@@ -244,5 +244,39 @@ r = rt.run({ code: 'def v(x):\n    if not x:\n        raise ValueError("crachá 
   tests: [{ kind: "call", call: 'v("")', expect: null, expect_error: "ValueError", expect_message: "vazio" }, { kind: "call", call: 'v("a")', expect: null, expect_error: "ValueError" }] });
 check("call com expect_error: aprova o raise certo e reprova quem não levanta", r.tests[0].passed && !r.tests[1].passed, r.tests);
 
+// ---------- F6: pasta virtual da missão (Mundo 7), módulos do jogador, pandas ----------
+const W7 = [...ALL, "file"];
+const FILES = { "pergaminhos/alerta.txt": "linha 1\nALERTA: portal 7\nlinha 3\n", "dados.json": { portal: 7 } };
+r = rt.run({ code: 'with open("pergaminhos/alerta.txt", encoding="utf-8") as f:\n    linhas = f.readlines()\nprint(len(linhas), [l.strip() for l in linhas if "ALERTA" in l])', mode: "run", seals: W7, files: FILES });
+check("Orun: lê arquivo da pasta da missão", !r.error && r.stdout === "3 ['ALERTA: portal 7']\n", r.error ?? r.stdout);
+r = rt.run({ code: 'import json\nwith open("dados.json") as f:\n    d = json.load(f)\nwith open("relatorio.txt", "w", encoding="utf-8") as f:\n    f.write(f"portal {d[\'portal\']}\\n")', mode: "run", seals: W7, files: FILES });
+check("Orun: escreve relatorio.txt e o painel Arquivos mostra a pasta", !r.error && r.files?.["relatorio.txt"] === "portal 7\n" && "pergaminhos/alerta.txt" in r.files, r.error ?? r.files);
+r = rt.run({ code: 'import os\nprint(os.path.exists("relatorio.txt"))', mode: "run", seals: W7, files: FILES });
+check("Orun: cada execução começa com a pasta limpa (o relatório da anterior sumiu)", r.stdout === "False\n", r.error ?? r.stdout);
+r = rt.run({ code: 'open("sumiu.txt")', mode: "run", seals: W7, files: {} });
+check("Orun: arquivo que não existe vira FileNotFoundError traduzido", r.error?.type === "FileNotFoundError", r.error);
+r = rt.run({ code: 'import os\nprint(os.getcwd().startswith("/tmp"))', mode: "run", seals: W7 });
+check("sem files, o programa roda fora da pasta da missão (Mundos 0-6)", r.stdout === "False\n", r.error ?? r.stdout);
+const MOD = 'import ferramentas\nprint(ferramentas.dobro(21))\n# ===== arquivo: ferramentas.py =====\ndef dobro(x):\n    return x * 2\n\nif __name__ == "__main__":\n    print("só quando roda direto")\n';
+r = rt.run({ code: MOD, mode: "run", seals: W7, files: {} });
+check("módulo próprio no mesmo editor (marcador # ===== arquivo: x.py =====) e __name__", !r.error && r.stdout === "42\n" && !("ferramentas.py" in (r.files ?? {})), r.error ?? r.stdout);
+r = rt.run({ code: MOD.replace("return x * 2", "return x * 3"), mode: "run", seals: W7, files: {} });
+check("módulo editado é recarregado na próxima execução", r.stdout === "63\n", r.error ?? r.stdout);
+r = rt.run({ code: 'import ferramentas\n# ===== arquivo: ferramentas.py =====\ndef f():\n    return 1 / 0\nf()\n', mode: "run", seals: W7, files: {} });
+check("erro dentro do módulo aponta a linha certa do editor", r.error?.type === "ZeroDivisionError" && r.error.line === 4, r.error);
+r = rt.run({ code: 'with open("log.txt", "w") as f:\n    f.write("ok")\ndef conta(nome):\n    with open(nome) as f:\n        return len(f.read().splitlines())', mode: "test", seals: W7, files: FILES,
+  tests: [{ kind: "file", path: "log.txt", expect: "ok" }, { kind: "call", call: 'conta("pergaminhos/alerta.txt")', expect: 3 },
+    { kind: "call", call: 'conta("pergaminhos/alerta.txt")', expect: 0, files: { "pergaminhos/alerta.txt": "" }, visible: false, label_pt: "arquivo vazio" },
+    { kind: "file", path: "nada.txt", expect: "x" }] });
+check("testes: kind file, call que abre arquivo e arquivos trocados por teste", r.tests[0].passed && r.tests[1].passed && r.tests[2].passed && !r.tests[3].passed, r.tests);
+r = rt.run({ code: 'import json\nwith open("out.json", "w") as f:\n    json.dump({"b": [1, 2], "a": 1}, f)', mode: "test", seals: W7, files: {}, tests: [{ kind: "file", path: "out.json", expect_json: { a: 1, b: [1, 2] } }] });
+check("teste de arquivo JSON compara o conteúdo (não a formatação)", r.tests[0].passed, r.tests);
+r = rt.run({ code: 'import math', mode: "run", seals: ALL.filter((x) => x !== "file") });
+check("import sem o Selo do Arquivo é bloqueado", r.error?.phase === "seal", r.error);
+const rtp = await createRuntime({ packages: ["pandas"] });
+r = rtp.run({ code: 'import pandas as pd\ndf = pd.read_csv("e.csv")\nprint(df.groupby("portal")["energia"].mean().round(1).to_dict())', mode: "run", seals: W7,
+  files: { "e.csv": "portal,energia\nA,10\nA,20\nB,5\n" } });
+check("pandas lê CSV da pasta e agrupa", !r.error && r.stdout.trim() === "{'A': 15.0, 'B': 5.0}", r.error ?? r.stdout);
+
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

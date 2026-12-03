@@ -6,11 +6,13 @@ const gameFiles = import.meta.glob("./game/*.py", { query: "?raw", import: "defa
 
 type PyHandle = (req: string) => string;
 let handle: PyHandle | null = null;
+let pyodide: { loadPackagesFromImports(code: string): Promise<unknown> } | null = null;
 
 async function init(baseUrl: string, rules: string) {
   const indexURL = new URL("pyodide/", baseUrl).href;
   const mod = await import(/* @vite-ignore */ indexURL + "pyodide.mjs");
   const py = await mod.loadPyodide({ indexURL });
+  pyodide = py;
   py.FS.mkdirTree("/game");
   for (const [path, text] of Object.entries(gameFiles)) {
     py.FS.writeFile("/game/" + path.split("/").pop(), text);
@@ -26,6 +28,10 @@ self.onmessage = async (ev: MessageEvent) => {
   try {
     if (msg.type === "init") {
       await init(msg.baseUrl, msg.rules);
+      self.postMessage({ type: "ready", id: msg.id });
+    } else if (msg.type === "packages") {
+      // pandas e dependências vêm de public/pyodide (baixados no npm install): funciona offline
+      await pyodide!.loadPackagesFromImports(msg.code);
       self.postMessage({ type: "ready", id: msg.id });
     } else if (msg.type === "run") {
       if (!handle) throw new Error("Python ainda não carregou");

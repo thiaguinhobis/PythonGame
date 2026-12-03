@@ -12,7 +12,11 @@ export interface LessonCard {
   expect_error?: string;
   boxes?: string;                  // caixinhas numeradas sobre cada caractere (Mundo 1)
   boxes_highlight?: [number, number];
+  files?: MissionFiles;            // Mundo 7+: arquivos que o exemplo lê
 }
+
+/** Mundo 7+: pasta virtual da missão. Texto (.txt/.csv/.py) ou objeto (vira .json). */
+export type MissionFiles = Record<string, string | object>;
 
 export interface Predict {
   code: string;
@@ -43,6 +47,7 @@ export interface CodeStage {
   reference_solution?: string;
   ritual?: Ritual;
   probes?: string[];             // Nym: chamadas que o "Rodar" faz para mostrar o que as funções devolvem
+  files?: MissionFiles;          // Mundo 7+: arquivos desta etapa (senão, os da missão)
 }
 
 export interface Mission {
@@ -55,6 +60,7 @@ export interface Mission {
   terra?: TerraTask;             // missão na Terra (no computador do jogador)
   silent?: boolean;              // regra de Nym: print e courier.say proibidos (a informação sai por return)
   exam?: boolean;                // Exame de Licença (abre a tela do simulado)
+  files?: MissionFiles;          // Mundo 7+: arquivos da pasta da missão (painel 📁 Arquivos)
   icon?: string;
   title: string;
   concepts?: string[];
@@ -67,7 +73,7 @@ export interface Mission {
   vocab?: { en: string; pt: string }[];
   lesson_cards?: LessonCard[];
   predict?: Predict[];
-  investigate?: { code: string; note_pt: string; inputs?: string[]; boxes?: string; probes?: string[] };
+  investigate?: { code: string; note_pt: string; inputs?: string[]; boxes?: string; probes?: string[]; files?: MissionFiles };
   modify?: CodeStage;
   create?: CodeStage;
   boss?: { name: string; intro: Line[]; ritual?: Ritual; phases: CodeStage[]; victory: Line[] };

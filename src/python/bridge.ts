@@ -4,6 +4,8 @@ import rules from "../../content/errors/translations.json";
 import type { RunRequest, RunResult } from "./types";
 
 const RUN_TIMEOUT_MS = 8000;
+const PACKAGES_TIMEOUT_MS = 120_000;
+export const PACKAGE_IMPORT = /^\s*(import|from)\s+(pandas|numpy)\b/m;
 
 type Pending = { resolve: (v: any) => void; reject: (e: any) => void; timer?: number };
 
@@ -12,7 +14,8 @@ export class PythonBridge {
   private nextId = 1;
   private pending = new Map<number, Pending>();
   private readyPromise!: Promise<void>;
-  onStatus: (status: "loading" | "ready" | "restarting") => void = () => {};
+  onStatus: (status: "loading" | "ready" | "restarting" | "packages") => void = () => {};
+  private packagesLoaded = false;
 
   constructor() {
     this.spawn();
@@ -24,6 +27,7 @@ export class PythonBridge {
     this.worker.onerror = (ev) => console.error("Erro no worker do Python", ev.message);
     const baseUrl = new URL(import.meta.env.BASE_URL, location.href).href;
     this.onStatus("loading");
+    this.packagesLoaded = false;
     this.readyPromise = this.send({ type: "init", baseUrl, rules: JSON.stringify(rules) }).then(() => this.onStatus("ready"));
   }
 
@@ -67,6 +71,13 @@ export class PythonBridge {
 
   async run(request: RunRequest): Promise<RunResult> {
     await this.readyPromise;
+    // Mundo 7+: pandas é carregado sob demanda, na primeira vez que o código importa (seção 11.7)
+    if (!this.packagesLoaded && PACKAGE_IMPORT.test(request.code)) {
+      this.onStatus("packages");
+      await this.send({ type: "packages", code: request.code }, PACKAGES_TIMEOUT_MS);
+      this.packagesLoaded = true;
+      this.onStatus("ready");
+    }
     return this.send({ type: "run", request }, RUN_TIMEOUT_MS);
   }
 }

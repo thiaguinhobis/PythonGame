@@ -168,12 +168,21 @@ def _attr_fields(exc):
     return {"suggestion_sentence": sentence}
 
 
+# Mundo 7+: módulos do jogador (ferramentas.py...) moram na pasta da missão; as linhas batem com as do editor
+player_dir = {"path": None}
+
+
+def _is_player(filename):
+    base = player_dir["path"]
+    return filename == PLAYER_FILE or bool(base and filename.startswith(base) and filename.endswith(".py"))
+
+
 def _player_line(exc):
-    """Linha do código do jogador onde o erro aconteceu (o último frame em main.py)."""
+    """Linha do código do jogador onde o erro aconteceu (o último frame em main.py ou num módulo do jogador)."""
     line = None
     tb = exc.__traceback__
     while tb is not None:
-        if tb.tb_frame.f_code.co_filename == PLAYER_FILE:
+        if _is_player(tb.tb_frame.f_code.co_filename):
             line = tb.tb_lineno
         tb = tb.tb_next
     return line
@@ -183,7 +192,10 @@ def _original(exc):
     """Traceback em inglês, só com os frames do código do jogador."""
     try:
         te = traceback.TracebackException.from_exception(exc)
-        te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == PLAYER_FILE])
+        frames = [f for f in te.stack if _is_player(f.filename)]
+        for f in frames:
+            f.filename = f.filename.rsplit("/", 1)[-1]
+        te.stack = traceback.StackSummary.from_list(frames)
         text = "".join(te.format())
         if not te.stack and not isinstance(exc, SyntaxError):
             text = text.replace("Traceback (most recent call last):\n", "")
