@@ -1,0 +1,238 @@
+{
+  "id": "W7-03",
+  "world": 7,
+  "type": "concept",
+  "icon": "📖",
+  "title": "Abrir pergaminhos",
+  "concepts": [
+    "file-read"
+  ],
+  "requires_missions": [
+    "W7-02"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "files": {
+    "pergaminhos/noite1.txt": "Céu limpo sobre Orun\nALERTA: oscilação no portal 7\nLeitura normal\n  ALERTA: a Trama repete padrões  \nFim da vigília\n",
+    "pergaminhos/noite2.txt": "Leitura normal\nLeitura normal\n"
+  },
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Os pergaminhos das vigílias estão na pasta pergaminhos. Cada linha, uma anotação. Procure as que dizem ALERTA."
+    },
+    {
+      "npc": "pip",
+      "pt": "Abrir arquivos! open(caminho) abre, with fecha sozinho no fim. Veja a aba 📁 Arquivos: lá está a pasta da missão."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "file",
+      "pt": "arquivo"
+    },
+    {
+      "en": "read",
+      "pt": "ler"
+    },
+    {
+      "en": "line",
+      "pt": "linha"
+    },
+    {
+      "en": "path",
+      "pt": "caminho"
+    },
+    {
+      "en": "encoding",
+      "pt": "codificação (utf-8)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "with open(...) as f",
+      "body_pt": "with open(caminho, encoding=\"utf-8\") as f: abre o arquivo e fecha sozinho no fim do bloco. f.read() lê tudo como um texto; f.readlines() dá a lista de linhas.",
+      "example": "with open(\"pergaminhos/noite2.txt\", encoding=\"utf-8\") as f:\n    texto = f.read()\nprint(repr(texto))",
+      "runnable": true,
+      "expect_output": "'Leitura normal\\nLeitura normal\\n'"
+    },
+    {
+      "title": "Percorrer as linhas",
+      "body_pt": "for linha in f: lê uma linha por vez (bom para arquivos grandes). Cada linha vem com o \\n do fim: use .strip() para limpar.",
+      "example": "with open(\"pergaminhos/noite1.txt\", encoding=\"utf-8\") as f:\n    for numero, linha in enumerate(f, 1):\n        print(numero, linha.strip())",
+      "runnable": true,
+      "expect_output": "1 Céu limpo sobre Orun\n2 ALERTA: oscilação no portal 7\n3 Leitura normal\n4 ALERTA: a Trama repete padrões\n5 Fim da vigília"
+    }
+  ],
+  "predict": [
+    {
+      "code": "with open(\"pergaminhos/noite2.txt\", encoding=\"utf-8\") as f:\n    print(len(f.readlines()))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "2",
+        "1",
+        "28"
+      ],
+      "answer": "2",
+      "explain_pt": "O arquivo tem duas linhas."
+    },
+    {
+      "code": "with open(\"pergaminhos/noite3.txt\") as f:\n    print(f.read())",
+      "question_pt": "E aqui?",
+      "choices": [
+        "Erro",
+        "(nada)",
+        "None"
+      ],
+      "answer": "Erro",
+      "explain_pt": "Não existe noite3.txt: FileNotFoundError."
+    }
+  ],
+  "investigate": {
+    "code": "with open(\"pergaminhos/noite1.txt\", encoding=\"utf-8\") as f:\n    linhas = f.readlines()\nprimeira = linhas[0]\nlimpa = primeira.strip()\n",
+    "probes": [
+      "len(linhas)",
+      "primeira",
+      "limpa"
+    ],
+    "note_pt": "Passo a passo: cada linha vem com \\n no fim; strip tira."
+  },
+  "modify": {
+    "starter_code": "def primeira_linha(caminho):\n    with open(caminho, encoding=\"utf-8\") as f:\n        return f.read()\n",
+    "task_pt": "Faça primeira_linha devolver só a PRIMEIRA linha, sem o \\n (f.readline() e strip).",
+    "task_en": "Make primeira_linha return only the FIRST line, without the \\n (f.readline() and strip).",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "primeira_linha(\"pergaminhos/noite1.txt\")",
+        "expect": "Céu limpo sobre Orun",
+        "visible": true,
+        "label_pt": "noite 1"
+      },
+      {
+        "kind": "call",
+        "call": "primeira_linha(\"pergaminhos/noite2.txt\")",
+        "expect": "Leitura normal",
+        "visible": true,
+        "label_pt": "noite 2"
+      }
+    ],
+    "probes": [
+      "primeira_linha(\"pergaminhos/noite1.txt\")"
+    ],
+    "reference_solution": "def primeira_linha(caminho):\n    with open(caminho, encoding=\"utf-8\") as f:\n        return f.readline().strip()\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie conta_linhas(caminho) (quantas linhas o arquivo tem) e alertas(caminho) (lista das linhas que contêm ALERTA, sem espaços nas pontas).",
+    "task_en": "Create conta_linhas(caminho) (how many lines the file has) and alertas(caminho) (list of the lines that contain ALERTA, stripped).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazio"
+        ],
+        [
+          "espaco",
+          "strip",
+          "pontas"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "conta_linhas(\"pergaminhos/noite1.txt\")",
+        "expect": 5,
+        "visible": true,
+        "label_pt": "linhas da noite 1"
+      },
+      {
+        "kind": "call",
+        "call": "alertas(\"pergaminhos/noite1.txt\")",
+        "expect": [
+          "ALERTA: oscilação no portal 7",
+          "ALERTA: a Trama repete padrões"
+        ],
+        "visible": true,
+        "label_pt": "alertas da noite 1"
+      },
+      {
+        "kind": "call",
+        "call": "alertas(\"pergaminhos/noite2.txt\")",
+        "expect": [],
+        "visible": true,
+        "label_pt": "noite sem alerta"
+      },
+      {
+        "kind": "call",
+        "call": "conta_linhas(\"pergaminhos/noite1.txt\")",
+        "expect": 0,
+        "visible": false,
+        "label_pt": "arquivo vazio",
+        "revealed_by": 0,
+        "files": {
+          "pergaminhos/noite1.txt": ""
+        }
+      },
+      {
+        "kind": "call",
+        "call": "alertas(\"pergaminhos/noite1.txt\")",
+        "expect": [
+          "ALERTA: eco"
+        ],
+        "visible": false,
+        "label_pt": "alerta com espaços nas pontas",
+        "revealed_by": 1,
+        "files": {
+          "pergaminhos/noite1.txt": "   ALERTA: eco   \n"
+        }
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "label_pt": "usa with",
+        "visible": true,
+        "node": "With"
+      }
+    ],
+    "probes": [
+      "conta_linhas(\"pergaminhos/noite1.txt\")",
+      "alertas(\"pergaminhos/noite1.txt\")"
+    ],
+    "two_star": {
+      "max_lines": 13
+    },
+    "reference_solution": "# ENTRADA: o caminho de um pergaminho (arquivo .txt)\n# FAZER: contar as linhas e achar as que têm ALERTA\n# RESTRIÇÕES: arquivo vazio devolve 0 e []; espaços nas pontas das linhas não contam\n# RESULTADO: número de linhas; lista das linhas com ALERTA, sem espaços nas pontas\n# PASSOS: with open(caminho, encoding=\"utf-8\"); percorrer as linhas; strip; filtrar\ndef conta_linhas(caminho):\n    with open(caminho, encoding=\"utf-8\") as f:\n        return len(f.readlines())\n\ndef alertas(caminho):\n    achados = []\n    with open(caminho, encoding=\"utf-8\") as f:\n        for linha in f:\n            if \"ALERTA\" in linha:\n                achados.append(linha.strip())\n    return achados\n"
+  },
+  "hints": [
+    "with open(caminho, encoding=\"utf-8\") as f: e depois for linha in f:",
+    "Manual: ler arquivos.",
+    "if \"ALERTA\" in linha: achados.append(linha.strip())"
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 100,
+    "manual_pages": [
+      "file-read"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lumi",
+      "pt": "\"The Plot repeats patterns.\" Interesting. Very interesting."
+    }
+  ]
+}

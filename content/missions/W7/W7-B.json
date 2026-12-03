@@ -1,0 +1,294 @@
+{
+  "id": "W7-B",
+  "world": 7,
+  "type": "boss",
+  "icon": "📚",
+  "title": "Arquivista Corrompido",
+  "concepts": [
+    "csv",
+    "file-write",
+    "json"
+  ],
+  "requires_missions": [
+    "W7-12"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "files": {
+    "registros.csv": "﻿nome;energia;data\n T1 ;12,5;2026-11-01\nT2;;2026-11-01\nT1;12,5;2026-11-01\nT3;4;2026-11-02\n\nT2;7,25;2026-11-03\nT4;3\n"
+  },
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Ele está aqui. O Arquivista Corrompido mistura separadores, esconde caracteres invisíveis, apaga campos, duplica linhas... Tudo para que ninguém leia os registros."
+    },
+    {
+      "npc": "pip",
+      "pt": "Três fases: ler qualquer CSV dele, limpar a bagunça e escrever um relatório JSON que ninguém consiga corromper."
+    }
+  ],
+  "boss": {
+    "name": "📚 Arquivista Corrompido",
+    "intro": [
+      {
+        "npc": "corrompido",
+        "pt": "Ponto e vírgula? Vírgula? \\ufeff? Ha! Meus registros são ilegíveis! Doze vírgula cinco, ou doze ponto cinco? NINGUÉM SABE!"
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "separador",
+          "delimiter"
+        ],
+        [
+          "bom",
+          "utf-8-sig",
+          "invisivel"
+        ]
+      ]
+    },
+    "phases": [
+      {
+        "title": "Ler qualquer CSV",
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+        "files": {
+          "registros_a.csv": "﻿nome;energia;data\nT1;12,5;2026-11-01\nT2;7;2026-11-02\n",
+          "registros_b.csv": "nome,energia,data\nT3,4.5,2026-11-03\n"
+        },
+        "task_pt": "Crie ler(caminho): abre o CSV com encoding=\"utf-8-sig\" (some o BOM), descobre o separador olhando a primeira linha (tem ; → \";\", senão \",\"), volta ao início com f.seek(0) e devolve a lista de dicionários do DictReader.",
+        "task_en": "Create ler(caminho): open the CSV with encoding=\"utf-8-sig\" (the BOM disappears), find the separator by looking at the first line (has ; → \";\", otherwise \",\"), go back to the start with f.seek(0) and return the DictReader's list of dicts.",
+        "tests": [
+          {
+            "kind": "call",
+            "call": "ler(\"registros_a.csv\")",
+            "expect": [
+              {
+                "nome": "T1",
+                "energia": "12,5",
+                "data": "2026-11-01"
+              },
+              {
+                "nome": "T2",
+                "energia": "7",
+                "data": "2026-11-02"
+              }
+            ],
+            "visible": true,
+            "label_pt": "CSV com ; e BOM"
+          },
+          {
+            "kind": "call",
+            "call": "ler(\"registros_b.csv\")",
+            "expect": [
+              {
+                "nome": "T3",
+                "energia": "4.5",
+                "data": "2026-11-03"
+              }
+            ],
+            "visible": true,
+            "label_pt": "CSV com vírgula"
+          },
+          {
+            "kind": "call",
+            "call": "ler(\"registros_a.csv\")",
+            "expect": [],
+            "visible": false,
+            "label_pt": "só o cabeçalho",
+            "revealed_by": 0,
+            "files": {
+              "registros_a.csv": "﻿nome;energia;data\n"
+            }
+          },
+          {
+            "kind": "call",
+            "call": "list(ler(\"registros_a.csv\")[0])",
+            "expect": [
+              "nome",
+              "energia"
+            ],
+            "visible": false,
+            "label_pt": "o BOM não gruda no nome da coluna",
+            "revealed_by": 0,
+            "files": {
+              "registros_a.csv": "﻿nome,energia\nT9,1\n"
+            }
+          }
+        ],
+        "probes": [
+          "ler(\"registros_a.csv\")"
+        ],
+        "two_star": {
+          "max_lines": 9
+        },
+        "reference_solution": "# ENTRADA: um CSV do arquivista (separado por ; ou por ,), que pode começar com BOM\n# FAZER: descobrir o separador e ler as linhas como dicionários\n# RESTRIÇÕES: o separador muda de arquivo para arquivo; o BOM invisível não pode grudar no nome da coluna\n# RESULTADO: lista de dicionários (tudo texto)\n# PASSOS: abrir com utf-8-sig; olhar a primeira linha; voltar ao início (seek); DictReader com delimiter\nimport csv\n\n\ndef ler(caminho):\n    with open(caminho, encoding=\"utf-8-sig\", newline=\"\") as f:\n        primeira = f.readline()\n        f.seek(0)\n        separador = \";\" if \";\" in primeira else \",\"\n        return list(csv.DictReader(f, delimiter=separador))\n"
+      },
+      {
+        "title": "Limpar a bagunça",
+        "starter_code": "# limpar(linhas): cada linha é um dicionário de textos\n",
+        "task_pt": "Crie limpar(linhas): tire os espaços das pontas de todos os valores (um valor None vira \"\"), descarte a linha se algum campo ficou vazio, converta energia para float trocando a vírgula decimal por ponto (\"12,5\" → 12.5) e não repita linhas iguais (mantendo a ordem).",
+        "task_en": "Create limpar(linhas): strip every value (a None value becomes \"\"), drop the row if any field is empty, convert energia to float replacing the decimal comma with a dot (\"12,5\" → 12.5) and don't repeat identical rows (keeping the order).",
+        "tests": [
+          {
+            "kind": "call",
+            "call": "limpar([{\"nome\": \" T1 \", \"energia\": \"12,5\"}, {\"nome\": \"T2\", \"energia\": \"\"}])",
+            "expect": [
+              {
+                "nome": "T1",
+                "energia": 12.5
+              }
+            ],
+            "visible": true,
+            "label_pt": "espaços, vazio e vírgula decimal"
+          },
+          {
+            "kind": "call",
+            "call": "limpar([{\"nome\": \"T1\", \"energia\": \"3\"}, {\"nome\": \"T1\", \"energia\": \" 3 \"}])",
+            "expect": [
+              {
+                "nome": "T1",
+                "energia": 3.0
+              }
+            ],
+            "visible": true,
+            "label_pt": "duplicada depois de limpar"
+          },
+          {
+            "kind": "call",
+            "call": "limpar([{\"nome\": \"T4\", \"energia\": None}, {\"nome\": \"T5\", \"energia\": \"0,5\"}])",
+            "expect": [
+              {
+                "nome": "T5",
+                "energia": 0.5
+              }
+            ],
+            "visible": false,
+            "label_pt": "coluna faltando (None)",
+            "revealed_by": 0
+          },
+          {
+            "kind": "call",
+            "call": "limpar([])",
+            "expect": [],
+            "visible": false,
+            "label_pt": "nenhuma linha",
+            "revealed_by": 0
+          }
+        ],
+        "probes": [
+          "limpar([{\"nome\": \" T1 \", \"energia\": \"12,5\"}])"
+        ],
+        "two_star": {
+          "max_lines": 11
+        },
+        "reference_solution": "def limpar(linhas):\n    limpas = []\n    for linha in linhas:\n        nova = {k: (v or \"\").strip() for k, v in linha.items()}\n        if any(v == \"\" for v in nova.values()):\n            continue\n        nova[\"energia\"] = float(nova[\"energia\"].replace(\",\", \".\"))\n        if nova not in limpas:\n            limpas.append(nova)\n    return limpas\n"
+      },
+      {
+        "title": "O relatório incorruptível",
+        "starter_code": "# ler e limpar já vêm prontas (são as suas das fases 1 e 2)\nimport csv\n\n\ndef ler(caminho):\n    with open(caminho, encoding=\"utf-8-sig\", newline=\"\") as f:\n        primeira = f.readline()\n        f.seek(0)\n        separador = \";\" if \";\" in primeira else \",\"\n        return list(csv.DictReader(f, delimiter=separador))\n\n\ndef limpar(linhas):\n    limpas = []\n    for linha in linhas:\n        nova = {k: (v or \"\").strip() for k, v in linha.items()}\n        if any(v == \"\" for v in nova.values()):\n            continue\n        nova[\"energia\"] = float(nova[\"energia\"].replace(\",\", \".\"))\n        if nova not in limpas:\n            limpas.append(nova)\n    return limpas\n\n",
+        "task_pt": "Use ler e limpar em registros.csv e salve relatorio.json (indent=2, ensure_ascii=False) com: total (linhas limpas), energia_total (1 casa), maior (o nome com mais energia somada, ou None se não houver linhas) e por_nome (nome → energia somada, 1 casa). Mostre \"N registros limpos; maior: X\".",
+        "task_en": "Use ler and limpar on registros.csv and save relatorio.json (indent=2, ensure_ascii=False) with: total (clean rows), energia_total (1 decimal), maior (the name with the highest summed energy, or None if there are no rows) and por_nome (name → summed energy, 1 decimal). Show \"N registros limpos; maior: X\".",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "3 registros limpos; maior: T1",
+            "visible": true,
+            "label_pt": "resumo no console"
+          },
+          {
+            "kind": "file",
+            "path": "relatorio.json",
+            "visible": true,
+            "label_pt": "relatorio.json",
+            "expect_json": {
+              "total": 3,
+              "energia_total": 23.8,
+              "maior": "T1",
+              "por_nome": {
+                "T1": 12.5,
+                "T3": 4.0,
+                "T2": 7.2
+              }
+            }
+          },
+          {
+            "kind": "file",
+            "path": "relatorio.json",
+            "visible": false,
+            "label_pt": "as 8 armadilhas do Arquivista",
+            "expect_json": {
+              "total": 3,
+              "energia_total": 6.8,
+              "maior": "A",
+              "por_nome": {
+                "A": 4.5,
+                "B": 2.2
+              }
+            },
+            "files": {
+              "registros.csv": "﻿nome;energia;data\nA;1,5;d1\n  B  ;  2,25 ;d1\nA;1,5;d1\nB; ;d2\n;9;d2\nC;0,5\n\nB;2,25;d1\nA;3;d2\n"
+            },
+            "revealed_by": 1
+          },
+          {
+            "kind": "file",
+            "path": "relatorio.json",
+            "visible": false,
+            "label_pt": "nenhum registro válido",
+            "expect_json": {
+              "total": 0,
+              "energia_total": 0,
+              "maior": null,
+              "por_nome": {}
+            },
+            "files": {
+              "registros.csv": "nome,energia,data\nX,,d\n"
+            },
+            "revealed_by": 1
+          }
+        ],
+        "probes": [],
+        "two_star": {
+          "max_lines": 36
+        },
+        "reference_solution": "# ler e limpar já vêm prontas (são as suas das fases 1 e 2)\nimport csv\n\n\ndef ler(caminho):\n    with open(caminho, encoding=\"utf-8-sig\", newline=\"\") as f:\n        primeira = f.readline()\n        f.seek(0)\n        separador = \";\" if \";\" in primeira else \",\"\n        return list(csv.DictReader(f, delimiter=separador))\n\n\ndef limpar(linhas):\n    limpas = []\n    for linha in linhas:\n        nova = {k: (v or \"\").strip() for k, v in linha.items()}\n        if any(v == \"\" for v in nova.values()):\n            continue\n        nova[\"energia\"] = float(nova[\"energia\"].replace(\",\", \".\"))\n        if nova not in limpas:\n            limpas.append(nova)\n    return limpas\n\n\nimport json\n\nlinhas = limpar(ler(\"registros.csv\"))\npor_nome = {}\nfor l in linhas:\n    por_nome[l[\"nome\"]] = round(por_nome.get(l[\"nome\"], 0) + l[\"energia\"], 1)\nmaior = max(por_nome, key=por_nome.get) if por_nome else None\nrelatorio = {\n    \"total\": len(linhas),\n    \"energia_total\": round(sum(l[\"energia\"] for l in linhas), 1),\n    \"maior\": maior,\n    \"por_nome\": por_nome,\n}\nwith open(\"relatorio.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(relatorio, f, indent=2, ensure_ascii=False)\nprint(f\"{relatorio['total']} registros limpos; maior: {maior}\")\n"
+      }
+    ],
+    "victory": [
+      {
+        "npc": "corrompido",
+        "pt": "Meu relatório... legível? Indentado? Com acentos?! Nããão... (O Arquivista se desfaz em folhas em branco, que voltam a ser pergaminhos limpos.)"
+      },
+      {
+        "npc": "nox",
+        "pt": "Orun está em ordem e o alerta da MATRIZ foi recuperado. Mas ela dizia: a Trama vai se repetir. Para entender isso, você precisa ir até a Terra e programar no SEU computador."
+      }
+    ]
+  },
+  "hints": [
+    "Fase 1: open(caminho, encoding=\"utf-8-sig\", newline=\"\"); primeira = f.readline(); f.seek(0).",
+    "Fase 2: nova = {k: (v or \"\").strip() for k, v in linha.items()}.",
+    "Fase 3: por_nome.get(nome, 0) + energia; max(por_nome, key=por_nome.get)."
+  ],
+  "rewards": {
+    "tips": 180,
+    "xp": 220,
+    "manual_pages": [
+      "data-cleaning"
+    ]
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "id": "W7-10",
+  "world": 7,
+  "type": "concept",
+  "icon": "🧰",
+  "title": "Meu próprio módulo",
+  "concepts": [
+    "own-module"
+  ],
+  "requires_missions": [
+    "W7-09"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Você repete as mesmas funções em todo pergaminho. Os ancestrais guardavam suas ferramentas num lugar só. Faça o mesmo!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Um módulo é só um arquivo .py. No editor, a linha # ===== arquivo: nome.py ===== começa um arquivo novo: o que vem antes é o programa principal."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "module",
+      "pt": "módulo"
+    },
+    {
+      "en": "reuse",
+      "pt": "reutilizar"
+    },
+    {
+      "en": "main",
+      "pt": "principal"
+    },
+    {
+      "en": "tool",
+      "pt": "ferramenta"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Um arquivo, um módulo",
+      "body_pt": "Cada arquivo .py é um módulo. import medidas roda medidas.py e dá acesso a medidas.dobro. from medidas import dobro traz só a função. No seu PC, os arquivos ficam lado a lado na mesma pasta.",
+      "example": "import medidas\n\nprint(medidas.dobro(21))\nprint(medidas.NOME)\n\n# ===== arquivo: medidas.py =====\nNOME = \"módulo de medidas\"\n\ndef dobro(x):\n    return x * 2\n",
+      "runnable": true,
+      "expect_output": "42\nmódulo de medidas"
+    },
+    {
+      "title": "if __name__ == \"__main__\"",
+      "body_pt": "Todo módulo tem a variável __name__. Rodando direto, ela vale \"__main__\"; importado, vale o nome do módulo. Assim o bloco de teste do módulo só roda quando ele é o principal.",
+      "example": "import medidas\nprint(\"principal:\", __name__)\n\n# ===== arquivo: medidas.py =====\nprint(\"dentro do módulo:\", __name__)\n\nif __name__ == \"__main__\":\n    print(\"isto só roda se medidas.py for o principal\")\n",
+      "runnable": true,
+      "expect_output": "dentro do módulo: medidas\nprincipal: __main__"
+    }
+  ],
+  "predict": [
+    {
+      "code": "import calc\nprint(calc.soma(2, 3))\n\n# ===== arquivo: calc.py =====\nprint(\"carregando calc\")\n\ndef soma(a, b):\n    return a + b\n",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "carregando calc\n5",
+        "5",
+        "5\ncarregando calc"
+      ],
+      "answer": "carregando calc\n5",
+      "explain_pt": "import roda o módulo uma vez (mostra a frase) e depois a soma aparece."
+    },
+    {
+      "code": "from calc import soma\nprint(calc.soma(2, 3))\n\n# ===== arquivo: calc.py =====\ndef soma(a, b):\n    return a + b\n",
+      "question_pt": "E aqui?",
+      "choices": [
+        "Erro",
+        "5",
+        "calc.soma"
+      ],
+      "answer": "Erro",
+      "explain_pt": "Com from calc import soma, o nome calc não existe: NameError."
+    }
+  ],
+  "investigate": {
+    "code": "import medidas\n\nprint(medidas.dobro(21))\nprint(medidas.NOME)\n\n# ===== arquivo: medidas.py =====\nNOME = \"módulo de medidas\"\n\ndef dobro(x):\n    return x * 2\n",
+    "probes": [
+      "medidas.dobro(5)",
+      "medidas.__name__",
+      "__name__"
+    ],
+    "note_pt": "O módulo se chama medidas; o programa principal se chama __main__."
+  },
+  "modify": {
+    "starter_code": "import saudacao\n\nprint(saudacao.ola(\"Lumi\"))\n\n# ===== arquivo: saudacao.py =====\ndef ola(nome):\n    return \"Olá\"\n",
+    "task_pt": "A função do módulo ignora o nome. Faça ela devolver Olá, Lumi! (com o nome recebido).",
+    "task_en": "The module's function ignores the name. Make it return Olá, Lumi! (with the received name).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Olá, Lumi!",
+        "visible": true,
+        "label_pt": "saudação com nome"
+      }
+    ],
+    "reference_solution": "import saudacao\n\nprint(saudacao.ola(\"Lumi\"))\n\n# ===== arquivo: saudacao.py =====\ndef ola(nome):\n    return f\"Olá, {nome}!\"\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n\n\n# ===== arquivo: ferramentas.py =====\n",
+    "task_pt": "No módulo ferramentas.py crie limpar(texto) (sem espaços nas pontas e em minúsculas) e media(numeros) (2 casas; lista vazia → 0), com um teste dentro de if __name__ == \"__main__\":. No principal, importe as duas e mostre limpar(\"  ORUN  \"), media([4, 5, 9]) e media([]).",
+    "task_en": "In the ferramentas.py module create limpar(texto) (stripped and lowercase) and media(numeros) (2 decimals; empty list → 0), with a self-test inside if __name__ == \"__main__\":. In the main program, import both and show limpar(\"  ORUN  \"), media([4, 5, 9]) and media([]).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "vazio"
+        ],
+        [
+          "__main__",
+          "principal"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "orun\n6.0\n0",
+        "visible": true,
+        "label_pt": "saída do principal (o teste do módulo não aparece)"
+      },
+      {
+        "kind": "call",
+        "call": "media([1, 2, 2])",
+        "expect": 1.67,
+        "visible": false,
+        "label_pt": "média com dízima",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "limpar(\"\\tLuMi \\n\")",
+        "expect": "lumi",
+        "visible": false,
+        "label_pt": "tab e quebra de linha",
+        "revealed_by": 0
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "label_pt": "usa from ... import",
+        "visible": true,
+        "node": "ImportFrom"
+      },
+      {
+        "kind": "call",
+        "call": "\"__main__\" in open(\"ferramentas.py\", encoding=\"utf-8\").read()",
+        "expect": true,
+        "visible": true,
+        "label_pt": "o módulo tem o bloco if __name__ == \"__main__\""
+      }
+    ],
+    "probes": [
+      "limpar(\"  ORUN  \")",
+      "media([4, 5, 9])"
+    ],
+    "reference_solution": "# ENTRADA: textos e listas de números do arquivo\n# FAZER: guardar as funções úteis num módulo (ferramentas.py) e usá-las no programa principal\n# RESTRIÇÕES: lista vazia tem média 0; o teste do módulo só roda quando ele é o programa principal\n# RESULTADO: no console, o texto limpo e as médias\n# PASSOS: escrever o módulo; if __name__ == \"__main__\"; from ferramentas import ...\nfrom ferramentas import limpar, media\n\nprint(limpar(\"  ORUN  \"))\nprint(media([4, 5, 9]))\nprint(media([]))\n\n# ===== arquivo: ferramentas.py =====\ndef limpar(texto):\n    return texto.strip().lower()\n\n\ndef media(numeros):\n    if not numeros:\n        return 0\n    return round(sum(numeros) / len(numeros), 2)\n\n\nif __name__ == \"__main__\":\n    print(\"testando ferramentas:\", limpar(\" X \"), media([1, 2]))\n"
+  },
+  "hints": [
+    "O principal fica ANTES da linha # ===== arquivo: ferramentas.py =====.",
+    "Manual: módulo próprio.",
+    "from ferramentas import limpar, media"
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 100,
+    "manual_pages": [
+      "own-module"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nox",
+      "pt": "Uma caixa de ferramentas própria. Agora você é um ancestral também."
+    }
+  ]
+}

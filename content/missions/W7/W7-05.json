@@ -1,0 +1,195 @@
+{
+  "id": "W7-05",
+  "world": 7,
+  "type": "concept",
+  "icon": "🗂️",
+  "title": "Caminhos",
+  "concepts": [
+    "pathlib"
+  ],
+  "requires_missions": [
+    "W7-04"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "files": {
+    "dados/portal_1.csv": "hora,energia\n1,10\n2,12\n",
+    "dados/portal_2.csv": "hora,energia\n1,7\n",
+    "dados/notas.txt": "lembrar de limpar\n",
+    "dados/antigos/portal_0.csv": "hora,energia\n"
+  },
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "A pasta dados tem tabelas, anotações, subpastas de coisas antigas... Quero só as tabelas .csv e o tamanho de cada uma."
+    },
+    {
+      "npc": "pip",
+      "pt": "pathlib: caminhos como objetos. Path(\"dados\") / \"x.csv\" junta pedaços; .exists() pergunta se existe; .glob(\"*.csv\") procura por padrão."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "folder",
+      "pt": "pasta"
+    },
+    {
+      "en": "path",
+      "pt": "caminho"
+    },
+    {
+      "en": "size",
+      "pt": "tamanho"
+    },
+    {
+      "en": "pattern",
+      "pt": "padrão"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Path",
+      "body_pt": "Path(\"dados\") é um caminho. p / \"portal_1.csv\" junta pedaços (funciona no Windows e no Linux). p.name é o nome, p.suffix a extensão, p.exists() diz se existe.",
+      "example": "from pathlib import Path\np = Path(\"dados\") / \"portal_1.csv\"\nprint(p, p.name, p.suffix, p.exists())",
+      "runnable": true,
+      "expect_output": "dados/portal_1.csv portal_1.csv .csv True"
+    },
+    {
+      "title": "glob e tamanho",
+      "body_pt": "pasta.glob(\"*.csv\") acha os arquivos que terminam em .csv (só nesta pasta; \"**/*.csv\" entra nas subpastas). p.stat().st_size é o tamanho em bytes. os.listdir(\"dados\") lista tudo (o jeito antigo).",
+      "example": "from pathlib import Path\nimport os\nfor p in sorted(Path(\"dados\").glob(\"**/*.csv\")):\n    print(p, p.stat().st_size)\nprint(sorted(os.listdir(\"dados\")))",
+      "runnable": true,
+      "expect_output": "dados/antigos/portal_0.csv 13\ndados/portal_1.csv 23\ndados/portal_2.csv 17\n['antigos', 'notas.txt', 'portal_1.csv', 'portal_2.csv']"
+    }
+  ],
+  "predict": [
+    {
+      "code": "from pathlib import Path\nprint(Path(\"dados/portal_1.csv\").suffix)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        ".csv",
+        "csv",
+        "portal_1"
+      ],
+      "answer": ".csv",
+      "explain_pt": "suffix é a extensão, com o ponto."
+    },
+    {
+      "code": "from pathlib import Path\nprint(len(list(Path(\"dados\").glob(\"*.csv\"))))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": "2",
+      "explain_pt": "\"*.csv\" não entra na subpasta antigos: só 2."
+    }
+  ],
+  "investigate": {
+    "code": "from pathlib import Path\npasta = Path(\"dados\")\ntodos = sorted(p.name for p in pasta.iterdir())\ncsvs = sorted(p.name for p in pasta.glob(\"*.csv\"))\n",
+    "probes": [
+      "todos",
+      "csvs"
+    ],
+    "note_pt": "iterdir lista tudo (até a subpasta); glob filtra pelo padrão."
+  },
+  "modify": {
+    "starter_code": "from pathlib import Path\n\nprint(Path(\"dados/notas.txt\"))\n",
+    "task_pt": "Em vez do caminho, mostre se dados/notas.txt existe e, na mesma linha, se dados/fantasma.txt existe (.exists()).",
+    "task_en": "Instead of the path, show whether dados/notas.txt exists and, on the same line, whether dados/fantasma.txt exists (.exists()).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "True False",
+        "visible": true,
+        "label_pt": "existe e não existe"
+      }
+    ],
+    "reference_solution": "from pathlib import Path\n\nprint(Path(\"dados/notas.txt\").exists(), Path(\"dados/fantasma.txt\").exists())\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Liste os .csv da pasta dados (sem subpastas), em ordem alfabética, uma linha por arquivo: \"nome: N bytes\". Se não houver nenhum CSV, mostre \"Nenhum CSV\".",
+    "task_en": "List the .csv files in the dados folder (no subfolders), alphabetically, one line per file: \"nome: N bytes\". If there is no CSV at all, show \"Nenhum CSV\".",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nenhum csv",
+          "sem csv",
+          "vazia"
+        ],
+        [
+          "txt",
+          "subpasta"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "portal_1.csv: 23 bytes\nportal_2.csv: 17 bytes",
+        "visible": true,
+        "label_pt": "a pasta dados"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Nenhum CSV",
+        "visible": false,
+        "label_pt": "pasta sem CSV",
+        "revealed_by": 0,
+        "files": {
+          "dados/notas.txt": "nada\n"
+        }
+      },
+      {
+        "kind": "stdout",
+        "expect": "a.csv: 4 bytes\nb.csv: 2 bytes",
+        "visible": false,
+        "label_pt": "CSV, TXT e subpasta misturados",
+        "revealed_by": 1,
+        "files": {
+          "dados/b.csv": "x\n",
+          "dados/a.csv": "abc\n",
+          "dados/a.txt": "t\n",
+          "dados/sub/c.csv": "c\n"
+        }
+      }
+    ],
+    "two_star": {
+      "max_lines": 9
+    },
+    "reference_solution": "# ENTRADA: a pasta dados (com csv, txt e subpastas)\n# FAZER: listar os arquivos .csv da pasta e o tamanho de cada um\n# RESTRIÇÕES: pasta sem nenhum CSV (mostrar Nenhum CSV); arquivos .txt e subpastas não entram\n# RESULTADO: uma linha por CSV, em ordem alfabética: nome: N bytes\n# PASSOS: Path(\"dados\").glob(\"*.csv\"); ordenar; p.name e p.stat().st_size\nfrom pathlib import Path\n\npasta = Path(\"dados\")\ncsvs = sorted(pasta.glob(\"*.csv\"))\nif not csvs:\n    print(\"Nenhum CSV\")\nfor p in csvs:\n    print(f\"{p.name}: {p.stat().st_size} bytes\")\n"
+  },
+  "hints": [
+    "sorted(Path(\"dados\").glob(\"*.csv\"))",
+    "Manual: caminhos.",
+    "print(f\"{p.name}: {p.stat().st_size} bytes\")"
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 100,
+    "manual_pages": [
+      "pathlib"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lumi",
+      "pt": "Two tables. Small, but full of energy readings. Let's read them properly."
+    }
+  ]
+}

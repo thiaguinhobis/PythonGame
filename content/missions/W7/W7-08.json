@@ -1,0 +1,233 @@
+{
+  "id": "W7-08",
+  "world": 7,
+  "type": "concept",
+  "icon": "🔍",
+  "title": "Padrões no texto",
+  "concepts": [
+    "regex"
+  ],
+  "requires_missions": [
+    "W7-07"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "briefing": [
+    {
+      "npc": "lumi",
+      "pt": "The portal codes look like PRT-0007. Four digits, always. But the texts are full of fakes."
+    },
+    {
+      "npc": "pip",
+      "pt": "Expressões regulares (regex): um mini-idioma para descrever padrões de texto. \\d é um dígito, {4} é \"exatamente 4 vezes\", \\b é a borda de uma palavra."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "pattern",
+      "pt": "padrão"
+    },
+    {
+      "en": "match",
+      "pt": "casar (encontrar)"
+    },
+    {
+      "en": "digit",
+      "pt": "dígito"
+    },
+    {
+      "en": "boundary",
+      "pt": "borda"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "re.findall e re.search",
+      "body_pt": "re.findall(padrao, texto) devolve a lista de tudo que casou. re.search(padrao, texto) devolve o primeiro encontro (use .group()) ou None. Escreva o padrão como r\"...\" (texto cru) para a barra não virar escape.",
+      "example": "import re\ntexto = \"Portal PRT-0007 e PRT-0002\"\nprint(re.findall(r\"PRT-\\d{4}\", texto))\nm = re.search(r\"PRT-\\d{4}\", texto)\nprint(m.group(), re.search(r\"XYZ\", texto))",
+      "runnable": true,
+      "expect_output": "['PRT-0007', 'PRT-0002']\nPRT-0007 None"
+    },
+    {
+      "title": "Peças do padrão",
+      "body_pt": "\\d dígito; \\w letra, dígito ou _; . qualquer caractere; + uma ou mais vezes; {4} exatamente 4; [A-Z] uma letra maiúscula; \\b borda de palavra (impede casar no meio de outra palavra).",
+      "example": "import re\nprint(re.findall(r\"\\d+\", \"12 portais e 7 pontes\"))\nprint(re.findall(r\"PRT-\\d{4}\", \"PRT-12345\"))\nprint(re.findall(r\"\\bPRT-\\d{4}\\b\", \"PRT-12345 PRT-0001\"))",
+      "runnable": true,
+      "expect_output": "['12', '7']\n['PRT-1234']\n['PRT-0001']"
+    },
+    {
+      "title": "Grupos ( )",
+      "body_pt": "Parênteses marcam pedaços do padrão. m.group(1) é o primeiro pedaço, m.group(2) o segundo. Com grupos, findall devolve tuplas com os pedaços.",
+      "example": "import re\nm = re.search(r\"(\\d{2})/(\\d{2})/(\\d{4})\", \"chegou em 02/10/2026\")\nprint(m.group(0), m.group(3), m.group(2))\nprint(re.findall(r\"([A-Z]+)-(\\d+)\", \"PRT-7 e GAL-12\"))",
+      "runnable": true,
+      "expect_output": "02/10/2026 2026 10\n[('PRT', '7'), ('GAL', '12')]"
+    }
+  ],
+  "predict": [
+    {
+      "code": "import re\nprint(re.findall(r\"\\d{2}\", \"a1b22c333\"))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "['22', '33']",
+        "['22', '333']",
+        "['1', '22', '333']"
+      ],
+      "answer": "['22', '33']",
+      "explain_pt": "{2} pega 2 dígitos por vez: 22, depois 33 (o último 3 sobra)."
+    },
+    {
+      "code": "import re\nprint(re.search(r\"\\d\", \"sem números\"))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "None",
+        "Erro",
+        "[]"
+      ],
+      "answer": "None",
+      "explain_pt": "search devolve None quando não acha."
+    }
+  ],
+  "investigate": {
+    "code": "import re\ntexto = \"PRT-0007, XPRT-0001, PRT-12345\"\nsem_borda = re.findall(r\"PRT-\\d{4}\", texto)\ncom_borda = re.findall(r\"\\bPRT-\\d{4}\\b\", texto)\n",
+    "probes": [
+      "sem_borda",
+      "com_borda"
+    ],
+    "note_pt": "Sem \\b o padrão casa dentro de XPRT e de PRT-12345. Com \\b, só o código de verdade."
+  },
+  "modify": {
+    "starter_code": "import re\n\ndef tem_portal(texto):\n    return re.search(r\"PRT-\\d\", texto) is not None\n",
+    "task_pt": "O padrão aceita PRT-7 (só 1 dígito). Exija exatamente 4 dígitos.",
+    "task_en": "The pattern accepts PRT-7 (just 1 digit). Require exactly 4 digits.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "tem_portal(\"chegou PRT-0007\")",
+        "expect": true,
+        "visible": true,
+        "label_pt": "código certo"
+      },
+      {
+        "kind": "call",
+        "call": "tem_portal(\"chegou PRT-7\")",
+        "expect": false,
+        "visible": true,
+        "label_pt": "só 1 dígito"
+      }
+    ],
+    "probes": [
+      "tem_portal(\"PRT-7\")"
+    ],
+    "reference_solution": "import re\n\ndef tem_portal(texto):\n    return re.search(r\"PRT-\\d{4}\", texto) is not None\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport re\n\nTEXTO = 'Recebido PRT-0007 em 02/10/2026. Repetido: PRT-0007. Ignorar XPRT-0001 e PRT-12345. Depois PRT-0002 em 5/11/2026 e 20/11/2026.'\n",
+    "task_pt": "Crie codigos(texto): os códigos PRT- com exatamente 4 dígitos (não vale XPRT-0001 nem PRT-12345), sem repetir, na ordem em que aparecem. Crie datas(texto): as datas no formato DD/MM/AAAA (5/11/2026 não vale).",
+    "task_en": "Create codigos(texto): the PRT- codes with exactly 4 digits (XPRT-0001 and PRT-12345 don't count), no repeats, in order of appearance. Create datas(texto): the dates in DD/MM/YYYY format (5/11/2026 doesn't count).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "xprt",
+          "12345",
+          "quase",
+          "falso"
+        ],
+        [
+          "repetido",
+          "repetidos",
+          "uma vez"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "codigos(TEXTO)",
+        "expect": [
+          "PRT-0007",
+          "PRT-0002"
+        ],
+        "visible": true,
+        "label_pt": "códigos do texto"
+      },
+      {
+        "kind": "call",
+        "call": "datas(TEXTO)",
+        "expect": [
+          "02/10/2026",
+          "20/11/2026"
+        ],
+        "visible": true,
+        "label_pt": "datas do texto"
+      },
+      {
+        "kind": "call",
+        "call": "codigos(\"XPRT-0001 PRT-00011 APRT-0002\")",
+        "expect": [],
+        "visible": false,
+        "label_pt": "só quase-códigos",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "codigos(\"PRT-0003; PRT-0001, PRT-0003 (PRT-0001)\")",
+        "expect": [
+          "PRT-0003",
+          "PRT-0001"
+        ],
+        "visible": false,
+        "label_pt": "repetidos com pontuação",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "datas(\"1/1/2026, 01/01/2026, 101/01/20260\")",
+        "expect": [
+          "01/01/2026"
+        ],
+        "visible": false,
+        "label_pt": "datas quase certas",
+        "revealed_by": 1
+      }
+    ],
+    "probes": [
+      "codigos(TEXTO)",
+      "datas(TEXTO)"
+    ],
+    "two_star": {
+      "max_lines": 9
+    },
+    "reference_solution": "# ENTRADA: um texto bagunçado de registros\n# FAZER: achar os códigos de portal (PRT- e 4 dígitos) e as datas DD/MM/AAAA\n# RESTRIÇÕES: quase-códigos não valem (XPRT-0001, PRT-12345); códigos repetidos aparecem uma vez só, na ordem\n# RESULTADO: lista de códigos únicos; lista de datas\n# PASSOS: re.findall com \\b nas bordas; dict.fromkeys para tirar repetidos mantendo a ordem\nimport re\n\ndef codigos(texto):\n    return list(dict.fromkeys(re.findall(r\"\\bPRT-\\d{4}\\b\", texto)))\n\ndef datas(texto):\n    return re.findall(r\"\\b\\d{2}/\\d{2}/\\d{4}\\b\", texto)\n\nTEXTO = 'Recebido PRT-0007 em 02/10/2026. Repetido: PRT-0007. Ignorar XPRT-0001 e PRT-12345. Depois PRT-0002 em 5/11/2026 e 20/11/2026.'\n"
+  },
+  "hints": [
+    "r\"\\bPRT-\\d{4}\\b\" com \\b nas duas pontas.",
+    "Manual: expressões regulares.",
+    "list(dict.fromkeys(lista)) tira repetidos e mantém a ordem."
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 100,
+    "manual_pages": [
+      "regex"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lumi",
+      "pt": "PRT-0007 on 02/10/2026. That's when the alert was sent. Now: who sent it?"
+    }
+  ]
+}

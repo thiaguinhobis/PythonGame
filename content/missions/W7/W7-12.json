@@ -1,0 +1,173 @@
+{
+  "id": "W7-12",
+  "world": 7,
+  "type": "expedition",
+  "icon": "🧭",
+  "title": "O alerta perdido",
+  "concepts": [
+    "file-read",
+    "csv",
+    "json",
+    "datetime"
+  ],
+  "requires_missions": [
+    "W7-11"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "files": {
+    "arquivo/registros.txt": "# registro de mensagens de Orun\n2026-10-02;MSG-07;R3\n20/10/2026;MSG-02;R1\nlinha corrompida\n2026-11-01;MSG-05\n2026-10-02;MSG-07;R3\n05/11/2026;MSG-09;R2\n2026-09-30;MSG-99;R1\n",
+    "arquivo/remetentes.csv": "id,nome\nR1,Lumi\nR2,Nox\nR1,Lumi\nR3,MATRIZ\n",
+    "arquivo/mensagens.json": "{\"MSG-02\": \"céu limpo\", \"MSG-05\": \"ALERTA falso\", \"MSG-07\": \"ALERTA: a Trama vai se repetir no portal 7\", \"MSG-09\": \"ALERTA: eco no portal 2\"}"
+  },
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Chegou a hora. O alerta perdido está espalhado em três arquivos: o registro (quando e quem), os remetentes (o nome de cada um) e as mensagens (o texto)."
+    },
+    {
+      "npc": "lumi",
+      "pt": "Some lines are corrupted, some are duplicated, and the dates use two formats. Cross everything and find the OLDEST alert."
+    },
+    {
+      "npc": "pip",
+      "pt": "Expedição: sem passo a passo, só você e o Mapa 5Qs. Abra a aba 📁 Arquivos e leia os três antes de começar."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "cross-reference",
+      "pt": "cruzar dados"
+    },
+    {
+      "en": "sender",
+      "pt": "remetente"
+    },
+    {
+      "en": "oldest",
+      "pt": "mais antigo"
+    },
+    {
+      "en": "corrupted",
+      "pt": "corrompido"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Juntar fontes com dicionários",
+      "body_pt": "Para cruzar arquivos, transforme cada um num dicionário de busca: id → nome, código → texto. Aí cada linha do registro só precisa de .get().",
+      "example": "nomes = {\"R1\": \"Lumi\", \"R2\": \"Nox\"}\nregistro = \"2026-10-02;MSG-07;R2\"\ndata, codigo, quem = registro.split(\";\")\nprint(nomes.get(quem, \"desconhecido\"), nomes.get(\"R9\", \"desconhecido\"))",
+      "runnable": true,
+      "expect_output": "Nox desconhecido"
+    },
+    {
+      "title": "O menor de uma lista de tuplas",
+      "body_pt": "min(lista_de_tuplas) compara pelo primeiro item (e, no empate, pelo segundo...). Se o primeiro for uma data, min dá o registro mais antigo.",
+      "example": "from datetime import date\nachados = [(date(2026, 11, 5), \"Nox\"), (date(2026, 10, 2), \"Lumi\")]\nprint(min(achados))",
+      "runnable": true,
+      "expect_output": "(datetime.date(2026, 10, 2), 'Lumi')"
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Crie alerta_perdido(): leia arquivo/registros.txt, arquivo/remetentes.csv e arquivo/mensagens.json e devolva o alerta MAIS ANTIGO (texto que começa com \"ALERTA:\") como {\"data\": \"AAAA-MM-DD\", \"remetente\": nome, \"texto\": texto}. Ignore comentários (#), linhas sem 3 partes e mensagens que não estão no JSON. Datas vêm em dois formatos. Remetente sem nome: \"desconhecido\". Sem nenhum alerta: None.",
+    "task_en": "Create alerta_perdido(): read arquivo/registros.txt, arquivo/remetentes.csv and arquivo/mensagens.json and return the OLDEST alert (text starting with \"ALERTA:\") as {\"data\": \"YYYY-MM-DD\", \"remetente\": name, \"texto\": text}. Skip comments (#), lines without 3 parts and messages missing from the JSON. Dates come in two formats. Sender with no name: \"desconhecido\". No alert at all: None.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "corrompida",
+          "corrompidas",
+          "3 partes",
+          "invalida"
+        ],
+        [
+          "formato",
+          "formatos"
+        ],
+        [
+          "desconhecido"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "alerta_perdido()",
+        "expect": {
+          "data": "2026-10-02",
+          "remetente": "MATRIZ",
+          "texto": "ALERTA: a Trama vai se repetir no portal 7"
+        },
+        "visible": true,
+        "label_pt": "o alerta perdido de Orun"
+      },
+      {
+        "kind": "call",
+        "call": "alerta_perdido()",
+        "expect": {
+          "data": "2026-09-01",
+          "remetente": "desconhecido",
+          "texto": "ALERTA: sinal fraco"
+        },
+        "visible": false,
+        "label_pt": "outro arquivo: data com barra e remetente sem nome",
+        "revealed_by": 0,
+        "files": {
+          "arquivo/registros.txt": "01/09/2026;MSG-03;R9\n2026-09-15;MSG-01;R1\n;;\n# 2026-01-01;MSG-01;R1\n",
+          "arquivo/remetentes.csv": "id,nome\nR1,Lumi\n",
+          "arquivo/mensagens.json": "{\"MSG-01\": \"ALERTA: falha no portal 1\", \"MSG-03\": \"ALERTA: sinal fraco\"}"
+        }
+      },
+      {
+        "kind": "call",
+        "call": "alerta_perdido()",
+        "expect": null,
+        "visible": false,
+        "label_pt": "nenhum alerta",
+        "revealed_by": 0,
+        "files": {
+          "arquivo/registros.txt": "2026-09-15;MSG-01;R1\n",
+          "arquivo/remetentes.csv": "id,nome\nR1,Lumi\n",
+          "arquivo/mensagens.json": "{\"MSG-01\": \"tudo calmo\"}"
+        }
+      }
+    ],
+    "probes": [
+      "alerta_perdido()"
+    ],
+    "reference_solution": "# ENTRADA: registros.txt (data;mensagem;remetente), remetentes.csv (id,nome), mensagens.json (código → texto)\n# FAZER: cruzar os três arquivos e achar o alerta mais antigo\n# RESTRIÇÕES: linhas corrompidas, comentários (#) e repetidas são ignoradas; mensagem que não existe no JSON também; datas em dois formatos; remetente sem nome vira desconhecido\n# RESULTADO: dicionário com data (AAAA-MM-DD), remetente e texto; None se não houver alerta\n# PASSOS: ler os três; para cada registro válido com ALERTA no texto, guardar; pegar o de menor data\nimport csv\nimport json\nfrom datetime import datetime\n\n\ndef para_data(texto):\n    formato = \"%d/%m/%Y\" if \"/\" in texto else \"%Y-%m-%d\"\n    return datetime.strptime(texto, formato).date()\n\n\ndef alerta_perdido():\n    with open(\"arquivo/remetentes.csv\", encoding=\"utf-8\", newline=\"\") as f:\n        nomes = {l[\"id\"]: l[\"nome\"] for l in csv.DictReader(f)}\n    with open(\"arquivo/mensagens.json\", encoding=\"utf-8\") as f:\n        mensagens = json.load(f)\n    achados = []\n    with open(\"arquivo/registros.txt\", encoding=\"utf-8\") as f:\n        for linha in f:\n            partes = linha.strip().split(\";\")\n            if linha.startswith(\"#\") or len(partes) != 3:\n                continue\n            data, codigo, quem = partes\n            texto = mensagens.get(codigo, \"\")\n            if texto.startswith(\"ALERTA:\"):\n                achados.append((para_data(data), nomes.get(quem, \"desconhecido\"), texto))\n    if not achados:\n        return None\n    data, quem, texto = min(achados)\n    return {\"data\": data.strftime(\"%Y-%m-%d\"), \"remetente\": quem, \"texto\": texto}\n"
+  },
+  "hints": [
+    "Comece pelos dicionários: nomes = {id: nome} e mensagens = json.load(f).",
+    "Para cada linha: split(\";\"); pule se não tiver 3 partes; guarde (data, nome, texto) se o texto começa com ALERTA:.",
+    "min(achados) dá o mais antigo, se a data for o primeiro item da tupla."
+  ],
+  "rewards": {
+    "tips": 160,
+    "xp": 180,
+    "manual_pages": []
+  },
+  "outro": [
+    {
+      "npc": "nox",
+      "pt": "O remetente... é a própria MATRIZ. 02/10/2026: \"a Trama vai se repetir no portal 7\". Ela avisou que estava repetindo erros, e ninguém soube ler o código dela."
+    },
+    {
+      "npc": "lumi",
+      "pt": "And then the Corrupted Archivist scrambled every record. We must stop him."
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "id": "W7-04",
+  "world": 7,
+  "type": "concept",
+  "icon": "✍️",
+  "title": "Escrever o relatório",
+  "concepts": [
+    "file-write"
+  ],
+  "requires_missions": [
+    "W7-03"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "files": {
+    "leituras.txt": "ok\nALERTA portal 7\nok\nALERTA portal 2\n"
+  },
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Ler é bom, mas eu preciso de um relatório escrito! E às vezes o arquivo de leituras nem existe..."
+    },
+    {
+      "npc": "pip",
+      "pt": "Escrever arquivos: modo \"w\" (cria ou APAGA e escreve), modo \"a\" (acrescenta no fim). E FileNotFoundError quando o arquivo não existe."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "write",
+      "pt": "escrever"
+    },
+    {
+      "en": "append",
+      "pt": "acrescentar"
+    },
+    {
+      "en": "report",
+      "pt": "relatório"
+    },
+    {
+      "en": "not found",
+      "pt": "não encontrado"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Modos w e a",
+      "body_pt": "open(caminho, \"w\") cria o arquivo (se já existia, APAGA tudo). open(caminho, \"a\") acrescenta no fim. f.write(texto) não põe \\n sozinho: coloque você.",
+      "example": "with open(\"nota.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"linha 1\\n\")\nwith open(\"nota.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"linha 2\\n\")\nwith open(\"nota.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+      "runnable": true,
+      "expect_output": "linha 1\nlinha 2"
+    },
+    {
+      "title": "Arquivo que não existe",
+      "body_pt": "Abrir para ler um arquivo que não existe dá FileNotFoundError. Trate com try/except e siga em frente.",
+      "example": "try:\n    with open(\"sumiu.txt\", encoding=\"utf-8\") as f:\n        print(f.read())\nexcept FileNotFoundError:\n    print(\"arquivo não encontrado\")",
+      "runnable": true,
+      "expect_output": "arquivo não encontrado"
+    }
+  ],
+  "predict": [
+    {
+      "code": "with open(\"x.txt\", \"w\") as f:\n    f.write(\"a\")\nwith open(\"x.txt\", \"w\") as f:\n    f.write(\"b\")\nwith open(\"x.txt\") as f:\n    print(f.read())",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "b",
+        "ab",
+        "a"
+      ],
+      "answer": "b",
+      "explain_pt": "O segundo \"w\" apagou o \"a\"."
+    },
+    {
+      "code": "with open(\"x.txt\", \"w\") as f:\n    f.write(\"a\")\nwith open(\"x.txt\", \"a\") as f:\n    f.write(\"b\")\nwith open(\"x.txt\") as f:\n    print(f.read())",
+      "question_pt": "E com \"a\"?",
+      "choices": [
+        "ab",
+        "b",
+        "a\nb"
+      ],
+      "answer": "ab",
+      "explain_pt": "\"a\" acrescenta no fim, sem quebra de linha (não tinha \\n)."
+    }
+  ],
+  "investigate": {
+    "code": "with open(\"teste.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Orun\\n\")\n    f.write(\"arquivo novo\\n\")\nwith open(\"teste.txt\", encoding=\"utf-8\") as f:\n    conteudo = f.read()\n",
+    "probes": [
+      "conteudo"
+    ],
+    "note_pt": "Rode e abra a aba 📁 Arquivos: teste.txt aparece marcado como novo."
+  },
+  "modify": {
+    "starter_code": "with open(\"diario.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Vigília 3: céu limpo\\n\")\n",
+    "task_pt": "Este código APAGA o diário! Troque o modo para acrescentar a vigília 3 no fim.",
+    "task_en": "This code ERASES the diary! Change the mode to append watch 3 at the end.",
+    "files": {
+      "diario.txt": "Vigília 1: nuvens\nVigília 2: chuva\n"
+    },
+    "tests": [
+      {
+        "kind": "file",
+        "path": "diario.txt",
+        "visible": true,
+        "label_pt": "o diário com as 3 vigílias",
+        "expect": "Vigília 1: nuvens\nVigília 2: chuva\nVigília 3: céu limpo\n",
+        "files": {
+          "diario.txt": "Vigília 1: nuvens\nVigília 2: chuva\n"
+        }
+      }
+    ],
+    "reference_solution": "with open(\"diario.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"Vigília 3: céu limpo\\n\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Leia leituras.txt e escreva relatorio.txt com \"Total de alertas: N\" (linhas com ALERTA). Se leituras.txt não existir, o relatório diz \"Sem leituras\". Depois, ACRESCENTE a linha \"Fim.\" (modo \"a\"). Mostre o resumo no console.",
+    "task_en": "Read leituras.txt and write relatorio.txt with \"Total de alertas: N\" (lines with ALERTA). If leituras.txt doesn't exist, the report says \"Sem leituras\". Then APPEND the line \"Fim.\" (mode \"a\"). Show the summary on the console.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "inexistente",
+          "nao existe",
+          "filenotfound"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Total de alertas: 2",
+        "visible": true,
+        "label_pt": "resumo no console"
+      },
+      {
+        "kind": "file",
+        "path": "relatorio.txt",
+        "visible": true,
+        "label_pt": "relatorio.txt com o total e Fim.",
+        "expect": "Total de alertas: 2\nFim.\n"
+      },
+      {
+        "kind": "file",
+        "path": "relatorio.txt",
+        "visible": false,
+        "label_pt": "leituras.txt não existe",
+        "expect": "Sem leituras\nFim.\n",
+        "files": {},
+        "revealed_by": 0
+      },
+      {
+        "kind": "file",
+        "path": "relatorio.txt",
+        "visible": false,
+        "label_pt": "nenhum alerta",
+        "expect": "Total de alertas: 0\nFim.\n",
+        "files": {
+          "leituras.txt": "ok\nok\n"
+        },
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 14
+    },
+    "reference_solution": "# ENTRADA: o arquivo leituras.txt (pode não existir)\n# FAZER: escrever relatorio.txt com o total de alertas e depois acrescentar a linha Fim.\n# RESTRIÇÕES: arquivo inexistente (FileNotFoundError) vira o relatório Sem leituras; modo w apaga, modo a acrescenta\n# RESULTADO: relatorio.txt com o resumo e Fim. no final\n# PASSOS: try abrir e contar; except FileNotFoundError; escrever com w; acrescentar com a\ntry:\n    with open(\"leituras.txt\", encoding=\"utf-8\") as f:\n        total = sum(1 for linha in f if \"ALERTA\" in linha)\n    resumo = f\"Total de alertas: {total}\"\nexcept FileNotFoundError:\n    resumo = \"Sem leituras\"\nwith open(\"relatorio.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(resumo + \"\\n\")\nwith open(\"relatorio.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"Fim.\\n\")\nprint(resumo)\n"
+  },
+  "hints": [
+    "try: with open(...) as f: ... except FileNotFoundError: resumo = \"Sem leituras\"",
+    "Manual: escrever arquivos.",
+    "with open(\"relatorio.txt\", \"w\", ...) e depois with open(\"relatorio.txt\", \"a\", ...)"
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 100,
+    "manual_pages": [
+      "file-write"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nox",
+      "pt": "Um relatório de verdade! Com Fim. e tudo. Faz anos que ninguém escreve um relatório aqui."
+    }
+  ]
+}

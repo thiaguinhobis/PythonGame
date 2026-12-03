@@ -1,0 +1,264 @@
+{
+ "_doc": "Manual do Mundo 7: Orun, o planeta arquivo (módulos, arquivos, CSV, JSON, regex, pandas).",
+ "pages": [
+  {
+   "id": "imports",
+   "world": 7,
+   "title": "import: a biblioteca padrão",
+   "body_pt": "import math traz o módulo inteiro (math.sqrt). from math import sqrt traz só a função (sqrt). import random as rd dá um apelido. O Python já vem com centenas de módulos: a biblioteca padrão.",
+   "example": "import math\nfrom math import pi\nprint(math.sqrt(16), math.ceil(2.1), round(pi, 3))",
+   "vocab": [
+    {
+     "en": "import",
+     "pt": "importar"
+    },
+    {
+     "en": "module",
+     "pt": "módulo"
+    },
+    {
+     "en": "standard library",
+     "pt": "biblioteca padrão"
+    }
+   ],
+   "common_error": "Usar math.sqrt depois de from math import sqrt: o nome math não existe (NameError).",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "math-random",
+   "world": 7,
+   "title": "math e random",
+   "body_pt": "math: sqrt, ceil (arredonda para cima), floor (para baixo), pi. random: randint(a, b), choice(lista), shuffle(lista) (embaralha no lugar), seed(n) fixa a sorte para repetir o sorteio.",
+   "example": "import random\nrandom.seed(3)\nprint(random.randint(1, 6), random.choice([\"Nox\", \"Lumi\"]))\nxs = [1, 2, 3]\nrandom.shuffle(xs)\nprint(xs)",
+   "vocab": [
+    {
+     "en": "seed",
+     "pt": "semente"
+    },
+    {
+     "en": "shuffle",
+     "pt": "embaralhar"
+    }
+   ],
+   "common_error": "x = random.shuffle(lista): shuffle muda a lista e devolve None.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "datetime",
+   "world": 7,
+   "title": "datetime: datas",
+   "body_pt": "date(2026, 12, 3) cria uma data. Subtrair datas dá timedelta (.days). datetime.strptime(texto, \"%d/%m/%Y\") lê; data.strftime(\"%Y-%m-%d\") escreve. %d dia, %m mês, %Y ano.",
+   "example": "from datetime import date, datetime, timedelta\nd = datetime.strptime(\"20/11/2026\", \"%d/%m/%Y\").date()\nprint((date(2026, 12, 3) - d).days, d + timedelta(days=7), d.strftime(\"%Y-%m-%d\"))",
+   "vocab": [
+    {
+     "en": "parse",
+     "pt": "interpretar"
+    },
+    {
+     "en": "format",
+     "pt": "formatar"
+    }
+   ],
+   "common_error": "Formato que não bate com o texto (\"%Y-%m-%d\" para \"20/11/2026\"): ValueError.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "file-read",
+   "world": 7,
+   "title": "Ler arquivos",
+   "body_pt": "with open(caminho, encoding=\"utf-8\") as f: abre e fecha sozinho. f.read() lê tudo; f.readlines() dá a lista de linhas; for linha in f: uma por vez. Cada linha vem com \\n: use strip().",
+   "example": "with open(\"nota.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"linha 1\\nALERTA linha 2\\n\")\nwith open(\"nota.txt\", encoding=\"utf-8\") as f:\n    for linha in f:\n        print(linha.strip())",
+   "vocab": [
+    {
+     "en": "file",
+     "pt": "arquivo"
+    },
+    {
+     "en": "read",
+     "pt": "ler"
+    },
+    {
+     "en": "encoding",
+     "pt": "codificação"
+    }
+   ],
+   "common_error": "Esquecer o encoding=\"utf-8\": no Windows os acentos podem virar lixo.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "file-write",
+   "world": 7,
+   "title": "Escrever arquivos",
+   "body_pt": "\"w\" cria o arquivo (e APAGA o que tinha); \"a\" acrescenta no fim; \"r\" (padrão) lê. f.write não põe \\n sozinho. Abrir para ler um arquivo que não existe: FileNotFoundError.",
+   "example": "with open(\"nota.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"linha 1\\nALERTA linha 2\\n\")\nwith open(\"nota.txt\", \"a\", encoding=\"utf-8\") as f:\n    f.write(\"linha 3\\n\")\ntry:\n    open(\"sumiu.txt\")\nexcept FileNotFoundError:\n    print(\"não existe\")",
+   "vocab": [
+    {
+     "en": "write",
+     "pt": "escrever"
+    },
+    {
+     "en": "append",
+     "pt": "acrescentar"
+    }
+   ],
+   "common_error": "Usar \"w\" quando queria acrescentar: o conteúdo antigo some.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "pathlib",
+   "world": 7,
+   "title": "pathlib: caminhos",
+   "body_pt": "Path(\"dados\") / \"x.csv\" junta pedaços (Windows e Linux). p.name, p.suffix, p.exists(), p.stat().st_size. pasta.glob(\"*.csv\") procura nesta pasta; \"**/*.csv\" também nas subpastas.",
+   "example": "from pathlib import Path\np = Path(\"dados\") / \"portal_1.csv\"\nprint(p.name, p.suffix, p.exists())",
+   "vocab": [
+    {
+     "en": "path",
+     "pt": "caminho"
+    },
+    {
+     "en": "folder",
+     "pt": "pasta"
+    }
+   ],
+   "common_error": "Montar caminhos com + e \"\\\\\": quebra em outro sistema. Use /.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "csv",
+   "world": 7,
+   "title": "CSV",
+   "body_pt": "csv.reader(f) dá listas; csv.DictReader(f) dá dicionários pelo cabeçalho. Tudo vem como texto. csv.DictWriter(f, fieldnames=[...]) com writeheader() e writerows(). Abra com newline=\"\". Separador ; → delimiter=\";\". BOM → encoding=\"utf-8-sig\".",
+   "example": "import csv\nwith open(\"t.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    f.write(\"nome;energia\\nT1;12,5\\n\")\nwith open(\"t.csv\", encoding=\"utf-8-sig\", newline=\"\") as f:\n    for l in csv.DictReader(f, delimiter=\";\"):\n        print(l[\"nome\"], float(l[\"energia\"].replace(\",\", \".\")))",
+   "vocab": [
+    {
+     "en": "row",
+     "pt": "linha"
+    },
+    {
+     "en": "column",
+     "pt": "coluna"
+    },
+    {
+     "en": "header",
+     "pt": "cabeçalho"
+    }
+   ],
+   "common_error": "Somar valores do CSV sem converter: \"12\" + \"3\" dá \"123\".",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "json",
+   "world": 7,
+   "title": "JSON",
+   "body_pt": "json.load(f) / json.dump(dados, f, indent=2, ensure_ascii=False) para arquivos; json.loads(texto) / json.dumps(dados) para textos. No JSON: aspas duplas, true, false, null. Texto inválido: json.JSONDecodeError.",
+   "example": "import json\ndados = json.loads('{\"portal\": 7, \"ok\": true}')\nprint(dados[\"ok\"], json.dumps({\"nome\": \"Orun\", \"x\": None}))",
+   "vocab": [
+    {
+     "en": "load",
+     "pt": "carregar"
+    },
+    {
+     "en": "dump",
+     "pt": "salvar"
+    }
+   ],
+   "common_error": "Esperar que json.dumps mostre True/None: no JSON vira true/null.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "regex",
+   "world": 7,
+   "title": "Expressões regulares",
+   "body_pt": "re.findall(padrao, texto) lista todos os encontros; re.search devolve o primeiro (.group()) ou None. \\d dígito, \\w letra/dígito, + uma ou mais, {4} exatamente 4, [A-Z] uma maiúscula, \\b borda de palavra. Use r\"...\".",
+   "example": "import re\nprint(re.findall(r\"\\bPRT-\\d{4}\\b\", \"PRT-0007 XPRT-0001 PRT-12345\"))",
+   "vocab": [
+    {
+     "en": "pattern",
+     "pt": "padrão"
+    },
+    {
+     "en": "match",
+     "pt": "encontro"
+    }
+   ],
+   "common_error": "Esquecer o \\b: o padrão casa dentro de palavras maiores.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "collections",
+   "world": 7,
+   "title": "Counter, defaultdict, deque",
+   "body_pt": "Counter(lista).most_common(n): os mais frequentes. defaultdict(list): cria a lista na primeira vez. deque(maxlen=n): guarda só os n últimos.",
+   "example": "from collections import Counter, defaultdict, deque\nprint(Counter(\"abracadabra\").most_common(2))\ng = defaultdict(list)\ng[\"Nox\"].append(1)\nprint(dict(g), list(deque([1, 2, 3, 4], maxlen=2)))",
+   "vocab": [
+    {
+     "en": "count",
+     "pt": "contar"
+    },
+    {
+     "en": "queue",
+     "pt": "fila"
+    }
+   ],
+   "common_error": "Comparar most_common com um dicionário: ele devolve uma LISTA de pares.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "own-module",
+   "world": 7,
+   "title": "Módulo próprio",
+   "body_pt": "Um módulo é um arquivo .py. import ferramentas roda o arquivo e dá acesso a ferramentas.funcao. No jogo, a linha # ===== arquivo: nome.py ===== começa um arquivo; no PC, os arquivos ficam na mesma pasta. if __name__ == \"__main__\": só roda quando o arquivo é o principal.",
+   "example": "import medidas\nprint(medidas.dobro(4))\n\n# ===== arquivo: medidas.py =====\ndef dobro(x):\n    return x * 2\n\nif __name__ == \"__main__\":\n    print(\"teste\")",
+   "vocab": [
+    {
+     "en": "reuse",
+     "pt": "reutilizar"
+    },
+    {
+     "en": "main",
+     "pt": "principal"
+    }
+   ],
+   "common_error": "Dar ao seu arquivo o nome de um módulo pronto (random.py, csv.py): o import pega o seu e tudo quebra.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  },
+  {
+   "id": "pandas",
+   "world": 7,
+   "title": "pandas",
+   "body_pt": "pd.read_csv(caminho) lê um CSV num DataFrame. len(df), df[\"col\"], df.dropna(subset=[\"col\"]), df.groupby(\"g\")[\"col\"].mean(), df[\"col\"].idxmax(), df.to_csv(\"saida.csv\", index=False). Células vazias viram NaN. No PC: pip install pandas.",
+   "example": "import pandas as pd\ndf = pd.DataFrame({\"setor\": [\"n\", \"s\", \"n\"], \"energia\": [10, 4, 20]})\nprint(df.groupby(\"setor\")[\"energia\"].mean().to_dict())",
+   "vocab": [
+    {
+     "en": "dataframe",
+     "pt": "tabela"
+    },
+    {
+     "en": "missing value",
+     "pt": "valor faltando"
+    }
+   ],
+   "common_error": "Esquecer o index=False no to_csv: aparece uma coluna extra com 0, 1, 2...",
+   "read_more": "pandas.pydata.org: 10 minutes to pandas. Automate the Boring Stuff não cobre pandas; CS50P também não."
+  },
+  {
+   "id": "data-cleaning",
+   "world": 7,
+   "title": "Limpeza de dados",
+   "body_pt": "Receita: 1) ler qualquer formato (separador, BOM); 2) strip em tudo; 3) descartar linhas com campos vazios; 4) converter números (vírgula → ponto); 5) tirar duplicadas; 6) só então calcular e salvar.",
+   "example": "linhas = [{\"n\": \" T1 \", \"e\": \"12,5\"}, {\"n\": \"T1\", \"e\": \"12,5\"}, {\"n\": \"T2\", \"e\": \"\"}]\nlimpas = []\nfor l in linhas:\n    nova = {k: v.strip() for k, v in l.items()}\n    if \"\" in nova.values():\n        continue\n    nova[\"e\"] = float(nova[\"e\"].replace(\",\", \".\"))\n    if nova not in limpas:\n        limpas.append(nova)\nprint(limpas)",
+   "vocab": [
+    {
+     "en": "data cleaning",
+     "pt": "limpeza de dados"
+    },
+    {
+     "en": "duplicate",
+     "pt": "duplicado"
+    }
+   ],
+   "common_error": "Tirar duplicadas ANTES do strip: \" T1 \" e \"T1\" parecem diferentes.",
+   "read_more": "Automate the Boring Stuff, cap. 9 e 10 (arquivos) e cap. 7 (regex). CS50P, semanas 4, 6 e 7."
+  }
+ ]
+}

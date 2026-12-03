@@ -1,0 +1,336 @@
+{
+ "_doc": "Templates do Desafio do Dia do Mundo 7 (Orun). $nome = parâmetro sorteado.",
+ "templates": [
+  {
+   "id": "w7-import",
+   "concept": "imports",
+   "kind": "predict",
+   "code": "from math import sqrt\nprint(sqrt($a))",
+   "wrong": [
+    "print($a / 2)",
+    "print($a ** 2)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "sqrt é a raiz quadrada e sempre devolve float.",
+   "params": {
+    "a": [
+     16,
+     25,
+     49
+    ]
+   }
+  },
+  {
+   "id": "w7-ceil",
+   "concept": "math-random",
+   "kind": "predict",
+   "code": "import math\nprint(math.ceil($a / $b), math.floor($a / $b))",
+   "wrong": [
+    "print($a // $b, $a // $b)",
+    "print(round($a / $b), round($a / $b))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "ceil arredonda para cima; floor para baixo.",
+   "params": {
+    "a": [
+     7,
+     10
+    ],
+    "b": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w7-days",
+   "concept": "datetime",
+   "kind": "predict",
+   "code": "from datetime import date\nprint((date(2026, 12, $a) - date(2026, 11, $b)).days)",
+   "wrong": [
+    "print($a - $b)",
+    "print($a + $b)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Novembro tem 30 dias: a conta atravessa o fim do mês.",
+   "params": {
+    "a": [
+     3,
+     10
+    ],
+    "b": [
+     20,
+     25
+    ]
+   }
+  },
+  {
+   "id": "w7-strf",
+   "concept": "datetime",
+   "kind": "predict",
+   "code": "from datetime import date\nprint(date(2026, $m, $d).strftime(\"%d/%m\"))",
+   "wrong": [
+    "print(\"$m/$d\")",
+    "print(\"2026-$m-$d\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "%d/%m mostra dia/mês com dois dígitos.",
+   "params": {
+    "m": [
+     3,
+     11
+    ],
+    "d": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "id": "w7-write",
+   "concept": "file-write",
+   "kind": "predict",
+   "code": "with open(\"x.txt\", \"w\") as f:\n    f.write(\"$a\")\nwith open(\"x.txt\", \"$o\") as f:\n    f.write(\"$b\")\nwith open(\"x.txt\") as f:\n    print(f.read())",
+   "wrong": [
+    "print(\"$a\")",
+    "print(\"$a\\n$b\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "\"w\" apaga e escreve de novo; \"a\" acrescenta no fim (sem quebra de linha).",
+   "params": {
+    "a": [
+     "sol",
+     "lua"
+    ],
+    "b": [
+     "ar",
+     "mar"
+    ],
+    "o": [
+     "w",
+     "a"
+    ]
+   }
+  },
+  {
+   "id": "w7-read",
+   "concept": "file-read",
+   "kind": "predict",
+   "code": "with open(\"x.txt\", \"w\") as f:\n    f.write(\"$a\\n$b\\n\")\nwith open(\"x.txt\") as f:\n    print(len(f.readlines()), f.read() == \"\")",
+   "wrong": [
+    "print(1, False)",
+    "print(2, False)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "readlines leu tudo; depois disso read() não tem mais nada para ler.",
+   "params": {
+    "a": [
+     "um",
+     "orun"
+    ],
+    "b": [
+     "dois",
+     "lumi"
+    ]
+   }
+  },
+  {
+   "id": "w7-notfound",
+   "concept": "file-read",
+   "kind": "predict",
+   "code": "try:\n    open(\"$n.txt\")\n    print(\"abriu\")\nexcept FileNotFoundError:\n    print(\"sem $n\")",
+   "wrong": [
+    "print(\"abriu\")",
+    "print(\"$n\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Ler um arquivo que não existe: FileNotFoundError.",
+   "params": {
+    "n": [
+     "mapa",
+     "diario"
+    ]
+   }
+  },
+  {
+   "id": "w7-json",
+   "concept": "json",
+   "kind": "predict",
+   "code": "import json\nprint(json.dumps({\"ok\": $v, \"n\": $a}))",
+   "wrong": [
+    "print({\"ok\": $v, \"n\": $a})",
+    "print(\"{'ok': $v, 'n': $a}\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "JSON escreve true/false/null e aspas duplas.",
+   "params": {
+    "v": [
+     "True",
+     "False",
+     "None"
+    ],
+    "a": [
+     1,
+     7
+    ]
+   }
+  },
+  {
+   "id": "w7-json-bad",
+   "concept": "json",
+   "kind": "predict",
+   "code": "import json\ntry:\n    json.loads(\"$t\")\n    print(\"válido\")\nexcept json.JSONDecodeError:\n    print(\"quebrado\")",
+   "wrong": [
+    "print(\"válido\")",
+    "print(\"$t\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Vírgula sobrando ou aspas simples não são JSON válido.",
+   "params": {
+    "t": [
+     "[1, 2,]",
+     "{'a': 1}"
+    ]
+   }
+  },
+  {
+   "id": "w7-re",
+   "concept": "regex",
+   "kind": "predict",
+   "code": "import re\nprint(re.findall(r\"\\d{$n}\", \"$t\"))",
+   "wrong": [
+    "print(re.findall(r\"\\d\", \"$t\"))",
+    "print([\"$t\"])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "{n} pega exatamente n dígitos por vez.",
+   "params": {
+    "n": [
+     2,
+     3
+    ],
+    "t": [
+     "a1234b56",
+     "x98765"
+    ]
+   }
+  },
+  {
+   "id": "w7-search",
+   "concept": "regex",
+   "kind": "predict",
+   "code": "import re\nm = re.search(r\"PRT-\\d+\", \"$t\")\nprint(m.group() if m else None)",
+   "wrong": [
+    "print(\"$t\")",
+    "print(\"PRT-\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "search devolve o primeiro encontro ou None.",
+   "params": {
+    "t": [
+     "portal PRT-77 ok",
+     "nada aqui",
+     "PRT-1 e PRT-2"
+    ]
+   }
+  },
+  {
+   "id": "w7-counter",
+   "concept": "collections",
+   "kind": "predict",
+   "code": "from collections import Counter\nprint(Counter(\"$w\").most_common(1))",
+   "wrong": [
+    "print(Counter(\"$w\"))",
+    "print(\"$w\"[0])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "most_common(1) devolve uma lista com o par mais frequente.",
+   "params": {
+    "w": [
+     "banana",
+     "arara",
+     "abacaxi"
+    ]
+   }
+  },
+  {
+   "id": "w7-deque",
+   "concept": "collections",
+   "kind": "predict",
+   "code": "from collections import deque\nd = deque(maxlen=$n)\nfor i in range($a):\n    d.append(i)\nprint(list(d))",
+   "wrong": [
+    "print(list(range($a)))",
+    "print(list(range($n)))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "deque com maxlen guarda só os últimos.",
+   "params": {
+    "n": [
+     2,
+     3
+    ],
+    "a": [
+     5,
+     6
+    ]
+   }
+  },
+  {
+   "id": "w7-with-w",
+   "concept": "file-read",
+   "kind": "write",
+   "code": "with open(\"lista.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"$a\\n$b\\n\")\n",
+   "solution": "with open(\"lista.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"$a\\n$b\\n\")\nwith open(\"lista.txt\", encoding=\"utf-8\") as f:\n    for linha in f:\n        print(linha.strip().upper())\n",
+   "task_pt": "Depois de escrever, leia lista.txt e mostre cada linha em MAIÚSCULAS (sem linha em branco a mais).",
+   "explain_pt": "for linha in f: print(linha.strip().upper())",
+   "params": {
+    "a": [
+     "nox",
+     "ada"
+    ],
+    "b": [
+     "lumi",
+     "orun"
+    ]
+   }
+  },
+  {
+   "id": "w7-split-c",
+   "concept": "csv",
+   "kind": "complete",
+   "code": "texto = \"$t\"\nnome, valor = texto.split(\";\")\nprint(nome, valor)\n",
+   "solution": "texto = \"$t\"\nnome, valor = texto.split(\";\")\nprint(nome, float(valor.replace(\",\", \".\")) * 2)\n",
+   "task_pt": "valor vem como texto com vírgula decimal. Converta para float e mostre o DOBRO.",
+   "explain_pt": "float(valor.replace(\",\", \".\"))",
+   "params": {
+    "t": [
+     "T1;12,5",
+     "T2;0,25"
+    ]
+   }
+  },
+  {
+   "id": "w7-echo-corrompido",
+   "concept": "csv",
+   "kind": "predict",
+   "code": "linha = {\"nome\": \" $n \", \"energia\": \"$e\"}\nnova = {k: v.strip() for k, v in linha.items()}\nprint(nova[\"nome\"], float(nova[\"energia\"].replace(\",\", \".\")) + 1)",
+   "wrong": [
+    "print(\" $n \", \"$e\" + 1)",
+    "print(\"$n\", \"$e1\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Eco do Arquivista: strip em tudo e troque a vírgula decimal antes de converter.",
+   "params": {
+    "n": [
+     "T1",
+     "T7"
+    ],
+    "e": [
+     "2,5",
+     "0,5"
+    ]
+   },
+   "echo": "W7-B"
+  }
+ ]
+}

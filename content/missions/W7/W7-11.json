@@ -1,0 +1,191 @@
+{
+  "id": "W7-11",
+  "world": 7,
+  "type": "concept",
+  "icon": "🐼",
+  "title": "Pandas, o telescópio",
+  "concepts": [
+    "pandas"
+  ],
+  "requires_missions": [
+    "W7-10"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "files": {
+    "telescopios.csv": "telescopio,setor,energia\nT1,norte,12.5\nT2,sul,\nT3,norte,7.5\nT4,sul,20\nT5,leste,9\nT6,leste,\nT7,norte,10\n"
+  },
+  "briefing": [
+    {
+      "npc": "lumi",
+      "pt": "For big tables, there is an ancestor everybody in data science uses: pandas. Analysts use it every single day."
+    },
+    {
+      "npc": "pip",
+      "pt": "pandas não vem com o Python: é instalado à parte (no seu PC: pip install pandas, no Mundo 8). Aqui o Pardal traz para você. Na primeira vez demora uns segundos."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "dataframe",
+      "pt": "tabela do pandas"
+    },
+    {
+      "en": "missing value (NaN)",
+      "pt": "valor faltando"
+    },
+    {
+      "en": "group by",
+      "pt": "agrupar por"
+    },
+    {
+      "en": "mean",
+      "pt": "média"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "DataFrame",
+      "body_pt": "pd.read_csv(caminho) lê o CSV numa tabela (DataFrame). len(df) é o número de linhas, df[\"coluna\"] é uma coluna (Series), list(df.columns) os nomes. As células vazias viram NaN (valor faltando).",
+      "example": "import pandas as pd\ndf = pd.read_csv(\"telescopios.csv\")\nprint(len(df), list(df.columns))\nprint(df[\"energia\"].isna().sum(), \"vazias\")\nprint(df[\"energia\"].max())",
+      "runnable": true,
+      "expect_output": "7 ['telescopio', 'setor', 'energia']\n2 vazias\n20.0"
+    },
+    {
+      "title": "dropna, groupby, to_csv",
+      "body_pt": "df.dropna(subset=[\"energia\"]) tira as linhas sem energia. df.groupby(\"setor\")[\"energia\"].mean() faz a média por setor. idxmax() diz em que linha está o maior. df.to_csv(\"saida.csv\", index=False) salva.",
+      "example": "import pandas as pd\ndf = pd.read_csv(\"telescopios.csv\").dropna(subset=[\"energia\"])\nsoma = df.groupby(\"setor\")[\"energia\"].sum()\nprint(soma.to_dict())\nprint(df.loc[df[\"energia\"].idxmin(), \"telescopio\"])",
+      "runnable": true,
+      "expect_output": "{'leste': 9.0, 'norte': 30.0, 'sul': 20.0}\nT3"
+    },
+    {
+      "title": "Filtrar, ordenar, preencher",
+      "body_pt": "df[df[\"energia\"] > 10] filtra as linhas. df.sort_values(\"energia\", ascending=False) ordena. df.head(3) pega as 3 primeiras. df[\"energia\"].fillna(0) troca os vazios por 0 (em vez de jogar a linha fora).",
+      "example": "import pandas as pd\ndf = pd.read_csv(\"telescopios.csv\")\nfortes = df[df[\"energia\"] > 10]\nprint(fortes[\"telescopio\"].tolist())\ntop = df.sort_values(\"energia\", ascending=False).head(2)\nprint(top[\"telescopio\"].tolist())\nprint(df[\"energia\"].fillna(0).sum(), round(df[\"energia\"].mean(), 2))",
+      "runnable": true,
+      "expect_output": "['T1', 'T4']\n['T4', 'T1']\n59.0 11.8"
+    }
+  ],
+  "predict": [
+    {
+      "code": "import pandas as pd\ndf = pd.read_csv(\"telescopios.csv\")\nprint(len(df), len(df.dropna()))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "7 5",
+        "8 5",
+        "7 7"
+      ],
+      "answer": "7 5",
+      "explain_pt": "7 linhas (sem o cabeçalho); 2 têm energia vazia."
+    },
+    {
+      "code": "import pandas as pd\ndf = pd.read_csv(\"telescopios.csv\")\nprint(df[\"energia\"].sum())",
+      "question_pt": "E a soma (com os vazios)?",
+      "choices": [
+        "59.0",
+        "Erro",
+        "nan"
+      ],
+      "answer": "59.0",
+      "explain_pt": "sum() pula os NaN sozinho: 12.5 + 7.5 + 20 + 9 + 10."
+    }
+  ],
+  "investigate": {
+    "code": "import pandas as pd\ndf = pd.read_csv(\"telescopios.csv\")\nvazios = df[\"energia\"].isna().sum()\nlimpo = df.dropna(subset=[\"energia\"])\nnorte = limpo[limpo[\"setor\"] == \"norte\"][\"energia\"].tolist()\n",
+    "probes": [
+      "len(df)",
+      "int(vazios)",
+      "len(limpo)",
+      "norte"
+    ],
+    "note_pt": "Passo a passo: filtrar linhas é df[condição]."
+  },
+  "modify": {
+    "starter_code": "import pandas as pd\n\ndf = pd.read_csv(\"telescopios.csv\")\nprint(df[\"energia\"].min())\n",
+    "task_pt": "Mostre a MAIOR energia em vez da menor.",
+    "task_en": "Show the HIGHEST energy instead of the lowest.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "20.0",
+        "visible": true,
+        "label_pt": "maior energia"
+      }
+    ],
+    "reference_solution": "import pandas as pd\n\ndf = pd.read_csv(\"telescopios.csv\")\nprint(df[\"energia\"].max())\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nimport pandas as pd\n",
+    "task_pt": "Leia telescopios.csv com pandas e tire as linhas sem energia. Mostre \"N leituras válidas\", depois uma linha por setor (ordem alfabética) com \"setor: média\" (1 casa) e \"mais forte: T?\" (telescópio de maior energia). Salve as médias em resumo.csv (colunas setor e energia, sem índice).",
+    "task_en": "Read telescopios.csv with pandas and drop the rows without energia. Show \"N leituras válidas\", then one line per sector (alphabetical) with \"setor: média\" (1 decimal) and \"mais forte: T?\" (the telescope with the highest energy). Save the averages to resumo.csv (columns setor and energia, no index).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "vazio",
+          "nan"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "5 leituras válidas\nleste: 9.0\nnorte: 10.0\nsul: 20.0\nmais forte: T4",
+        "visible": true,
+        "label_pt": "resumo no console"
+      },
+      {
+        "kind": "file",
+        "path": "resumo.csv",
+        "visible": true,
+        "label_pt": "resumo.csv com as médias",
+        "expect": "setor,energia\nleste,9.0\nnorte,10.0\nsul,20.0\n"
+      },
+      {
+        "kind": "stdout",
+        "expect": "3 leituras válidas\ncentro: 8.0\noeste: 3.5\nmais forte: C",
+        "visible": false,
+        "label_pt": "outra tabela",
+        "revealed_by": 0,
+        "files": {
+          "telescopios.csv": "telescopio,setor,energia\nA,oeste,3\nB,oeste,\nC,centro,8\nD,oeste,4\n"
+        }
+      }
+    ],
+    "two_star": {
+      "max_lines": 12
+    },
+    "reference_solution": "# ENTRADA: telescopios.csv (telescopio, setor, energia), com energias vazias\n# FAZER: ler com pandas, tirar as linhas sem energia, calcular a média por setor e achar o mais forte\n# RESTRIÇÕES: energia vazia vira NaN e não pode entrar na média\n# RESULTADO: no console, as linhas válidas, a média por setor e o telescópio de maior energia; resumo.csv salvo\n# PASSOS: pd.read_csv; dropna; groupby(\"setor\")[\"energia\"].mean(); idxmax; to_csv\nimport pandas as pd\n\ndf = pd.read_csv(\"telescopios.csv\")\ndf = df.dropna(subset=[\"energia\"])\nprint(len(df), \"leituras válidas\")\nmedias = df.groupby(\"setor\")[\"energia\"].mean().round(1)\nfor setor, valor in medias.items():\n    print(f\"{setor}: {valor}\")\nmais_forte = df.loc[df[\"energia\"].idxmax(), \"telescopio\"]\nprint(\"mais forte:\", mais_forte)\nmedias.reset_index().to_csv(\"resumo.csv\", index=False)\n"
+  },
+  "hints": [
+    "df = pd.read_csv(\"telescopios.csv\").dropna(subset=[\"energia\"])",
+    "Manual: pandas.",
+    "for setor, valor in medias.items(): print(f\"{setor}: {valor}\")"
+  ],
+  "rewards": {
+    "tips": 100,
+    "xp": 110,
+    "manual_pages": [
+      "pandas"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lumi",
+      "pt": "Look at you, a data analyst! This is exactly what people do in remote data jobs."
+    }
+  ]
+}

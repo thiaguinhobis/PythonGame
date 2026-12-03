@@ -1,0 +1,218 @@
+{
+  "id": "W7-02",
+  "world": 7,
+  "type": "concept",
+  "icon": "📅",
+  "title": "Datas dos registros",
+  "concepts": [
+    "datetime"
+  ],
+  "requires_missions": [
+    "W7-01"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Cada observatório escrevia a data de um jeito! 20/11/2026, 2026-11-20... Preciso saber há quantos dias cada registro foi feito."
+    },
+    {
+      "npc": "pip",
+      "pt": "Módulo datetime: transformar texto em data (strptime), data em texto (strftime) e fazer contas com datas (timedelta)."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "date",
+      "pt": "data"
+    },
+    {
+      "en": "parse",
+      "pt": "interpretar (texto → data)"
+    },
+    {
+      "en": "format",
+      "pt": "formatar (data → texto)"
+    },
+    {
+      "en": "days",
+      "pt": "dias"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Datas e diferenças",
+      "body_pt": "date(2026, 12, 3) cria uma data. Subtrair datas dá um timedelta; .days diz quantos dias. timedelta(days=7) soma uma semana.",
+      "example": "from datetime import date, timedelta\nhoje = date(2026, 12, 3)\nnatal = date(2026, 12, 25)\nprint((natal - hoje).days)\nprint(hoje + timedelta(days=7))",
+      "runnable": true,
+      "expect_output": "22\n2026-12-10"
+    },
+    {
+      "title": "strptime e strftime",
+      "body_pt": "datetime.strptime(texto, formato) lê o texto (p de parse); data.strftime(formato) escreve (f de format). %d dia, %m mês, %Y ano com 4 dígitos.",
+      "example": "from datetime import datetime\nd = datetime.strptime(\"20/11/2026\", \"%d/%m/%Y\").date()\nprint(d)\nprint(d.strftime(\"%Y-%m-%d\"), d.strftime(\"%d/%m\"))",
+      "runnable": true,
+      "expect_output": "2026-11-20\n2026-11-20 20/11"
+    }
+  ],
+  "predict": [
+    {
+      "code": "from datetime import date\nprint((date(2026, 3, 1) - date(2026, 2, 1)).days)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "28",
+        "30",
+        "1"
+      ],
+      "answer": "28",
+      "explain_pt": "Fevereiro de 2026 tem 28 dias."
+    },
+    {
+      "code": "from datetime import datetime\nprint(datetime.strptime(\"2026-11-20\", \"%d/%m/%Y\"))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "Erro",
+        "2026-11-20 00:00:00",
+        "20/11/2026"
+      ],
+      "answer": "Erro",
+      "explain_pt": "O formato não bate com o texto: ValueError."
+    }
+  ],
+  "investigate": {
+    "code": "from datetime import date, datetime\nHOJE = date(2026, 12, 3)\nregistro = datetime.strptime(\"25/11/2026\", \"%d/%m/%Y\").date()\nidade = HOJE - registro\n",
+    "probes": [
+      "registro",
+      "idade.days",
+      "registro.strftime(\"%Y-%m-%d\")"
+    ],
+    "note_pt": "Passo a passo: o texto vira data e a diferença vira um timedelta."
+  },
+  "modify": {
+    "starter_code": "from datetime import date, timedelta\n\nHOJE = date(2026, 12, 3)\n\ndef prazo(dias):\n    return HOJE + timedelta(days=dias)\n",
+    "task_pt": "prazo devolve uma data. Faça devolver o texto no formato DD/MM/AAAA (strftime).",
+    "task_en": "prazo returns a date. Make it return the text in DD/MM/YYYY format (strftime).",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "prazo(10)",
+        "expect": "13/12/2026",
+        "visible": true,
+        "label_pt": "daqui a 10 dias"
+      },
+      {
+        "kind": "call",
+        "call": "prazo(30)",
+        "expect": "02/01/2027",
+        "visible": true,
+        "label_pt": "virada de ano"
+      }
+    ],
+    "probes": [
+      "prazo(10)"
+    ],
+    "reference_solution": "from datetime import date, timedelta\n\nHOJE = date(2026, 12, 3)\n\ndef prazo(dias):\n    return (HOJE + timedelta(days=dias)).strftime(\"%d/%m/%Y\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nfrom datetime import date, datetime\n\nHOJE = date(2026, 12, 3)\n",
+    "task_pt": "Crie para_data(texto) (aceita 20/11/2026 e 2026-11-20), dias_desde(texto) (dias entre a data e HOJE) e ordenar(registros) (as datas em ordem, como texto AAAA-MM-DD).",
+    "task_en": "Create para_data(texto) (accepts 20/11/2026 and 2026-11-20), dias_desde(texto) (days between the date and HOJE) and ordenar(registros) (the dates in order, as YYYY-MM-DD text).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "formato",
+          "barra",
+          "traco"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "dias_desde(\"2026-11-20\")",
+        "expect": 13,
+        "visible": true,
+        "label_pt": "data com traço"
+      },
+      {
+        "kind": "call",
+        "call": "ordenar([\"2026-11-20\", \"2026-10-02\", \"2026-12-01\"])",
+        "expect": [
+          "2026-10-02",
+          "2026-11-20",
+          "2026-12-01"
+        ],
+        "visible": true,
+        "label_pt": "ordenar datas com traço"
+      },
+      {
+        "kind": "call",
+        "call": "dias_desde(\"20/11/2026\")",
+        "expect": 13,
+        "visible": false,
+        "label_pt": "data com barra",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "ordenar([\"05/11/2026\", \"2026-11-04\", \"30/10/2026\"])",
+        "expect": [
+          "2026-10-30",
+          "2026-11-04",
+          "2026-11-05"
+        ],
+        "visible": false,
+        "label_pt": "formatos misturados",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "dias_desde(\"2025-12-03\")",
+        "expect": 365,
+        "visible": false,
+        "label_pt": "um ano atrás",
+        "revealed_by": 0
+      }
+    ],
+    "probes": [
+      "dias_desde(\"2026-11-20\")",
+      "ordenar([\"05/11/2026\", \"2026-11-04\"])"
+    ],
+    "two_star": {
+      "max_lines": 16
+    },
+    "reference_solution": "# ENTRADA: registros com datas em dois formatos (2026-11-20 ou 20/11/2026)\n# FAZER: transformar o texto em data, calcular há quantos dias foi e ordenar\n# RESTRIÇÕES: datas em formatos diferentes (com barra ou com traço); hoje é fixo (3/12/2026)\n# RESULTADO: dias desde o registro; lista de datas em ISO (AAAA-MM-DD) em ordem\n# PASSOS: escolher o formato pelo separador; strptime; HOJE - data; strftime\nfrom datetime import date, datetime\n\nHOJE = date(2026, 12, 3)\n\ndef para_data(texto):\n    formato = \"%d/%m/%Y\" if \"/\" in texto else \"%Y-%m-%d\"\n    return datetime.strptime(texto, formato).date()\n\ndef dias_desde(texto):\n    return (HOJE - para_data(texto)).days\n\ndef ordenar(registros):\n    return [d.strftime(\"%Y-%m-%d\") for d in sorted(para_data(t) for t in registros)]\n"
+  },
+  "hints": [
+    "Escolha o formato olhando se tem \"/\" no texto.",
+    "Manual: datetime.",
+    "datetime.strptime(texto, formato).date(); (HOJE - d).days"
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 100,
+    "manual_pages": [
+      "datetime"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nox",
+      "pt": "O registro mais antigo tem 62 dias... e fala de um alerta. Precisamos abrir os pergaminhos."
+    }
+  ]
+}

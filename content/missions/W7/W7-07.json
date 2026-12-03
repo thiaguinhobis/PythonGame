@@ -1,0 +1,241 @@
+{
+  "id": "W7-07",
+  "world": 7,
+  "type": "concept",
+  "icon": "🔣",
+  "title": "Registros JSON",
+  "concepts": [
+    "json"
+  ],
+  "requires_missions": [
+    "W7-06"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "files": {
+    "portais.json": "{\n  \"portais\": [\n    {\"id\": \"PRT-0007\", \"estado\": \"oscilando\", \"energia\": 41},\n    {\"id\": \"PRT-0002\", \"estado\": \"estável\", \"energia\": 88},\n    {\"id\": \"PRT-0005\", \"estado\": \"estável\", \"energia\": 12}\n  ]\n}\n"
+  },
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Os portais guardam seu estado em JSON: dicionários e listas escritos num arquivo. Alguns arquivos estão quebrados... cuidado."
+    },
+    {
+      "npc": "pip",
+      "pt": "JSON parece um dicionário do Python, e o módulo json converte nos dois sentidos: load (arquivo → Python) e dump (Python → arquivo)."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "load",
+      "pt": "carregar"
+    },
+    {
+      "en": "dump",
+      "pt": "despejar (salvar)"
+    },
+    {
+      "en": "broken",
+      "pt": "quebrado"
+    },
+    {
+      "en": "decode",
+      "pt": "decodificar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "load e dump",
+      "body_pt": "json.load(f) lê o arquivo e devolve dicionários e listas. json.dump(dados, f, indent=2, ensure_ascii=False) salva bonito e com acentos. Sem arquivo: json.loads(texto) e json.dumps(dados).",
+      "example": "import json\nwith open(\"portais.json\", encoding=\"utf-8\") as f:\n    dados = json.load(f)\nprint(type(dados), dados[\"portais\"][1])\nprint(json.dumps({\"ok\": True, \"nota\": None}))",
+      "runnable": true,
+      "expect_output": "<class 'dict'> {'id': 'PRT-0002', 'estado': 'estável', 'energia': 88}\n{\"ok\": true, \"nota\": null}"
+    },
+    {
+      "title": "JSON quebrado",
+      "body_pt": "Se o texto não é um JSON válido, json.load dá json.JSONDecodeError. Dá para tratar junto com o arquivo que falta: except (FileNotFoundError, json.JSONDecodeError):",
+      "example": "import json\ntry:\n    json.loads(\"{portal: 7\")\nexcept json.JSONDecodeError as e:\n    print(\"JSON quebrado na coluna\", e.colno)",
+      "runnable": true,
+      "expect_output": "JSON quebrado na coluna 2"
+    }
+  ],
+  "predict": [
+    {
+      "code": "import json\nprint(json.dumps({\"vivo\": True, \"dono\": None}))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "{\"vivo\": true, \"dono\": null}",
+        "{'vivo': True, 'dono': None}",
+        "{\"vivo\": True, \"dono\": None}"
+      ],
+      "answer": "{\"vivo\": true, \"dono\": null}",
+      "explain_pt": "No JSON: true, false e null, sempre com aspas duplas."
+    },
+    {
+      "code": "import json\nprint(json.loads(\"[1, 2,]\"))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "Erro",
+        "[1, 2]",
+        "[1, 2, None]"
+      ],
+      "answer": "Erro",
+      "explain_pt": "Vírgula sobrando não é JSON válido: JSONDecodeError."
+    }
+  ],
+  "investigate": {
+    "code": "import json\nwith open(\"portais.json\", encoding=\"utf-8\") as f:\n    dados = json.load(f)\nfracos = [p[\"id\"] for p in dados[\"portais\"] if p[\"energia\"] < 50]\ntexto = json.dumps(dados[\"portais\"][0])\n",
+    "probes": [
+      "dados",
+      "fracos",
+      "texto"
+    ],
+    "note_pt": "Passo a passo: o arquivo virou um dicionário com uma lista dentro."
+  },
+  "modify": {
+    "starter_code": "import json\n\nwith open(\"portais.json\", encoding=\"utf-8\") as f:\n    dados = json.load(f)\nprint(dados)\n",
+    "task_pt": "Em vez do dicionário inteiro, mostre quantos portais existem e o id do primeiro, na mesma linha.",
+    "task_en": "Instead of the whole dictionary, show how many portals there are and the first one's id, on the same line.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "3 PRT-0007",
+        "visible": true,
+        "label_pt": "quantidade e primeiro id"
+      }
+    ],
+    "reference_solution": "import json\n\nwith open(\"portais.json\", encoding=\"utf-8\") as f:\n    dados = json.load(f)\nprint(len(dados[\"portais\"]), dados[\"portais\"][0][\"id\"])\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Leia portais.json (se não existir ou estiver quebrado, comece com {\"portais\": []}). Mude o estado para \"em reparo\" de todo portal com energia abaixo de 50, salve portais.json de volta (indent=2, ensure_ascii=False) e mostre \"N portais em reparo\".",
+    "task_en": "Read portais.json (if it doesn't exist or is broken, start with {\"portais\": []}). Set estado to \"em reparo\" for every portal with energia below 50, save portais.json back (indent=2, ensure_ascii=False) and show \"N portais em reparo\".",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "quebrado",
+          "invalido",
+          "jsondecode"
+        ],
+        [
+          "inexistente",
+          "nao existe",
+          "filenotfound"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "2 portais em reparo",
+        "visible": true,
+        "label_pt": "portais em reparo"
+      },
+      {
+        "kind": "file",
+        "path": "portais.json",
+        "visible": true,
+        "label_pt": "portais.json atualizado",
+        "expect_json": {
+          "portais": [
+            {
+              "id": "PRT-0007",
+              "estado": "em reparo",
+              "energia": 41
+            },
+            {
+              "id": "PRT-0002",
+              "estado": "estável",
+              "energia": 88
+            },
+            {
+              "id": "PRT-0005",
+              "estado": "em reparo",
+              "energia": 12
+            }
+          ]
+        }
+      },
+      {
+        "kind": "file",
+        "path": "portais.json",
+        "visible": false,
+        "label_pt": "JSON quebrado",
+        "expect_json": {
+          "portais": []
+        },
+        "files": {
+          "portais.json": "{\"portais\": [ {\"id\": "
+        },
+        "revealed_by": 1
+      },
+      {
+        "kind": "stdout",
+        "expect": "0 portais em reparo",
+        "visible": false,
+        "label_pt": "portais.json não existe",
+        "revealed_by": 0,
+        "files": {}
+      },
+      {
+        "kind": "file",
+        "path": "portais.json",
+        "visible": false,
+        "label_pt": "energia exatamente 50",
+        "expect_json": {
+          "portais": [
+            {
+              "id": "PRT-0050",
+              "estado": "estável",
+              "energia": 50
+            },
+            {
+              "id": "PRT-0049",
+              "estado": "em reparo",
+              "energia": 49
+            }
+          ]
+        },
+        "files": {
+          "portais.json": "{\"portais\": [{\"id\": \"PRT-0050\", \"estado\": \"estável\", \"energia\": 50}, {\"id\": \"PRT-0049\", \"estado\": \"estável\", \"energia\": 49}]}"
+        },
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 15
+    },
+    "reference_solution": "# ENTRADA: portais.json (pode não existir ou estar quebrado)\n# FAZER: marcar em reparo os portais com energia abaixo de 50 e salvar de volta\n# RESTRIÇÕES: arquivo inexistente ou JSON quebrado começam com {\"portais\": []}\n# RESULTADO: portais.json atualizado (indent 2, com acentos) e N portais em reparo no console\n# PASSOS: try json.load; except (FileNotFoundError, json.JSONDecodeError); percorrer; json.dump\nimport json\n\ntry:\n    with open(\"portais.json\", encoding=\"utf-8\") as f:\n        dados = json.load(f)\nexcept (FileNotFoundError, json.JSONDecodeError):\n    dados = {\"portais\": []}\nreparo = 0\nfor portal in dados[\"portais\"]:\n    if portal[\"energia\"] < 50:\n        portal[\"estado\"] = \"em reparo\"\n        reparo += 1\nwith open(\"portais.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(dados, f, indent=2, ensure_ascii=False)\nprint(f\"{reparo} portais em reparo\")\n"
+  },
+  "hints": [
+    "try: with open(...) as f: dados = json.load(f) except (FileNotFoundError, json.JSONDecodeError): ...",
+    "Manual: JSON.",
+    "json.dump(dados, f, indent=2, ensure_ascii=False)"
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 100,
+    "manual_pages": [
+      "json"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nox",
+      "pt": "O portal 7 está em reparo... foi justamente ele que mandou o alerta perdido. Precisamos achar o código dele nos textos."
+    }
+  ]
+}

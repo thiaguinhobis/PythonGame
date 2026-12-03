@@ -1,0 +1,209 @@
+{
+  "id": "W7-06",
+  "world": 7,
+  "type": "concept",
+  "icon": "🧮",
+  "title": "Tabelas CSV",
+  "concepts": [
+    "csv"
+  ],
+  "requires_missions": [
+    "W7-05"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "files": {
+    "leituras.csv": "telescopio,energia,hora\nT1,12,20h\nT2,,21h\nT1,15,22h\nT3,9,22h\nT2,7,\n"
+  },
+  "briefing": [
+    {
+      "npc": "lumi",
+      "pt": "My readings are in a CSV file: comma-separated values. But some cells are empty. Clean them, please."
+    },
+    {
+      "npc": "pip",
+      "pt": "CSV é a tabela mais simples do mundo: cada linha um registro, cada vírgula separa uma coluna. O módulo csv lê e escreve sem você se preocupar com as vírgulas."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "row",
+      "pt": "linha"
+    },
+    {
+      "en": "column",
+      "pt": "coluna"
+    },
+    {
+      "en": "header",
+      "pt": "cabeçalho"
+    },
+    {
+      "en": "empty",
+      "pt": "vazio"
+    },
+    {
+      "en": "clean",
+      "pt": "limpo"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "csv.reader e DictReader",
+      "body_pt": "csv.reader(f) dá cada linha como lista. csv.DictReader(f) usa o cabeçalho: cada linha vira um dicionário {coluna: valor}. Tudo vem como TEXTO: converta com int() ou float().",
+      "example": "import csv\nwith open(\"leituras.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for linha in csv.DictReader(f):\n        print(linha[\"telescopio\"], repr(linha[\"energia\"]))",
+      "runnable": true,
+      "expect_output": "T1 '12'\nT2 ''\nT1 '15'\nT3 '9'\nT2 '7'"
+    },
+    {
+      "title": "DictWriter",
+      "body_pt": "csv.DictWriter(f, fieldnames=[...]) escreve dicionários. writeheader() escreve o cabeçalho; writerow(d) uma linha; writerows(lista) várias. Abra com newline=\"\" para não aparecer linha em branco no Windows.",
+      "example": "import csv\nwith open(\"saida.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    w = csv.DictWriter(f, fieldnames=[\"nome\", \"nota\"])\n    w.writeheader()\n    w.writerow({\"nome\": \"Nox\", \"nota\": 10})\nwith open(\"saida.csv\", encoding=\"utf-8\") as f:\n    print(f.read())",
+      "runnable": true,
+      "expect_output": "nome,nota\nNox,10"
+    },
+    {
+      "title": "Ponto e vírgula e o BOM",
+      "body_pt": "No Brasil, o Excel costuma salvar CSV com ; (porque a vírgula é o decimal: 12,5). Use csv.reader(f, delimiter=\";\"). E às vezes o arquivo começa com um caractere invisível, o BOM (\\ufeff): abra com encoding=\"utf-8-sig\" que ele some.",
+      "example": "import csv\nwith open(\"excel.csv\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"\\ufeffnome;energia\\nT1;12,5\\n\")\nwith open(\"excel.csv\", encoding=\"utf-8\") as f:\n    print(repr(f.readline()))\nwith open(\"excel.csv\", encoding=\"utf-8-sig\", newline=\"\") as f:\n    for linha in csv.DictReader(f, delimiter=\";\"):\n        print(linha, float(linha[\"energia\"].replace(\",\", \".\")))",
+      "runnable": true,
+      "expect_output": "'\\ufeffnome;energia\\n'\n{'nome': 'T1', 'energia': '12,5'} 12.5"
+    }
+  ],
+  "predict": [
+    {
+      "code": "import csv\nwith open(\"leituras.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    linhas = list(csv.DictReader(f))\nprint(len(linhas), linhas[1][\"energia\"] == \"\")",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "5 True",
+        "6 True",
+        "5 False"
+      ],
+      "answer": "5 True",
+      "explain_pt": "O cabeçalho não conta como linha; a energia do T2 está vazia."
+    },
+    {
+      "code": "import csv\nwith open(\"leituras.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    l = next(csv.DictReader(f))\nprint(l[\"energia\"] + l[\"energia\"])",
+      "question_pt": "E aqui?",
+      "choices": [
+        "1212",
+        "24",
+        "Erro"
+      ],
+      "answer": "1212",
+      "explain_pt": "Tudo do CSV vem como texto: \"12\" + \"12\" junta."
+    }
+  ],
+  "investigate": {
+    "code": "import csv\nwith open(\"leituras.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    linhas = list(csv.DictReader(f))\nprimeira = linhas[0]\nvazias = [l[\"telescopio\"] for l in linhas if not l[\"energia\"]]\n",
+    "probes": [
+      "primeira",
+      "vazias"
+    ],
+    "note_pt": "Passo a passo: cada linha vira um dicionário com as colunas do cabeçalho."
+  },
+  "modify": {
+    "starter_code": "import csv\n\nwith open(\"leituras.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for linha in csv.reader(f):\n        print(linha)\n",
+    "task_pt": "Mostre só a primeira coluna (o telescópio) de cada linha, incluindo o cabeçalho.",
+    "task_en": "Show only the first column (the telescope) of each row, including the header.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "telescopio\nT1\nT2\nT1\nT3\nT2",
+        "visible": true,
+        "label_pt": "primeira coluna"
+      }
+    ],
+    "reference_solution": "import csv\n\nwith open(\"leituras.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    for linha in csv.reader(f):\n        print(linha[0])\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Leia leituras.csv com DictReader, descarte as linhas com energia vazia, converta energia para int e salve limpo.csv só com as colunas telescopio e energia (DictWriter). No console, mostre quantas linhas ficaram e a energia total.",
+    "task_en": "Read leituras.csv with DictReader, drop the rows with empty energia, convert energia to int and save limpo.csv with only the telescopio and energia columns (DictWriter). On the console, show how many rows were kept and the total energy.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazio",
+          "vazia",
+          "vazios"
+        ],
+        [
+          "texto",
+          "int",
+          "converter"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "4 43",
+        "visible": true,
+        "label_pt": "linhas e energia total"
+      },
+      {
+        "kind": "file",
+        "path": "limpo.csv",
+        "visible": true,
+        "label_pt": "limpo.csv",
+        "expect": "telescopio,energia\nT1,12\nT1,15\nT3,9\nT2,7\n"
+      },
+      {
+        "kind": "file",
+        "path": "limpo.csv",
+        "visible": false,
+        "label_pt": "energia com espaços e vazia",
+        "expect": "telescopio,energia\nT8,4\n",
+        "files": {
+          "leituras.csv": "telescopio,energia,hora\nT9, ,1h\nT8, 4 ,2h\n"
+        },
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "0 0",
+        "visible": false,
+        "label_pt": "todas as linhas vazias",
+        "revealed_by": 0,
+        "files": {
+          "leituras.csv": "telescopio,energia,hora\nT1,,\n"
+        }
+      }
+    ],
+    "two_star": {
+      "max_lines": 12
+    },
+    "reference_solution": "# ENTRADA: leituras.csv (telescopio, energia, hora), com campos vazios\n# FAZER: ler com DictReader, jogar fora as linhas com energia vazia, converter energia para int e salvar limpo.csv\n# RESTRIÇÕES: linhas com campos vazios (energia vazia sai; hora vazia pode ficar); energia vem como texto\n# RESULTADO: limpo.csv só com telescopio e energia; no console, quantas linhas ficaram e a energia total\n# PASSOS: DictReader; filtrar; int(); DictWriter com fieldnames; writeheader; writerows\nimport csv\n\nwith open(\"leituras.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    linhas = [l for l in csv.DictReader(f) if l[\"energia\"].strip()]\nlimpas = [{\"telescopio\": l[\"telescopio\"], \"energia\": int(l[\"energia\"])} for l in linhas]\nwith open(\"limpo.csv\", \"w\", encoding=\"utf-8\", newline=\"\") as f:\n    w = csv.DictWriter(f, fieldnames=[\"telescopio\", \"energia\"])\n    w.writeheader()\n    w.writerows(limpas)\nprint(len(limpas), sum(l[\"energia\"] for l in limpas))\n"
+  },
+  "hints": [
+    "[l for l in csv.DictReader(f) if l[\"energia\"].strip()]",
+    "Manual: CSV.",
+    "w = csv.DictWriter(f, fieldnames=[\"telescopio\", \"energia\"]); w.writeheader(); w.writerows(limpas)"
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 100,
+    "manual_pages": [
+      "csv"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "lumi",
+      "pt": "Clean data, happy telescope. Thank you, courier."
+    }
+  ]
+}

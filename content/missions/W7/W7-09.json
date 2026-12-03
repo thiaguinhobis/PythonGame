@@ -1,0 +1,263 @@
+{
+  "id": "W7-09",
+  "world": 7,
+  "type": "concept",
+  "icon": "🧺",
+  "title": "Ferramentas prontas",
+  "concepts": [
+    "collections"
+  ],
+  "requires_missions": [
+    "W7-08"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box",
+    "silence",
+    "dictionary",
+    "organization",
+    "shield",
+    "file"
+  ],
+  "briefing": [
+    {
+      "npc": "nox",
+      "pt": "Tenho milhares de mensagens. Quais palavras mais aparecem? Quem mandou o quê? E eu só quero ver as últimas, não todas!"
+    },
+    {
+      "npc": "pip",
+      "pt": "O módulo collections tem caixas especiais: Counter conta, defaultdict cria a chave sozinho, deque guarda só os últimos itens."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "count",
+      "pt": "contar"
+    },
+    {
+      "en": "most common",
+      "pt": "mais comuns"
+    },
+    {
+      "en": "group",
+      "pt": "agrupar"
+    },
+    {
+      "en": "queue",
+      "pt": "fila"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Counter",
+      "body_pt": "Counter(lista) conta quantas vezes cada item aparece (é um dicionário item → contagem). .most_common(n) devolve os n mais frequentes, em pares (item, contagem).",
+      "example": "from collections import Counter\nc = Counter(\"trama trama orun trama lumi orun\".split())\nprint(c[\"trama\"], c[\"nada\"])\nprint(c.most_common(2))",
+      "runnable": true,
+      "expect_output": "3 0\n[('trama', 3), ('orun', 2)]"
+    },
+    {
+      "title": "defaultdict e deque",
+      "body_pt": "defaultdict(list) cria uma lista vazia na primeira vez que você usa uma chave (sem setdefault). deque(maxlen=3) é uma fila que guarda só os 3 últimos: os antigos caem sozinhos.",
+      "example": "from collections import defaultdict, deque\ng = defaultdict(list)\ng[\"Nox\"].append(\"MSG-1\")\ng[\"Nox\"].append(\"MSG-4\")\nprint(dict(g))\nfila = deque(maxlen=3)\nfor i in range(1, 6):\n    fila.append(i)\nprint(list(fila))",
+      "runnable": true,
+      "expect_output": "{'Nox': ['MSG-1', 'MSG-4']}\n[3, 4, 5]"
+    },
+    {
+      "title": "deepcopy e itertools",
+      "body_pt": "copy.deepcopy(x) copia TUDO, até as listas de dentro (a cópia rasa [:] divide as de dentro). itertools.chain(a, b) percorre uma lista depois da outra. itertools.groupby agrupa itens VIZINHOS iguais (ordene antes).",
+      "example": "import copy\nfrom itertools import chain, groupby\na = [[1], [2]]\nrasa, funda = a[:], copy.deepcopy(a)\na[0].append(9)\nprint(rasa, funda)\nprint(list(chain([1, 2], [3])))\nfor letra, grupo in groupby(sorted(\"abacb\")):\n    print(letra, len(list(grupo)))",
+      "runnable": true,
+      "expect_output": "[[1, 9], [2]] [[1], [2]]\n[1, 2, 3]\na 2\nb 2\nc 1"
+    }
+  ],
+  "predict": [
+    {
+      "code": "from collections import Counter\nprint(Counter(\"banana\").most_common(1))",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "[('a', 3)]",
+        "[('b', 1)]",
+        "('a', 3)"
+      ],
+      "answer": "[('a', 3)]",
+      "explain_pt": "Uma lista com o par (item, contagem) mais comum."
+    },
+    {
+      "code": "from collections import deque\nd = deque([1, 2, 3], maxlen=2)\nprint(list(d))",
+      "question_pt": "E aqui?",
+      "choices": [
+        "[2, 3]",
+        "[1, 2]",
+        "[1, 2, 3]"
+      ],
+      "answer": "[2, 3]",
+      "explain_pt": "Com maxlen=2 só os 2 últimos ficam."
+    }
+  ],
+  "investigate": {
+    "code": "from collections import Counter, defaultdict\nc = Counter([\"Nox\", \"Lumi\", \"Nox\"])\ng = defaultdict(int)\nfor nome in [\"Nox\", \"Lumi\", \"Nox\"]:\n    g[nome] += 1\n",
+    "probes": [
+      "c",
+      "dict(g)",
+      "c[\"Zé\"]"
+    ],
+    "note_pt": "Counter e defaultdict(int) fazem a mesma contagem; chave que falta vale 0 no Counter."
+  },
+  "modify": {
+    "starter_code": "from collections import Counter\n\ndef mais_comum(itens):\n    return Counter(itens).most_common(1)\n",
+    "task_pt": "most_common(1) devolve uma lista com um par. Devolva só o ITEM mais comum.",
+    "task_en": "most_common(1) returns a list with one pair. Return only the most common ITEM.",
+    "tests": [
+      {
+        "kind": "call",
+        "call": "mais_comum([\"a\", \"b\", \"a\"])",
+        "expect": "a",
+        "visible": true,
+        "label_pt": "letras"
+      },
+      {
+        "kind": "call",
+        "call": "mais_comum([3, 1, 3, 3])",
+        "expect": 3,
+        "visible": true,
+        "label_pt": "números"
+      }
+    ],
+    "probes": [
+      "mais_comum([\"a\", \"b\", \"a\"])"
+    ],
+    "reference_solution": "from collections import Counter\n\ndef mais_comum(itens):\n    return Counter(itens).most_common(1)[0][0]\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nfrom collections import Counter, defaultdict, deque\n",
+    "task_pt": "Crie palavras_top(texto, n) (as n palavras mais comuns, sem diferenciar maiúsculas, em pares (palavra, contagem)), por_remetente(registros) (lista de pares (remetente, código) → dicionário remetente: lista de códigos) e ultimos(eventos, n) (lista com os n últimos eventos, usando deque).",
+    "task_en": "Create palavras_top(texto, n) (the n most common words, case-insensitive, as (word, count) pairs), por_remetente(registros) (list of (sender, code) pairs → dict sender: list of codes) and ultimos(eventos, n) (list of the last n events, using deque).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "maiuscula",
+          "minuscula",
+          "lower"
+        ],
+        [
+          "empate"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "call",
+        "call": "palavras_top(\"A Trama trama tudo e a trama volta\", 2)",
+        "expect": [
+          [
+            "trama",
+            3
+          ],
+          [
+            "a",
+            2
+          ]
+        ],
+        "visible": true,
+        "label_pt": "palavras mais comuns"
+      },
+      {
+        "kind": "call",
+        "call": "por_remetente([(\"Nox\", \"MSG-1\"), (\"Lumi\", \"MSG-2\"), (\"Nox\", \"MSG-3\")])",
+        "expect": {
+          "Nox": [
+            "MSG-1",
+            "MSG-3"
+          ],
+          "Lumi": [
+            "MSG-2"
+          ]
+        },
+        "visible": true,
+        "label_pt": "agrupar por remetente"
+      },
+      {
+        "kind": "call",
+        "call": "ultimos([1, 2, 3, 4, 5], 3)",
+        "expect": [
+          3,
+          4,
+          5
+        ],
+        "visible": true,
+        "label_pt": "três últimos"
+      },
+      {
+        "kind": "call",
+        "call": "palavras_top(\"b a b a c\", 3)",
+        "expect": [
+          [
+            "b",
+            2
+          ],
+          [
+            "a",
+            2
+          ],
+          [
+            "c",
+            1
+          ]
+        ],
+        "visible": false,
+        "label_pt": "empate na ordem de aparição",
+        "revealed_by": 0
+      },
+      {
+        "kind": "call",
+        "call": "por_remetente([])",
+        "expect": {},
+        "visible": false,
+        "label_pt": "sem registros",
+        "revealed_by": 1
+      },
+      {
+        "kind": "call",
+        "call": "ultimos([1, 2], 5)",
+        "expect": [
+          1,
+          2
+        ],
+        "visible": true,
+        "label_pt": "menos eventos que n"
+      }
+    ],
+    "probes": [
+      "palavras_top(\"A Trama trama tudo\", 1)",
+      "ultimos([1, 2, 3, 4, 5], 3)"
+    ],
+    "two_star": {
+      "max_lines": 13
+    },
+    "reference_solution": "# ENTRADA: textos e registros de mensagens (remetente, código)\n# FAZER: contar palavras, agrupar por remetente e guardar só os últimos eventos\n# RESTRIÇÕES: maiúsculas e minúsculas contam como a mesma palavra; empate fica na ordem em que apareceu\n# RESULTADO: as n palavras mais comuns; dicionário remetente → códigos; os n últimos eventos\n# PASSOS: Counter(...).most_common(n); defaultdict(list); deque(maxlen=n)\nfrom collections import Counter, defaultdict, deque\n\ndef palavras_top(texto, n):\n    return Counter(texto.lower().split()).most_common(n)\n\ndef por_remetente(registros):\n    grupos = defaultdict(list)\n    for remetente, codigo in registros:\n        grupos[remetente].append(codigo)\n    return dict(grupos)\n\ndef ultimos(eventos, n):\n    return list(deque(eventos, maxlen=n))\n"
+  },
+  "hints": [
+    "Counter(texto.lower().split()).most_common(n)",
+    "Manual: coleções.",
+    "list(deque(eventos, maxlen=n))"
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 100,
+    "manual_pages": [
+      "collections"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "nox",
+      "pt": "\"trama\" é a palavra mais comum. Claro que é."
+    }
+  ]
+}
