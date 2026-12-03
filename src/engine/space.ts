@@ -249,3 +249,72 @@ export function addSpaceBackdrop(scene: THREE.Scene, lowPower: boolean) {
     moon.rotation.y += dt * 0.02;
   };
 }
+
+/** Textura de planeta gerada num canvas, conforme o estilo do bioma. */
+export function planetTexture(style: string, colors: string[], seed: number) {
+  const W = 512, H = 256;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d")!;
+  const rand = rng(seed * 7 + 3);
+  const [a, b, d] = colors;
+  const blob = (color: string, count: number, rMin: number, rMax: number, alpha: number) => {
+    g.fillStyle = color;
+    for (let i = 0; i < count; i++) {
+      const x = rand() * W, y = H * 0.12 + rand() * H * 0.76, r = rMin + rand() * (rMax - rMin);
+      g.globalAlpha = alpha * (0.5 + rand() * 0.5);
+      for (const dx of [-W, 0, W]) { g.beginPath(); g.ellipse(x + dx, y, r * 1.6, r, 0, 0, Math.PI * 2); g.fill(); }
+    }
+    g.globalAlpha = 1;
+  };
+  const bands = (cols: string[], n: number, wobble: number) => {
+    for (let y = 0; y < H; y++) {
+      const t = y / H + Math.sin(y * 0.09 + seed) * wobble;
+      g.fillStyle = cols[Math.floor(Math.abs(t * n)) % cols.length];
+      g.fillRect(0, y, W, 1);
+    }
+  };
+  switch (style) {
+    case "ocean":
+      bands([a, a, d], 9, 0.02); blob(b, 40, 4, 14, 0.5); blob("#ffffff", 30, 8, 30, 0.18); break;
+    case "earth":
+      g.fillStyle = b; g.fillRect(0, 0, W, H); blob(a, 26, 14, 46, 0.95); blob(d, 18, 6, 18, 0.6); blob("#ffffff", 40, 10, 34, 0.35);
+      g.fillStyle = "#f4fbff"; g.fillRect(0, 0, W, 14); g.fillRect(0, H - 14, W, 14); break;
+    case "storm":
+      bands([a, d, a, "#262b38"], 14, 0.04); g.strokeStyle = b; g.lineWidth = 2;
+      for (let i = 0; i < 18; i++) { g.globalAlpha = 0.7; g.beginPath(); let x = rand() * W, y = rand() * H; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rand() - 0.3) * 30; y += (rand() - 0.5) * 30; g.lineTo(x, y); } g.stroke(); }
+      g.globalAlpha = 1; break;
+    case "jungle":
+      g.fillStyle = a; g.fillRect(0, 0, W, H); blob(d, 50, 6, 24, 0.7); blob(b, 22, 4, 12, 0.6); break;
+    case "rocky":
+      bands([a, d, a, b], 7, 0.03); blob(b, 30, 4, 16, 0.45); blob(d, 25, 3, 9, 0.5); break;
+    case "stone":
+      g.fillStyle = a; g.fillRect(0, 0, W, H); blob(d, 60, 4, 16, 0.6); blob(b, 12, 3, 7, 0.9); break;
+    case "metal":
+      g.fillStyle = a; g.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 16) { g.fillStyle = y % 32 ? d : a; g.fillRect(0, y, W, 2); }
+      blob(b, 40, 1.5, 3, 1); break;
+    default:
+      bands(colors, 10, 0.03);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Brilho redondo (atmosfera, estrela) para usar num Sprite. */
+export function glowTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.35, "rgba(255,255,255,0.55)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

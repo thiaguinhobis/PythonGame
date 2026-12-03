@@ -10,9 +10,10 @@ export interface SaveData {
   xp: number;
   settings: { fontSize: number; speed: number; reducedMotion: boolean };
   streak: { days: number; last: string | null };
+  unlockedWorlds: number[];           // mundos ligados à Trama no mapa estelar
 }
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 const KEY = "correio-da-trama/save";
 
 export function defaultSave(): SaveData {
@@ -25,12 +26,13 @@ export function defaultSave(): SaveData {
     xp: 0,
     settings: { fontSize: matchMedia("(max-width: 820px)").matches ? 16 : 15, speed: 1, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches },
     streak: { days: 0, last: null },
+    unlockedWorlds: [0],
   };
 }
 
 // Cada função leva o save da versão N para a N+1.
 const MIGRATIONS: Record<number, (old: any) => any> = {
-  // 1: (s) => ({ ...s, version: 2, novoCampo: ... }),
+  1: (s) => ({ ...s, version: 2, unlockedWorlds: [0] }),
 };
 
 export function migrate(raw: any): SaveData {

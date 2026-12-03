@@ -1,0 +1,181 @@
+{
+  "_doc": "Mundos do Mapa da Trama (seção 3.4 do GAME_DESIGN.md). first_mission: missão que abre ao chegar no planeta.",
+  "worlds": [
+    {
+      "id": 0,
+      "name": "Agência Central",
+      "biome_pt": "Cidade-hub com portais, esteiras e caixas",
+      "rule_pt": "Nada sai sem crachá, e tudo precisa de etiqueta",
+      "problem_pt": "Primeiro dia de trabalho: tirar o crachá, fazer a primeira entrega e calcular o frete.",
+      "python_pt": "print, strings, variáveis, tipos, operações, input, f-strings",
+      "boss": "📦 Pacote-Mímico",
+      "style": "station",
+      "colors": [
+        "#f28c28",
+        "#1a9c9c",
+        "#ffd9a8"
+      ],
+      "first_mission": "F1-SANDBOX"
+    },
+    {
+      "id": 1,
+      "name": "Tarsis",
+      "biome_pt": "Deserto com cúpulas e cisternas",
+      "rule_pt": "Cada gota é contada",
+      "problem_pt": "Seca! A água precisa ser dividida entre os bairros, e quem decide são os moradores.",
+      "python_pt": "round, abs, min, max, métodos de string, índice e fatiamento",
+      "boss": "🏜️ Miragem do Índice",
+      "style": "rocky",
+      "colors": [
+        "#e0a35f",
+        "#b5562f",
+        "#f3d29b"
+      ],
+      "first_mission": null
+    },
+    {
+      "id": 2,
+      "name": "Vela",
+      "biome_pt": "Planícies com moinhos e ventos fortes",
+      "rule_pt": "Nada acontece sem uma condição",
+      "problem_pt": "A irrigação precisa ligar na hora certa, senão a plantação seca ou alaga.",
+      "python_pt": "bool, comparações, and/or/not, if/elif/else, match",
+      "boss": "🌪️ Cata-vento Contraditório",
+      "style": "earth",
+      "colors": [
+        "#5fbf5a",
+        "#9bd8ff",
+        "#2f7a3f"
+      ],
+      "first_mission": null
+    },
+    {
+      "id": 3,
+      "name": "Miral",
+      "biome_pt": "Florestas flutuantes, ilhas de copas",
+      "rule_pt": "Tudo flutua",
+      "problem_pt": "Robôs coletores se perderam entre as copas e andam em círculos.",
+      "python_pt": "while, for, range, listas, enumerate, zip",
+      "boss": "🎠 Carrossel Infinito",
+      "style": "jungle",
+      "colors": [
+        "#20b07a",
+        "#7b4bd8",
+        "#0d5c46"
+      ],
+      "first_mission": null
+    },
+    {
+      "id": 4,
+      "name": "Nym",
+      "biome_pt": "Cidade submarina, bolhas e corais",
+      "rule_pt": "Ninguém pode falar: print é proibido",
+      "problem_pt": "Comunidades com sinais diferentes não conseguem trocar avisos de emergência.",
+      "python_pt": "funções, parâmetros, return, None, escopo, dicionários",
+      "boss": "🫧 O Mudo",
+      "style": "ocean",
+      "colors": [
+        "#0d3b8c",
+        "#38e0ff",
+        "#0a1f4d"
+      ],
+      "first_mission": null
+    },
+    {
+      "id": 5,
+      "name": "Caligo",
+      "biome_pt": "Metrópole sob tempestade elétrica",
+      "rule_pt": "Tudo chega fora de ordem",
+      "problem_pt": "As equipes de resgate recebem os chamados todos bagunçados.",
+      "python_pt": "tuplas, sorted com key, lambda, sets, comprehensions, recursão",
+      "boss": "🧾 Fiscal da Alfândega",
+      "style": "storm",
+      "colors": [
+        "#3a4152",
+        "#ff3df0",
+        "#6be4ff"
+      ],
+      "first_mission": null
+    },
+    {
+      "id": 6,
+      "name": "Castelo das Portas",
+      "biome_pt": "Castelo gótico com portas vivas",
+      "rule_pt": "As portas lembram quem passou",
+      "problem_pt": "O castelo precisa de um controle de acesso que tenha memória.",
+      "python_pt": "dicionários aninhados, try/except, raise, validação",
+      "boss": "🚪 Porteiro Desmemoriado",
+      "style": "stone",
+      "colors": [
+        "#7d7f9a",
+        "#c94bff",
+        "#3a3c55"
+      ],
+      "first_mission": null
+    },
+    {
+      "id": 7,
+      "name": "Orun",
+      "biome_pt": "Observatórios e arquivos infinitos",
+      "rule_pt": "Cada registro foi salvo num formato diferente",
+      "problem_pt": "O alerta sobre a Trama está perdido no meio de registros antigos.",
+      "python_pt": "import, math, random, datetime, json, csv, arquivos, pandas",
+      "boss": "📚 Arquivista Corrompido",
+      "style": "bands",
+      "colors": [
+        "#c98a3c",
+        "#f5d79a",
+        "#6b4220"
+      ],
+      "first_mission": null
+    },
+    {
+      "id": 8,
+      "name": "Terra",
+      "biome_pt": "O mundo real (uma escrivaninha)",
+      "rule_pt": "Aqui o jogo não alcança",
+      "problem_pt": "Rodar Python de verdade no seu computador: terminal, venv, Git e GitHub.",
+      "python_pt": "terminal, scripts, pip, venv, Git, PEP 8, pytest",
+      "boss": "🌍 Selos de verificação",
+      "style": "earth",
+      "colors": [
+        "#2f7de1",
+        "#3fbf6f",
+        "#e8f4ff"
+      ],
+      "first_mission": null
+    },
+    {
+      "id": 9,
+      "name": "Encomendas Especiais",
+      "biome_pt": "Hangar de projetos",
+      "rule_pt": "Sem passo a passo: só o pedido do cliente",
+      "problem_pt": "Clientes de todos os mundos pedem projetos reais e um otimizador de rotas.",
+      "python_pt": "classes, herança, dataclass, testes, algoritmos",
+      "boss": "⚙️ Colosso da Rota",
+      "style": "metal",
+      "colors": [
+        "#8c96a8",
+        "#ffb02e",
+        "#4a5263"
+      ],
+      "first_mission": null
+    },
+    {
+      "id": 10,
+      "name": "Estação da Trama",
+      "biome_pt": "Estação espacial no centro da rede",
+      "rule_pt": "O Eco repete erros",
+      "problem_pt": "Diagnosticar e reparar a Trama antes que o Eco desconecte tudo.",
+      "python_pt": "revisão de código de IA, APIs, decorators, refatoração",
+      "boss": "🔁 O Eco",
+      "style": "core",
+      "colors": [
+        "#ffffff",
+        "#a46bff",
+        "#4ff3ff"
+      ],
+      "first_mission": null
+    }
+  ]
+}

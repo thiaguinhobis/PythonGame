@@ -16,7 +16,32 @@ async function session(label, contextOpts, mobile) {
   const errors = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
+  // 0. Mapa da Trama: planetas, card do problema, mundo bloqueado, viagem com "Pular"
   await page.goto(URL_);
+  await page.waitForSelector(".planet-label");
+  ok(`[${label}] mapa mostra os 11 mundos`, (await page.locator(".planet-label").count()) === 11);
+  ok(`[${label}] só o Mundo 0 está liberado`, (await page.locator(".planet-label.locked").count()) === 10);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-mapa.png` });
+  await page.click('.planet-label[data-world="3"]');
+  const locked = await page.textContent(".planet-card");
+  ok(`[${label}] mundo bloqueado mostra o problema e o cadeado`, locked.includes("Problema") && locked.includes("Desconectado") && (await page.locator(".travel-btn").count()) === 0, locked);
+  await page.click(".card-close");
+  await page.click('.planet-label[data-world="0"]');
+  ok(`[${label}] Mundo 0 tem botão Viajar`, (await page.locator(".travel-btn").count()) === 1);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-card.png` });
+  await page.click(".travel-btn");
+  await page.waitForTimeout(1200);
+  ok(`[${label}] cinemática começa (botão Pular visível)`, await page.isVisible(".skip-btn"));
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-viagem.png` });
+  await page.click(".skip-btn");
+  await page.waitForSelector("main.mission", { timeout: 10000 });
+  ok(`[${label}] viagem termina na missão do planeta`, await page.isVisible(".back-btn"));
+  await page.click(".back-btn");
+  await page.waitForSelector(".planet-label");
+  ok(`[${label}] botão Mapa volta ao mapa estelar`, (await page.locator("main.mission").count()) === 0);
+
+  // daqui para frente: a oficina do motor aberta direto
+  await page.goto(URL_ + "?m=F1-SANDBOX");
   await page.waitForSelector(".py-status.ok", { timeout: 60000 });
   ok(`[${label}] Python carregou`, true);
 

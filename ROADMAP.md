@@ -175,3 +175,4 @@
 |---|---|---|
 | 03/12/2026 | F1 (Motor) feita antes da Semana 1 (começou e terminou em 03/12) | Sobrou tempo antes de 07/12; adiantar o motor dá folga para a F2 |
 | 03/12/2026 | `input()` usa reexecução com fila de respostas (alternativa da seção 11.5), não SharedArrayBuffer | Funciona no GitHub Pages e no celular sem cabeçalhos COOP/COEP nem service worker |
+| 03/12/2026 | Tema visual espacial indie + Mapa da Trama (planetas, card do problema, cinemática de viagem). História, currículo e API `courier` iguais | Pedido do Thiago; entra antes da F2 sem mudar as semanas |

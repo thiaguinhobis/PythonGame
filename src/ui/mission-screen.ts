@@ -49,6 +49,7 @@ export class MissionScreen {
     private mission: Mission,
     private sceneData: Scene | null,
     private save: SaveData,
+    private onBack?: () => void,
   ) {
     this.build();
   }
@@ -64,7 +65,9 @@ export class MissionScreen {
     this.els.fuel = h("span", { class: "pill", title: "Combustível gasto" }, "⛽ 0");
     this.els.stars = h("span", { class: "pill", title: "Estrelas" }, "☆☆☆");
     const top = h("header", { class: "topbar" },
-      h("div", { class: "brand" }, h("span", { class: "logo" }, "📦"), h("span", {}, "Correio da Trama")),
+      this.onBack
+        ? h("button", { class: "btn small back-btn", title: "Voltar ao mapa estelar", onclick: () => this.onBack?.() }, "🗺️ Mapa")
+        : h("div", { class: "brand" }, h("span", { class: "logo" }, "📦"), h("span", {}, "Correio da Trama")),
       h("div", { class: "mission-title" }, this.mission.title),
       h("div", { class: "pills" }, this.els.fuel, this.els.stars, h("span", { class: "pill" }, `🪙 ${s.tips}`), this.els.pyStatus),
     );
@@ -141,6 +144,20 @@ export class MissionScreen {
       this.els.pyStatus.textContent = "🐍 Falhou ao carregar";
       console.error(e);
     });
+  }
+
+  /** Chegada pela nave (depois da cinemática do mapa). */
+  arrive() {
+    this.showTab("scene"); // no celular, mostra a cena para ver a nave pousar
+    return this.scene3d.playArrival();
+  }
+
+  dispose() {
+    this.playSignal.cancelled = true;
+    this.bridge.onStatus = () => {};
+    this.scene3d.dispose();
+    this.editor.view.destroy();
+    clear(this.root);
   }
 
   private renderLesson() {

@@ -36,6 +36,7 @@ export class GameScene {
   private gridSize: [number, number] | null = null;
   private framedVisible = false;   // já enquadrou com a cena visível (tamanho real)?
   speed = 1;
+  private shipLift = 0; // altura extra da nave durante a chegada
 
   constructor(private container: HTMLElement, private opts: SceneOptions) {
     this.stage = new Stage(container, { lowPower: opts.lowPower });
@@ -405,7 +406,7 @@ export class GameScene {
     this.pip.lookAt(cam.position);
     // a nave paira e os motores tremulam
     if (this.ship) {
-      this.ship.position.y = 0.4 + Math.sin(time * 1.4) * 0.12;
+      this.ship.position.y = 0.4 + this.shipLift + Math.sin(time * 1.4) * 0.12;
       this.ship.rotation.z = Math.sin(time * 1.1) * 0.05;
     }
     this.root.traverse((o) => {
@@ -432,6 +433,26 @@ export class GameScene {
       }
     }
     this.controls.update();
+  }
+
+  /** Chegada ao planeta: a nave desce do céu e o entregador pula para a posição inicial. */
+  async playArrival() {
+    if (!this.ship || this.opts.reducedMotion) return;
+    const g = this.courier.group;
+    const start = g.position.clone();
+    const door = this.ship.position.clone().setY(0.2);
+    g.visible = false;
+    await this.tween(1300, (t) => { this.shipLift = (1 - ease(t)) * 9; });
+    this.shipLift = 0;
+    g.visible = true;
+    this.courier.thrust(true);
+    await this.tween(650, (t) => {
+      g.position.lerpVectors(door, start, t);
+      g.position.y = Math.sin(t * Math.PI) * 1.1;
+    });
+    this.courier.thrust(false);
+    g.position.copy(start);
+    this.showBubble("Cheguei! 📦");
   }
 
   dispose() {
