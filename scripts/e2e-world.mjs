@@ -12,6 +12,7 @@ const WORLD = Number(process.argv[2] ?? 0);
 const URL_ = process.argv[3] ?? "http://localhost:4173/";
 const SHOTS = process.argv[4] ?? null;
 const SCENE_SHOTS = ["W2-04", "W2-09", "W2-10", "W3-03", "W3-12", "W3-13", "W3-14", "W3-18", "W4-01", "W5-01", "W5-B", "W6-01", "W6-B", "W7-01", "W7-11", "W7-B"];
+const TERRA_SHOTS = ["W8-01", "W8-03"];
 const load = (w) => readdirSync(`content/missions/W${w}`).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/missions/W${w}/${f}`, "utf8")))
   .sort((a, b) => (a.order ?? a.id).localeCompare(b.order ?? b.id, "en", { numeric: true }));
 const MISSIONS = load(WORLD);
@@ -246,6 +247,10 @@ async function journey(label, contextOpts, mobile) {
       }
       if (s === "terra") {
         // missão da Terra: o "jogador" roda o script no PC; aqui o próprio jogo calcula o código esperado
+        if (m.terra.download) {
+          const [dl] = await Promise.all([page.waitForEvent("download"), page.click(".terra-download")]);
+          ok(`[${label}] ${m.id}: botão baixa ${m.terra.download.name}`, dl.suggestedFilename() === m.terra.download.name);
+        }
         const code = await page.evaluate(() => window.__game.terraExpected("Thiago"));
         await page.fill(".terra-name", "Thiago");
         await page.fill(".terra-code", "codigo-errado");
@@ -255,6 +260,7 @@ async function journey(label, contextOpts, mobile) {
         await page.click(".terra-check");
         await page.waitForSelector(".terra-result.ok");
         ok(`[${label}] ${m.id}: selo da Terra recusa código errado e aceita o certo (${code})`, true);
+        if (TERRA_SHOTS.includes(m.id)) await shot(`${m.id}-terra`);
         await page.click(".flow-foot .continue-btn:not([disabled])");
         continue;
       }
@@ -348,7 +354,7 @@ async function examJourney(page, label, shot) {
 
 // seção 2.5: o boss só abre com domínio médio >= 60 nos conceitos do mundo
 async function gateCheck() {
-  if (WORLD === 0) return;
+  if (WORLD === 0 || !MISSIONS.some((x) => x.type === "boss")) return; // a Terra (Mundo 8) não tem boss
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 } });
   const s = seedSave(WORLD);
