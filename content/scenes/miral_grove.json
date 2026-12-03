@@ -1,0 +1,104 @@
+{
+  "id": "miral_grove",
+  "name_pt": "Bosque de Miral",
+  "_legenda": "Tela do Mundo 3, W3-01 e W3-02: copas flutuantes, o R-07 no centro e leituras de sensor.",
+  "theme": "forest",
+  "map": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "....."
+  ],
+  "start": {
+    "at": [
+      0,
+      4
+    ],
+    "facing": "north"
+  },
+  "robot": {
+    "at": [
+      2,
+      0,
+      2
+    ]
+  },
+  "readings": [
+    "leaf",
+    "branch",
+    "leaf",
+    "fruit",
+    "leaf"
+  ],
+  "objects": [],
+  "decor": [
+    {
+      "type": "tree",
+      "at": [
+        -1,
+        0
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        5,
+        1
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        -1,
+        3
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        5,
+        4
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        1,
+        -1
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        4,
+        5
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "readings": [
+        "fruit",
+        "leaf"
+      ]
+    },
+    {
+      "readings": [
+        "leaf",
+        "branch",
+        "leaf"
+      ]
+    },
+    {
+      "readings": [
+        "branch",
+        "leaf",
+        "leaf",
+        "leaf",
+        "branch",
+        "fruit"
+      ]
+    }
+  ]
+}

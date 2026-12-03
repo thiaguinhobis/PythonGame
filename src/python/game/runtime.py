@@ -74,7 +74,10 @@ class _Inject(ast.NodeTransformer):
                     and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id in self.values
                     and stmt.targets[0].id not in seen):
                 seen.add(stmt.targets[0].id)
-                stmt.value = ast.copy_location(ast.Constant(self.values[stmt.targets[0].id]), stmt.value)
+                v = self.values[stmt.targets[0].id]
+                new = ast.Constant(v) if isinstance(v, (int, float, str, bool, type(None))) else \
+                    ast.parse(repr(v), mode="eval").body  # listas e listas de listas
+                stmt.value = ast.copy_location(new, stmt.value)
         return node
 
 

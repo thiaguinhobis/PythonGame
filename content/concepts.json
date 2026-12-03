@@ -492,6 +492,24 @@
    "name_pt": "print(sep=, end=)",
    "world": 6,
    "pcep": "fund"
+  },
+  {
+   "id": "accumulators",
+   "name_pt": "Acumuladores e contadores",
+   "world": 3,
+   "pcep": "flow"
+  },
+  {
+   "id": "enumerate-zip",
+   "name_pt": "enumerate e zip",
+   "world": 3,
+   "pcep": "coll"
+  },
+  {
+   "id": "float-round",
+   "name_pt": "Imprecisão do float e round()",
+   "world": 3,
+   "pcep": "fund"
   }
  ]
 }

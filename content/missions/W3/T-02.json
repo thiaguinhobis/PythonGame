@@ -1,0 +1,75 @@
+{
+  "id": "T-02",
+  "world": 3,
+  "order": "W3-C",
+  "type": "terra",
+  "extra": true,
+  "icon": "🌍",
+  "title": "O REPL",
+  "concepts": [],
+  "requires_missions": [
+    "W3-B2"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "De volta à escrivaninha! Hoje: o REPL, a calculadora turbinada do Python. Você digita uma linha e ele responde na hora."
+    },
+    {
+      "npc": "pip",
+      "pt": "Script é o arquivo .py que roda inteiro. REPL é a conversa linha por linha. Os profissionais usam os dois o tempo todo."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "REPL",
+      "pt": "Read-Eval-Print Loop: lê, avalia, mostra e repete"
+    },
+    {
+      "en": "prompt",
+      "pt": "o sinal >>> que espera você digitar"
+    },
+    {
+      "en": "exit",
+      "pt": "sair"
+    }
+  ],
+  "terra": {
+    "file": "selo_repl.py",
+    "steps": [
+      {
+        "title": "1. Abra o REPL",
+        "body_pt": "No terminal do VS Code, digite python e aperte Enter. Aparece o sinal >>>: é o REPL esperando você."
+      },
+      {
+        "title": "2. Teste 5 expressões",
+        "body_pt": "Digite uma por vez e aperte Enter. Repare que não precisa de print: o REPL mostra o valor sozinho.",
+        "code": "2 ** 10\n0.1 + 0.2\nlen(\"Miral\")\nlist(range(5))\n\"copa\" * 3"
+      },
+      {
+        "title": "3. Saia do REPL",
+        "body_pt": "Digite exit() e aperte Enter (ou Ctrl+Z e Enter, no Windows). O sinal >>> some e volta o terminal normal.",
+        "code": "exit()"
+      },
+      {
+        "title": "4. O selo (script com loop)",
+        "body_pt": "Crie o arquivo selo_repl.py na pasta correio-da-trama, cole o script abaixo e rode com python selo_repl.py. Digite seu nome e copie a última linha."
+      }
+    ],
+    "script": "nome = input(\"Seu nome: \")\nsoma = 0\nfor letra in nome.lower():\n    if letra in \"aeiou\":\n        soma += 1\ncodigo = len(nome) * 11 + soma\nprint(f\"T2-{codigo}-{nome[0].upper()}\")\n"
+  },
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "cosmetic": "luzinha de REPL no painel do Pardal",
+    "manual_pages": [
+      "repl"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Dica de ouro: na dúvida sobre o que uma linha faz, teste no REPL. Leva 5 segundos e acaba com o chute."
+    }
+  ]
+}

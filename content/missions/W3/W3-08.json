@@ -1,0 +1,237 @@
+{
+  "id": "W3-08",
+  "world": 3,
+  "type": "concept",
+  "icon": "🧳",
+  "title": "Arrumar a mochila",
+  "concepts": [
+    "list-methods"
+  ],
+  "requires_missions": [
+    "W3-07"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Jornada longa hoje: pega pacote, entrega pacote, descarta o que estragou. E a mochila só aguenta 5 itens."
+    },
+    {
+      "npc": "pip",
+      "pt": "As listas têm métodos para isso: append coloca, remove tira, pop tira o último, sort ordena..."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "append",
+      "pt": "acrescentar no fim"
+    },
+    {
+      "en": "remove",
+      "pt": "remover"
+    },
+    {
+      "en": "insert",
+      "pt": "inserir"
+    },
+    {
+      "en": "sort",
+      "pt": "ordenar"
+    },
+    {
+      "en": "capacity",
+      "pt": "capacidade"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Colocar: append e insert",
+      "body_pt": "lista.append(x) põe no FIM. lista.insert(i, x) põe na posição i (os outros vão um para a frente).",
+      "example": "m = [\"corda\"]\nm.append(\"mapa\")\nm.insert(0, \"cantil\")\nprint(m)",
+      "runnable": true,
+      "expect_output": "['cantil', 'corda', 'mapa']"
+    },
+    {
+      "title": "Tirar: remove, pop e clear",
+      "body_pt": "remove(x) tira o primeiro x (se não existir, dá ValueError: confira com in antes). pop() tira e DEVOLVE o último. clear() esvazia tudo.",
+      "example": "m = [\"corda\", \"mapa\", \"cantil\"]\nm.remove(\"mapa\")\nultimo = m.pop()\nprint(ultimo, m)",
+      "runnable": true,
+      "expect_output": "cantil ['corda']"
+    },
+    {
+      "title": "Método × função: sort e sorted",
+      "body_pt": "lista.sort() é MÉTODO: muda a própria lista e devolve None. sorted(lista) é FUNÇÃO: devolve uma lista nova e não mexe na original. Também há reverse(), index(x) e count(x).",
+      "example": "m = [3, 1, 2]\nnova = sorted(m)\nprint(m, nova)\nm.sort()\nprint(m)\nprint(m.index(2), m.count(3))",
+      "runnable": true,
+      "expect_output": "[3, 1, 2] [1, 2, 3]\n[1, 2, 3]\n1 1"
+    }
+  ],
+  "predict": [
+    {
+      "code": "m = [3, 1, 2]\nx = m.sort()\nprint(x)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "None",
+        "[1, 2, 3]",
+        "[3, 1, 2]"
+      ],
+      "answer": "None",
+      "explain_pt": "sort() arruma a lista m, mas devolve None. Guardar o resultado dele numa variável é um erro clássico."
+    },
+    {
+      "code": "m = []\nprint(m.pop())",
+      "question_pt": "E aqui?",
+      "choices": [
+        "Erro",
+        "None",
+        "[]"
+      ],
+      "answer": "Erro",
+      "explain_pt": "pop() numa lista vazia dá IndexError: não tem o que tirar."
+    }
+  ],
+  "investigate": {
+    "code": "m = [\"corda\"]\nm.append(\"mapa\")\nm.append(\"cantil\")\nm.remove(\"corda\")\nprint(m)\n",
+    "note_pt": "Passo a passo: acompanhe a lista crescendo e encolhendo no painel de variáveis."
+  },
+  "modify": {
+    "starter_code": "fila = [\"Ana\", \"Bia\"]\nprint(fila)\n",
+    "task_pt": "Antes do print, coloque \"Caio\" no fim da fila (append) e \"Duda\" no começo (insert na posição 0).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "['Duda', 'Ana', 'Bia', 'Caio']",
+        "visible": true,
+        "label_pt": "fila com Duda e Caio"
+      }
+    ],
+    "reference_solution": "fila = [\"Ana\", \"Bia\"]\nfila.append(\"Caio\")\nfila.insert(0, \"Duda\")\nprint(fila)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Repita: peça a ação. fim: pare. descartar: tire o último item com pop (mostre Descartei X) ou mostre Mochila vazia. pegar/entregar: peça o item. pegar: coloque (ou mostre Mochila cheia! se já tiver 5). entregar: tire (ou mostre X não está na mochila). No fim, ordene e mostre a mochila e N item(ns).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nao esta",
+          "inexistente",
+          "nao existe",
+          "conferir com in"
+        ],
+        [
+          "vazia"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "['mapa']\n1 item(ns)",
+        "visible": true,
+        "label_pt": "pega dois, entrega um",
+        "inputs": [
+          "pegar",
+          "corda",
+          "pegar",
+          "mapa",
+          "entregar",
+          "corda",
+          "fim"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Mochila cheia!\n['a', 'b', 'c', 'd', 'e']\n5 item(ns)",
+        "visible": true,
+        "label_pt": "mochila cheia",
+        "inputs": [
+          "pegar",
+          "a",
+          "pegar",
+          "b",
+          "pegar",
+          "c",
+          "pegar",
+          "d",
+          "pegar",
+          "e",
+          "pegar",
+          "f",
+          "fim"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Descartei figo\n['uva']\n1 item(ns)",
+        "visible": true,
+        "label_pt": "descarta o último",
+        "inputs": [
+          "pegar",
+          "uva",
+          "pegar",
+          "figo",
+          "descartar",
+          "fim"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "rede não está na mochila\n['corda']\n1 item(ns)",
+        "visible": false,
+        "label_pt": "entregar o que não tem",
+        "inputs": [
+          "pegar",
+          "corda",
+          "entregar",
+          "rede",
+          "fim"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Mochila vazia\n['mapa']\n1 item(ns)",
+        "visible": false,
+        "label_pt": "descartar com a mochila vazia",
+        "inputs": [
+          "descartar",
+          "pegar",
+          "mapa",
+          "fim"
+        ],
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 26
+    },
+    "reference_solution": "# ENTRADA: ações digitadas (pegar, entregar, descartar ou fim) e o nome do item\n# FAZER: atualizar a mochila a cada ação, sem passar de 5 itens\n# RESTRIÇÕES: entregar um item que não está na mochila (conferir com in antes); descartar com a mochila vazia; capacidade de 5 itens\n# RESULTADO: avisos durante a jornada e a mochila final em ordem alfabética\n# PASSOS: repetir: ler a ação; fim para; descartar tira o último; pegar coloca; entregar tira; no fim ordenar e mostrar\nCAPACIDADE = 5\nmochila = []\nwhile True:\n    acao = input(\"Ação: \")\n    if acao == \"fim\":\n        break\n    if acao == \"descartar\":\n        if mochila:\n            print(f\"Descartei {mochila.pop()}\")\n        else:\n            print(\"Mochila vazia\")\n        continue\n    item = input(\"Item: \")\n    if acao == \"pegar\":\n        if len(mochila) >= CAPACIDADE:\n            print(\"Mochila cheia!\")\n        else:\n            mochila.append(item)\n    elif acao == \"entregar\":\n        if item in mochila:\n            mochila.remove(item)\n        else:\n            print(f\"{item} não está na mochila\")\nmochila.sort()\nprint(mochila)\nprint(f\"{len(mochila)} item(ns)\")\n"
+  },
+  "hints": [
+    "Comece pelo esqueleto: while True, ler a ação, if acao == \"fim\": break.",
+    "Manual: métodos de lista (remove precisa de in antes).",
+    "descartar: if mochila: pop / else: Mochila vazia / continue. Depois, item = input(...) e os if de pegar e entregar."
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70,
+    "manual_pages": [
+      "list-methods"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Mochila organizada, nada passou do limite. Assim eu até penso em te dar um aumento. Penso."
+    }
+  ]
+}

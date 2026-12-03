@@ -1,0 +1,200 @@
+{
+  "id": "W3-12",
+  "world": 3,
+  "type": "scene",
+  "icon": "🗺️",
+  "title": "A grade flutuante",
+  "concepts": [
+    "nested-loops",
+    "float-round"
+  ],
+  "requires_missions": [
+    "W3-11"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "scene": "miral_canopy",
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "As copas formam uma grade no céu: linhas e colunas. O R-07 precisa passar por TODAS e marcar onde tem fruto."
+    },
+    {
+      "npc": "pip",
+      "pt": "Uma linha de copas é uma lista. A grade inteira é uma lista de listas. Para percorrer, um for dentro do outro!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "grid",
+      "pt": "grade"
+    },
+    {
+      "en": "row",
+      "pt": "linha"
+    },
+    {
+      "en": "column",
+      "pt": "coluna"
+    },
+    {
+      "en": "nested",
+      "pt": "aninhado"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Laços aninhados",
+      "body_pt": "Um for dentro do outro: para CADA volta do de fora, o de dentro roda inteiro. 2 linhas × 3 colunas = 6 voltas.",
+      "example": "for linha in range(2):\n    for coluna in range(3):\n        print(linha, coluna)",
+      "runnable": true,
+      "expect_output": "0 0\n0 1\n0 2\n1 0\n1 1\n1 2"
+    },
+    {
+      "title": "Lista de listas",
+      "body_pt": "grade[z] é a linha z (uma lista). grade[z][x] é a copa da coluna x nessa linha. world.grid() devolve a grade de Miral assim.",
+      "example": "grade = [[\"fruit\", \"leaf\"], [\"leaf\", \"leaf\"]]\nprint(grade[0])\nprint(grade[0][0])\nprint(len(grade), len(grade[0]))",
+      "runnable": true,
+      "expect_output": "['fruit', 'leaf']\nfruit\n2 2"
+    },
+    {
+      "title": "O float não é exato",
+      "body_pt": "Em Miral tudo é float, e o float guarda os números em binário: 0.1 + 0.2 dá 0.30000000000000004. Para mostrar, use round(valor, casas) ou :.2f.",
+      "example": "x = 0.1 + 0.2\nprint(x)\nprint(round(x, 2))\nprint(x == 0.3)",
+      "runnable": true,
+      "expect_output": "0.30000000000000004\n0.3\nFalse"
+    }
+  ],
+  "predict": [
+    {
+      "code": "for a in range(2):\n    for b in range(2):\n        print(a, b)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "0 0\n0 1\n1 0\n1 1",
+        "0 0\n1 1",
+        "0 1\n1 0"
+      ],
+      "answer": "0 0\n0 1\n1 0\n1 1",
+      "explain_pt": "O for de dentro roda inteiro para cada volta do de fora."
+    },
+    {
+      "code": "print(round(2.675, 2) == 2.68)",
+      "question_pt": "Pegadinha do float: o que aparece?",
+      "choices": [
+        "False",
+        "True",
+        "Erro"
+      ],
+      "answer": "False",
+      "explain_pt": "2.675 é guardado como 2.67499999..., então round dá 2.67. É o float sendo float."
+    }
+  ],
+  "investigate": {
+    "code": "grade = world.grid()\nfor z in range(2):\n    for x in range(2):\n        robot.goto(x, z)\n",
+    "note_pt": "Passo a passo: veja x voltar para 0 cada vez que z muda, e o R-07 varrer as copas linha por linha."
+  },
+  "modify": {
+    "starter_code": "grade = [[1, 2], [3, 4]]\nprint(grade[0][1])\n",
+    "task_pt": "Mostre grade[1][0] (em vez de grade[0][1]) e, depois, o total de todos os números com dois for (um dentro do outro).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "3\n10",
+        "visible": true,
+        "label_pt": "3 e o total 10"
+      }
+    ],
+    "reference_solution": "grade = [[1, 2], [3, 4]]\nprint(grade[1][0])\ntotal = 0\nfor linha in grade:\n    for n in linha:\n        total += n\nprint(total)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\ngrade = world.grid()\n",
+    "task_pt": "Faça o R-07 visitar todas as copas (robot.goto(x, z)), linha por linha. Onde a grade tiver \"fruit\", marque com robot.mark(). No fim, mostre Frutos marcados: N.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "1x1",
+          "pequena",
+          "uma copa"
+        ],
+        [
+          "retangular",
+          "3x7",
+          "linhas e colunas",
+          "diferentes"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "world",
+        "check": "marked_fruits",
+        "args": [],
+        "visible": true,
+        "label_pt": "todos os frutos marcados (e nada a mais)"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Frutos marcados: 7",
+        "visible": true,
+        "label_pt": "grade 5x5"
+      },
+      {
+        "kind": "world",
+        "check": "marked_fruits",
+        "args": [],
+        "visible": false,
+        "label_pt": "grade 1x1",
+        "revealed_by": 0,
+        "variant": 0
+      },
+      {
+        "kind": "world",
+        "check": "marked_fruits",
+        "args": [],
+        "visible": false,
+        "label_pt": "grade retangular 3x7",
+        "revealed_by": 1,
+        "variant": 1
+      },
+      {
+        "kind": "stdout",
+        "expect": "Frutos marcados: 5",
+        "visible": false,
+        "label_pt": "grade 3x7: contagem",
+        "revealed_by": 1,
+        "variant": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 9
+    },
+    "reference_solution": "# ENTRADA: a grade de copas (world.grid()), uma lista de listas\n# FAZER: o R-07 visitar cada copa e marcar as que têm fruto\n# RESTRIÇÕES: a grade pode ser pequena (1x1) ou retangular (3x7, linhas e colunas diferentes)\n# RESULTADO: as copas com fruto marcadas e quantos frutos\n# PASSOS: para cada linha z, para cada coluna x: ir até a copa; se for fruto, marcar e contar; mostrar\ngrade = world.grid()\nfrutos = 0\nfor z in range(len(grade)):\n    for x in range(len(grade[z])):\n        robot.goto(x, z)\n        if grade[z][x] == \"fruit\":\n            robot.mark()\n            frutos += 1\nprint(f\"Frutos marcados: {frutos}\")\n"
+  },
+  "hints": [
+    "Use o tamanho da grade, não números fixos: len(grade) linhas e len(grade[z]) colunas.",
+    "Manual: laços aninhados e lista de listas.",
+    "for z in range(len(grade)): for x in range(len(grade[z])): robot.goto(x, z); if grade[z][x] == \"fruit\": ..."
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70,
+    "manual_pages": [
+      "nested-loops",
+      "float-round"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "r07",
+      "pt": "Varri a grade inteira, linha por linha! Ficou tudo brilhando. Bip bip!"
+    }
+  ]
+}

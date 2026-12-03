@@ -1,0 +1,191 @@
+{
+  "id": "W3-09",
+  "world": 3,
+  "type": "concept",
+  "icon": "✂️",
+  "title": "Fatias de rota",
+  "concepts": [
+    "list-slicing"
+  ],
+  "requires_missions": [
+    "W3-08"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Dez paradas hoje: metade de manhã, metade à tarde. E me mande a rota de volta, ao contrário, sem estragar a de ida!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Fatiar lista é igual fatiar texto. Mas cuidado com uma pegadinha: b = a NÃO copia a lista..."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "slice",
+      "pt": "fatia"
+    },
+    {
+      "en": "copy",
+      "pt": "cópia"
+    },
+    {
+      "en": "alias",
+      "pt": "apelido (outro nome para a mesma lista)"
+    },
+    {
+      "en": "route",
+      "pt": "rota"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Fatias de lista",
+      "body_pt": "lista[a:b] pega do índice a até b-1, igual aos textos de Tarsis. [:3] os 3 primeiros, [3:] do 3 em diante, [::-1] tudo ao contrário.",
+      "example": "rota = [\"P1\", \"P2\", \"P3\", \"P4\"]\nprint(rota[:2])\nprint(rota[2:])\nprint(rota[::-1])",
+      "runnable": true,
+      "expect_output": "['P1', 'P2']\n['P3', 'P4']\n['P4', 'P3', 'P2', 'P1']"
+    },
+    {
+      "title": "b = a não copia!",
+      "body_pt": "b = a dá um SEGUNDO NOME para a mesma lista (um apelido, ou alias). Mexeu em b, mexeu em a.",
+      "example": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
+      "runnable": true,
+      "expect_output": "[1, 2, 3]"
+    },
+    {
+      "title": "Copiar de verdade",
+      "body_pt": "Para ter uma lista independente: a[:], list(a) ou a.copy(). A fatia também cria uma lista nova.",
+      "example": "a = [1, 2]\nb = a.copy()\nb.append(3)\nprint(a, b)",
+      "runnable": true,
+      "expect_output": "[1, 2] [1, 2, 3]"
+    }
+  ],
+  "predict": [
+    {
+      "code": "a = [\"x\", \"y\"]\nb = a\nb[0] = \"z\"\nprint(a)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "['z', 'y']",
+        "['x', 'y']",
+        "Erro"
+      ],
+      "answer": "['z', 'y']",
+      "explain_pt": "b é só outro nome para a mesma lista: trocar em b troca em a."
+    },
+    {
+      "code": "a = [1, 2, 3, 4, 5]\nprint(a[1:4])",
+      "question_pt": "E esta fatia?",
+      "choices": [
+        "[2, 3, 4]",
+        "[1, 2, 3, 4]",
+        "[2, 3, 4, 5]"
+      ],
+      "answer": "[2, 3, 4]",
+      "explain_pt": "Do índice 1 até o 3 (o 4 não entra)."
+    }
+  ],
+  "investigate": {
+    "code": "a = [1, 2]\nb = a\nc = a[:]\nb.append(3)\nprint(a)\nprint(c)\n",
+    "note_pt": "Passo a passo: depois do append, veja no painel que a e b mudaram juntos, mas c ficou como era."
+  },
+  "modify": {
+    "starter_code": "rota = [\"A\", \"B\", \"C\"]\ncopia = rota\ncopia.reverse()\nprint(rota)\nprint(copia)\n",
+    "task_pt": "A rota original está sendo estragada! Faça copia ser uma cópia de verdade (com .copy()), para só ela ficar invertida.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "['A', 'B', 'C']\n['C', 'B', 'A']",
+        "visible": true,
+        "label_pt": "original intacta, cópia invertida"
+      }
+    ],
+    "reference_solution": "rota = [\"A\", \"B\", \"C\"]\ncopia = rota.copy()\ncopia.reverse()\nprint(rota)\nprint(copia)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nrota = [\"P1\", \"P2\", \"P3\", \"P4\", \"P5\", \"P6\", \"P7\", \"P8\", \"P9\", \"P10\"]\n",
+    "task_pt": "Divida a rota na metade (metade = len(rota) // 2): Manhã fica com as primeiras, Tarde com o resto. Mostre também a Volta (rota invertida) e a Original, que não pode mudar.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "qualquer tamanho",
+          "metade",
+          "tamanho muda",
+          "len"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Manhã: ['P1', 'P2', 'P3', 'P4', 'P5']\nTarde: ['P6', 'P7', 'P8', 'P9', 'P10']\nVolta: ['P10', 'P9', 'P8', 'P7', 'P6', 'P5', 'P4', 'P3', 'P2', 'P1']\nOriginal: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10']",
+        "visible": true,
+        "label_pt": "rota de 10 paradas"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Manhã: ['Copa', 'Ninho']\nTarde: ['Ponte', 'Base']\nVolta: ['Base', 'Ponte', 'Ninho', 'Copa']\nOriginal: ['Copa', 'Ninho', 'Ponte', 'Base']",
+        "visible": true,
+        "label_pt": "rota de 4 paradas",
+        "inject": {
+          "rota": [
+            "Copa",
+            "Ninho",
+            "Ponte",
+            "Base"
+          ]
+        }
+      },
+      {
+        "kind": "stdout",
+        "expect": "Manhã: ['A', 'B', 'C']\nTarde: ['D', 'E', 'F', 'G']\nVolta: ['G', 'F', 'E', 'D', 'C', 'B', 'A']\nOriginal: ['A', 'B', 'C', 'D', 'E', 'F', 'G']",
+        "visible": false,
+        "label_pt": "rota de 7 paradas (ímpar)",
+        "inject": {
+          "rota": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G"
+          ]
+        },
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 9
+    },
+    "reference_solution": "# ENTRADA: a rota com as paradas do dia\n# FAZER: dividir em manhã e tarde e mostrar a rota de volta (invertida)\n# RESTRIÇÕES: a rota pode ter qualquer tamanho (metade com len // 2); a original não pode ser estragada\n# RESULTADO: manhã, tarde, volta e a original intacta\n# PASSOS: achar a metade; fatiar [:metade] e [metade:]; inverter com [::-1]; mostrar\nrota = [\"P1\", \"P2\", \"P3\", \"P4\", \"P5\", \"P6\", \"P7\", \"P8\", \"P9\", \"P10\"]\nmetade = len(rota) // 2\nmanha = rota[:metade]\ntarde = rota[metade:]\nvolta = rota[::-1]\nprint(f\"Manhã: {manha}\")\nprint(f\"Tarde: {tarde}\")\nprint(f\"Volta: {volta}\")\nprint(f\"Original: {rota}\")\n"
+  },
+  "hints": [
+    "Fatias criam listas novas: elas não estragam a original.",
+    "Manual: fatiar listas (e o perigo do b = a).",
+    "metade = len(rota) // 2; manha = rota[:metade]; tarde = rota[metade:]; volta = rota[::-1]."
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 60,
+    "manual_pages": [
+      "list-slicing"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Ida e volta, e a original inteirinha. Copiar direito evita metade das brigas da Agência."
+    }
+  ]
+}

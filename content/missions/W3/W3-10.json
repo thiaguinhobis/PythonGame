@@ -1,0 +1,198 @@
+{
+  "id": "W3-10",
+  "world": 3,
+  "type": "concept",
+  "icon": "🍎",
+  "title": "Para cada fruto",
+  "concepts": [
+    "lists"
+  ],
+  "requires_missions": [
+    "W3-09"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "briefing": [
+    {
+      "npc": "r07",
+      "pt": "Pesei todos os frutos que achei. Bip. Mas só os maduros servem: 0.3 kg ou mais."
+    },
+    {
+      "npc": "pip",
+      "pt": "Padrão muito usado: uma lista NOVA, vazia, que vai recebendo só os itens que passam no filtro."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "ripe",
+      "pt": "maduro"
+    },
+    {
+      "en": "filter",
+      "pt": "filtrar"
+    },
+    {
+      "en": "weight",
+      "pt": "peso"
+    },
+    {
+      "en": "sum",
+      "pt": "soma"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "for item in lista",
+      "body_pt": "O for percorre a lista item por item, na ordem. Não precisa de índice.",
+      "example": "frutos = [\"maçã\", \"uva\"]\nfor f in frutos:\n    print(\"Colhi\", f)",
+      "runnable": true,
+      "expect_output": "Colhi maçã\nColhi uva"
+    },
+    {
+      "title": "Filtrar para uma lista nova",
+      "body_pt": "Crie uma lista vazia antes do loop e faça append só do que passa no if.",
+      "example": "nums = [5, 12, 8, 20]\ngrandes = []\nfor n in nums:\n    if n > 10:\n        grandes.append(n)\nprint(grandes)",
+      "runnable": true,
+      "expect_output": "[12, 20]"
+    },
+    {
+      "title": "sum, max e min com listas",
+      "body_pt": "Com o Selo da Caixa: sum(lista) soma tudo, max(lista) e min(lista) acham o maior e o menor. Com lista vazia, sum dá 0, mas max e min dão erro!",
+      "example": "p = [0.5, 0.25, 0.75]\nprint(sum(p), max(p), min(p))\nprint(sum([]))",
+      "runnable": true,
+      "expect_output": "1.5 0.75 0.25\n0"
+    }
+  ],
+  "predict": [
+    {
+      "code": "t = []\nfor x in [1, 2, 3]:\n    if x != 2:\n        t.append(x * 10)\nprint(t)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "[10, 30]",
+        "[10, 20, 30]",
+        "[1, 3]"
+      ],
+      "answer": "[10, 30]",
+      "explain_pt": "O 2 não passa no filtro; os outros entram multiplicados por 10."
+    }
+  ],
+  "investigate": {
+    "code": "pesos = [0.2, 0.4]\nmaduros = []\nfor p in pesos:\n    if p >= 0.3:\n        maduros.append(p)\nprint(maduros)\n",
+    "note_pt": "Passo a passo: veja p mudar a cada volta e maduros receber só o 0.4."
+  },
+  "modify": {
+    "starter_code": "notas = [4, 9, 7, 5]\nfor n in notas:\n    print(n)\n",
+    "task_pt": "Em vez de mostrar todas, monte a lista aprovadas só com as notas 7 ou mais e mostre a lista depois do loop.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "[9, 7]",
+        "visible": true,
+        "label_pt": "aprovadas: 9 e 7"
+      }
+    ],
+    "reference_solution": "notas = [4, 9, 7, 5]\naprovadas = []\nfor n in notas:\n    if n >= 7:\n        aprovadas.append(n)\nprint(aprovadas)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nMADURO = 0.3\npesos = [0.2, 0.35, 0.5, 0.1, 0.3]\n",
+    "task_pt": "Monte a lista maduros só com os pesos de 0.3 kg ou mais (o 0.3 entra). Mostre Maduros: [...] e Total: X.XX kg (use sum).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia"
+        ],
+        [
+          "nenhum",
+          "todos"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Maduros: [0.35, 0.5, 0.3]\nTotal: 1.15 kg",
+        "visible": true,
+        "label_pt": "5 frutos"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Maduros: [0.45, 0.31]\nTotal: 0.76 kg",
+        "visible": true,
+        "label_pt": "outros pesos",
+        "inject": {
+          "pesos": [
+            0.45,
+            0.29,
+            0.31
+          ]
+        }
+      },
+      {
+        "kind": "stdout",
+        "expect": "Maduros: []\nTotal: 0.00 kg",
+        "visible": false,
+        "label_pt": "lista vazia",
+        "inject": {
+          "pesos": []
+        },
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Maduros: []\nTotal: 0.00 kg",
+        "visible": false,
+        "label_pt": "nenhum maduro",
+        "inject": {
+          "pesos": [
+            0.1,
+            0.2
+          ]
+        },
+        "revealed_by": 1
+      },
+      {
+        "kind": "stdout",
+        "expect": "Maduros: [0.3, 0.9]\nTotal: 1.20 kg",
+        "visible": false,
+        "label_pt": "todos maduros",
+        "inject": {
+          "pesos": [
+            0.3,
+            0.9
+          ]
+        },
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 8
+    },
+    "reference_solution": "# ENTRADA: a lista com os pesos dos frutos (kg)\n# FAZER: separar os maduros (0.3 kg ou mais) e somar o peso deles\n# RESTRIÇÕES: a lista pode vir vazia; pode não ter nenhum maduro (ou todos serem maduros); 0.3 exato é maduro\n# RESULTADO: a lista dos maduros e o total com 2 casas\n# PASSOS: lista nova vazia; para cada peso: se maduro, append; no fim, mostrar a lista e o sum\nMADURO = 0.3\npesos = [0.2, 0.35, 0.5, 0.1, 0.3]\nmaduros = []\nfor peso in pesos:\n    if peso >= MADURO:\n        maduros.append(peso)\nprint(f\"Maduros: {maduros}\")\nprint(f\"Total: {sum(maduros):.2f} kg\")\n"
+  },
+  "hints": [
+    "A lista nova nasce vazia: maduros = [].",
+    "Manual: filtrar listas.",
+    "for peso in pesos: if peso >= MADURO: maduros.append(peso). Depois sum(maduros) com :.2f."
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 60,
+    "manual_pages": [
+      "list-filter"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "r07",
+      "pt": "Só os maduros no cesto. A Mestra Íris vai fazer geleia. Eu não como, mas gosto de ver."
+    }
+  ]
+}

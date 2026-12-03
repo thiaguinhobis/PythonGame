@@ -1,0 +1,186 @@
+{
+  "id": "W3-05",
+  "world": 3,
+  "type": "concept",
+  "icon": "🔤",
+  "title": "Percorrer textos",
+  "concepts": [
+    "for-range"
+  ],
+  "requires_missions": [
+    "W3-04"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition"
+  ],
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "Chegou um pedido de socorro de uma copa distante, mas o rádio está chiando. Só sabemos contar as letras que chegam."
+    },
+    {
+      "npc": "pip",
+      "pt": "O for não serve só para números: ele percorre um texto letra por letra!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "letter",
+      "pt": "letra"
+    },
+    {
+      "en": "vowel",
+      "pt": "vogal"
+    },
+    {
+      "en": "space",
+      "pt": "espaço"
+    },
+    {
+      "en": "message",
+      "pt": "mensagem"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "for letra in texto",
+      "body_pt": "for letra in texto: dá uma volta para cada caractere, na ordem. Espaços e pontuação também são caracteres.",
+      "example": "for letra in \"Pip!\":\n    print(letra)",
+      "runnable": true,
+      "expect_output": "P\ni\np\n!"
+    },
+    {
+      "title": "Contar com if dentro do for",
+      "body_pt": "Um contador começa em 0 antes do loop e soma 1 quando o if é verdade.",
+      "example": "texto = \"banana\"\nquantos = 0\nfor letra in texto:\n    if letra == \"a\":\n        quantos += 1\nprint(quantos)",
+      "runnable": true,
+      "expect_output": "3"
+    }
+  ],
+  "predict": [
+    {
+      "code": "for c in \"oi!\":\n    print(c)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "o\ni\n!",
+        "oi!",
+        "o\ni"
+      ],
+      "answer": "o\ni\n!",
+      "explain_pt": "Uma volta por caractere: o, i e o ponto de exclamação."
+    }
+  ],
+  "investigate": {
+    "code": "n = 0\nfor letra in \"copa\":\n    if letra in \"aeiou\":\n        n += 1\nprint(n)\n",
+    "note_pt": "Passo a passo: veja letra mudar a cada volta e n subir só nas vogais."
+  },
+  "modify": {
+    "starter_code": "palavra = input(\"Palavra: \")\nfor letra in palavra:\n    print(letra)\n",
+    "task_pt": "Mostre só as letras que são \"a\" (um if dentro do for).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "a\na\na",
+        "visible": true,
+        "label_pt": "banana",
+        "inputs": [
+          "banana"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "a",
+        "visible": true,
+        "label_pt": "copa",
+        "inputs": [
+          "copa"
+        ]
+      }
+    ],
+    "reference_solution": "palavra = input(\"Palavra: \")\nfor letra in palavra:\n    if letra == \"a\":\n        print(letra)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça a mensagem e conte as vogais (inclusive com acento: use VOGAIS = \"aeiouáéíóúâêôãõà\") e os espaços. Mostre Vogais: X e, na linha de baixo, Espaços: Y.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "vazia",
+          "vazio"
+        ],
+        [
+          "maiuscul",
+          "acento"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Vogais: 6\nEspaços: 2",
+        "visible": true,
+        "label_pt": "socorro na copa",
+        "inputs": [
+          "socorro na copa"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Vogais: 2\nEspaços: 1",
+        "visible": true,
+        "label_pt": "help me",
+        "inputs": [
+          "help me"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Vogais: 0\nEspaços: 0",
+        "visible": false,
+        "label_pt": "mensagem vazia",
+        "inputs": [
+          ""
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Vogais: 6\nEspaços: 1",
+        "visible": false,
+        "label_pt": "maiúsculas e acentos (SOCORRO ÁRVORE)",
+        "inputs": [
+          "SOCORRO ÁRVORE"
+        ],
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 12
+    },
+    "reference_solution": "# ENTRADA: a mensagem de socorro\n# FAZER: contar as vogais e os espaços\n# RESTRIÇÕES: a mensagem pode vir vazia; maiúsculas e acentos também contam como vogal\n# RESULTADO: Vogais: X e Espaços: Y\n# PASSOS: ler, passar para minúsculas, para cada letra: vogal soma, espaço soma; mostrar\nVOGAIS = \"aeiouáéíóúâêôãõà\"\nmensagem = input(\"Mensagem: \")\nvogais = 0\nespacos = 0\nfor letra in mensagem.lower():\n    if letra in VOGAIS:\n        vogais += 1\n    elif letra == \" \":\n        espacos += 1\nprint(f\"Vogais: {vogais}\")\nprint(f\"Espaços: {espacos}\")\n"
+  },
+  "hints": [
+    "Dois contadores, os dois começando em 0 antes do for.",
+    "Manual: percorrer textos.",
+    "for letra in mensagem.lower(): if letra in VOGAIS: vogais += 1 / elif letra == \" \": espacos += 1."
+  ],
+  "rewards": {
+    "tips": 45,
+    "xp": 55,
+    "manual_pages": [
+      "string-loop"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "iris",
+      "pt": "Muitas vogais, poucos espaços: é o jeito do povo da copa falar quando está com pressa. Vamos lá ajudar."
+    }
+  ]
+}

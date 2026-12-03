@@ -132,7 +132,8 @@ def _check_world(test, res):
     if check == "robot_home":
         return near(r.position, w.robot_start), f"O R-07 terminou em {r.position}, longe da base {w.robot_start}."
     if check == "marked_fruits":
-        fruits = {c for c, k in w.grid_cells.items() if k == "fruit"}
+        from world import FRUIT_KINDS
+        fruits = {c for c, k in w.grid_cells.items() if k in FRUIT_KINDS}
         got = set(w.marked)
         if got == fruits:
             return True, ""
@@ -176,6 +177,9 @@ def _check_ast(test, res, code):
     if rule == "has_comment":
         has = any(line.strip().startswith("#") and len(line.strip()) > 2 for line in code.splitlines())
         return has, "Faltou um comentário: uma linha começando com # explicando o código."
+    if rule == "loop_else":
+        found = any(type(n).__name__ in ("For", "While") and n.orelse for n in ast.walk(tree))
+        return found, "Era para usar o else do loop (for ... else ou while ... else)."
     if rule == "max_lines":
         n = seals.code_lines(code)
         return n <= test["max"], f"Seu código tem {n} linhas; o limite é {test['max']}."
@@ -249,6 +253,9 @@ def _two_star(spec, code, res):
     if "max_fuel" in spec and res and res.world:
         ok &= res.world.fuel_used <= spec["max_fuel"]
         notes.append(f"⛽ {res.world.fuel_used}/{spec['max_fuel']}")
+    if "max_guesses" in spec and res and res.world:
+        ok &= len(res.world.guesses) <= spec["max_guesses"]
+        notes.append(f"🔐 {len(res.world.guesses)}/{spec['max_guesses']} chutes")
     if "max_steps" in spec and res:
         ok &= res.steps <= spec["max_steps"]
         notes.append(f"{res.steps}/{spec['max_steps']} passos")

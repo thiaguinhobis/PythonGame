@@ -192,8 +192,9 @@ export class GameScene {
     }
     // Miral: frutos nas copas "F", o robô R-07 e o cofre
     this.fruits.clear();
-    for (let z = 0; z < depth; z++) for (let x = 0; x < width; x++) if (cell(x, z) === "F") {
-      const f = makeFruit(x * 7 + z * 3 + 1);
+    const FRUIT_COLOR: Record<string, number> = { A: 0x5b8cff, G: 0x9b5bff, P: 0xff7ab8 };
+    for (let z = 0; z < depth; z++) for (let x = 0; x < width; x++) if ("FAGP".includes(cell(x, z))) {
+      const f = makeFruit(x * 7 + z * 3 + 1, FRUIT_COLOR[cell(x, z)]);
       f.position.set(this.wx(x), 0, this.wz(z));
       this.fruits.set(`${x},${z}`, f);
       this.root.add(f);

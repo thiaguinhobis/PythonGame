@@ -1,0 +1,142 @@
+{
+  "id": "miral_carousel",
+  "name_pt": "Carrossel Infinito",
+  "_legenda": "W3-B1: o R-07 preso no carrossel. Leituras terminam com stop (variação 1: 60 folhas sem fruto).",
+  "theme": "forest",
+  "map": [
+    ".....",
+    ".....",
+    "....."
+  ],
+  "start": {
+    "at": [
+      0,
+      2
+    ],
+    "facing": "east"
+  },
+  "robot": {
+    "at": [
+      2,
+      0,
+      1
+    ]
+  },
+  "readings": [
+    "leaf",
+    "leaf",
+    "branch",
+    "stop",
+    "leaf"
+  ],
+  "objects": [],
+  "decor": [
+    {
+      "type": "tree",
+      "at": [
+        -1,
+        0
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        5,
+        0
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        2,
+        4
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "readings": [
+        "stop"
+      ]
+    },
+    {
+      "readings": [
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf"
+      ]
+    },
+    {
+      "readings": [
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "leaf",
+        "fruit"
+      ]
+    }
+  ]
+}

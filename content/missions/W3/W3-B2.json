@@ -1,0 +1,256 @@
+{
+  "id": "W3-B2",
+  "world": 3,
+  "type": "boss",
+  "icon": "🌀",
+  "title": "Portal Um-a-Mais",
+  "concepts": [
+    "nested-loops",
+    "lists"
+  ],
+  "requires_missions": [
+    "W3-B1"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "O portal debaixo do carrossel lê os mapas de Miral com um índice a mais. Os robôs vão parar FORA da floresta."
+    },
+    {
+      "npc": "pip",
+      "pt": "IndexError é o idioma dele. E tem pior: o índice -1 não dá erro nenhum, só pega o vizinho do outro lado. Atenção às bordas!"
+    }
+  ],
+  "boss": {
+    "name": "Portal Um-a-Mais",
+    "intro": [
+      {
+        "npc": "oneplus",
+        "pt": "Índice 3 numa lista de 3? Por que não! E o -1? Dá a volta e ninguém percebe. Hehehe."
+      },
+      {
+        "npc": "bento",
+        "pt": "Mapa 5Qs na Fase 1. Nas RESTRIÇÕES: casa na borda, casa no canto, e grade de uma linha só."
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "borda",
+          "canto"
+        ],
+        [
+          "1xn",
+          "uma linha",
+          "linha so"
+        ]
+      ]
+    },
+    "phases": [
+      {
+        "title": "Fase 1: percorrer sem sair",
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\ngrade = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n",
+        "task_pt": "Percorra a grade com dois for usando range(len(...)) e conte as casas e a soma de todos os números. Mostre Casas: N e Total: N. Funcione para qualquer tamanho de grade.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Casas: 9\nTotal: 45",
+            "visible": true,
+            "label_pt": "grade 3x3"
+          },
+          {
+            "kind": "stdout",
+            "expect": "Casas: 8\nTotal: 12",
+            "visible": true,
+            "label_pt": "grade 2x4",
+            "inject": {
+              "grade": [
+                [
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              ]
+            }
+          },
+          {
+            "kind": "stdout",
+            "expect": "Casas: 5\nTotal: 15",
+            "visible": false,
+            "label_pt": "grade de uma linha só (1x5)",
+            "inject": {
+              "grade": [
+                [
+                  5,
+                  4,
+                  3,
+                  2,
+                  1
+                ]
+              ]
+            },
+            "revealed_by": 1
+          }
+        ],
+        "two_star": {
+          "max_lines": 9
+        },
+        "reference_solution": "# Mapa 5Qs (vale para as 3 fases)\n# ENTRADA: uma grade de números (lista de listas) e uma posição (x, z)\n# FAZER: percorrer a grade e somar os vizinhos de uma casa\n# RESTRIÇÕES: a casa pode estar na borda ou no canto (vizinho que não existe); a grade pode ter uma linha só (1xN); índice -1 não dá erro, mas pega o vizinho errado\n# RESULTADO: o total da grade e a soma dos vizinhos\n# PASSOS: dois for com range(len()); para os vizinhos, conferir cada borda antes de usar o índice\ngrade = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\ntotal = 0\ncasas = 0\nfor z in range(len(grade)):\n    for x in range(len(grade[z])):\n        total += grade[z][x]\n        casas += 1\nprint(f\"Casas: {casas}\")\nprint(f\"Total: {total}\")\n"
+      },
+      {
+        "title": "Fase 2: somar os vizinhos",
+        "starter_code": "grade = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nx = 1\nz = 1\n",
+        "task_pt": "Some os 4 vizinhos da casa (x, z): cima (z - 1), baixo (z + 1), esquerda (x - 1) e direita (x + 1). Mostre Vizinhos de (1, 1): N. Por enquanto, a casa está sempre no meio.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Vizinhos de (1, 1): 20",
+            "visible": true,
+            "label_pt": "casa do meio"
+          },
+          {
+            "kind": "stdout",
+            "expect": "Vizinhos de (1, 1): 36",
+            "visible": true,
+            "label_pt": "outra grade",
+            "inject": {
+              "grade": [
+                [
+                  0,
+                  9,
+                  0
+                ],
+                [
+                  9,
+                  0,
+                  9
+                ],
+                [
+                  0,
+                  9,
+                  0
+                ]
+              ]
+            }
+          }
+        ],
+        "two_star": {
+          "max_lines": 5
+        },
+        "reference_solution": "grade = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nx = 1\nz = 1\nsoma = grade[z - 1][x] + grade[z + 1][x] + grade[z][x - 1] + grade[z][x + 1]\nprint(f\"Vizinhos de ({x}, {z}): {soma}\")\n"
+      },
+      {
+        "title": "Fase 3: bordas e cantos",
+        "starter_code": "grade = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nx = 1\nz = 1\n",
+        "task_pt": "Agora a casa pode estar em qualquer lugar. Antes de somar cada vizinho, confira se ele existe: cima só se z > 0, baixo só se z < len(grade) - 1, esquerda só se x > 0, direita só se x < len(grade[z]) - 1.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Vizinhos de (1, 1): 20",
+            "visible": true,
+            "label_pt": "casa do meio"
+          },
+          {
+            "kind": "stdout",
+            "expect": "Vizinhos de (0, 0): 6",
+            "visible": true,
+            "label_pt": "canto (0, 0)",
+            "inject": {
+              "x": 0,
+              "z": 0
+            }
+          },
+          {
+            "kind": "stdout",
+            "expect": "Vizinhos de (1, 2): 21",
+            "visible": false,
+            "label_pt": "borda de baixo (1, 2)",
+            "inject": {
+              "x": 1,
+              "z": 2
+            },
+            "revealed_by": 0
+          },
+          {
+            "kind": "stdout",
+            "expect": "Vizinhos de (2, 2): 14",
+            "visible": false,
+            "label_pt": "canto (2, 2)",
+            "inject": {
+              "x": 2,
+              "z": 2
+            },
+            "revealed_by": 0
+          },
+          {
+            "kind": "stdout",
+            "expect": "Vizinhos de (3, 0): 9",
+            "visible": false,
+            "label_pt": "grade de uma linha (1x4)",
+            "inject": {
+              "grade": [
+                [
+                  3,
+                  6,
+                  9,
+                  12
+                ]
+              ],
+              "x": 3,
+              "z": 0
+            },
+            "revealed_by": 1
+          }
+        ],
+        "two_star": {
+          "max_lines": 13
+        },
+        "reference_solution": "grade = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nx = 1\nz = 1\nsoma = 0\nif z > 0:\n    soma += grade[z - 1][x]\nif z < len(grade) - 1:\n    soma += grade[z + 1][x]\nif x > 0:\n    soma += grade[z][x - 1]\nif x < len(grade[z]) - 1:\n    soma += grade[z][x + 1]\nprint(f\"Vizinhos de ({x}, {z}): {soma}\")\n"
+      }
+    ],
+    "victory": [
+      {
+        "npc": "oneplus",
+        "pt": "Conferiu... TODAS as bordas? Assim não tem graça. Fecho o portal."
+      },
+      {
+        "npc": "iris",
+        "pt": "Miral está reconectada à Trama! Os robôs voltam para casa com o mapa certo."
+      },
+      {
+        "npc": "marga",
+        "pt": "Promovido, novato: Entregador Sênior. E o Pip ganhou uma habilidade nova: desenhar a trilha por onde você passa."
+      }
+    ]
+  },
+  "hints": [
+    "Fase 1: o for de dentro usa len(grade[z]): cada linha pode ter um tamanho.",
+    "Fase 3: grade[z - 1] com z = 0 vira grade[-1], a última linha. Não dá erro, mas está errado!",
+    "Fase 3: um if para cada vizinho, conferindo a borda antes de somar."
+  ],
+  "rewards": {
+    "tips": 110,
+    "xp": 160,
+    "rank": "Entregador Sênior",
+    "manual_pages": [
+      "oneplus"
+    ]
+  }
+}

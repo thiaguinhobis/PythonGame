@@ -1,0 +1,320 @@
+{
+  "id": "miral_row",
+  "name_pt": "Vila das Copas",
+  "_legenda": "W3-03/W3-04: 12 casas na mesma fileira (variação 0 tem 13). O entregador começa carregando um pacote por casa.",
+  "theme": "forest",
+  "map": [
+    "...............",
+    "..............."
+  ],
+  "objects": [
+    {
+      "id": "c0",
+      "type": "counter",
+      "at": [
+        0,
+        0
+      ],
+      "label": "Casa 0"
+    },
+    {
+      "id": "c1",
+      "type": "counter",
+      "at": [
+        1,
+        0
+      ],
+      "label": "Casa 1"
+    },
+    {
+      "id": "c2",
+      "type": "counter",
+      "at": [
+        2,
+        0
+      ],
+      "label": "Casa 2"
+    },
+    {
+      "id": "c3",
+      "type": "counter",
+      "at": [
+        3,
+        0
+      ],
+      "label": "Casa 3"
+    },
+    {
+      "id": "c4",
+      "type": "counter",
+      "at": [
+        4,
+        0
+      ],
+      "label": "Casa 4"
+    },
+    {
+      "id": "c5",
+      "type": "counter",
+      "at": [
+        5,
+        0
+      ],
+      "label": "Casa 5"
+    },
+    {
+      "id": "c6",
+      "type": "counter",
+      "at": [
+        6,
+        0
+      ],
+      "label": "Casa 6"
+    },
+    {
+      "id": "c7",
+      "type": "counter",
+      "at": [
+        7,
+        0
+      ],
+      "label": "Casa 7"
+    },
+    {
+      "id": "c8",
+      "type": "counter",
+      "at": [
+        8,
+        0
+      ],
+      "label": "Casa 8"
+    },
+    {
+      "id": "c9",
+      "type": "counter",
+      "at": [
+        9,
+        0
+      ],
+      "label": "Casa 9"
+    },
+    {
+      "id": "c10",
+      "type": "counter",
+      "at": [
+        10,
+        0
+      ],
+      "label": "Casa 10"
+    },
+    {
+      "id": "c11",
+      "type": "counter",
+      "at": [
+        11,
+        0
+      ],
+      "label": "Casa 11"
+    }
+  ],
+  "start": {
+    "at": [
+      0,
+      1
+    ],
+    "facing": "east",
+    "carrying": [
+      "p0",
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "p5",
+      "p6",
+      "p7",
+      "p8",
+      "p9",
+      "p10",
+      "p11"
+    ]
+  },
+  "decor": [
+    {
+      "type": "tree",
+      "at": [
+        -1,
+        1
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        13,
+        1
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        3,
+        3
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        9,
+        3
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "map": [
+        "................",
+        "................"
+      ],
+      "objects": [
+        {
+          "id": "c0",
+          "type": "counter",
+          "at": [
+            0,
+            0
+          ],
+          "label": "Casa 0"
+        },
+        {
+          "id": "c1",
+          "type": "counter",
+          "at": [
+            1,
+            0
+          ],
+          "label": "Casa 1"
+        },
+        {
+          "id": "c2",
+          "type": "counter",
+          "at": [
+            2,
+            0
+          ],
+          "label": "Casa 2"
+        },
+        {
+          "id": "c3",
+          "type": "counter",
+          "at": [
+            3,
+            0
+          ],
+          "label": "Casa 3"
+        },
+        {
+          "id": "c4",
+          "type": "counter",
+          "at": [
+            4,
+            0
+          ],
+          "label": "Casa 4"
+        },
+        {
+          "id": "c5",
+          "type": "counter",
+          "at": [
+            5,
+            0
+          ],
+          "label": "Casa 5"
+        },
+        {
+          "id": "c6",
+          "type": "counter",
+          "at": [
+            6,
+            0
+          ],
+          "label": "Casa 6"
+        },
+        {
+          "id": "c7",
+          "type": "counter",
+          "at": [
+            7,
+            0
+          ],
+          "label": "Casa 7"
+        },
+        {
+          "id": "c8",
+          "type": "counter",
+          "at": [
+            8,
+            0
+          ],
+          "label": "Casa 8"
+        },
+        {
+          "id": "c9",
+          "type": "counter",
+          "at": [
+            9,
+            0
+          ],
+          "label": "Casa 9"
+        },
+        {
+          "id": "c10",
+          "type": "counter",
+          "at": [
+            10,
+            0
+          ],
+          "label": "Casa 10"
+        },
+        {
+          "id": "c11",
+          "type": "counter",
+          "at": [
+            11,
+            0
+          ],
+          "label": "Casa 11"
+        },
+        {
+          "id": "c12",
+          "type": "counter",
+          "at": [
+            12,
+            0
+          ],
+          "label": "Casa 12"
+        }
+      ],
+      "start": {
+        "at": [
+          0,
+          1
+        ],
+        "facing": "east",
+        "carrying": [
+          "p0",
+          "p1",
+          "p2",
+          "p3",
+          "p4",
+          "p5",
+          "p6",
+          "p7",
+          "p8",
+          "p9",
+          "p10",
+          "p11",
+          "p12"
+        ]
+      }
+    }
+  ]
+}

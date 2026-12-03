@@ -21,6 +21,27 @@
       "after": "W1-B",
       "desc_pt": "Libera as comparações (==, <, >...), if, else, elif, and, or, not e match. Seu programa vai poder DECIDIR.",
       "nanda_pt": "Selo da Escolha! Lá em Vela nada acontece sem uma condição. Leva, que você vai precisar."
+    },
+    {
+      "seal": "persistence",
+      "price": 70,
+      "after": "W2-B",
+      "desc_pt": "Libera o while, o break e o continue: o programa repete enquanto uma condição for verdadeira.",
+      "nanda_pt": "Selo da Persistência! Em Miral os robôs não desistem. Só não vá girar para sempre no Carrossel, hein?"
+    },
+    {
+      "seal": "repetition",
+      "price": 80,
+      "after": "W3-03",
+      "desc_pt": "Libera o for, o range(), o enumerate() e o zip(): repetir um número certo de vezes ou percorrer cada item.",
+      "nanda_pt": "Selo da Repetição! Doze entregas em duas linhas. Eu chorei quando vi pela primeira vez."
+    },
+    {
+      "seal": "box",
+      "price": 90,
+      "after": "W3-06",
+      "desc_pt": "Libera as listas [ ], os métodos append, remove, pop, sort... e as funções list(), sum(), sorted().",
+      "nanda_pt": "Selo da Caixa! Sua mochila agora é uma lista. Cabe tudo, mas organize, por favor."
     }
   ]
 }

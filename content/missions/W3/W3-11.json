@@ -1,0 +1,196 @@
+{
+  "id": "W3-11",
+  "world": 3,
+  "type": "concept",
+  "icon": "🔢",
+  "title": "Contar com posição",
+  "concepts": [
+    "enumerate-zip"
+  ],
+  "requires_missions": [
+    "W3-10"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "Preciso de um relatório numerado da colheita: o nome de cada fruto e o peso, lado a lado."
+    },
+    {
+      "npc": "pip",
+      "pt": "Duas listas que andam juntas! O zip junta, e o enumerate numera. Sem bagunça com índices."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "enumerate",
+      "pt": "enumerar, numerar"
+    },
+    {
+      "en": "zip",
+      "pt": "zíper (junta duas listas)"
+    },
+    {
+      "en": "report",
+      "pt": "relatório"
+    },
+    {
+      "en": "parallel",
+      "pt": "paralelas"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "range(len()) funciona, mas...",
+      "body_pt": "Dá para percorrer pelos índices com range(len(lista)) e pegar lista[i]. Funciona, mas é fácil errar o índice.",
+      "example": "frutos = [\"maçã\", \"uva\"]\nfor i in range(len(frutos)):\n    print(i, frutos[i])",
+      "runnable": true,
+      "expect_output": "0 maçã\n1 uva"
+    },
+    {
+      "title": "enumerate: índice e item juntos",
+      "body_pt": "enumerate(lista) entrega os dois de uma vez: for i, item in enumerate(lista). Com start=1, a contagem começa em 1.",
+      "example": "frutos = [\"maçã\", \"uva\"]\nfor i, f in enumerate(frutos, start=1):\n    print(i, f)",
+      "runnable": true,
+      "expect_output": "1 maçã\n2 uva"
+    },
+    {
+      "title": "zip: duas listas lado a lado",
+      "body_pt": "zip(a, b) junta os itens de mesma posição. Se uma lista for menor, o zip para nela (sem erro, e sem aviso!).",
+      "example": "nomes = [\"maçã\", \"uva\", \"pera\"]\npesos = [0.4, 0.1]\nfor nome, peso in zip(nomes, pesos):\n    print(nome, peso)",
+      "runnable": true,
+      "expect_output": "maçã 0.4\nuva 0.1"
+    }
+  ],
+  "predict": [
+    {
+      "code": "for i, c in enumerate(\"ab\"):\n    print(i, c)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "0 a\n1 b",
+        "1 a\n2 b",
+        "a 0\nb 1"
+      ],
+      "answer": "0 a\n1 b",
+      "explain_pt": "enumerate começa em 0 se não tiver start, e entrega (índice, item)."
+    }
+  ],
+  "modify": {
+    "starter_code": "frutos = [\"maçã\", \"uva\", \"pera\"]\nfor i in range(len(frutos)):\n    print(i, frutos[i])\n",
+    "task_pt": "Reescreva usando enumerate, sem range e sem len. A saída continua a mesma.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "0 maçã\n1 uva\n2 pera",
+        "visible": true,
+        "label_pt": "mesma saída"
+      },
+      {
+        "kind": "ast",
+        "rule": "min_calls",
+        "label_pt": "usar enumerate",
+        "visible": true,
+        "func": "enumerate",
+        "min": 1
+      },
+      {
+        "kind": "ast",
+        "rule": "max_calls",
+        "label_pt": "sem range",
+        "visible": true,
+        "func": "range",
+        "max": 0
+      }
+    ],
+    "reference_solution": "frutos = [\"maçã\", \"uva\", \"pera\"]\nfor i, f in enumerate(frutos):\n    print(i, f)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nnomes = [\"Maçã-azul\", \"Uva-lunar\", \"Pera-roxa\"]\npesos = [0.4, 0.1, 0.3]\n",
+    "task_pt": "Mostre o relatório numerado a partir de 1, juntando as listas com zip: 1. Maçã-azul - 0.4 kg (um fruto por linha).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "tamanho",
+          "diferente",
+          "menor",
+          "sobra"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "1. Maçã-azul - 0.4 kg\n2. Uva-lunar - 0.1 kg\n3. Pera-roxa - 0.3 kg",
+        "visible": true,
+        "label_pt": "3 frutos"
+      },
+      {
+        "kind": "stdout",
+        "expect": "1. Figo-de-nuvem - 0.2 kg\n2. Coco-flutuante - 1.5 kg",
+        "visible": true,
+        "label_pt": "outros frutos",
+        "inject": {
+          "nomes": [
+            "Figo-de-nuvem",
+            "Coco-flutuante"
+          ],
+          "pesos": [
+            0.2,
+            1.5
+          ]
+        }
+      },
+      {
+        "kind": "stdout",
+        "expect": "1. Maçã-azul - 0.4 kg",
+        "visible": false,
+        "label_pt": "listas de tamanhos diferentes",
+        "inject": {
+          "pesos": [
+            0.4
+          ]
+        },
+        "revealed_by": 0
+      },
+      {
+        "kind": "ast",
+        "rule": "min_calls",
+        "label_pt": "usar zip",
+        "visible": true,
+        "func": "zip",
+        "min": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 4
+    },
+    "reference_solution": "# ENTRADA: duas listas paralelas: nomes dos frutos e pesos\n# FAZER: um relatório numerado, um fruto por linha\n# RESTRIÇÕES: as listas podem ter tamanhos diferentes (o zip para na menor, sem erro)\n# RESULTADO: linhas como 1. Maçã-azul - 0.4 kg\n# PASSOS: juntar com zip, numerar com enumerate começando em 1, mostrar\nnomes = [\"Maçã-azul\", \"Uva-lunar\", \"Pera-roxa\"]\npesos = [0.4, 0.1, 0.3]\nfor i, (nome, peso) in enumerate(zip(nomes, pesos), start=1):\n    print(f\"{i}. {nome} - {peso} kg\")\n"
+  },
+  "hints": [
+    "zip junta as duas listas; enumerate numera o que o zip entrega.",
+    "Manual: enumerate e zip.",
+    "for i, (nome, peso) in enumerate(zip(nomes, pesos), start=1): print(...)"
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 60,
+    "manual_pages": [
+      "enumerate-zip"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Repara que com listas de tamanhos diferentes o zip não reclama: só para. Às vezes é isso que queremos, às vezes esconde um erro. Bip."
+    }
+  ]
+}

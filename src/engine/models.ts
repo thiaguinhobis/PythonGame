@@ -577,10 +577,10 @@ export function makeRobot(): THREE.Group {
 }
 
 /** Fruto de Miral (maçã-azul) com folhinha. */
-export function makeFruit(seed = 1): THREE.Group {
+export function makeFruit(seed = 1, fixed?: number): THREE.Group {
   const g = new THREE.Group();
   const rand = rng(seed);
-  const color = [0x5b8cff, 0x7b6bff, 0xff7ab8][Math.floor(rand() * 3)];
+  const color = fixed ?? [0x5b8cff, 0x7b6bff, 0xff7ab8][Math.floor(rand() * 3)];
   g.add(mesh(new THREE.SphereGeometry(0.15, 18, 14), std(color, { emissive: color, emissiveIntensity: 0.25, roughness: 0.35 }), 0, 0.2, 0));
   const leaf = mesh(new THREE.SphereGeometry(0.06, 8, 6), std(0x3fae5a), 0.05, 0.37, 0);
   leaf.scale.set(1.4, 0.4, 0.8);

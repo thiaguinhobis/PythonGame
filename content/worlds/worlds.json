@@ -70,7 +70,8 @@
         "#0d5c46"
       ],
       "first_mission": null,
-      "missions_planned": 20
+      "missions_planned": 20,
+      "scene": "miral_grove"
     },
     {
       "id": 4,

@@ -1,0 +1,53 @@
+{
+  "id": "miral_vault",
+  "name_pt": "Cofre dos Robôs",
+  "_legenda": "W3-14: o cofre guarda um número de 1 a 100 (secret). Variações mudam o segredo.",
+  "theme": "forest",
+  "map": [
+    "...",
+    "..."
+  ],
+  "start": {
+    "at": [
+      1,
+      1
+    ],
+    "facing": "north"
+  },
+  "secret": 37,
+  "objects": [],
+  "decor": [
+    {
+      "type": "vault",
+      "at": [
+        1,
+        -1
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        -1,
+        0
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        3,
+        0
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "secret": 1
+    },
+    {
+      "secret": 100
+    },
+    {
+      "secret": 64
+    }
+  ]
+}

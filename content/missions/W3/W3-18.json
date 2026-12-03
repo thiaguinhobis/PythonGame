@@ -1,0 +1,159 @@
+{
+  "id": "W3-18",
+  "world": 3,
+  "type": "expedition",
+  "icon": "🧭",
+  "title": "Mapeamento de Miral",
+  "concepts": [
+    "nested-loops",
+    "list-methods"
+  ],
+  "requires_missions": [
+    "W3-17"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "scene": "miral_island",
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "Expedição de fim de semana! Uma ilha inteira, 8 por 8 copas, com três tipos de fruto. Preciso do mapa completo."
+    },
+    {
+      "npc": "pip",
+      "pt": "Tudo do mundo junto: laços aninhados para varrer, listas para guardar, contadores por tipo, o R-07 colhendo... Faça em partes e teste cada uma!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "map",
+      "pt": "mapa"
+    },
+    {
+      "en": "coordinates",
+      "pt": "coordenadas"
+    },
+    {
+      "en": "apple",
+      "pt": "maçã"
+    },
+    {
+      "en": "grape",
+      "pt": "uva"
+    },
+    {
+      "en": "pear",
+      "pt": "pera"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Contar por tipo com duas listas",
+      "body_pt": "Sem dicionários ainda (eles vêm em Nym), dá para contar por tipo com uma lista de tipos e uma de totais na mesma ordem: totais[TIPOS.index(tipo)] += 1.",
+      "example": "TIPOS = [\"apple\", \"grape\"]\ntotais = [0, 0]\nfor t in [\"grape\", \"apple\", \"grape\"]:\n    totais[TIPOS.index(t)] += 1\nprint(totais)",
+      "runnable": true,
+      "expect_output": "[1, 2]"
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Varra a grade (world.grid()) e guarde as coordenadas [x, z] de cada fruto (apple, grape ou pear) numa lista, contando cada tipo. Se não houver fruto, mostre Nenhum fruto nesta ilha. Senão: mostre Frutos em: [...], colha todos na ordem (robot.goto e robot.collect), volte para a base e mostre maçã-azul: N, uva-lunar: N, pera-roxa: N e Total: N.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "sem fruto",
+          "nenhum",
+          "vazia"
+        ],
+        [
+          "tamanho",
+          "qualquer",
+          "muda",
+          "pequena"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Frutos em: [[0, 0], [3, 0], [7, 1], [2, 2], [4, 3], [0, 4], [7, 4], [3, 5], [1, 6], [6, 6]]\nmaçã-azul: 4\nuva-lunar: 3\npera-roxa: 3\nTotal: 10",
+        "visible": true,
+        "label_pt": "ilha 8x8"
+      },
+      {
+        "kind": "world",
+        "check": "collected",
+        "args": [
+          10
+        ],
+        "visible": true,
+        "label_pt": "colheu os 10 frutos"
+      },
+      {
+        "kind": "world",
+        "check": "robot_home",
+        "args": [],
+        "visible": true,
+        "label_pt": "voltou para a base"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Nenhum fruto nesta ilha",
+        "visible": false,
+        "label_pt": "ilha sem frutos",
+        "revealed_by": 0,
+        "variant": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Frutos em: [[0, 0], [1, 0], [0, 1], [1, 1]]\nmaçã-azul: 2\nuva-lunar: 1\npera-roxa: 1\nTotal: 4",
+        "visible": false,
+        "label_pt": "ilha pequena 2x2",
+        "revealed_by": 1,
+        "variant": 1
+      },
+      {
+        "kind": "world",
+        "check": "collected",
+        "args": [
+          4
+        ],
+        "visible": false,
+        "label_pt": "ilha pequena: colheu os 4",
+        "revealed_by": 1,
+        "variant": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 24
+    },
+    "reference_solution": "# ENTRADA: a grade da ilha (world.grid()) com maçãs (apple), uvas (grape) e peras (pear)\n# FAZER: mapear onde estão os frutos, colher todos, voltar e fazer o relatório por tipo\n# RESTRIÇÕES: a ilha pode não ter fruto nenhum; o tamanho da ilha muda\n# RESULTADO: lista de coordenadas, total de cada tipo e o total geral (ou Nenhum fruto nesta ilha)\n# PASSOS: varrer a grade guardando [x, z] e somando por tipo; se vazio, avisar; senão colher na ordem, voltar e mostrar\nTIPOS = [\"apple\", \"grape\", \"pear\"]\nNOMES = [\"maçã-azul\", \"uva-lunar\", \"pera-roxa\"]\ngrade = world.grid()\ncoords = []\ntotais = [0, 0, 0]\nfor z in range(len(grade)):\n    for x in range(len(grade[z])):\n        tipo = grade[z][x]\n        if tipo in TIPOS:\n            coords.append([x, z])\n            totais[TIPOS.index(tipo)] += 1\nif not coords:\n    print(\"Nenhum fruto nesta ilha\")\nelse:\n    print(f\"Frutos em: {coords}\")\n    for c in coords:\n        robot.goto(c[0], c[1])\n        robot.collect()\n    robot.home()\n    for nome, total in zip(NOMES, totais):\n        print(f\"{nome}: {total}\")\n    print(f\"Total: {len(coords)}\")\n"
+  },
+  "hints": [
+    "Faça em 3 partes: (1) varrer e guardar as coordenadas; (2) colher; (3) o relatório. Rode depois de cada parte.",
+    "Manual: laços aninhados, listas e enumerate/zip.",
+    "if tipo in TIPOS: coords.append([x, z]) e totais[TIPOS.index(tipo)] += 1. No relatório: for nome, total in zip(NOMES, totais)."
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 110
+  },
+  "outro": [
+    {
+      "npc": "iris",
+      "pt": "Um mapa perfeito. Os robôs nunca mais vão se perder nesta ilha."
+    },
+    {
+      "npc": "pip",
+      "pt": "Mas o carrossel no centro de Miral continua girando sem parar... Acho que é a hora."
+    }
+  ]
+}

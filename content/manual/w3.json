@@ -1,0 +1,406 @@
+{
+ "_doc": "Manual do Entregador, Mundo 3 (Miral) e Terra.",
+ "pages": [
+  {
+   "id": "terra",
+   "world": 2,
+   "title": "A Terra: Python no seu computador",
+   "body_pt": "Na Terra (o seu PC), o Python roda de verdade. Crie uma pasta (correio-da-trama), abra no VS Code (File > Open Folder), crie arquivos .py e rode pelo botão ▶ ou pelo terminal com python nome_do_arquivo.py.",
+   "example": "print(\"Olá da Terra!\")",
+   "vocab": [
+    {
+     "en": "folder",
+     "pt": "pasta"
+    },
+    {
+     "en": "file",
+     "pt": "arquivo"
+    },
+    {
+     "en": "terminal",
+     "pt": "terminal"
+    }
+   ],
+   "common_error": "No Windows, se python não for reconhecido no terminal, tente py nome_do_arquivo.py, ou reinstale marcando \"Add Python to PATH\".",
+   "read_more": "Automate the Boring Stuff, apêndice B (rodar programas). CS50P, semana 0."
+  },
+  {
+   "id": "while",
+   "world": 3,
+   "title": "while: repetir enquanto",
+   "body_pt": "while condição: repete o bloco ENQUANTO a condição for True. Todo while tem 3 partes: começar a variável, a condição e mudar a variável dentro do bloco. Sem a terceira parte, o loop gira para sempre (Carrossel Infinito).",
+   "example": "n = 1\nwhile n <= 3:\n    print(n)\n    n += 1",
+   "vocab": [
+    {
+     "en": "while",
+     "pt": "enquanto"
+    },
+    {
+     "en": "loop",
+     "pt": "laço"
+    }
+   ],
+   "common_error": "Esquecer o n += 1: a condição nunca fica False e o programa trava (o Pip puxa o freio de mão).",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "robot",
+   "world": 3,
+   "title": "API do R-07 (Miral)",
+   "body_pt": "robot.move(dx, dy, dz) move o robô (dy é a altura; aceita float, como 0.5). robot.y é a altura, robot.position a posição (x, y, z). robot.goto(x, z) voa até a copa, robot.collect() colhe e devolve o peso (ou None), robot.mark() marca a copa e robot.home() volta à base. world.grid() devolve a grade; world.fruit_spots() as copas com fruto; world.read_next() a próxima leitura do sensor (None quando acaba); world.guess(n) chuta o número do cofre.",
+   "example": "while robot.y < 1.0:\n    robot.move(0, 0.5, 0)\nprint(robot.position)",
+   "vocab": [
+    {
+     "en": "move",
+     "pt": "mover"
+    },
+    {
+     "en": "collect",
+     "pt": "colher"
+    },
+    {
+     "en": "home",
+     "pt": "base"
+    }
+   ],
+   "common_error": "robot.goto fora da grade dá erro do Portal Um-a-Mais: confira os limites com len().",
+   "read_more": "Manual do Entregador."
+  },
+  {
+   "id": "sentinel",
+   "world": 3,
+   "title": "Sentinela, break e continue",
+   "body_pt": "Quando não se sabe quantas voltas: while True: e um break quando aparecer o sinal de parada (a sentinela). continue pula o resto do bloco e vai para a próxima volta. Para testar None, use is: if x is None:",
+   "example": "while True:\n    x = input(\"Número (ou fim): \")\n    if x == \"fim\":\n        break\n    print(int(x) * 2)",
+   "vocab": [
+    {
+     "en": "break",
+     "pt": "sair do loop"
+    },
+    {
+     "en": "continue",
+     "pt": "pular para a próxima volta"
+    },
+    {
+     "en": "sentinel",
+     "pt": "sentinela, sinal de parada"
+    }
+   ],
+   "common_error": "Colocar o break fora do if: o loop roda uma vez só.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "for-range",
+   "world": 3,
+   "title": "for e range",
+   "body_pt": "for i in range(n): repete n vezes (i vai de 0 a n-1). range(a, b) vai de a até b-1; range(a, b, passo) pula de passo em passo; passo negativo conta para trás. O fim NUNCA entra.",
+   "example": "for i in range(1, 4):\n    print(i)\nfor i in range(10, 0, -5):\n    print(i)",
+   "vocab": [
+    {
+     "en": "for",
+     "pt": "para cada"
+    },
+    {
+     "en": "range",
+     "pt": "intervalo"
+    },
+    {
+     "en": "step",
+     "pt": "passo"
+    }
+   ],
+   "common_error": "range(1, 10) para no 9. Quer até 10? range(1, 11).",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "string-loop",
+   "world": 3,
+   "title": "Percorrer textos",
+   "body_pt": "for letra in texto: dá uma volta por caractere (inclusive espaços e pontuação). Junte com if e um contador para contar letras, vogais, espaços...",
+   "example": "n = 0\nfor letra in \"socorro\":\n    if letra == \"o\":\n        n += 1\nprint(n)",
+   "vocab": [
+    {
+     "en": "character",
+     "pt": "caractere"
+    },
+    {
+     "en": "vowel",
+     "pt": "vogal"
+    }
+   ],
+   "common_error": "Esquecer que maiúsculas são diferentes: use texto.lower() antes de comparar.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "accumulators",
+   "world": 3,
+   "title": "Acumuladores e contadores",
+   "body_pt": "Acumulador começa ANTES do loop (0 para soma, 1 para multiplicação) e muda a cada volta: total += x. Contador soma 1 quando algo acontece. Média = total / quantidade (cuidado com quantidade 0). Maior e menor: na primeira volta o primeiro valor já é os dois.",
+   "example": "total = 0\nfor x in range(1, 6):\n    total += x\nprint(total, total / 5)",
+   "vocab": [
+    {
+     "en": "total",
+     "pt": "total"
+    },
+    {
+     "en": "average",
+     "pt": "média"
+    },
+    {
+     "en": "counter",
+     "pt": "contador"
+    }
+   ],
+   "common_error": "Começar o acumulador DENTRO do loop: ele volta a zero a cada volta.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "lists",
+   "world": 3,
+   "title": "Listas",
+   "body_pt": "Lista guarda vários valores em ordem: [\"corda\", \"mapa\"]. Índice começa em 0 (e -1 é o último). Diferente do texto, a lista muda: lista[1] = \"bússola\". len() conta os itens e in pergunta se um item está lá.",
+   "example": "m = [\"corda\", \"mapa\", \"cantil\"]\nm[1] = \"bússola\"\nprint(m[0], m[-1], len(m), \"corda\" in m)",
+   "vocab": [
+    {
+     "en": "list",
+     "pt": "lista"
+    },
+    {
+     "en": "index",
+     "pt": "índice"
+    },
+    {
+     "en": "item",
+     "pt": "item"
+    }
+   ],
+   "common_error": "Acessar um índice que não existe (m[3] numa lista de 3) dá IndexError.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "list-methods",
+   "world": 3,
+   "title": "Métodos de lista",
+   "body_pt": "append(x) põe no fim; insert(i, x) põe na posição i; remove(x) tira o primeiro x; pop() tira e devolve o último; clear() esvazia; sort() ordena a própria lista; reverse() inverte; index(x) diz a posição; count(x) conta. sorted(lista) é FUNÇÃO: devolve uma lista nova.",
+   "example": "m = [3, 1, 2]\nm.append(5)\nm.sort()\nprint(m, m.pop(), m)",
+   "vocab": [
+    {
+     "en": "append",
+     "pt": "acrescentar"
+    },
+    {
+     "en": "remove",
+     "pt": "remover"
+    },
+    {
+     "en": "sort",
+     "pt": "ordenar"
+    }
+   ],
+   "common_error": "x = lista.sort() guarda None em x. Use lista.sort() sozinho, ou x = sorted(lista).",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "list-slicing",
+   "world": 3,
+   "title": "Fatiar e copiar listas",
+   "body_pt": "lista[a:b] pega de a até b-1; [:n] os n primeiros; [n:] do n em diante; [::-1] invertida. b = a NÃO copia: é outro nome para a mesma lista. Para copiar: a[:], list(a) ou a.copy().",
+   "example": "a = [1, 2, 3, 4]\nb = a.copy()\nb.append(5)\nprint(a[:2], a[::-1], a, b)",
+   "vocab": [
+    {
+     "en": "slice",
+     "pt": "fatia"
+    },
+    {
+     "en": "copy",
+     "pt": "cópia"
+    },
+    {
+     "en": "alias",
+     "pt": "apelido"
+    }
+   ],
+   "common_error": "Fazer b = a, mudar b e se assustar porque a mudou também.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "list-filter",
+   "world": 3,
+   "title": "Filtrar e somar listas",
+   "body_pt": "Padrão do filtro: lista nova vazia, um for, um if e append. sum(lista) soma, max e min acham o maior e o menor (lista vazia: sum dá 0; max e min dão erro).",
+   "example": "pesos = [0.2, 0.4, 0.5]\nmaduros = []\nfor p in pesos:\n    if p >= 0.3:\n        maduros.append(p)\nprint(maduros, sum(maduros))",
+   "vocab": [
+    {
+     "en": "filter",
+     "pt": "filtrar"
+    },
+    {
+     "en": "sum",
+     "pt": "soma"
+    }
+   ],
+   "common_error": "Chamar max([]) numa lista vazia: ValueError. Confira se a lista tem itens antes.",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "enumerate-zip",
+   "world": 3,
+   "title": "enumerate e zip",
+   "body_pt": "enumerate(lista, start=1) entrega o número e o item: for i, item in enumerate(lista). zip(a, b) anda nas duas listas ao mesmo tempo e para na menor. Os dois evitam o range(len()) e os erros de índice.",
+   "example": "nomes = [\"maçã\", \"uva\"]\npesos = [0.4, 0.1]\nfor i, (n, p) in enumerate(zip(nomes, pesos), start=1):\n    print(i, n, p)",
+   "vocab": [
+    {
+     "en": "enumerate",
+     "pt": "numerar"
+    },
+    {
+     "en": "zip",
+     "pt": "juntar lado a lado"
+    }
+   ],
+   "common_error": "Achar que o zip avisa quando as listas têm tamanhos diferentes: ele só para em silêncio.",
+   "read_more": "Documentação do Python: enumerate e zip. CS50P, semana 2."
+  },
+  {
+   "id": "nested-loops",
+   "world": 3,
+   "title": "Laços aninhados e grades",
+   "body_pt": "Um for dentro do outro: para cada volta do de fora, o de dentro roda inteiro. Uma grade é uma lista de listas: grade[z][x] é a linha z, coluna x. Use len(grade) e len(grade[z]) para não fixar o tamanho.",
+   "example": "grade = [[1, 2], [3, 4]]\nfor z in range(len(grade)):\n    for x in range(len(grade[z])):\n        print(z, x, grade[z][x])",
+   "vocab": [
+    {
+     "en": "nested",
+     "pt": "aninhado"
+    },
+    {
+     "en": "grid",
+     "pt": "grade"
+    },
+    {
+     "en": "row",
+     "pt": "linha"
+    },
+    {
+     "en": "column",
+     "pt": "coluna"
+    }
+   ],
+   "common_error": "Trocar a ordem dos índices: grade[x][z] em vez de grade[z][x].",
+   "read_more": "Automate the Boring Stuff, cap. 2 (loops) e cap. 6 (listas). CS50P, semana 2 (loops)."
+  },
+  {
+   "id": "float-round",
+   "world": 3,
+   "title": "O float não é exato",
+   "body_pt": "Números com ponto são guardados em binário e às vezes ficam um tiquinho diferentes: 0.1 + 0.2 dá 0.30000000000000004. Para mostrar, use round(x, 2) ou f\"{x:.2f}\". Para comparar floats, evite ==.",
+   "example": "x = 0.1 + 0.2\nprint(x, round(x, 2), f\"{x:.2f}\")",
+   "vocab": [
+    {
+     "en": "float",
+     "pt": "número com ponto"
+    },
+    {
+     "en": "round",
+     "pt": "arredondar"
+    }
+   ],
+   "common_error": "Testar if x == 0.3 depois de contas com float: pode dar False.",
+   "read_more": "Documentação do Python, tutorial 15 (aritmética de ponto flutuante)."
+  },
+  {
+   "id": "binary-search",
+   "world": 3,
+   "title": "Busca binária",
+   "body_pt": "Para adivinhar um número numa faixa ordenada, chute sempre o meio e descarte a metade errada. Cada chute corta a faixa pela metade: de 1 a 100, no máximo 7 chutes.",
+   "example": "baixo = 1\nalto = 100\nchute = (baixo + alto) // 2\nprint(chute)",
+   "vocab": [
+    {
+     "en": "binary search",
+     "pt": "busca binária"
+    },
+    {
+     "en": "half",
+     "pt": "metade"
+    }
+   ],
+   "common_error": "Fazer baixo = chute (sem o + 1): o loop pode ficar preso chutando o mesmo número.",
+   "read_more": "CS50x, semana 3 (algoritmos)."
+  },
+  {
+   "id": "loop-else",
+   "world": 3,
+   "title": "O else do loop",
+   "body_pt": "for ... else e while ... else: o else roda quando o loop termina sem break. Ideal para buscas: achou → break; não achou → else.",
+   "example": "for n in [1, 3]:\n    if n == 2:\n        break\nelse:\n    print(\"Não achei o 2\")",
+   "vocab": [
+    {
+     "en": "found",
+     "pt": "encontrado"
+    }
+   ],
+   "common_error": "Achar que o else roda quando o loop não roda nenhuma vez: ele roda também nesse caso (não houve break).",
+   "read_more": "Documentação do Python, tutorial 4.5."
+  },
+  {
+   "id": "carousel",
+   "world": 3,
+   "title": "O Carrossel Infinito",
+   "body_pt": "O chefe dos loops sem fim. Contra ele: toda repetição precisa de uma condição que um dia fique False, ou de um break garantido. Em loops que dependem de dados de fora, coloque uma trava de segurança (um limite de tentativas).",
+   "example": "tentativas = 0\nwhile tentativas < 50:\n    tentativas += 1\nprint(tentativas)",
+   "vocab": [
+    {
+     "en": "infinite loop",
+     "pt": "loop infinito"
+    },
+    {
+     "en": "safety limit",
+     "pt": "trava de segurança"
+    }
+   ],
+   "common_error": "while x != alvo com float que nunca fica exatamente igual: use < ou >.",
+   "read_more": "CS50P, semana 2."
+  },
+  {
+   "id": "oneplus",
+   "world": 3,
+   "title": "O Portal Um-a-Mais",
+   "body_pt": "O chefe do IndexError. Os índices válidos vão de 0 até len - 1. E cuidado: o índice -1 não dá erro, ele pega o último item, o que numa grade é o vizinho do outro lado. Confira as bordas antes de acessar.",
+   "example": "linha = [3, 6, 9]\nx = 0\nif x > 0:\n    print(linha[x - 1])\nelse:\n    print(\"Sem vizinho à esquerda\")",
+   "vocab": [
+    {
+     "en": "IndexError",
+     "pt": "erro de índice"
+    },
+    {
+     "en": "edge",
+     "pt": "borda"
+    },
+    {
+     "en": "corner",
+     "pt": "canto"
+    }
+   ],
+   "common_error": "Usar <= len(lista) na condição: o último valor do índice passa do fim.",
+   "read_more": "Automate the Boring Stuff, cap. 6."
+  },
+  {
+   "id": "repl",
+   "world": 3,
+   "title": "O REPL",
+   "body_pt": "Digite python no terminal e aparece >>>: é o REPL (lê, avalia, mostra e repete). Ótimo para testar uma linha rapidinho, sem criar arquivo. Para sair, exit(). Script (.py) é para programas inteiros.",
+   "example": "print(2 ** 10)",
+   "vocab": [
+    {
+     "en": "REPL",
+     "pt": "lê-avalia-mostra-repete"
+    },
+    {
+     "en": "prompt",
+     "pt": ">>>"
+    }
+   ],
+   "common_error": "Colar um programa inteiro com várias linhas no REPL: ele foi feito para uma linha (ou um bloco) por vez.",
+   "read_more": "Documentação do Python, tutorial 2 (usando o interpretador)."
+  }
+ ]
+}

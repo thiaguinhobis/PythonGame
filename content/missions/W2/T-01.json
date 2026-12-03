@@ -1,0 +1,91 @@
+{
+  "id": "T-01",
+  "world": 2,
+  "order": "W2-C",
+  "type": "terra",
+  "extra": true,
+  "icon": "🌍",
+  "title": "Olá da Terra",
+  "concepts": [],
+  "requires_missions": [
+    "W2-B"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Bip! O portal novo leva o Pardal para um lugar estranho: uma escrivaninha gigante. É o SEU computador!"
+    },
+    {
+      "npc": "marga",
+      "pt": "Aqui o jogo não alcança, novato. Você vai rodar Python de verdade, no VS Code. É assim que se trabalha fora da Trama."
+    },
+    {
+      "npc": "pip",
+      "pt": "No fim, um script calcula um código com o seu nome. Cole o código aqui e o jogo confere. Missão opcional, mas vale muito a pena!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "folder",
+      "pt": "pasta"
+    },
+    {
+      "en": "file",
+      "pt": "arquivo"
+    },
+    {
+      "en": "terminal",
+      "pt": "terminal"
+    },
+    {
+      "en": "run",
+      "pt": "rodar"
+    }
+  ],
+  "terra": {
+    "file": "ola_terra.py",
+    "steps": [
+      {
+        "title": "1. Crie a pasta",
+        "body_pt": "Na Área de Trabalho (ou em Documentos), crie uma pasta chamada correio-da-trama. É lá que vão ficar todos os seus programas da Terra."
+      },
+      {
+        "title": "2. Abra a pasta no VS Code",
+        "body_pt": "No VS Code: menu File > Open Folder... e escolha a pasta correio-da-trama. Se ele perguntar se você confia nos autores, responda que sim (o autor é você)."
+      },
+      {
+        "title": "3. Crie o arquivo",
+        "body_pt": "Clique no ícone de arquivo novo, ao lado do nome da pasta, e chame o arquivo de ola_terra.py. O .py no final avisa que é Python."
+      },
+      {
+        "title": "4. Primeiro teste",
+        "body_pt": "Escreva a linha abaixo, salve com Ctrl+S e clique no ▶ (canto de cima, à direita). O resultado aparece no TERMINAL, embaixo.",
+        "code": "print(\"Olá da Terra!\")"
+      },
+      {
+        "title": "5. Agora pelo terminal",
+        "body_pt": "No terminal do VS Code (menu Terminal > New Terminal), digite o comando abaixo e aperte Enter. É o mesmo programa, rodado do jeito dos profissionais.",
+        "code": "python ola_terra.py"
+      },
+      {
+        "title": "6. O selo",
+        "body_pt": "Apague tudo do arquivo, copie o script do selo (logo abaixo), salve e rode pelo terminal. Ele pede o seu nome: digite e aperte Enter. Copie a última linha que aparecer."
+      }
+    ],
+    "script": "nome = input(\"Seu nome: \")\ninicio = nome[:2].upper()\nfim = nome[-1].upper()\nnumero = len(nome) * 7 + 3\nprint(\"Selo da Terra:\")\nprint(f\"T1-{inicio}{numero}{fim}\")\n"
+  },
+  "rewards": {
+    "tips": 60,
+    "xp": 60,
+    "cosmetic": "adesivo da Terra no Pardal",
+    "manual_pages": [
+      "terra"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Você rodou Python FORA do jogo! A partir de agora, tudo que aprender aqui funciona no seu computador também."
+    }
+  ]
+}

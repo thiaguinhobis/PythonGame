@@ -1,0 +1,187 @@
+{
+  "id": "W3-07",
+  "world": 3,
+  "type": "concept",
+  "icon": "🎒",
+  "title": "Mochila = lista",
+  "concepts": [
+    "lists"
+  ],
+  "requires_missions": [
+    "W3-06"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Selo da Caixa na licença! Agora a mochila do entregador é uma LISTA: vários itens guardados numa variável só, em ordem."
+    },
+    {
+      "npc": "iris",
+      "pt": "Para explorar as copas, leve corda, mapa e cantil. E troque o mapa velho por uma bússola."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "list",
+      "pt": "lista"
+    },
+    {
+      "en": "item",
+      "pt": "item"
+    },
+    {
+      "en": "backpack",
+      "pt": "mochila"
+    },
+    {
+      "en": "first",
+      "pt": "primeiro"
+    },
+    {
+      "en": "last",
+      "pt": "último"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Lista: vários valores em ordem",
+      "body_pt": "Uma lista fica entre colchetes, com os itens separados por vírgula. Pode misturar tipos (texto, número, booleano).",
+      "example": "mochila = [\"corda\", \"mapa\", 2, True]\nprint(mochila)\nprint(len(mochila))",
+      "runnable": true,
+      "expect_output": "['corda', 'mapa', 2, True]\n4"
+    },
+    {
+      "title": "Índice: igual ao do texto",
+      "body_pt": "mochila[0] é o primeiro, mochila[-1] é o último. O índice começa em 0, como nas letras de Tarsis.",
+      "example": "mochila = [\"corda\", \"mapa\", \"cantil\"]\nprint(mochila[0])\nprint(mochila[-1])",
+      "runnable": true,
+      "expect_output": "corda\ncantil"
+    },
+    {
+      "title": "A lista pode mudar",
+      "body_pt": "Diferente do texto, a lista aceita trocar um item: mochila[1] = \"bússola\". E o in pergunta se um item está na lista.",
+      "example": "mochila = [\"corda\", \"mapa\"]\nmochila[1] = \"bússola\"\nprint(mochila)\nprint(\"corda\" in mochila)",
+      "runnable": true,
+      "expect_output": "['corda', 'bússola']\nTrue"
+    }
+  ],
+  "predict": [
+    {
+      "code": "m = [\"a\", \"b\", \"c\"]\nm[0] = \"z\"\nprint(m)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "['z', 'b', 'c']",
+        "['a', 'b', 'c']",
+        "Erro"
+      ],
+      "answer": "['z', 'b', 'c']",
+      "explain_pt": "A lista aceita trocar itens pelo índice."
+    },
+    {
+      "code": "m = [\"a\", \"b\"]\nprint(m[2])",
+      "question_pt": "E aqui?",
+      "choices": [
+        "Erro",
+        "b",
+        "None"
+      ],
+      "answer": "Erro",
+      "explain_pt": "Só existem os índices 0 e 1: m[2] dá IndexError, o Portal Um-a-Mais."
+    }
+  ],
+  "investigate": {
+    "code": "mochila = [\"corda\", \"mapa\"]\nmochila[0] = \"rede\"\nprint(mochila[-1])\n",
+    "note_pt": "Passo a passo: veja no painel de variáveis a lista mudar quando trocamos o item 0."
+  },
+  "modify": {
+    "starter_code": "frutos = [\"maçã\", \"uva\", \"pera\"]\nprint(frutos[0])\n",
+    "task_pt": "Mostre o ÚLTIMO fruto com índice negativo e, na linha de baixo, se \"uva\" está na lista (com in).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "pera\nTrue",
+        "visible": true,
+        "label_pt": "último e uva in frutos"
+      }
+    ],
+    "reference_solution": "frutos = [\"maçã\", \"uva\", \"pera\"]\nprint(frutos[-1])\nprint(\"uva\" in frutos)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nmochila = [\"corda\", \"mapa\", \"cantil\", \"lanterna\"]\n",
+    "task_pt": "Se a mochila tiver pelo menos 2 itens, troque o 2º item por \"bússola\". Depois mostre a mochila, Primeiro: X, Último: X e Itens: N.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "um item",
+          "um so",
+          "1 item",
+          "nao existe"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "['corda', 'bússola', 'cantil', 'lanterna']\nPrimeiro: corda\nÚltimo: lanterna\nItens: 4",
+        "visible": true,
+        "label_pt": "mochila de 4 itens"
+      },
+      {
+        "kind": "stdout",
+        "expect": "['rede', 'bússola']\nPrimeiro: rede\nÚltimo: bússola\nItens: 2",
+        "visible": true,
+        "label_pt": "mochila de 2 itens",
+        "inject": {
+          "mochila": [
+            "rede",
+            "faca"
+          ]
+        }
+      },
+      {
+        "kind": "stdout",
+        "expect": "['corda']\nPrimeiro: corda\nÚltimo: corda\nItens: 1",
+        "visible": false,
+        "label_pt": "mochila de 1 item só",
+        "inject": {
+          "mochila": [
+            "corda"
+          ]
+        },
+        "revealed_by": 0
+      }
+    ],
+    "two_star": {
+      "max_lines": 7
+    },
+    "reference_solution": "# ENTRADA: a mochila (uma lista de itens)\n# FAZER: trocar o 2º item, mostrar a mochila, o primeiro, o último e o tamanho\n# RESTRIÇÕES: a mochila pode ter um item só (aí não existe 2º item)\n# RESULTADO: a mochila arrumada e as informações\n# PASSOS: criar a lista; se tiver 2 ou mais itens, trocar mochila[1]; mostrar tudo\nmochila = [\"corda\", \"mapa\", \"cantil\", \"lanterna\"]\nif len(mochila) >= 2:\n    mochila[1] = \"bússola\"\nprint(mochila)\nprint(f\"Primeiro: {mochila[0]}\")\nprint(f\"Último: {mochila[-1]}\")\nprint(f\"Itens: {len(mochila)}\")\n"
+  },
+  "hints": [
+    "O 2º item tem índice 1. E se a lista tiver 1 item só?",
+    "Manual: listas.",
+    "if len(mochila) >= 2: mochila[1] = \"bússola\" / depois os 4 prints."
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 60,
+    "manual_pages": [
+      "lists"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "iris",
+      "pt": "Mochila pronta. Lembre: em Miral quem esquece o cantil vira estátua de musgo."
+    }
+  ]
+}

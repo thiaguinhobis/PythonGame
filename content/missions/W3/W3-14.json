@@ -1,0 +1,145 @@
+{
+  "id": "W3-14",
+  "world": 3,
+  "type": "practice",
+  "icon": "🔐",
+  "title": "O cofre dos robôs",
+  "concepts": [
+    "while"
+  ],
+  "requires_missions": [
+    "W3-13"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "scene": "miral_vault",
+  "briefing": [
+    {
+      "npc": "r07",
+      "pt": "As peças de reposição estão no cofre. A senha é um número de 1 a 100. Eu esqueci, claro. Bip."
+    },
+    {
+      "npc": "pip",
+      "pt": "O cofre responde \"maior\" ou \"menor\" a cada chute. Chutar 1, 2, 3... pode levar 100 tentativas. Existe um jeito de abrir em no máximo 7!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "guess",
+      "pt": "chute, palpite"
+    },
+    {
+      "en": "higher",
+      "pt": "maior"
+    },
+    {
+      "en": "lower",
+      "pt": "menor"
+    },
+    {
+      "en": "binary search",
+      "pt": "busca binária"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "O cofre",
+      "body_pt": "world.guess(n) chuta o número n e responde \"higher\" (o segredo é MAIOR que n), \"lower\" (é MENOR) ou \"correct\" (acertou).",
+      "example": "print(world.guess(50))",
+      "runnable": true,
+      "expect_output": "lower"
+    },
+    {
+      "title": "Busca binária: sempre no meio",
+      "body_pt": "Chute o meio da faixa. Se a resposta for \"maior\", tudo até o chute está descartado: a faixa começa em chute + 1. Se for \"menor\", termina em chute - 1. Cada chute corta a faixa pela metade: 100 → 50 → 25 → 13 → 7 → 4 → 2 → 1. São 7 chutes no pior caso.",
+      "example": "baixo = 1\nalto = 100\nprint((baixo + alto) // 2)",
+      "runnable": true,
+      "expect_output": "50"
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Abra o cofre com busca binária: comece com a faixa de 1 a 100, chute sempre o meio ((baixo + alto) // 2) e ajuste a faixa pela resposta. Ao acertar, mostre Abri o cofre com X em N tentativas! Para 2 estrelas: no máximo 7 chutes.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "extremo",
+          "ponta",
+          "1 ou 100",
+          "limite"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "world",
+        "check": "guessed",
+        "args": [],
+        "visible": true,
+        "label_pt": "o cofre abriu"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Abri o cofre com 37 em 3 tentativas!",
+        "visible": true,
+        "label_pt": "segredo de hoje"
+      },
+      {
+        "kind": "world",
+        "check": "guessed",
+        "args": [],
+        "visible": false,
+        "label_pt": "segredo 1 (extremo de baixo)",
+        "revealed_by": 0,
+        "variant": 0
+      },
+      {
+        "kind": "world",
+        "check": "guessed",
+        "args": [],
+        "visible": false,
+        "label_pt": "segredo 100 (extremo de cima)",
+        "revealed_by": 0,
+        "variant": 1
+      },
+      {
+        "kind": "world",
+        "check": "guessed",
+        "args": [],
+        "visible": false,
+        "label_pt": "outro segredo",
+        "variant": 2
+      }
+    ],
+    "two_star": {
+      "max_guesses": 7
+    },
+    "reference_solution": "# ENTRADA: o cofre responde a cada chute: higher (o segredo é maior), lower (é menor) ou correct\n# FAZER: abrir o cofre chutando de forma esperta (sempre no meio da faixa)\n# RESTRIÇÕES: o segredo pode estar nos extremos (1 ou 100); para 2 estrelas, no máximo 7 chutes\n# RESULTADO: o cofre aberto e quantas tentativas\n# PASSOS: faixa de 1 a 100; repetir: chutar o meio; correct para; higher sobe o começo; lower desce o fim\nbaixo = 1\nalto = 100\ntentativas = 0\nwhile True:\n    chute = (baixo + alto) // 2\n    tentativas += 1\n    resposta = world.guess(chute)\n    if resposta == \"correct\":\n        print(f\"Abri o cofre com {chute} em {tentativas} tentativas!\")\n        break\n    elif resposta == \"higher\":\n        baixo = chute + 1\n    else:\n        alto = chute - 1\n"
+  },
+  "hints": [
+    "Depois de um \"higher\" com chute 50, qual é o menor número que ainda pode ser o segredo?",
+    "Manual: busca binária.",
+    "chute = (baixo + alto) // 2; higher → baixo = chute + 1; lower → alto = chute - 1; correct → break."
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70,
+    "manual_pages": [
+      "binary-search"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Em 7 chutes, sempre! Essa ideia de cortar pela metade aparece em todo canto da computação. Guarde."
+    }
+  ]
+}

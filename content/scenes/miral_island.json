@@ -1,0 +1,82 @@
+{
+  "id": "miral_island",
+  "name_pt": "Ilha de Miral",
+  "_legenda": "W3-18: ilha 8x8 com maçãs-azuis (A), uvas-lunares (G) e peras-roxas (P). Variação 0: ilha sem frutos; variação 1: ilha pequena.",
+  "theme": "forest",
+  "map": [
+    "A..G....",
+    ".......P",
+    "..A.....",
+    "....G...",
+    "P......A",
+    "...G....",
+    ".A....P.",
+    "........"
+  ],
+  "start": {
+    "at": [
+      0,
+      7
+    ],
+    "facing": "north"
+  },
+  "robot": {
+    "at": [
+      0,
+      0,
+      0
+    ]
+  },
+  "objects": [],
+  "fruit_weights": {},
+  "decor": [
+    {
+      "type": "tree",
+      "at": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        8,
+        3
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        -1,
+        8
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        8,
+        8
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "map": [
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........",
+        "........"
+      ]
+    },
+    {
+      "map": [
+        "AG",
+        "PA"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "id": "W3-04",
+  "world": 3,
+  "type": "concept",
+  "icon": "🔁",
+  "title": "for e range",
+  "concepts": [
+    "for-range"
+  ],
+  "requires_missions": [
+    "W3-03"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition"
+  ],
+  "scene": "miral_row",
+  "briefing": [
+    {
+      "npc": "pip",
+      "pt": "Selo da Repetição na licença! O for faz o contador sozinho: começa, testa e soma por você."
+    },
+    {
+      "npc": "marga",
+      "pt": "Refaça as 12 entregas. E depois, um pedido estranho: só as casas pares hoje."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "for",
+      "pt": "para (cada)"
+    },
+    {
+      "en": "range",
+      "pt": "faixa, intervalo"
+    },
+    {
+      "en": "even",
+      "pt": "par"
+    },
+    {
+      "en": "odd",
+      "pt": "ímpar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "for i in range(n)",
+      "body_pt": "range(n) gera os números de 0 até n-1. O for passa por cada um, guardando na variável (i). range(3) é 0, 1, 2: três voltas.",
+      "example": "for i in range(3):\n    print(\"Volta\", i)",
+      "runnable": true,
+      "expect_output": "Volta 0\nVolta 1\nVolta 2"
+    },
+    {
+      "title": "O fim não entra",
+      "body_pt": "range(a, b) vai de a até b-1. range(1, 4) é 1, 2, 3. O 4 fica de fora: é o erro mais comum de todos (o tal \"um a mais\").",
+      "example": "for n in range(1, 4):\n    print(n)",
+      "runnable": true,
+      "expect_output": "1\n2\n3"
+    },
+    {
+      "title": "Passo e passo negativo",
+      "body_pt": "range(a, b, passo) pula de passo em passo. Com passo negativo, conta para trás: range(5, 0, -1) é 5, 4, 3, 2, 1.",
+      "example": "for n in range(0, 10, 3):\n    print(n)\nfor n in range(3, 0, -1):\n    print(\"Contagem:\", n)",
+      "runnable": true,
+      "expect_output": "0\n3\n6\n9\nContagem: 3\nContagem: 2\nContagem: 1"
+    }
+  ],
+  "predict": [
+    {
+      "code": "for i in range(2, 8, 2):\n    print(i)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "2\n4\n6",
+        "2\n4\n6\n8",
+        "2\n8"
+      ],
+      "answer": "2\n4\n6",
+      "explain_pt": "Começa em 2 e soma 2 até ANTES de 8: 2, 4, 6."
+    },
+    {
+      "code": "for i in range(4, 1, -1):\n    print(i)",
+      "question_pt": "E com passo negativo?",
+      "choices": [
+        "4\n3\n2",
+        "4\n3\n2\n1",
+        "1\n2\n3\n4"
+      ],
+      "answer": "4\n3\n2",
+      "explain_pt": "Conta para trás e para ANTES do 1."
+    }
+  ],
+  "investigate": {
+    "code": "for casa in range(3):\n    print(\"Casa\", casa)\n",
+    "note_pt": "Passo a passo: o for dá um valor novo para casa a cada volta, sem você escrever casa += 1."
+  },
+  "modify": {
+    "starter_code": "for i in range(3):\n    print(\"Pacote\", i)\n",
+    "task_pt": "Mude o range para mostrar Pacote 1 até Pacote 5.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Pacote 1\nPacote 2\nPacote 3\nPacote 4\nPacote 5",
+        "visible": true,
+        "label_pt": "Pacote 1 a 5"
+      }
+    ],
+    "reference_solution": "for i in range(1, 6):\n    print(\"Pacote\", i)\n"
+  },
+  "parts": [
+    {
+      "title": "Parte A: 12 entregas com for",
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+      "task_pt": "Refaça as 12 entregas da W3-03 com for e range. Sem while!",
+      "ritual": {
+        "mode": "comments",
+        "restriction_keywords": []
+      },
+      "tests": [
+        {
+          "kind": "world",
+          "check": "all_delivered",
+          "args": [],
+          "visible": true,
+          "label_pt": "as 12 casas receberam pacote"
+        },
+        {
+          "kind": "ast",
+          "rule": "uses",
+          "label_pt": "usar for",
+          "visible": true,
+          "node": "For"
+        },
+        {
+          "kind": "ast",
+          "rule": "not_uses",
+          "label_pt": "sem while",
+          "visible": true,
+          "node": "While"
+        }
+      ],
+      "two_star": {
+        "max_lines": 5
+      },
+      "reference_solution": "# ENTRADA: 12 casas; o entregador carrega 12 pacotes\n# FAZER: as 12 entregas com for\n# RESTRIÇÕES: sem while; o mínimo de linhas\n# RESULTADO: as 12 casas com pacote\n# PASSOS: para cada casa de 0 a 11: virar, entregar, desvirar, andar\nfor casa in range(12):\n    courier.turn(\"left\")\n    courier.deliver()\n    courier.turn(\"right\")\n    courier.walk(1)\n"
+    },
+    {
+      "title": "Parte B: só as casas pares",
+      "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nCASAS = 12\n",
+      "task_pt": "Entregue só nas casas pares (0, 2, 4...) usando range com passo 2 até CASAS. Entre uma casa e outra, ande 2.",
+      "ritual": {
+        "mode": "comments",
+        "restriction_keywords": [
+          [
+            "13",
+            "numero de casas muda",
+            "quantidade muda",
+            "muda"
+          ]
+        ]
+      },
+      "tests": [
+        {
+          "kind": "world",
+          "check": "delivered_to",
+          "args": [
+            "c0",
+            "c2",
+            "c4",
+            "c6",
+            "c8",
+            "c10"
+          ],
+          "visible": true,
+          "label_pt": "casas 0, 2, 4, 6, 8 e 10"
+        },
+        {
+          "kind": "world",
+          "check": "delivered_to",
+          "args": [
+            "c0",
+            "c2",
+            "c4",
+            "c6",
+            "c8",
+            "c10",
+            "c12"
+          ],
+          "visible": false,
+          "label_pt": "vila com 13 casas (vai até a casa 12)",
+          "inject": {
+            "CASAS": 13
+          },
+          "revealed_by": 0,
+          "variant": 0
+        }
+      ],
+      "two_star": {
+        "max_lines": 6
+      },
+      "reference_solution": "# ENTRADA: o número de casas (CASAS)\n# FAZER: entregar só nas casas pares (0, 2, 4...)\n# RESTRIÇÕES: o número de casas muda (pode ser 13); o fim do range não entra\n# RESULTADO: pacote só nas casas pares\n# PASSOS: range de 0 até CASAS pulando de 2 em 2; em cada uma: virar, entregar, desvirar, andar 2\nCASAS = 12\nfor casa in range(0, CASAS, 2):\n    courier.turn(\"left\")\n    courier.deliver()\n    courier.turn(\"right\")\n    courier.walk(2)\n"
+    }
+  ],
+  "hints": [
+    "Quantas vezes o bloco precisa rodar? Esse número vai no range.",
+    "Manual: for e range (o fim não entra).",
+    "Parte B: for casa in range(0, CASAS, 2): ... courier.walk(2)."
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 60,
+    "manual_pages": [
+      "for-range"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Doze entregas em quatro linhas. Podia ter me mostrado isso antes, hein, Pip?"
+    },
+    {
+      "npc": "pip",
+      "pt": "Precisava sentir a dor primeiro, Chefe. Bip."
+    }
+  ]
+}

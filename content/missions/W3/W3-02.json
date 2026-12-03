@@ -1,0 +1,201 @@
+{
+  "id": "W3-02",
+  "world": 3,
+  "type": "concept",
+  "icon": "📡",
+  "title": "Até encontrar",
+  "concepts": [
+    "break-continue",
+    "while"
+  ],
+  "requires_missions": [
+    "W3-01"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence"
+  ],
+  "scene": "miral_grove",
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "O sensor do R-07 lê uma coisa por vez: folha, galho, fruto... Ninguém sabe QUANTAS leituras vai precisar até achar um fruto."
+    },
+    {
+      "npc": "pip",
+      "pt": "Quando não sabemos quantas voltas, usamos um sinal de parada: o famoso while True com break. E o continue pula para a próxima volta."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "break",
+      "pt": "quebrar, sair"
+    },
+    {
+      "en": "continue",
+      "pt": "continuar (pular para a próxima volta)"
+    },
+    {
+      "en": "reading",
+      "pt": "leitura"
+    },
+    {
+      "en": "leaf",
+      "pt": "folha"
+    },
+    {
+      "en": "branch",
+      "pt": "galho"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "while True + break",
+      "body_pt": "while True: gira para sempre... até um break. O break sai do loop na hora, mesmo no meio do bloco.",
+      "example": "n = 0\nwhile True:\n    n += 1\n    if n == 3:\n        break\nprint(n)",
+      "runnable": true,
+      "expect_output": "3"
+    },
+    {
+      "title": "continue: pula para a próxima volta",
+      "body_pt": "continue volta direto para o começo do loop, sem rodar o resto do bloco nesta volta.",
+      "example": "n = 0\nwhile n < 5:\n    n += 1\n    if n == 2:\n        continue\n    print(n)",
+      "runnable": true,
+      "expect_output": "1\n3\n4\n5"
+    },
+    {
+      "title": "Sentinela e None",
+      "body_pt": "world.read_next() devolve a próxima leitura. Quando acabam, devolve None (o valor \"nada\" do Python). Para perguntar se algo é None, use is: if leitura is None:",
+      "example": "leitura = None\nif leitura is None:\n    print(\"Acabaram as leituras\")",
+      "runnable": true,
+      "expect_output": "Acabaram as leituras"
+    }
+  ],
+  "predict": [
+    {
+      "code": "n = 0\nwhile n < 4:\n    n += 1\n    if n % 2 == 0:\n        continue\n    print(n)",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "1\n3",
+        "2\n4",
+        "1\n2\n3\n4"
+      ],
+      "answer": "1\n3",
+      "explain_pt": "Os pares caem no continue e pulam o print."
+    }
+  ],
+  "investigate": {
+    "code": "while True:\n    leitura = world.read_next()\n    print(leitura)\n    if leitura == \"fruit\":\n        break\n",
+    "note_pt": "Passo a passo: o while True nunca fica False sozinho. Veja a seta sair do loop exatamente no break."
+  },
+  "modify": {
+    "starter_code": "senha = \"\"\nwhile senha != \"pip\":\n    senha = input(\"Senha: \")\nprint(\"Entrou!\")\n",
+    "task_pt": "Reescreva com while True e break. Quando a senha estiver errada, mostre Senha errada antes de perguntar de novo.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Senha errada\nEntrou!",
+        "visible": true,
+        "label_pt": "erra uma vez e acerta",
+        "inputs": [
+          "abc",
+          "pip"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Entrou!",
+        "visible": true,
+        "label_pt": "acerta de primeira",
+        "inputs": [
+          "pip"
+        ]
+      },
+      {
+        "kind": "ast",
+        "rule": "uses",
+        "label_pt": "usar break",
+        "visible": true,
+        "node": "Break",
+        "inputs": [
+          "pip"
+        ]
+      }
+    ],
+    "reference_solution": "while True:\n    senha = input(\"Senha: \")\n    if senha == \"pip\":\n        break\n    print(\"Senha errada\")\nprint(\"Entrou!\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Leia o sensor (world.read_next()) quantas vezes for preciso, contando as leituras. Folha (\"leaf\"): pule com continue. Fruto (\"fruit\"): mostre Fruto na leitura 4! e pare. Outra coisa: mostre Vi: branch. Se vier None, mostre Nenhum fruto e pare.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "primeira",
+          "logo de cara"
+        ],
+        [
+          "none",
+          "nenhum",
+          "sem fruto"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Vi: branch\nFruto na leitura 4!",
+        "visible": true,
+        "label_pt": "leituras de hoje"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Fruto na leitura 1!",
+        "visible": false,
+        "label_pt": "fruto na primeira leitura",
+        "revealed_by": 0,
+        "variant": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Vi: branch\nNenhum fruto",
+        "visible": false,
+        "label_pt": "nenhum fruto (None)",
+        "revealed_by": 1,
+        "variant": 1
+      },
+      {
+        "kind": "stdout",
+        "expect": "Vi: branch\nVi: branch\nFruto na leitura 6!",
+        "visible": false,
+        "label_pt": "fruto lá no fim",
+        "variant": 2
+      }
+    ],
+    "two_star": {
+      "max_lines": 13
+    },
+    "reference_solution": "# ENTRADA: as leituras do sensor, uma por vez, com world.read_next()\n# FAZER: achar o primeiro fruto, pulando as folhas\n# RESTRIÇÕES: o fruto pode vir logo na primeira leitura; pode não ter fruto nenhum (None encerra)\n# RESULTADO: o que o sensor viu e em que leitura está o fruto, ou Nenhum fruto\n# PASSOS: repetir para sempre: ler e contar; None para; folha pula; fruto avisa e para; o resto mostra\nn = 0\nwhile True:\n    leitura = world.read_next()\n    n += 1\n    if leitura is None:\n        print(\"Nenhum fruto\")\n        break\n    if leitura == \"leaf\":\n        continue\n    if leitura == \"fruit\":\n        print(f\"Fruto na leitura {n}!\")\n        break\n    print(f\"Vi: {leitura}\")\n"
+  },
+  "hints": [
+    "Comece com while True: e pense: qual leitura faz parar? Qual faz pular?",
+    "Manual: sentinela, break e continue.",
+    "Teste o None primeiro (if leitura is None: ... break), depois a folha (continue), depois o fruto (break)."
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 60,
+    "manual_pages": [
+      "sentinel"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "r07",
+      "pt": "Fruto! Fruto! Eu ia ficar lendo folha até o fim dos tempos. Obrigado, entregador."
+    }
+  ]
+}

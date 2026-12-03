@@ -18,6 +18,10 @@ TERRAIN = {".": "floor", "#": "wall", "~": "gap", "=": "belt"}
 BLOCKING_TERRAIN = {"wall", "belt"}
 BLOCKING_OBJECTS = {"package", "counter", "npc", "door", "box"}
 
+# Grade de copas de Miral: letra do mapa -> o que world.grid() mostra
+GRID_KINDS = {"F": "fruit", "A": "apple", "G": "grape", "P": "pear", "~": "empty"}
+FRUIT_KINDS = {"fruit", "apple", "grape", "pear"}
+
 PT_DIRECTION_WORDS = {
     "esquerda": "left", "direita": "right", "izquierda": "left", "derecha": "right",
     "norte": "north", "sul": "south", "leste": "east", "oeste": "west",
@@ -82,7 +86,7 @@ class World:
         self.grid_cells = {}
         for z, row in enumerate(rows):
             for x, ch in enumerate(row):
-                self.grid_cells[(x, z)] = {"F": "fruit", "~": "empty"}.get(ch, "leaf")
+                self.grid_cells[(x, z)] = GRID_KINDS.get(ch, "leaf")
         self.fruit_weights = {tuple(int(v) for v in k.split(",")): w for k, w in scene.get("fruit_weights", {}).items()}
         self.collected = []      # (x, z) dos frutos colhidos
         self.marked = []         # (x, z) marcados pelo robô
@@ -144,7 +148,7 @@ class World:
         return value
 
     def grid(self):
-        """A grade de copas como lista de listas: "fruit" (fruto), "leaf" (folha) ou "empty" (vazio)."""
+        """A grade de copas como lista de listas: "fruit"/"apple"/"grape"/"pear" (frutos), "leaf" (folha) ou "empty"."""
         h = max((z for _, z in self.grid_cells), default=-1) + 1
         w = max((x for x, _ in self.grid_cells), default=-1) + 1
         return [[self.grid_cells.get((x, z), "empty") for x in range(w)] for z in range(h)]
@@ -152,7 +156,7 @@ class World:
     def fruit_spots(self):
         """Lista das casas com fruto ainda não colhido, como [x, z], linha por linha."""
         return [[x, z] for (x, z), k in sorted(self.grid_cells.items(), key=lambda i: (i[0][1], i[0][0]))
-                if k == "fruit" and (x, z) not in self.collected]
+                if k in FRUIT_KINDS and (x, z) not in self.collected]
 
     def guess(self, number):
         """Chuta o número do cofre: devolve "higher" (o segredo é maior), "lower" (é menor) ou "correct"."""
@@ -423,7 +427,7 @@ class Robot:
         """Colhe o fruto da copa onde o robô está. Devolve o peso em kg (ou None se não houver fruto)."""
         w = self._world
         c = self._cell()
-        if w.grid_cells.get(c) != "fruit" or c in w.collected:
+        if w.grid_cells.get(c) not in FRUIT_KINDS or c in w.collected:
             w._emit("collect", at=[c[0], c[1]], ok=False)
             return None
         w.collected.append(c)

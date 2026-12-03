@@ -1,0 +1,209 @@
+{
+  "id": "W3-01",
+  "world": 3,
+  "type": "concept",
+  "icon": "🌳",
+  "title": "Subir até a copa",
+  "concepts": [
+    "while"
+  ],
+  "requires_missions": [
+    "W2-B"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence"
+  ],
+  "scene": "miral_grove",
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "Bem-vindo a Miral, entregador. Aqui tudo flutua: as copas, os frutos e os robôs coletores."
+    },
+    {
+      "npc": "r07",
+      "pt": "Bip... eu sou o R-07. Eu acho. Esqueci como subir até a copa. Eu subo 0.5, e depois? Subo mais? Até quando?"
+    },
+    {
+      "npc": "pip",
+      "pt": "Ele precisa REPETIR um passo ENQUANTO não chegar. Em Python isso tem nome: while."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "while",
+      "pt": "enquanto"
+    },
+    {
+      "en": "height",
+      "pt": "altura"
+    },
+    {
+      "en": "step",
+      "pt": "passo"
+    },
+    {
+      "en": "loop",
+      "pt": "laço, repetição"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "while: repete enquanto for verdade",
+      "body_pt": "while condição: roda o bloco de novo e de novo, ENQUANTO a condição for True. Quando ela fica False, o Python segue para a linha de baixo.",
+      "example": "n = 1\nwhile n <= 3:\n    print(\"Volta\", n)\n    n += 1\nprint(\"Acabou\")",
+      "runnable": true,
+      "expect_output": "Volta 1\nVolta 2\nVolta 3\nAcabou"
+    },
+    {
+      "title": "Três partes de todo while",
+      "body_pt": "1) começar a variável (n = 1); 2) a condição (n <= 3); 3) mudar a variável dentro do bloco (n += 1). Esqueceu a parte 3? A condição nunca fica False e o loop gira para sempre: é o Carrossel Infinito!",
+      "example": "altura = 0\nwhile altura < 2:\n    altura += 0.5\nprint(altura)",
+      "runnable": true,
+      "expect_output": "2.0"
+    },
+    {
+      "title": "O R-07 sobe com while",
+      "body_pt": "robot.move(dx, dy, dz) move o robô (dy é para cima) e robot.y diz a altura atual. Em Miral as posições são float: passos de 0.5.",
+      "example": "while robot.y < 1.5:\n    robot.move(0, 0.5, 0)\nprint(robot.y)",
+      "runnable": true,
+      "expect_output": "1.5"
+    }
+  ],
+  "predict": [
+    {
+      "code": "n = 0\nwhile n < 3:\n    n += 1\nprint(n)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "3",
+        "2",
+        "4"
+      ],
+      "answer": "3",
+      "explain_pt": "O loop roda com n = 0, 1 e 2. Na terceira volta n vira 3, a condição 3 < 3 é False e o loop para."
+    },
+    {
+      "code": "x = 10\nwhile x < 5:\n    x += 1\nprint(x)",
+      "question_pt": "E agora?",
+      "choices": [
+        "10",
+        "5",
+        "11"
+      ],
+      "answer": "10",
+      "explain_pt": "A condição já começa False (10 < 5), então o bloco nem roda uma vez."
+    }
+  ],
+  "investigate": {
+    "code": "passos = 0\nwhile robot.y < 1.5:\n    robot.move(0, 0.5, 0)\n    passos += 1\nprint(passos)\n",
+    "note_pt": "Passo a passo: veja a seta voltar para o while a cada volta, e robot.y e passos mudarem no painel de variáveis."
+  },
+  "modify": {
+    "starter_code": "contador = 1\nwhile contador <= 3:\n    print(contador)\n    contador += 1\n",
+    "task_pt": "Faça contar até 5 e, depois do loop (fora dele, sem recuo), mostrar Fim!.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "1\n2\n3\n4\n5\nFim!",
+        "visible": true,
+        "label_pt": "conta até 5 e mostra Fim!"
+      }
+    ],
+    "reference_solution": "contador = 1\nwhile contador <= 5:\n    print(contador)\n    contador += 1\nprint(\"Fim!\")\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nalvo = 4.0\n",
+    "task_pt": "Faça o R-07 subir de 0.5 em 0.5 (robot.move(0, 0.5, 0)) enquanto a altura (robot.y) for menor que alvo. Conte os passos e, no fim, mostre: Cheguei na altura 4.0 em 8 passos.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "zero",
+          "0 nao",
+          "nao sobe"
+        ],
+        [
+          "multiplo",
+          "3.75",
+          "passa do alvo",
+          "acima"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Cheguei na altura 4.0 em 8 passos",
+        "visible": true,
+        "label_pt": "alvo 4.0"
+      },
+      {
+        "kind": "world",
+        "check": "robot_y",
+        "args": [
+          4.0
+        ],
+        "visible": true,
+        "label_pt": "o R-07 parou na altura 4.0"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Cheguei na altura 2.5 em 5 passos",
+        "visible": true,
+        "label_pt": "alvo 2.5",
+        "inject": {
+          "alvo": 2.5
+        }
+      },
+      {
+        "kind": "stdout",
+        "expect": "Cheguei na altura 0.0 em 0 passos",
+        "visible": false,
+        "label_pt": "alvo 0 (não sobe)",
+        "inject": {
+          "alvo": 0
+        },
+        "revealed_by": 0
+      },
+      {
+        "kind": "world",
+        "check": "robot_y",
+        "args": [
+          4.0
+        ],
+        "visible": false,
+        "label_pt": "alvo 3.75: para em 4.0",
+        "inject": {
+          "alvo": 3.75
+        },
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 6
+    },
+    "reference_solution": "# ENTRADA: a altura alvo (alvo)\n# FAZER: fazer o R-07 subir até a altura alvo\n# RESTRIÇÕES: alvo 0 não sobe nada; alvo que não é múltiplo de 0.5 (como 3.75) para no primeiro passo que passa do alvo\n# RESULTADO: o R-07 parado na altura certa e a mensagem final\n# PASSOS: enquanto a altura for menor que o alvo: subir 0.5 e contar; no fim, mostrar\nalvo = 4.0\npassos = 0\nwhile robot.y < alvo:\n    robot.move(0, 0.5, 0)\n    passos += 1\nprint(f\"Cheguei na altura {robot.y} em {passos} passos\")\n"
+  },
+  "hints": [
+    "Que condição deve ser verdade para o robô continuar subindo?",
+    "Manual: while (as três partes).",
+    "passos = 0 / while robot.y < alvo: subir e somar 1 em passos / depois do loop, o print."
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 60,
+    "manual_pages": [
+      "while",
+      "robot"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "r07",
+      "pt": "Cheguei! A copa é linda daqui de cima. Bip! Acho que vou esquecer o caminho de novo amanhã..."
+    }
+  ]
+}

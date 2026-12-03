@@ -1,0 +1,124 @@
+{
+  "id": "W3-03",
+  "world": 3,
+  "type": "scene",
+  "icon": "🏘️",
+  "title": "A dor das 12 entregas",
+  "concepts": [
+    "while"
+  ],
+  "requires_missions": [
+    "W3-02"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence"
+  ],
+  "scene": "miral_row",
+  "unlocks_seals": [
+    "repetition"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Doze casas na Vila das Copas, todas na mesma fileira. Um pacote para cada. E o tanque de linhas do Pardal está quase vazio."
+    },
+    {
+      "npc": "pip",
+      "pt": "Repetir virar-entregar-desvirar-andar doze vezes dá 48 linhas! Não cabe. Com while e um contador, cabe."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "house",
+      "pt": "casa"
+    },
+    {
+      "en": "row",
+      "pt": "fileira"
+    },
+    {
+      "en": "counter",
+      "pt": "contador"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Contar com while",
+      "body_pt": "Para repetir um número CERTO de vezes com while: comece o contador em 0, repita enquanto contador < total e some 1 no fim do bloco.",
+      "example": "casa = 0\nwhile casa < 3:\n    print(\"Entreguei na casa\", casa)\n    casa += 1",
+      "runnable": true,
+      "expect_output": "Entreguei na casa 0\nEntreguei na casa 1\nEntreguei na casa 2"
+    },
+    {
+      "title": "Uma casa = 4 comandos",
+      "body_pt": "Cada casa fica ao norte do entregador: virar à esquerda (para o norte), entregar, virar à direita (de volta para o leste) e andar 1."
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Entregue um pacote em cada uma das 12 casas (elas ficam à esquerda do entregador). Use while com um contador: o tanque só aguenta 12 linhas de código.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "linha",
+          "combustivel",
+          "tanque",
+          "nao cabe"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "world",
+        "check": "all_delivered",
+        "args": [],
+        "visible": true,
+        "label_pt": "as 12 casas receberam pacote"
+      },
+      {
+        "kind": "world",
+        "check": "delivered_count",
+        "args": [
+          12
+        ],
+        "visible": true,
+        "label_pt": "12 entregas"
+      },
+      {
+        "kind": "ast",
+        "rule": "max_lines",
+        "label_pt": "combustível de linhas: até 12 linhas de código",
+        "visible": true,
+        "max": 12
+      }
+    ],
+    "two_star": {
+      "max_lines": 7
+    },
+    "reference_solution": "# ENTRADA: 12 casas na mesma fileira; o entregador carrega 12 pacotes\n# FAZER: entregar um pacote em cada casa\n# RESTRIÇÕES: o combustível de linhas é curto (repetir o código na mão não cabe)\n# RESULTADO: as 12 casas com pacote\n# PASSOS: contar as casas; enquanto faltar casa: virar, entregar, desvirar, andar e contar\ncasa = 0\nwhile casa < 12:\n    courier.turn(\"left\")\n    courier.deliver()\n    courier.turn(\"right\")\n    courier.walk(1)\n    casa += 1\n"
+  },
+  "hints": [
+    "O que se repete em cada casa? Coloque só isso dentro do while.",
+    "Manual: while (contar com while).",
+    "casa = 0 / while casa < 12: virar à esquerda, entregar, virar à direita, andar 1, casa += 1."
+  ],
+  "rewards": {
+    "tips": 50,
+    "xp": 60
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "Funcionou, mas repara: começar o contador, testar a condição, lembrar de somar 1... três lugares para errar só para repetir 12 vezes."
+    },
+    {
+      "npc": "nanda",
+      "pt": "Psiu! Chegou mercadoria: o Selo da Repetição. Com ele, repetir 12 vezes vira uma linha só. Passa lá na lojinha!"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "miral_canopy",
+  "name_pt": "Copas Flutuantes",
+  "_legenda": "W3-12/W3-13: grade 5x5 de copas (F = fruto). O R-07 começa na base (0, 0). Variações: grade 1x1 e grade 3x7.",
+  "theme": "forest",
+  "map": [
+    "F..F.",
+    ".F...",
+    "...F.",
+    "F....",
+    "..F.F"
+  ],
+  "start": {
+    "at": [
+      0,
+      0
+    ],
+    "facing": "south"
+  },
+  "robot": {
+    "at": [
+      0,
+      0,
+      0
+    ]
+  },
+  "objects": [],
+  "fruit_weights": {
+    "0,0": 0.4,
+    "3,0": 0.3,
+    "1,1": 0.5,
+    "3,2": 0.2,
+    "0,3": 0.6,
+    "2,4": 0.3,
+    "4,4": 0.4
+  },
+  "decor": [
+    {
+      "type": "tree",
+      "at": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        5,
+        2
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        -1,
+        5
+      ]
+    },
+    {
+      "type": "tree",
+      "at": [
+        6,
+        5
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "map": [
+        "F"
+      ],
+      "fruit_weights": {
+        "0,0": 0.5
+      }
+    },
+    {
+      "map": [
+        "F.....F",
+        "..F.F..",
+        "F......"
+      ],
+      "fruit_weights": {
+        "0,0": 0.3,
+        "6,0": 0.4,
+        "2,1": 0.5,
+        "4,1": 0.2,
+        "0,2": 0.6
+      }
+    },
+    {
+      "map": [
+        ".....",
+        ".....",
+        "....."
+      ],
+      "fruit_weights": {}
+    }
+  ]
+}

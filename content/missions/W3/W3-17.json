@@ -1,0 +1,134 @@
+{
+  "id": "W3-17",
+  "world": 3,
+  "type": "concept",
+  "extra": true,
+  "icon": "⭐",
+  "title": "O else do loop",
+  "concepts": [
+    "loop-else"
+  ],
+  "requires_missions": [
+    "W3-16"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "Dizem que existe uma fruta-estrela em alguma copa. Procure na lista da colheita e me diga se achou ou não."
+    },
+    {
+      "npc": "pip",
+      "pt": "Missão extra: um recurso que pouca linguagem tem. O loop também pode ter else!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "found",
+      "pt": "encontrado"
+    },
+    {
+      "en": "rare",
+      "pt": "raro"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "for ... else",
+      "body_pt": "O else de um loop roda quando o loop termina NORMALMENTE, sem break. Se saiu por break, o else é pulado. Perfeito para buscas: achou → break; não achou → else.",
+      "example": "for n in [1, 3, 5]:\n    if n % 2 == 0:\n        print(\"Achei um par\")\n        break\nelse:\n    print(\"Nenhum par\")",
+      "runnable": true,
+      "expect_output": "Nenhum par"
+    },
+    {
+      "title": "while ... else",
+      "body_pt": "Vale o mesmo para o while: o else roda quando a condição fica False (sem break).",
+      "example": "n = 0\nwhile n < 3:\n    n += 1\nelse:\n    print(\"Terminou sem break:\", n)",
+      "runnable": true,
+      "expect_output": "Terminou sem break: 3"
+    }
+  ],
+  "predict": [
+    {
+      "code": "for x in [1, 2]:\n    if x == 2:\n        break\nelse:\n    print(\"fim\")\nprint(\"ok\")",
+      "question_pt": "O que aparece?",
+      "choices": [
+        "ok",
+        "fim\nok",
+        "fim"
+      ],
+      "answer": "ok",
+      "explain_pt": "O loop saiu por break: o else é pulado."
+    }
+  ],
+  "create": {
+    "starter_code": "frutos = [\"uva\", \"maçã\", \"pera\"]\nRARO = \"fruta-estrela\"\n",
+    "task_pt": "Procure RARO na lista com for. Se achar, mostre Achei a fruta-estrela! e pare. Se o loop terminar sem achar, o else do for mostra Fruta-estrela não encontrada.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Fruta-estrela não encontrada",
+        "visible": true,
+        "label_pt": "lista sem a fruta"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Achei a fruta-estrela!",
+        "visible": true,
+        "label_pt": "lista com a fruta",
+        "inject": {
+          "frutos": [
+            "uva",
+            "fruta-estrela",
+            "pera"
+          ]
+        }
+      },
+      {
+        "kind": "stdout",
+        "expect": "Fruta-estrela não encontrada",
+        "visible": true,
+        "label_pt": "lista vazia",
+        "inject": {
+          "frutos": []
+        }
+      },
+      {
+        "kind": "ast",
+        "rule": "loop_else",
+        "label_pt": "usar for ... else (o else do loop)",
+        "visible": true
+      }
+    ],
+    "two_star": {
+      "max_lines": 8
+    },
+    "reference_solution": "frutos = [\"uva\", \"maçã\", \"pera\"]\nRARO = \"fruta-estrela\"\nfor f in frutos:\n    if f == RARO:\n        print(\"Achei a fruta-estrela!\")\n        break\nelse:\n    print(\"Fruta-estrela não encontrada\")\n"
+  },
+  "hints": [
+    "O else fica na mesma margem do for, não do if.",
+    "Manual: o else do loop.",
+    "for f in frutos: if f == RARO: print + break / else: print(não encontrada)."
+  ],
+  "rewards": {
+    "tips": 40,
+    "xp": 50,
+    "manual_pages": [
+      "loop-else"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "iris",
+      "pt": "Não encontrada... ainda. Quem sabe numa ilha mais distante."
+    }
+  ]
+}

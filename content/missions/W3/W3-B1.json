@@ -1,0 +1,205 @@
+{
+  "id": "W3-B1",
+  "world": 3,
+  "type": "boss",
+  "reconnects": false,
+  "icon": "🎠",
+  "title": "Carrossel Infinito",
+  "concepts": [
+    "while",
+    "break-continue"
+  ],
+  "requires_missions": [
+    "W3-18"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "scene": "miral_carousel",
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "O carrossel do centro prendeu o R-07. Ele gira, gira, e cada programa sem freio deixa o carrossel mais rápido."
+    },
+    {
+      "npc": "pip",
+      "pt": "É o chefe que você já conhece de nome: o loop que nunca termina. A arma é uma só: condição de parada."
+    }
+  ],
+  "boss": {
+    "name": "Carrossel Infinito",
+    "intro": [
+      {
+        "npc": "carousel",
+        "pt": "Roda, roda, roda! Esqueceu o += 1? Gira para sempre! Condição que nunca fica False? Gira para sempre! Hahaha!"
+      },
+      {
+        "npc": "bento",
+        "pt": "Mapa 5Qs na Fase 1, valendo para as três. Nas RESTRIÇÕES: o que acontece se o alvo for negativo? E se o sensor acabar antes do sinal?"
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "negativ",
+          "invertida"
+        ],
+        [
+          "none",
+          "acabar",
+          "antes do stop"
+        ],
+        [
+          "limite",
+          "50",
+          "trava",
+          "seguranca"
+        ]
+      ]
+    },
+    "phases": [
+      {
+        "title": "Fase 1: parar no alvo",
+        "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nalvo = 3.0\n",
+        "task_pt": "Leve o R-07 até a altura alvo, de 0.5 em 0.5: se o alvo for 0 ou mais, suba enquanto robot.y < alvo; se for negativo (gravidade invertida!), desça (dy = -0.5) enquanto robot.y > alvo. Mostre Parei em X.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Parei em 3.0",
+            "visible": true,
+            "label_pt": "alvo 3.0"
+          },
+          {
+            "kind": "world",
+            "check": "robot_y",
+            "args": [
+              3.0
+            ],
+            "visible": true,
+            "label_pt": "parou na altura 3.0"
+          },
+          {
+            "kind": "stdout",
+            "expect": "Parei em -2.0",
+            "visible": false,
+            "label_pt": "alvo -2.0 (gravidade invertida)",
+            "inject": {
+              "alvo": -2.0
+            },
+            "revealed_by": 0
+          },
+          {
+            "kind": "stdout",
+            "expect": "Parei em 2.5",
+            "visible": false,
+            "label_pt": "alvo 2.2 (não é múltiplo de 0.5)",
+            "inject": {
+              "alvo": 2.2
+            }
+          }
+        ],
+        "two_star": {
+          "max_lines": 8
+        },
+        "reference_solution": "# Mapa 5Qs (vale para as 3 fases)\n# ENTRADA: a altura alvo, as leituras do sensor e o limite de tentativas\n# FAZER: fazer cada loop parar na hora certa\n# RESTRIÇÕES: o alvo pode ser negativo (gravidade invertida) ou não ser múltiplo de 0.5; o sensor pode acabar (None) antes do stop; o limite de 50 tentativas é a trava de segurança\n# RESULTADO: o R-07 parado no lugar certo e as mensagens de cada fase\n# PASSOS: escolher a direção; repetir até passar do alvo; ler até o sinal de parada; contar as tentativas\nalvo = 3.0\nif alvo >= 0:\n    while robot.y < alvo:\n        robot.move(0, 0.5, 0)\nelse:\n    while robot.y > alvo:\n        robot.move(0, -0.5, 0)\nprint(f\"Parei em {robot.y}\")\n"
+      },
+      {
+        "title": "Fase 2: parar no sinal",
+        "starter_code": "",
+        "task_pt": "Leia o sensor até aparecer \"stop\", contando as folhas (\"leaf\"). Cuidado: se as leituras acabarem (None) antes do stop, também pare! Mostre Folhas antes de parar: N.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Folhas antes de parar: 2",
+            "visible": true,
+            "label_pt": "leituras de hoje"
+          },
+          {
+            "kind": "stdout",
+            "expect": "Folhas antes de parar: 0",
+            "visible": true,
+            "label_pt": "stop logo de cara",
+            "variant": 0
+          },
+          {
+            "kind": "stdout",
+            "expect": "Folhas antes de parar: 60",
+            "visible": false,
+            "label_pt": "o sensor acaba sem stop (None)",
+            "revealed_by": 1,
+            "variant": 1
+          }
+        ],
+        "two_star": {
+          "max_lines": 7
+        },
+        "reference_solution": "folhas = 0\nleitura = world.read_next()\nwhile leitura != \"stop\" and leitura is not None:\n    if leitura == \"leaf\":\n        folhas += 1\n    leitura = world.read_next()\nprint(f\"Folhas antes de parar: {folhas}\")\n"
+      },
+      {
+        "title": "Fase 3: trava de segurança",
+        "starter_code": "",
+        "task_pt": "Procure um fruto lendo o sensor, mas com no máximo LIMITE = 50 tentativas. Achou: mostre Fruto na tentativa N. Chegou no limite: mostre Desisti depois de 50 tentativas.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Desisti depois de 50 tentativas",
+            "visible": true,
+            "label_pt": "sem fruto por perto"
+          },
+          {
+            "kind": "stdout",
+            "expect": "Fruto na tentativa 11",
+            "visible": true,
+            "label_pt": "fruto na tentativa 11",
+            "variant": 2
+          },
+          {
+            "kind": "stdout",
+            "expect": "Desisti depois de 50 tentativas",
+            "visible": false,
+            "label_pt": "60 folhas seguidas",
+            "revealed_by": 2,
+            "variant": 1
+          }
+        ],
+        "two_star": {
+          "max_lines": 12
+        },
+        "reference_solution": "LIMITE = 50\ntentativas = 0\nachou = False\nwhile tentativas < LIMITE:\n    tentativas += 1\n    if world.read_next() == \"fruit\":\n        achou = True\n        break\nif achou:\n    print(f\"Fruto na tentativa {tentativas}\")\nelse:\n    print(f\"Desisti depois de {LIMITE} tentativas\")\n"
+      }
+    ],
+    "victory": [
+      {
+        "npc": "carousel",
+        "pt": "Pa... parou? Ninguém nunca me fez parar! Estou... tonto."
+      },
+      {
+        "npc": "r07",
+        "pt": "Bip! Chão firme! Quer dizer, copa firme. Obrigado!"
+      },
+      {
+        "npc": "pip",
+        "pt": "Mas olha lá: o carrossel parou em cima de um portal brilhando. Um portal que conta UM A MAIS..."
+      }
+    ]
+  },
+  "hints": [
+    "Fase 1: são dois while diferentes, um para cada direção. O if escolhe qual.",
+    "Fase 2: a condição do while precisa de and: diferente de stop E não None.",
+    "Fase 3: while tentativas < LIMITE, com break quando achar e uma variável achou para saber como saiu."
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 130,
+    "manual_pages": [
+      "carousel"
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "id": "W3-13",
+  "world": 3,
+  "type": "practice",
+  "icon": "🧭",
+  "title": "Robôs perdidos",
+  "concepts": [
+    "while",
+    "lists"
+  ],
+  "requires_missions": [
+    "W3-12"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label",
+    "choice",
+    "persistence",
+    "repetition",
+    "box"
+  ],
+  "scene": "miral_canopy",
+  "briefing": [
+    {
+      "npc": "iris",
+      "pt": "O R-07 sai para colher e nunca sabe a hora de voltar. Ou volta vazio, ou se perde com a mochila pesada."
+    },
+    {
+      "npc": "pip",
+      "pt": "Junte tudo: while com DUAS condições (ainda tem copa E ainda cabe), a lista de copas e a mochila."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "capacity",
+      "pt": "capacidade"
+    },
+    {
+      "en": "load",
+      "pt": "carga"
+    },
+    {
+      "en": "home",
+      "pt": "base, casa"
+    },
+    {
+      "en": "spot",
+      "pt": "ponto, lugar"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "API do R-07 para colher",
+      "body_pt": "world.fruit_spots() devolve a lista das copas com fruto, cada uma como [x, z]. robot.goto(x, z) voa até lá, robot.collect() colhe e devolve o peso, e robot.home() volta para a base.",
+      "example": "pontos = world.fruit_spots()\nprint(pontos[0])\nprint(len(pontos))",
+      "runnable": true,
+      "expect_output": "[0, 0]\n7"
+    },
+    {
+      "title": "while com duas condições",
+      "body_pt": "while i < len(pontos) and carga < CAPACIDADE: continua só se as DUAS forem verdade. Assim o robô para quando acabam as copas OU quando a mochila enche."
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nCAPACIDADE = 1.5\n",
+    "task_pt": "Colha as copas da lista world.fruit_spots(), na ordem, enquanto ainda houver copa e a carga for menor que CAPACIDADE. Mostre Colhi X kg a cada fruto. Depois, volte para a base (robot.home()) e mostre Voltei com X kg (use round(carga, 2)).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "primeiro fruto",
+          "enche logo",
+          "logo no primeiro"
+        ],
+        [
+          "suficiente",
+          "acabar",
+          "acabam",
+          "o que tem"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Colhi 0.4 kg\nColhi 0.3 kg\nColhi 0.5 kg\nColhi 0.2 kg\nColhi 0.6 kg\nVoltei com 2.0 kg",
+        "visible": true,
+        "label_pt": "capacidade 1.5 kg"
+      },
+      {
+        "kind": "world",
+        "check": "robot_home",
+        "args": [],
+        "visible": true,
+        "label_pt": "o R-07 voltou para a base"
+      },
+      {
+        "kind": "world",
+        "check": "collected",
+        "args": [
+          5
+        ],
+        "visible": true,
+        "label_pt": "colheu 5 frutos"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Colhi 0.4 kg\nVoltei com 0.4 kg",
+        "visible": false,
+        "label_pt": "mochila enche no primeiro fruto",
+        "inject": {
+          "CAPACIDADE": 0.2
+        },
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Colhi 0.4 kg\nColhi 0.3 kg\nColhi 0.5 kg\nColhi 0.2 kg\nColhi 0.6 kg\nColhi 0.3 kg\nColhi 0.4 kg\nVoltei com 2.7 kg",
+        "visible": false,
+        "label_pt": "frutos insuficientes",
+        "inject": {
+          "CAPACIDADE": 10
+        },
+        "revealed_by": 1
+      },
+      {
+        "kind": "world",
+        "check": "robot_home",
+        "args": [],
+        "visible": false,
+        "label_pt": "sem frutos suficientes, volta mesmo assim",
+        "inject": {
+          "CAPACIDADE": 10
+        },
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 12
+    },
+    "reference_solution": "# ENTRADA: a capacidade da mochila (kg) e as copas com fruto (world.fruit_spots())\n# FAZER: colher até a carga chegar na capacidade e voltar para a base\n# RESTRIÇÕES: a mochila pode encher logo no primeiro fruto; pode não ter fruto suficiente (volta com o que tem)\n# RESULTADO: o R-07 na base e a carga final\n# PASSOS: lista das copas; enquanto tiver copa e a carga for menor que a capacidade: ir, colher, somar; voltar; mostrar\nCAPACIDADE = 1.5\npontos = world.fruit_spots()\ncarga = 0\ni = 0\nwhile i < len(pontos) and carga < CAPACIDADE:\n    robot.goto(pontos[i][0], pontos[i][1])\n    peso = robot.collect()\n    carga += peso\n    print(f\"Colhi {peso} kg\")\n    i += 1\nrobot.home()\nprint(f\"Voltei com {round(carga, 2)} kg\")\n"
+  },
+  "hints": [
+    "Que duas coisas fazem o robô parar? As duas viram a condição do while.",
+    "Manual: API do R-07 e while com and.",
+    "while i < len(pontos) and carga < CAPACIDADE: goto, collect, somar, print, i += 1. Depois robot.home()."
+  ],
+  "rewards": {
+    "tips": 60,
+    "xp": 70
+  },
+  "outro": [
+    {
+      "npc": "r07",
+      "pt": "Voltei para a base! E com a mochila certinha. Nunca mais me perco. Provavelmente."
+    }
+  ]
+}
