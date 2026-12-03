@@ -1,7 +1,8 @@
-// ⚙️ Configurações (seção 9.1 do GDD): tamanho da fonte, menos animação e exportar/importar o save.
-// Exportar/importar é o jeito de levar o progresso do celular para o PC (cada aparelho guarda o seu).
+// ⚙️ Configurações (seção 9.1 do GDD): tamanho da fonte, menos animação, ☁️ save na nuvem e exportar/importar.
+// A nuvem (Gist do GitHub) deixa o mesmo save no celular e no PC; exportar/importar é o plano B, sem internet.
 import { exportSave, importSave, storeSave, type SaveData } from "../state/save";
-import { h } from "./dom";
+import { cloudConfig, connect, disconnect, pullMerged, pushNow, TOKEN_URL } from "../state/cloud";
+import { clear, h } from "./dom";
 import { modal } from "./overlays";
 
 const MIN_FONT = 13, MAX_FONT = 22;
@@ -57,7 +58,74 @@ export function openSettings(save: SaveData, onChange: () => void) {
         h("button", { class: "btn small font-up", "aria-label": "Aumentar letra", onclick: () => setFont(1) }, "A+"))),
     h("label", { class: "settings-row" }, h("span", {}, "Menos animação (viagens curtas, bom para celular fraco)"), motion),
     h("hr", {}),
-    h("p", {}, h("b", {}, "Levar o progresso para outro aparelho: "), "cada navegador guarda o seu save. Exporte aqui, mande o arquivo para o outro aparelho (e-mail, WhatsApp, Drive) e importe lá."),
+    cloudSection(save),
+    h("hr", {}),
+    h("p", {}, h("b", {}, "Sem nuvem (plano B): "), "exporte o save aqui, mande o arquivo para o outro aparelho (e-mail, WhatsApp, Drive) e importe lá."),
     h("div", { class: "settings-ctl" }, exportBtn, importBtn, file),
     msg);
+}
+
+const hhmm = (t: number) => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const progressKey = (s: SaveData) => JSON.stringify([s.stars, s.seals, s.unlockedWorlds, s.codes, s.progress, s.daily.history]);
+
+/** ☁️ Conectar o save a um Gist secreto do GitHub do jogador (o mesmo token no celular e no PC). */
+function cloudSection(save: SaveData): HTMLElement {
+  const box = h("div", { class: "cloud-box" });
+  const msg = h("p", { class: "settings-msg cloud-msg", role: "status" });
+  const render = () => {
+    clear(box);
+    const c = cloudConfig();
+    box.append(h("p", {}, h("b", {}, "☁️ Mesmo save no celular e no PC")));
+    if (!c) {
+      const token = h("input", { type: "password", class: "cloud-token", placeholder: "cole aqui o token (ghp_...)", autocomplete: "off", spellcheck: "false" });
+      const btn = h("button", { class: "btn primary small cloud-connect", onclick: async () => {
+        btn.disabled = true;
+        msg.textContent = "⏳ Conectando ao GitHub...";
+        try {
+          const r = await connect(token.value, save);
+          Object.assign(save, r.merged);
+          storeSave(save, true);
+          msg.textContent = r.created
+            ? `✅ Conectado como ${r.login}. Seu save foi para a nuvem. Agora faça o mesmo no outro aparelho.`
+            : `✅ Conectado como ${r.login}. Juntei o progresso deste aparelho com o da nuvem. Recarregando...`;
+          setTimeout(() => location.reload(), r.created ? 2500 : 1200);
+        } catch (e) {
+          msg.textContent = `❌ ${(e as Error).message}`;
+          btn.disabled = false;
+        }
+      } }, "Conectar");
+      box.append(
+        h("ol", { class: "cloud-steps" },
+          h("li", {}, h("a", { href: TOKEN_URL, target: "_blank", rel: "noopener" }, "Crie um token no GitHub"), " (já vem só com a caixa ", h("b", {}, "gist"), " marcada; desça e clique em Generate token)."),
+          h("li", {}, "Copie o token, cole abaixo e toque em Conectar."),
+          h("li", {}, "No outro aparelho, faça o mesmo com o ", h("b", {}, "mesmo token"), ".")),
+        h("div", { class: "settings-ctl cloud-form" }, token, btn),
+        h("p", { class: "cloud-note" }, "O token fica só neste aparelho e só dá acesso aos seus Gists. O save vai para um Gist secreto chamado correio-da-trama-save.json."));
+      return;
+    }
+    const status = h("p", { class: "cloud-status" }, `✅ Conectado como ${c.login}`,
+      c.lastSync ? ` · última sincronização às ${hhmm(c.lastSync)}` : "", c.error ? h("span", { class: "cloud-error" }, ` ⚠️ ${c.error}`) : null);
+    const sync = h("button", { class: "btn primary small cloud-sync", onclick: async () => {
+      sync.disabled = true;
+      msg.textContent = "⏳ Sincronizando...";
+      const merged = await pullMerged(save, 15000);
+      const changed = merged !== null && progressKey(merged) !== progressKey(save);
+      if (merged) { Object.assign(save, merged); storeSave(save, true); }
+      const ok = await pushNow(save);
+      if (changed) { msg.textContent = "✅ Chegou progresso do outro aparelho. Recarregando..."; setTimeout(() => location.reload(), 1200); return; }
+      msg.textContent = ok ? "✅ Tudo em dia." : `❌ ${cloudConfig()?.error ?? "Não deu para sincronizar."}`;
+      sync.disabled = false;
+      render();
+    } }, "🔄 Sincronizar agora");
+    const off = h("button", { class: "btn small cloud-disconnect", onclick: () => {
+      if (!confirm("Desconectar este aparelho da nuvem? O progresso daqui continua salvo, mas para de ir para o outro aparelho.")) return;
+      disconnect();
+      msg.textContent = "Desconectado. O Gist continua no seu GitHub, caso queira conectar de novo.";
+      render();
+    } }, "Desconectar");
+    box.append(status, h("p", { class: "cloud-note" }, "O jogo manda o save sozinho enquanto você joga e puxa o do outro aparelho toda vez que abre."),
+      h("div", { class: "settings-ctl" }, sync, off));
+  };
+  render();
+  return h("div", {}, box, msg);
 }

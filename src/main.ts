@@ -14,6 +14,8 @@ import { openPanel, type PanelConcept } from "./ui/panel";
 import { PythonBridge } from "./python/bridge";
 import type { Scene } from "./python/types";
 import { loadSave, storeSave } from "./state/save";
+import { cloudConfig, pullMerged, startCloudSync } from "./state/cloud";
+import { h } from "./ui/dom";
 import { MissionScreen } from "./ui/mission-screen";
 import { openManual, openShop, type ManualPage, type ShopItem } from "./ui/overlays";
 import { openSettings } from "./ui/settings";
@@ -196,8 +198,23 @@ function openDaily(mode: "daily" | "train", back: () => void, backLabel: string)
   fadeIn();
 }
 
-const params = new URLSearchParams(location.search);
-if (params.get("d")) openDaily("daily", () => openMap(), "🌌 Trama");
-else if (params.get("m")) openMission(params.get("m")!);
-else if (params.get("w")) openWorld(Number(params.get("w")));
-else openMap();
+// ☁️ Antes de abrir a primeira tela, puxa o progresso do outro aparelho (desiste em 4 s sem sinal)
+async function start() {
+  if (cloudConfig()) {
+    app.append(h("p", { class: "cloud-boot" }, "☁️ Buscando seu progresso na nuvem..."));
+    const merged = await pullMerged(save);
+    app.querySelector(".cloud-boot")?.remove();
+    if (merged) {
+      Object.assign(save, merged);
+      backfillMastery(save, realMissions);
+      storeSave(save, true);
+    }
+    startCloudSync(save);
+  }
+  const params = new URLSearchParams(location.search);
+  if (params.get("d")) openDaily("daily", () => openMap(), "🌌 Trama");
+  else if (params.get("m")) openMission(params.get("m")!);
+  else if (params.get("w")) openWorld(Number(params.get("w")));
+  else openMap();
+}
+void start();
