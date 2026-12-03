@@ -292,6 +292,14 @@ export class MissionScreen {
     if (step === "briefing") {
       B.append(...this.dialog(m.briefing ?? []));
       if (m.boss) B.append(h("div", { class: "boss-intro" }, ...this.dialog(m.boss.intro)));
+      if (m.boss?.echo_stats) {
+        // Mundo 10: "O Eco repete erros". Os 3 tipos de erro que o jogador mais derrotou no jogo inteiro
+        const top = Object.entries(this.save.stats.defeated).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        B.append(h("div", { class: "echo-box" },
+          h("strong", {}, "🔁 O Eco aprendeu com você:"),
+          top.length ? h("ul", {}, ...top.map(([type, n]) => h("li", {}, `${type} (${n}×)`)))
+            : h("p", { class: "muted" }, "Você quase não errou... o Eco vai usar os erros mais comuns da Trama.")));
+      }
       if (m.vocab?.length) B.append(vocabBox(m.vocab));
       this.foot(this.continueBtn(this.prog.visited.length > 1 ? "Continuar ▶" : "Começar ▶"));
     } else if (step === "lesson") this.renderCard();
@@ -533,6 +541,13 @@ export class MissionScreen {
       h("p", { class: "muted" }, "⭐ entregue · ⭐⭐ no prazo · ⭐⭐⭐ sem avarias"),
       award.lines.length ? h("ul", { class: "rewards" }, ...award.lines.map((l) => h("li", {}, l))) : h("p", { class: "muted" }, "As recompensas desta missão já foram recebidas."),
     ), ...this.dialog(m.boss?.victory ?? m.outro ?? [{ npc: "marga", pt: "Entregue! Próximo pacote, novato." }]));
+    if (award.stars > 0 && m.fragment) {
+      // seção 5.9: o pacote misterioso aberto vai para o Diário de Pacotes (Painel da Licença)
+      B.append(h("div", { class: "project-box fragment-box" },
+        h("h3", {}, `🎁 ${m.fragment.title}`),
+        h("p", {}, m.fragment.text_pt),
+        h("p", { class: "muted" }, "Guardado no Diário de Pacotes: veja no Painel da Licença. Com todos os pacotes abertos, algo muda no final...")));
+    }
     if (award.stars > 0 && (m.improvements?.length || m.export)) B.append(this.projectBox());
     if (award.stars > 0 && m.route_call && this.nav?.route) {
       B.append(h("button", { class: "btn route-btn", onclick: () => this.showRoute() }, "🗺️ Ver a rota no Mapa da Trama"));

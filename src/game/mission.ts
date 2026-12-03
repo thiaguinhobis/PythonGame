@@ -96,7 +96,7 @@ export interface Mission {
   investigate?: { code: string; note_pt: string; inputs?: string[]; boxes?: string; probes?: string[]; files?: MissionFiles };
   modify?: CodeStage;
   create?: CodeStage;
-  boss?: { name: string; intro: Line[]; ritual?: Ritual; phases: CodeStage[]; victory: Line[] };
+  boss?: { name: string; intro: Line[]; ritual?: Ritual; phases: CodeStage[]; victory: Line[]; echo_stats?: boolean };  // echo_stats: O Eco mostra os erros que o jogador mais cometeu
   parts?: CodeStage[];           // missão em partes (Parte A, Parte B)
   hints?: string[];
   rewards?: { tips: number; xp: number; manual_pages?: string[]; unlock_shop?: string[]; rank?: string; cosmetic?: string };

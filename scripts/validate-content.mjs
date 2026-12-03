@@ -55,8 +55,8 @@ function checkSchema({ m, path }) {
   if (m.terra) {
     if (!(m.terra.steps ?? []).length) bad(id, "missão da Terra sem passos");
     if (!m.terra.script?.includes("input(")) bad(id, "o script da Terra precisa pedir o nome com input()");
-    // antes do Mundo 8 a Terra é opcional; no Mundo 8 ela é o caminho principal
-    if (!m.extra && m.world !== 8) bad(id, "missões da Terra são opcionais antes do Mundo 8: marque extra: true");
+    // antes do Mundo 8 a Terra é opcional; do Mundo 8 em diante ela faz parte do caminho (W10-08 Portfólio)
+    if (!m.extra && m.world < 8) bad(id, "missões da Terra são opcionais antes do Mundo 8: marque extra: true");
     if (m.terra.seal_script && !m.terra.seal_script.includes("input(")) bad(id, "o seal_script precisa pedir o nome com input()");
   } else if (m.exam) {
     if (m.type !== "exam") bad(id, "missão com exam: true precisa do type \"exam\"");
