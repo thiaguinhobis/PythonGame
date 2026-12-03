@@ -46,7 +46,18 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Validador: relatório de cobertura do checklist do CURRICULUM.md (item 6; `npm run validate -- --cobertura` mostra tudo)
 - ☑ Validador 100% + e2e jogando W0-01 → W0-B no desktop e no celular (`scripts/e2e-world0.mjs`, agora dentro de `npm run test:e2e`), console sem erros
 
-## F3 a F8
+## F3: Mundos 1 e 2 (Semana 5 do roadmap)
+- ☐ Domínio por conceito (0 a 100) no save, alimentado pelas missões e pelo Desafio do Dia
+- ☐ Revisão espaçada Leitner (1, 3, 7, 14, 30 dias; errou volta para 1 dia) que agenda os pacotes devolvidos
+- ☐ Desafio do Dia (celular primeiro): 3 a 5 itens gerados de templates com parâmetros (pacotes devolvidos + intercalado + eco de boss), sequência 🔥 com 1 folga por semana, gorjeta diária + bônus
+- ☐ Painel da Licença: barras de domínio por conceito, prontidão PCEP (%), horas, linhas, erros derrotados por tipo, sequência, 5 degraus
+- ☐ Boss só abre com domínio médio ≥ 60 nos conceitos do mundo (seção 2.5)
+- ☐ Mundo 1 Tarsis: W1-01 a W1-06 + boss W1-B Miragem do Índice, Selo Etiqueta, caixinhas de índice, Manual do Mundo 1
+- ☐ Mundo 2 Vela: W2-01 a W2-10 + boss W2-B Cata-vento Contraditório, Selo Escolha, máquinas animadas (bomba, moinhos), variações de cena, Manual do Mundo 2
+- ☐ Validador: templates do Desafio do Dia (cada combinação de parâmetros roda e as alternativas erradas são diferentes da certa)
+- ☐ Validador 100% + e2e: Desafio do Dia, Painel e os Mundos 1 e 2 jogados no desktop e no celular, console sem erros
+
+## F4 a F8
 Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram aqui quando a fase começar.
 
 ---
