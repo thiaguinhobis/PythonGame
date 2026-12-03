@@ -69,7 +69,18 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Validador 100% + e2e: Mundos 0, 1, 2 (com T-01) e 3 (com T-02) jogados no desktop e no celular, console sem erros; prints das cenas W3-03/12/13/14/18 conferidos
 - Evidência: `npm run check` (typecheck, 122 testes do runtime, 39 da revisão, validador 100% com 103 templates diários e 1057 execuções) e `npm run test:e2e` (agora com o Mundo 3)
 
-## F5 a F8
+## F5: Mundos 4 a 6 + Exame de Licença (Semanas 10 a 12 do roadmap) ☑ concluída 03/12/2026
+- ☑ Motor de Nym: regra do silêncio (`print` bloqueado nas missões `silent`, Guarda do Silêncio), console "↩️ Valores devolvidos" (sondas), testes de função com `expect_error` (raise esperado), checagem `min_walked`, temas 3D oceano/tempestade/castelo
+- ☑ Mundo 4 Nym: W4-01 a W4-11 (def, parâmetros, return × print, None, padrão, retorno múltiplo, escopo, decomposição, dicionários, métodos, split/join), chefe O Mudo (Selo Organização, Entregador Pleno), T-03 extra
+- ☑ Mundo 5 Caligo: W5-01 a W5-10 (tuplas, dados aninhados, sorted/key/lambda, sets, comprehensions, *args/**kwargs, funções de ordem superior, recursão, depuração, erros de sintaxe), chefe Fiscal da Alfândega (Selo Escudo); enunciados bilíngues (🇬🇧 Request + 📦 Pedido)
+- ☑ Mundo 6 Castelo das Portas: W6-01 a W6-09 (contadores/setdefault, JSON aninhado, mutabilidade, try/except/else/finally, tipos de exceção, raise, entrada robusta, detalhes PCEP com 20 previsões, sistema de acesso com 10 testes de entrada ruim), chefe Porteiro Desmemoriado
+- ☑ Exame de Licença (W6-EX): banco com 186 questões (fund 38, flow 46, coll 54, func 48; 4 formatos), 35 por prova na proporção do PCEP (6/10/9/10), 50 min, 70% para passar, revisão dos erros em PT e EN, crachá Licenciado, histórico; o exame (não o chefe) reconecta o Mundo 7; Painel recomenda a prova real com 85%+ em 2 simulados seguidos
+- ☑ Manual: Mundo 4 (14 páginas), Mundo 5 (11), Mundo 6 (12); Desafio do Dia: 42 templates novos com ecos do Mudo, do Fiscal e do Porteiro
+- ☑ Validador 100%: 86 missões, 145 templates (1431 execuções), banco do exame conferido rodando cada questão de prever/completar (202 execuções), conceitos do exame ensinados antes do W6-EX, parâmetro `$x` sem valor
+- ☑ e2e: Mundos 4, 5 e 6 jogados no desktop e no celular (com o console de valores devolvidos e o simulado inteiro: tempo esgotado, aprovação, crachá, Mundo 7, recomendação), console sem erros; prints do oceano, da tempestade, do castelo e do exame conferidos
+- Evidência: `npm run check` (typecheck, 130 testes do runtime, 39 da revisão, validador 100%) e `npm run test:e2e` (Mundos 0 a 6)
+
+## F6 a F8
 Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram aqui quando a fase começar.
 
 ---
@@ -89,3 +100,7 @@ Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram 
 | 03/12/2026 | W2-08 usa comandos curtos/longos (f/frente, e/esquerda...) e W2-09 é uma ponte de uma fileira com 3 variações | Cabe no celular e os vãos ficam visíveis |
 | 03/12/2026 | Editor e códigos sem ligaduras de fonte | `>=` aparecia como `≥` e confundia quem digita |
 | 03/12/2026 | Visual original gerado por código (sem o pacote pago da ithappy usado como referência) | Licença: o pacote é comercial |
+| 03/12/2026 | Exame de Licença cobre os blocos 1 a 4 do PCEP-30-03 (sem arquivos/imports) | A prova real só tem 4 blocos e arquivos/módulos são ensinados no Mundo 7, depois do exame |
+| 03/12/2026 | No Mundo 6, quem reconecta o Mundo 7 é o Exame (o chefe tem `reconnects: false`) | Seção 7.5: passar no exame libera o Mundo 7 |
+| 03/12/2026 | Aulas extras no Mundo 6: `pass` (W6-08) e `LookupError`/`except (A, B)` (W6-05) | São cobrados na PCEP e o exame não pode cobrar nada que não foi ensinado |
+| 03/12/2026 | Enunciados em inglês (`task_en`) a partir do Mundo 5 | Treino para vagas remotas em inglês sem tirar o português |

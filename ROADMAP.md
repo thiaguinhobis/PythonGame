@@ -76,7 +76,7 @@
 - Concluído em: ____
 
 **Semana 10 · 08/02 → 14/02** *(Carnaval, semana leve)*
-- Construção: ☐ início da **F5: Mundos 4 a 6** (Nym primeiro)
+- Construção: ☑ **F5: Mundos 4 a 6** + Exame de Licença (concluída em 03/12/2026)
 - Estudo: ☐ Miral W3-09 a W3-13
 - Concluído em: ____
 
@@ -87,7 +87,7 @@
 
 ### 🎓 Bloco 3: Funções, dados e certificação (semanas 12 a 19)
 **Semana 12 · 22/02 → 28/02**
-- Construção: ☐ **F5** continua (Caligo, Castelo, banco de 150+ questões do Exame)
+- Construção: ☑ **F5** (Caligo, Castelo, banco com 186 questões do Exame) já concluída em 03/12/2026
 - Estudo: ☐ **Mundo 4, Nym**: W4-01 a W4-07 (funções, `return`)
 - Concluído em: ____
 
@@ -179,3 +179,4 @@
 | 03/12/2026 | F2 (Mundo 0 completo) feita em 03/12, antes da Semana 2. Domínio ≥ 60 por mundo ficou para a F3 | Dá folga: o Thiago já pode jogar o Mundo 0 inteiro na Semana 1 |
 | 03/12/2026 | F3 (Mundos 1 e 2 + Desafio do Dia + revisão espaçada + Painel) feita em 03/12, antes da Semana 5. `in` ficou no Selo Etiqueta; W2-08 com comandos curtos/longos; W2-10 sem teste de lâmina negativa (com as regras do Seu Tião ela nunca fica abaixo de 2, o `max(0, …)` fica como boa prática) | Construção adiantada: o Thiago pode jogar até o Mundo 2 quando quiser, no ritmo do estudo |
 | 03/12/2026 | F4 (Mundo 3 + portal da Terra) feita em 03/12, antes da Semana 7. W3-06 sem listas (sum/max/min foram para W3-10); comparações com None via `is None`; gravidade invertida só na fase 1 do W3-B1; W3-11 usa " - " no lugar de "–"; T-01/T-02 viraram missões extras opcionais com código conferido pelo jogo | Mundo 3 jogável inteiro; a ordem dos conceitos respeita o que já foi ensinado |
+| 03/12/2026 | F5 (Mundos 4 a 6 + Exame de Licença) feita em 03/12, antes da Semana 10. Enunciados bilíngues (`task_en`) a partir do Mundo 5; console de valores devolvidos para as missões silenciosas de Nym; exame só com os blocos 1 a 4 do PCEP (arquivos/imports ficam para o Mundo 7, a prova real também tem só 4 blocos); W5-09 é um quiz de leitura com 4 partes, sem resposta em texto livre; `pass` e `LookupError` ganharam cartões de aula no Mundo 6; o exame, não o chefe, reconecta o Mundo 7 | O exame não pode cobrar nada que não foi ensinado e segue o formato da prova real |
