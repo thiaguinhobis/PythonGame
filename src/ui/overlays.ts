@@ -7,7 +7,7 @@ import { clear, h } from "./dom";
 
 export interface ShopItem { seal: string; price: number; after: string; desc_pt: string; nanda_pt: string }
 export interface ManualPage {
-  id: string; world: number; title: string; body_pt: string; example?: string;
+  id: string; world: number; title: string; body_pt: string; example?: string; runnable?: boolean;
   vocab?: { en: string; pt: string }[]; common_error?: string; read_more?: string;
 }
 
@@ -70,10 +70,10 @@ export function openManual(save: SaveData, pages: ManualPage[], bridge: PythonBr
       h("button", { class: "btn small", onclick: () => { detail.hidden = true; list.hidden = false; } }, "◀ Voltar"),
       h("h3", {}, p.title), h("p", {}, p.body_pt),
       p.example ? h("pre", { class: "code-sample" }, p.example) : null,
-      p.example ? h("button", { class: "btn small", onclick: async () => {
+      p.example && p.runnable !== false ? h("button", { class: "btn small", onclick: async () => {
         out.hidden = false;
         clear(out);
-        const r = await bridge.run({ code: p.example!, mode: "run", seals: ["badge", "voice"], inputs: ["5", "5", "5"] });
+        const r = await bridge.run({ code: p.example!, mode: "run", seals: save.seals, inputs: ["5", "5", "5"] });
         out.append(h("pre", { class: "stdout" }, r.stdout || "(nada)"));
         if (r.error) out.append(h("div", { class: "pip-error small" }, r.error.pt));
       } }, "▶ Rodar exemplo") : null, out,
