@@ -21,6 +21,14 @@ git checkout claude/fervent-lamport-dtbwal
 npm install
 ```
 
+> **Erro "running scripts is disabled on this system"?** O PowerShell bloqueia scripts por padrão, e o `npm` é um script. Rode uma vez (só para o seu usuário, sem precisar de administrador):
+>
+> ```powershell
+> Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+> ```
+>
+> Ou use `npm.cmd` no lugar de `npm` (ex.: `npm.cmd install`).
+
 **Para jogar:**
 
 ```powershell
