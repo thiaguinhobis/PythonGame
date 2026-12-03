@@ -2,6 +2,13 @@
 import { readFileSync } from "node:fs";
 import { addDays, currentStreak, dueConcepts, finishDaily, newDaily, practice, review, weekId, averageMastery } from "../src/state/review.ts";
 import { buildDaily, fill } from "../src/game/daily.ts";
+import { crc32, makeZip } from "../src/game/zip.ts";
+import { adaptability, chosenMode, computeEnding, parseRoute, projectFiles } from "../src/game/project.ts";
+import { defaultSave } from "../src/state/save.ts";
+import { execFileSync } from "node:child_process";
+import { writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 let fail = 0, pass = 0;
 const eq = (name, got, want) => {
@@ -81,6 +88,37 @@ eq("save v2 mantém estrelas, gorjetas e mundos", [v3.stars["W0-01"], v3.tips, v
 eq("save v2: sequência vai para daily", [v3.daily.streak, v3.daily.last], [4, "2026-12-02"]);
 eq("save v2 ganha domínio e estatísticas vazios", [v3.mastery, v3.stats.runs], [{}, 0]);
 eq("save v1 também chega", migrate({ version: 1, tips: 7 }).version, SAVE_VERSION);
+
+// ---------- F7: exportar .zip, rota, finais ----------
+eq("crc32 padrão", crc32(new TextEncoder().encode("123456789")).toString(16), "cbf43926");
+{
+  const dir = mkdtempSync(join(tmpdir(), "zip-"));
+  const zp = join(dir, "p.zip");
+  writeFileSync(zp, makeZip({ "proj/README.md": "# Olá ção\n", "proj/tests/__init__.py": "", "proj/a.py": "print(1)\n" }));
+  const out = execFileSync("python3", ["-I", "-c", "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); print(z.testzip(), sorted(z.namelist()), z.read('proj/README.md').decode())", zp]).toString();
+  eq("zip abre no Python (CRC certo, acentos em UTF-8)", out.trim(), "None ['proj/README.md', 'proj/a.py', 'proj/tests/__init__.py'] # Olá ção");
+}
+eq("rota do repr do Python", parseRoute("['Agência Central', 'Terra']"), ["Agência Central", "Terra"]);
+eq("rota inválida vira lista vazia", parseRoute("None"), []);
+eq("modo do final", [chosenMode('x = 1\nMODE = "federated"\n'), chosenMode("MODE = 'central'"), chosenMode('# MODE = "federated"')], ["federated", "central", null]);
+{
+  const mys = [{ id: "W1-M", world: 1, type: "mystery" }, { id: "W2-M", world: 2, type: "mystery" }];
+  const s = defaultSave();
+  eq("federado sem adaptabilidade vira central", computeEnding("federated", s, mys).id, "central");
+  s.projects.improvements = { "W9-P1": 0, "W9-P2": 1, "W9-P3": 2 };
+  s.stars["W1-M"] = 1;
+  const e = computeEnding("federated", s, mys);
+  eq("federado com 3 melhorias; diário incompleto, sem secreto", [e.id, e.secret, adaptability(s)], ["federated", false, 3]);
+  s.stars["W2-M"] = 2;
+  eq("diário completo libera o secreto (também no central)", computeEnding("central", s, mys).secret, true);
+  const p1 = JSON.parse(readFileSync("content/missions/W9/W9-P1.json", "utf8"));
+  s.appearance = { ...(s.appearance ?? {}), name: "Thiago" };
+  s.projects.improvements = { "W9-P1": 1 };
+  const files = projectFiles(p1, s, new Date("2026-12-03T12:00:00Z"));
+  const readme = files[`${p1.export.repo}/README.md`];
+  eq("README do projeto preenchido", [readme.includes("Thiago"), readme.includes("2026-12-03"), readme.includes(p1.improvements[1].title), readme.includes("{")], [true, true, true, false]);
+  eq("pasta tem código, testes, requirements e .gitignore", [`${p1.export.repo}/${p1.export.main_file}`, `${p1.export.repo}/${p1.export.tests_file}`, `${p1.export.repo}/requirements.txt`, `${p1.export.repo}/.gitignore`].every((k) => k in files), true);
+}
 
 console.log(`${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

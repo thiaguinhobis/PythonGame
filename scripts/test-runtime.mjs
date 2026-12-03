@@ -280,5 +280,23 @@ r = rtp.run({ code: 'import pandas as pd\ndf = pd.read_csv("e.csv")\nprint(df.gr
   files: { "e.csv": "portal,energia\nA,10\nA,20\nB,5\n" } });
 check("pandas lê CSV da pasta e agrupa", !r.error && r.stdout.trim() === "{'A': 15.0, 'B': 5.0}", r.error ?? r.stdout);
 
+// ---------- F7: classes, AST novas e asyncio de brinquedo (Mundos 9 e 10) ----------
+const W9 = ALL;
+const W10 = [...W9, "autoroute"];
+r = rt.run({ code: 'class Bag:\n    def __init__(self, c):\n        self.c = c\n    @property\n    def free(self):\n        return self.c', mode: "test", seals: W9,
+  tests: [{ kind: "ast", rule: "defines_class", name: "Bag" }, { kind: "ast", rule: "uses_name", name: "property" }, { kind: "ast", rule: "defines_class", name: "Courier" },
+    { kind: "call", call: "[b := Bag(5), b.free][-1]", expect: 5 }] });
+check("AST defines_class/uses_name e teste com walrus", r.tests[0].passed && r.tests[1].passed && !r.tests[2].passed && r.tests[3].passed, r.tests);
+r = rt.run({ code: 'class A:\n    pass', mode: "run", seals: ALL.filter((x) => x !== "mold") });
+check("class sem o Selo do Molde é bloqueada", r.error?.phase === "seal", r.error);
+const ASYNC = 'import asyncio\n\nasync def portal(nome, t):\n    await asyncio.sleep(t)\n    log.append(nome)\n    return nome + " ok"\n\nasync def main():\n    tarefa = asyncio.create_task(portal("Tarsis", 3))\n    r = await asyncio.gather(portal("Vela", 2), portal("Nym", 1))\n    r.append(await tarefa)\n    return r, asyncio.get_running_loop().time()\n\nlog = []\nprint(asyncio.run(main()), log)';
+r = rt.run({ code: ASYNC, mode: "run", seals: W10 });
+check("asyncio: gather na ordem pedida, término na ordem dos tempos, relógio virtual", !r.error && r.stdout === "(['Vela ok', 'Nym ok', 'Tarsis ok'], 3.0) ['Nym', 'Vela', 'Tarsis']\n", r.error ?? r.stdout);
+r = rt.run({ code: ASYNC, mode: "run", seals: W9 });
+check("async sem o Selo AutoRota é bloqueado", r.error?.phase === "seal", r.error);
+r = rt.run({ code: 'import asyncio\nasync def f():\n    raise ValueError("portal caiu")\nasync def main():\n    return await asyncio.gather(f(), asyncio.sleep(1, "ok"), return_exceptions=True)\nprint(asyncio.run(main()))', mode: "run", seals: W10 });
+check("asyncio: return_exceptions guarda o erro na lista", !r.error && r.stdout.includes("ValueError('portal caiu')") && r.stdout.includes("'ok'"), r.error ?? r.stdout);
+r = rt.run({ code: 'import asyncio\nasync def f(x):\n    await asyncio.sleep(0.5)\n    return x * 2', mode: "test", seals: W10, tests: [{ kind: "call", call: "asyncio.run(f(21))", expect: 42 }] });
+check("teste de função chama asyncio.run (o shim também vale nos testes)", r.tests[0].passed, r.tests);
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

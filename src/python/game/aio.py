@@ -74,6 +74,10 @@ def gather(*aws, return_exceptions=False):
     return _Gather(aws, return_exceptions)
 
 
+def _wrap(aw):
+    return (yield from aw.__await__())
+
+
 class _Loop:
     def __init__(self):
         self.now = 0.0
@@ -87,6 +91,8 @@ class _Loop:
     def ensure(self, aw):
         if isinstance(aw, Task):
             return aw
+        if not hasattr(aw, "send") and hasattr(aw, "__await__"):
+            aw = _wrap(aw)  # asyncio.sleep(...) direto no gather também vale, como no asyncio real
         if not hasattr(aw, "send"):
             raise TypeError(f"esperava uma corrotina (chame a função async com parênteses), veio {type(aw).__name__}")
         task = Task(aw)

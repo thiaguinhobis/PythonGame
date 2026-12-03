@@ -4,6 +4,8 @@ Cada teste roda o programa do zero (mundo novo, respostas de input do teste).
 Testes visíveis mostram o esperado; testes escondidos só dizem a situação.
 """
 import ast
+import contextlib
+import io
 import math
 import re
 
@@ -235,7 +237,8 @@ def _check_call(test, res):
     tracer.start()
     want_err = test.get("expect_error")
     try:
-        with aio.installed():
+        # o que a função imprime durante o teste não vai para o console do jogo
+        with contextlib.redirect_stdout(io.StringIO()), aio.installed():
             got = eval(compile(test["call"], "<teste>", "eval"), ns)
     except BaseException as e:  # noqa: BLE001 - qualquer erro reprova o teste (ou é o erro esperado)
         tracer.stop()
