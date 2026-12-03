@@ -418,7 +418,7 @@ export function makePip(): THREE.Group {
 }
 
 // ---------- Mundos 1 e 2: deserto de Tarsis e campos de Vela ----------
-export interface Theme { deckA: number; deckB: number; rim: number; rock: number; rockDark: number; deco: "space" | "desert" | "meadow" | "forest" | "ocean" | "storm" | "castle" }
+export interface Theme { deckA: number; deckB: number; rim: number; rock: number; rockDark: number; deco: "space" | "desert" | "meadow" | "forest" | "ocean" | "storm" | "castle" | "observatory" | "desk" }
 export const THEMES: Record<string, Theme> = {
   station: { deckA: PALETTE.deckA, deckB: PALETTE.deckB, rim: PALETTE.rim, rock: PALETTE.rock, rockDark: PALETTE.rockDark, deco: "space" },
   desert: { deckA: 0xe8c07a, deckB: 0xdcb26a, rim: 0xc99a52, rock: 0x9a6a3a, rockDark: 0x7a4f2a, deco: "desert" },
@@ -427,6 +427,8 @@ export const THEMES: Record<string, Theme> = {
   ocean: { deckA: 0x3d8fb8, deckB: 0x347fa6, rim: 0x2a5d78, rock: 0x1f4a63, rockDark: 0x16364a, deco: "ocean" },
   storm: { deckA: 0x5a6274, deckB: 0x4f5768, rim: 0x3a4152, rock: 0x2c3140, rockDark: 0x20242f, deco: "storm" },
   castle: { deckA: 0x8a8ca4, deckB: 0x7c7e96, rim: 0x5c5e78, rock: 0x45475e, rockDark: 0x34364a, deco: "castle" },
+  observatory: { deckA: 0xb8875a, deckB: 0xa8784e, rim: 0x8a5e38, rock: 0x5e4630, rockDark: 0x463424, deco: "observatory" },
+  desk: { deckA: 0xc9a27a, deckB: 0xbd956c, rim: 0x9a7350, rock: 0x6e5238, rockDark: 0x56402c, deco: "desk" },
 };
 
 /** Cisterna de Tarsis: tanque com a água aparecendo pela janela de vidro. */
@@ -687,6 +689,69 @@ export function makeTorch(): THREE.Group {
   const flame = mesh(new THREE.ConeGeometry(0.07, 0.18, 8), glow(0xffa53d, 2.4), 0, 0.6, 0);
   flame.name = "flame";
   g.add(flame);
+  return g;
+}
+
+/** Orun: telescópio de bronze num tripé (o tubo gira devagar procurando registros no céu). */
+export function makeTelescope(): THREE.Group {
+  const g = new THREE.Group();
+  const bronze = std(0xc8893f, { roughness: 0.35, metalness: 0.6 });
+  const dark = std(0x5a3d26, { roughness: 0.8 });
+  for (let i = 0; i < 3; i++) {
+    const leg = mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.62, 6), dark, 0, 0.28, 0);
+    leg.rotation.set(0.32, (i * Math.PI * 2) / 3, 0, "YXZ");
+    leg.position.set(Math.sin((i * Math.PI * 2) / 3) * 0.1, 0.28, Math.cos((i * Math.PI * 2) / 3) * 0.1);
+    g.add(leg);
+  }
+  const head = new THREE.Group();
+  head.name = "telescope-head";
+  head.position.y = 0.6;
+  const tube = mesh(new THREE.CylinderGeometry(0.06, 0.085, 0.62, 12), bronze, 0, 0, 0);
+  tube.rotation.z = Math.PI / 2.6;
+  head.add(tube);
+  const lens = mesh(new THREE.CircleGeometry(0.06, 12), glow(0x9fe0ff, 1.6), 0, 0, 0);
+  lens.position.set(-0.27, 0.13, 0);
+  lens.rotation.y = -Math.PI / 2;
+  head.add(lens);
+  g.add(head);
+  return g;
+}
+
+/** Orun: estante com pergaminhos (.txt), tabelas (.csv) e cristais de dados (.json). */
+export function makeScrollShelf(seed = 1): THREE.Group {
+  const g = new THREE.Group();
+  const wood = std(0x6e4a2c, { roughness: 0.85 });
+  g.add(mesh(rbox(0.8, 0.06, 0.28, 0.02), wood, 0, 0.03, 0));
+  g.add(mesh(rbox(0.8, 0.05, 0.28, 0.02), wood, 0, 0.42, 0));
+  g.add(mesh(rbox(0.8, 0.05, 0.28, 0.02), wood, 0, 0.82, 0));
+  g.add(mesh(rbox(0.05, 0.85, 0.28, 0.02), wood, -0.38, 0.42, 0));
+  g.add(mesh(rbox(0.05, 0.85, 0.28, 0.02), wood, 0.38, 0.42, 0));
+  const colors = [0xf2e3c2, 0xe8d3a8, 0x9fd7c7, 0xc9b3f0];
+  for (let row = 0; row < 2; row++) {
+    for (let k = 0; k < 4; k++) {
+      const c = colors[(seed + row * 3 + k) % colors.length];
+      const scroll = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.22, 10), std(c, { roughness: 0.7 }), -0.25 + k * 0.17, 0.12 + row * 0.4, 0);
+      scroll.rotation.z = Math.PI / 2;
+      g.add(scroll);
+    }
+  }
+  return g;
+}
+
+/** Terra: luminária de mesa (a luz pisca quando o selo é conferido). */
+export function makeDeskLamp(): THREE.Group {
+  const g = new THREE.Group();
+  const metal = std(0x2d3b48, { roughness: 0.4, metalness: 0.5 });
+  g.add(mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.04, 16), metal, 0, 0.02, 0));
+  const arm = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 6), metal, 0, 0.27, 0);
+  arm.rotation.z = 0.25;
+  g.add(arm);
+  const shade = mesh(new THREE.ConeGeometry(0.11, 0.14, 14, 1, true), std(0xf28c28, { roughness: 0.5, side: THREE.DoubleSide }), -0.08, 0.53, 0);
+  shade.rotation.z = -0.9;
+  g.add(shade);
+  const bulb = mesh(new THREE.SphereGeometry(0.035, 10, 8), glow(0xfff2a8, 2.2), -0.11, 0.5, 0);
+  bulb.name = "lamp-bulb";
+  g.add(bulb);
   return g;
 }
 

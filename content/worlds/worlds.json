@@ -142,7 +142,8 @@
         "#6b4220"
       ],
       "first_mission": null,
-      "missions_planned": 13
+      "missions_planned": 13,
+      "scene": "orun_archive"
     },
     {
       "id": 8,
@@ -159,7 +160,8 @@
         "#e8f4ff"
       ],
       "first_mission": null,
-      "missions_planned": 8
+      "missions_planned": 8,
+      "scene": "terra_desk"
     },
     {
       "id": 9,

@@ -1,0 +1,16 @@
+{
+ "id": "orun_archive",
+ "name_pt": "Arquivo dos Observatórios",
+ "_legenda": "Orun: o arquivo infinito com telescópios e estantes de pergaminhos (cena de ambiente).",
+ "theme": "observatory",
+ "map": [".....", ".....", "....."],
+ "start": {"at": [2, 2], "facing": "north"},
+ "objects": [],
+ "decor": [
+  {"type": "shelf", "at": [1, -1]},
+  {"type": "shelf", "at": [3, -1]},
+  {"type": "telescope", "at": [-1, 0]},
+  {"type": "telescope", "at": [5, 1]},
+  {"type": "dome", "at": [-1, 2]}
+ ]
+}

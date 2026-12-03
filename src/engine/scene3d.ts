@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import type { Action, Scene } from "../python/types";
 import {
   CourierModel, makeBelt, makeCactus, makeCistern, makeCounter, makeCrop, makeCrystal, makeCrystalRock, makeDome, makeGrass,
-  makeMill, makeRobot, makeCoral, makeKelp, makeBubble, makeStormPole, makeTorch, makeDoor, makeFruit, makeTree, makeMark, makeVault, makePackage, makePip, makePlant, makePortal, makePump, makeShip, makeSprinkler,
+  makeMill, makeRobot, makeCoral, makeKelp, makeBubble, makeStormPole, makeTorch, makeDoor, makeTelescope, makeScrollShelf, makeDeskLamp, makeFruit, makeTree, makeMark, makeVault, makePackage, makePip, makePlant, makePortal, makePump, makeShip, makeSprinkler,
   PALETTE, rng, rockGeometry, THEMES, type Appearance,
 } from "./models";
 import { addSpaceBackdrop, Stage } from "./space";
@@ -164,7 +164,10 @@ export class GameScene {
         : theme.deco === "meadow" ? makeGrass(i + 7) : theme.deco === "forest" ? (rand() > 0.6 ? makeTree(i + 11) : makePlant(i + 7))
         : theme.deco === "ocean" ? (rand() > 0.5 ? makeCoral(i + 3) : makeKelp(i + 5))
         : theme.deco === "storm" ? (rand() > 0.6 ? makeStormPole(i + 3) : makeCrystal(i + 5))
-        : theme.deco === "castle" ? (rand() > 0.55 ? makeTorch() : makeCrystal(i + 5)) : rand() > 0.5 ? makeCrystal(i + 3) : makePlant(i + 7);
+        : theme.deco === "castle" ? (rand() > 0.55 ? makeTorch() : makeCrystal(i + 5))
+        : theme.deco === "observatory" ? (rand() > 0.6 ? makeTelescope() : makeCrystal(i + 9))
+        : theme.deco === "desk" ? (rand() > 0.7 ? makeDeskLamp() : makePlant(i + 7))
+        : rand() > 0.5 ? makeCrystal(i + 3) : makePlant(i + 7);
       const along = (rand() - 0.5) * 0.4;
       deco.position.set(this.wx(r.x) + r.dx * 0.43 + (r.dz ? along : 0), -0.06, this.wz(r.z) + r.dz * 0.43 + (r.dx ? along : 0));
       deco.rotation.y = rand() * 6;
@@ -219,7 +222,7 @@ export class GameScene {
     this.vault = null;
     this.ship = null;
     this.machines.clear();
-    for (const d of data.decor ?? []) {
+    for (const [i, d] of (data.decor ?? []).entries()) {
       let obj: THREE.Object3D | null = null;
       if (d.type === "portal") obj = makePortal();
       else if (d.type === "cistern") obj = makeCistern(d.level ?? 0.6);
@@ -236,6 +239,9 @@ export class GameScene {
       else if (d.type === "pole") obj = makeStormPole(d.at[0] * 3 + d.at[1] + 1);
       else if (d.type === "torch") obj = makeTorch();
       else if (d.type === "door") obj = makeDoor();
+      else if (d.type === "telescope") obj = makeTelescope();
+      else if (d.type === "shelf") obj = makeScrollShelf(i);
+      else if (d.type === "lamp") obj = makeDeskLamp();
       else if (d.type === "ship") { obj = this.ship = makeShip(); obj.scale.setScalar(1.3); obj.rotation.y = -0.5; }
       if (obj) {
         obj.position.set(this.wx(d.at[0]), d.type === "ship" ? 0.4 : 0, this.wz(d.at[1]));
@@ -555,6 +561,8 @@ export class GameScene {
       else if (o.name === "storm-bulb") o.visible = Math.sin(time * 7 + o.id) > -0.85;
       else if (o.name === "flame") o.scale.set(1, 0.85 + Math.random() * 0.3, 1);
       else if (o.name === "door-eye") o.scale.y = (time + o.id * 0.37) % 4 < 0.12 ? 0.1 : 1;
+      else if (o.name === "telescope-head") o.rotation.y = Math.sin(time * 0.25 + o.id) * 0.9;
+      else if (o.name === "lamp-bulb") o.scale.setScalar(0.92 + Math.sin(time * 2 + o.id) * 0.08);
       else if (o.name === "holo") ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.28 + Math.sin(time * 5) * 0.06;
     });
     if (this.robot) {

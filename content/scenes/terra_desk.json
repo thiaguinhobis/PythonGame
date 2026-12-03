@@ -1,0 +1,13 @@
+{
+ "id": "terra_desk",
+ "name_pt": "A escrivaninha do Thiago",
+ "_legenda": "Terra: a mesa de trabalho do jogador, com a luminária (cena de ambiente; as missões são feitas no VS Code).",
+ "theme": "desk",
+ "map": [".....", "....."],
+ "start": {"at": [2, 1], "facing": "north"},
+ "objects": [],
+ "decor": [
+  {"type": "lamp", "at": [-1, 0]},
+  {"type": "lamp", "at": [5, 0]}
+ ]
+}
