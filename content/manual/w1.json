@@ -1,0 +1,150 @@
+{
+ "_doc": "Manual do Entregador, Mundo 1 (Tarsis).",
+ "pages": [
+  {
+   "id": "builtins-return",
+   "world": 1,
+   "title": "Funções que devolvem valor: abs, min, max",
+   "body_pt": "Algumas funções FAZEM algo (print mostra). Outras RESPONDEM com um valor, que pode ser guardado numa variável ou usado numa conta. max() responde o maior, min() o menor (com 2 ou mais valores) e abs() o número sem sinal.",
+   "example": "maior = max(1200, 800, 950)\nmenor = min(1200, 800, 950)\nprint(maior - menor)\nprint(abs(-30))",
+   "vocab": [
+    {
+     "en": "maximum",
+     "pt": "máximo"
+    },
+    {
+     "en": "minimum",
+     "pt": "mínimo"
+    },
+    {
+     "en": "absolute",
+     "pt": "absoluto"
+    }
+   ],
+   "common_error": "Chamar max(5) com um número só dá TypeError: ele precisa de pelo menos 2 valores para comparar.",
+   "read_more": "Automate the Boring Stuff, cap. 3 (funções). CS50P, semana 0."
+  },
+  {
+   "id": "string-methods",
+   "world": 1,
+   "title": "Métodos de string",
+   "body_pt": "Método é uma função que pertence ao valor e vem depois de um ponto. upper() maiúsculas, lower() minúsculas, title() Primeira De Cada Palavra, strip() tira os espaços das pontas, replace(a, b) troca a por b. O texto original NÃO muda: guarde a resposta (nome = nome.strip()).",
+   "example": "nome = \"  vila DAS dunas \"\nnome = nome.strip()\nprint(nome.title())\nprint(nome.replace(\"vila\", \"bairro\"))",
+   "vocab": [
+    {
+     "en": "method",
+     "pt": "método"
+    },
+    {
+     "en": "upper case",
+     "pt": "maiúsculas"
+    },
+    {
+     "en": "lower case",
+     "pt": "minúsculas"
+    }
+   ],
+   "common_error": "Escrever nome.strip() sozinho numa linha não muda nome. É preciso nome = nome.strip().",
+   "read_more": "Automate the Boring Stuff, cap. 8 (manipulando strings)."
+  },
+  {
+   "id": "len",
+   "world": 1,
+   "title": "len(): quantos caracteres",
+   "body_pt": "len(texto) responde quantos caracteres o texto tem. Espaços, vírgulas e símbolos também contam.",
+   "example": "print(len(\"Tarsis\"))\nprint(len(\"Vila Sul\"))",
+   "vocab": [
+    {
+     "en": "length",
+     "pt": "comprimento"
+    }
+   ],
+   "common_error": "len(42) dá TypeError: número não tem comprimento. Use len com texto."
+  },
+  {
+   "id": "indexing",
+   "world": 1,
+   "title": "Índice: um caractere pela posição",
+   "body_pt": "texto[0] é o primeiro caractere: a contagem começa no ZERO. texto[-1] é o último, texto[-2] o penúltimo. Pedir uma posição que não existe dá IndexError.",
+   "example": "codigo = \"TRS42\"\nprint(codigo[0])\nprint(codigo[-1])\nprint(codigo[2])",
+   "vocab": [
+    {
+     "en": "index",
+     "pt": "índice"
+    },
+    {
+     "en": "out of range",
+     "pt": "fora do alcance"
+    }
+   ],
+   "common_error": "IndexError: string index out of range. Um texto de 5 caracteres vai do 0 ao 4. Para o último, use [-1]."
+  },
+  {
+   "id": "slicing",
+   "world": 1,
+   "title": "Fatiamento [a:b]",
+   "body_pt": "texto[a:b] pega do índice a até ANTES do b. Sem a, começa do início; sem b, vai até o fim. Um terceiro número é o passo: [::2] pula de 2 em 2 e [::-1] inverte.",
+   "example": "codigo = \"TR2026NYM0042\"\nprint(codigo[2:6])\nprint(codigo[9:])\nprint(codigo[::-1])",
+   "vocab": [
+    {
+     "en": "slice",
+     "pt": "fatia"
+    },
+    {
+     "en": "step",
+     "pt": "passo"
+    }
+   ],
+   "common_error": "Esquecer que o b não entra: [2:5] pega 3 caracteres (2, 3 e 4).",
+   "read_more": "Automate the Boring Stuff, cap. 8."
+  },
+  {
+   "id": "in-find",
+   "world": 1,
+   "title": "in, find, rfind, count, startswith, endswith",
+   "body_pt": "\"a\" in texto responde True ou False. texto.find(x) responde a posição onde x começa, ou -1 se não achar; find(x, n) começa a procurar na posição n; rfind procura do fim. count(x) conta quantas vezes x aparece. startswith/endswith perguntam pelo começo e pelo fim.",
+   "example": "lista = \"Ana,Sora,Dudu\"\nprint(\"Sora\" in lista)\nprint(lista.find(\"Sora\"))\nprint(lista.count(\",\") + 1)\nprint(lista.endswith(\"Dudu\"))",
+   "vocab": [
+    {
+     "en": "contains",
+     "pt": "contém"
+    },
+    {
+     "en": "find",
+     "pt": "achar"
+    },
+    {
+     "en": "count",
+     "pt": "contar"
+    }
+   ],
+   "common_error": "find devolve -1 quando não acha, e -1 também é um índice válido (o último)! Confira antes de usar."
+  },
+  {
+   "id": "align",
+   "world": 1,
+   "title": "Alinhar colunas em f-string",
+   "body_pt": "{x:>10} ocupa 10 espaços com x encostado à direita; {x:<10} à esquerda; {x:^10} no centro. Use as mesmas larguras em todas as linhas para formar uma tabela.",
+   "example": "print(f\"{'Bairro':<10}{'Litros':>8}\")\nprint(f\"{'Norte':<10}{1440:>8}\")\nprint(f\"{'Sul':<10}{480:>8}\")",
+   "vocab": [
+    {
+     "en": "align",
+     "pt": "alinhar"
+    },
+    {
+     "en": "width",
+     "pt": "largura"
+    }
+   ],
+   "common_error": "Usar larguras diferentes em linhas diferentes: a coluna fica torta."
+  },
+  {
+   "id": "mirage",
+   "world": 1,
+   "title": "Chefe: Miragem do Índice",
+   "body_pt": "A Miragem troca o tamanho das coisas. A defesa: não conte posições à mão quando o tamanho pode mudar. Use índices negativos para o fim ([-4:]) e find/rfind para achar os separadores.",
+   "example": "codigo = \"TR-2026-VELA-1200\"\ninicio = codigo.find(\"-\", 3) + 1\nfim = codigo.rfind(\"-\")\nprint(codigo[inicio:fim])",
+   "common_error": "Fatiar com números fixos ([8:11]) funciona com NYM e quebra com CALIGO."
+  }
+ ]
+}

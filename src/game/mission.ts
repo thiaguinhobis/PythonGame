@@ -10,6 +10,8 @@ export interface LessonCard {
   example_inputs?: string[];
   expect_output?: string;
   expect_error?: string;
+  boxes?: string;                  // caixinhas numeradas sobre cada caractere (Mundo 1)
+  boxes_highlight?: [number, number];
 }
 
 export interface Predict {
@@ -57,7 +59,7 @@ export interface Mission {
   vocab?: { en: string; pt: string }[];
   lesson_cards?: LessonCard[];
   predict?: Predict[];
-  investigate?: { code: string; note_pt: string; inputs?: string[] };
+  investigate?: { code: string; note_pt: string; inputs?: string[]; boxes?: string };
   modify?: CodeStage;
   create?: CodeStage;
   boss?: { name: string; intro: Line[]; ritual?: Ritual; phases: CodeStage[]; victory: Line[] };
@@ -129,6 +131,12 @@ export const NPC: Record<string, { name: string; icon: string }> = {
   nanda: { name: "Tia Nanda", icon: "🛍️" },
   mimic: { name: "Pacote-Mímico", icon: "📦" },
   client: { name: "Cliente", icon: "🧑‍🚀" },
+  sora: { name: "Anciã Sora", icon: "👵" },
+  dudu: { name: "Dudu", icon: "👦" },
+  mirage: { name: "Miragem do Índice", icon: "🏜️" },
+  tiao: { name: "Seu Tião", icon: "👨‍🌾" },
+  lia: { name: "Lia", icon: "👩‍🔧" },
+  vane: { name: "Cata-vento Contraditório", icon: "🌀" },
 };
 
 export const TYPE_ICON: Record<string, string> = {

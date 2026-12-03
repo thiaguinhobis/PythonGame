@@ -1,0 +1,26 @@
+{
+  "id": "tarsis_plaza",
+  "name_pt": "Praça das Cisternas de Tarsis",
+  "_legenda": "Cena de fundo do Mundo 1: deserto, cúpulas e cisternas. Sem tarefa de movimento.",
+  "theme": "desert",
+  "map": [
+    ".......",
+    ".......",
+    ".......",
+    "......."
+  ],
+  "start": { "at": [2, 2], "facing": "south" },
+  "objects": [
+    { "id": "sora", "type": "counter", "at": [5, 2], "label": "Banca da Anciã Sora" }
+  ],
+  "decor": [
+    { "type": "cistern", "at": [4, 0], "level": 0.8 },
+    { "type": "cistern", "at": [5, 0], "level": 0.35 },
+    { "type": "cistern", "at": [6, 0], "level": 0.6 },
+    { "type": "dome", "at": [0, 0] },
+    { "type": "dome", "at": [1, 0] },
+    { "type": "dome", "at": [6, 3] },
+    { "type": "ship", "at": [-2, 2] }
+  ],
+  "variants": []
+}

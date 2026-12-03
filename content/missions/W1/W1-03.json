@@ -1,0 +1,188 @@
+{
+  "id": "W1-03",
+  "world": 1,
+  "type": "concept",
+  "icon": "🔢",
+  "title": "Códigos de rastreio",
+  "concepts": [
+    "indexing",
+    "negative-index",
+    "index-error"
+  ],
+  "requires_missions": [
+    "W1-02"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label"
+  ],
+  "briefing": [
+    {
+      "npc": "dudu",
+      "pt": "Cada galão de água tem um código, tipo TRS42. A primeira letra diz o bairro e a última diz o turno!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Então precisamos pegar UMA letra de dentro do texto. Os colchetes fazem isso. Mas cuidado: a contagem começa no zero."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "index",
+      "pt": "índice (posição)"
+    },
+    {
+      "en": "character",
+      "pt": "caractere (letra, número, símbolo)"
+    },
+    {
+      "en": "out of range",
+      "pt": "fora do alcance"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Cada caractere tem um número",
+      "body_pt": "Pense numa rua em que a primeira casa é a casa 0. codigo[0] é o primeiro caractere, codigo[1] o segundo, e assim por diante.",
+      "example": "codigo = \"TRS42\"\nprint(codigo[0])\nprint(codigo[4])",
+      "runnable": true,
+      "expect_output": "T\n2",
+      "boxes": "TRS42"
+    },
+    {
+      "title": "Índice negativo conta do fim",
+      "body_pt": "codigo[-1] é o último caractere, codigo[-2] o penúltimo. Funciona com texto de qualquer tamanho.",
+      "example": "codigo = \"TRS42\"\nprint(codigo[-1])\nprint(codigo[-2])",
+      "runnable": true,
+      "expect_output": "2\n4",
+      "boxes": "TRS42"
+    },
+    {
+      "title": "Fora da rua: IndexError",
+      "body_pt": "TRS42 tem 5 caracteres, de 0 a 4. Pedir o 5 é procurar uma casa que não existe: o Python reclama com IndexError.",
+      "example": "codigo = \"TRS42\"\nprint(codigo[5])",
+      "runnable": true,
+      "expect_error": "IndexError",
+      "boxes": "TRS42"
+    },
+    {
+      "title": "O último de qualquer tamanho",
+      "body_pt": "Se o código pode ser curto ou longo, não adianta chutar [4] para o último. Use [-1].",
+      "example": "print(\"AB7\"[-1])\nprint(\"PARDAL\"[-1])",
+      "runnable": true,
+      "expect_output": "7\nL"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(\"PARDAL\"[2])",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "R",
+        "A",
+        "D"
+      ],
+      "answer": "R",
+      "explain_pt": "P é o 0, A é o 1, R é o 2. A contagem começa no zero!"
+    },
+    {
+      "code": "print(\"TRS42\"[-2])",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "4",
+        "2",
+        "S"
+      ],
+      "answer": "4",
+      "explain_pt": "-1 é o último (2) e -2 é o penúltimo (4)."
+    }
+  ],
+  "investigate": {
+    "code": "codigo = \"TRS42\"\nprimeiro = codigo[0]\nultimo = codigo[-1]\nprint(f\"{primeiro} {ultimo}\")\n",
+    "note_pt": "Passo a passo: cada variável guarda UM caractere, que também é um texto (str). Repare nas aspas no painel Variáveis.",
+    "boxes": "TRS42"
+  },
+  "modify": {
+    "starter_code": "codigo = \"TRS42\"\nprint(codigo[0])\n",
+    "task_pt": "Na linha de baixo, mostre também o último caractere do código usando um índice negativo.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "T\n2",
+        "visible": true,
+        "label_pt": "TRS42"
+      }
+    ],
+    "reference_solution": "codigo = \"TRS42\"\nprint(codigo[0])\nprint(codigo[-1])\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça um código de rastreio e mostre, numa linha só, o primeiro caractere, o último e o terceiro, separados por espaço. Exemplo: TRS42 → T 2 S.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "tamanho",
+          "curto",
+          "longo",
+          "qualquer",
+          "-1",
+          "negativ"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "T 2 S",
+        "visible": true,
+        "label_pt": "TRS42",
+        "inputs": [
+          "TRS42"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "A 7 7",
+        "visible": false,
+        "label_pt": "código curto (AB7)",
+        "inputs": [
+          "AB7"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "X 5 Z",
+        "visible": false,
+        "label_pt": "código longo",
+        "inputs": [
+          "XYZ12345"
+        ]
+      }
+    ],
+    "two_star": {
+      "max_lines": 2
+    },
+    "reference_solution": "# ENTRADA: um código de rastreio\n# FAZER: achar o primeiro, o último e o terceiro caractere\n# RESTRIÇÕES: o código pode ter qualquer tamanho, então o último é sempre o índice -1\n# RESULTADO: os três caracteres numa linha, separados por espaço\n# PASSOS: ler o código, pegar [0], [-1] e [2], mostrar\ncodigo = input(\"Código: \")\nprint(f\"{codigo[0]} {codigo[-1]} {codigo[2]}\")\n"
+  },
+  "hints": [
+    "Terceiro caractere não é o [3]! A contagem começa em 0.",
+    "Manual: índice [0] e índice negativo.",
+    "codigo = input(...) e depois print(f\"{codigo[0]} {codigo[-1]} {codigo[2]}\")."
+  ],
+  "rewards": {
+    "tips": 35,
+    "xp": 50,
+    "manual_pages": [
+      "indexing"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "dudu",
+      "pt": "T de Tarsis, 2 de segundo turno! Agora eu sei ler os galões."
+    }
+  ]
+}

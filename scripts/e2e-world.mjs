@@ -1,23 +1,44 @@
-// Jornada completa do Mundo 0 no navegador: joga W0-01 → W0-B clicando na interface de verdade,
+// Jornada completa de um mundo no navegador: joga todas as missões clicando na interface de verdade,
 // no desktop e no Android emulado. Em cada missão: briefing, aula (roda os exemplos), prever,
 // investigar (passo a passo), modificar, Mapa 5Qs, criar (testa a solução de referência), entregar.
-// Uso: npm run build && npx vite preview --port 4173 &   e depois:  node scripts/e2e-world0.mjs [url] [pasta-de-screenshots]
+// Mundos depois do 0 começam com um save de quem terminou os anteriores; os selos são comprados na lojinha.
+// Uso: npm run build && npx vite preview --port 4173 &   e depois:  node scripts/e2e-world.mjs [mundo] [url] [pasta-de-screenshots]
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 
-const URL_ = process.argv[2] ?? "http://localhost:4173/";
-const SHOTS = process.argv[3] ?? null;
-const DIR = "content/missions/W0";
-const MISSIONS = readdirSync(DIR).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`${DIR}/${f}`, "utf8")))
+const WORLD = Number(process.argv[2] ?? 0);
+const URL_ = process.argv[3] ?? "http://localhost:4173/";
+const SHOTS = process.argv[4] ?? null;
+const load = (w) => readdirSync(`content/missions/W${w}`).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/missions/W${w}/${f}`, "utf8")))
   .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+const MISSIONS = load(WORLD);
+const SHOP = JSON.parse(readFileSync("content/shop.json", "utf8")).items;
+
+// save de quem terminou os mundos anteriores (com 3 estrelas e domínio 70)
+function seedSave(upTo, extra = {}) {
+  const before = Array.from({ length: upTo }, (_, w) => load(w)).flat();
+  const seals = new Set(["badge"]);
+  for (const m of before) [...(m.seals_required ?? []), ...(m.unlocks_seals ?? [])].forEach((x) => seals.add(x));
+  const far = "2099-01-01";
+  return {
+    version: 3, codes: {}, seals: [...seals], tips: 150, xp: 1000, rank: "Entregador", unlockedWorlds: Array.from({ length: upTo + 1 }, (_, i) => i),
+    stars: Object.fromEntries(before.map((m) => [m.id, 3])), rewarded: Object.fromEntries(before.map((m) => [m.id, 3])),
+    progress: Object.fromEntries(before.filter((m) => m.boss || m.parts).map((m) => [m.id, { step: "deliver", visited: [], mapDone: true, mapSkipped: false, revealed: [], hints: 0, phaseStars: (m.boss?.phases ?? m.parts).map(() => 3) }])),
+    manual: before.flatMap((m) => m.rewards?.manual_pages ?? []), appearance: { name: "Thiago" },
+    mastery: Object.fromEntries(before.flatMap((m) => m.concepts ?? []).map((c) => [c, { score: 70, box: 2, due: far, seen: 1, last: far }])),
+    daily: { last: null, streak: 0, best: 0, offWeeks: [], history: {} }, stats: { seconds: 0, runs: 0, defeated: {} },
+    ...extra,
+  };
+}
 let fail = 0;
 const ok = (name, cond, info = "") => { console.log(`${cond ? "✅" : "❌"} ${name}${cond ? "" : " " + info}`); if (!cond) fail++; };
 
 async function journey(label, contextOpts, mobile) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext(contextOpts);
+  if (WORLD > 0) await ctx.addInitScript((s) => { if (!localStorage.getItem("correio-da-trama/save")) localStorage.setItem("correio-da-trama/save", s); }, JSON.stringify(seedSave(WORLD)));
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);
   page.on("dialog", (d) => d.accept());
@@ -29,27 +50,31 @@ async function journey(label, contextOpts, mobile) {
   const step = () => page.evaluate(() => window.__game.step());
   const shot = async (name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${label}-${name}.png` }); };
 
-  await page.goto(URL_ + "?w=0");
+  await page.goto(URL_ + `?w=${WORLD}`);
   await page.waitForSelector(".mission-path .node");
-  ok(`[${label}] mapa do mundo mostra as 10 missões`, (await page.locator(".mission-path .node").count()) === MISSIONS.length);
-  ok(`[${label}] só a W0-01 começa liberada`, (await page.locator(".mission-path .node:not(.locked)").count()) === 1);
+  ok(`[${label}] mapa do Mundo ${WORLD} mostra as ${MISSIONS.length} missões`, (await page.locator(".mission-path .node").count()) === MISSIONS.length);
+  ok(`[${label}] só a primeira missão começa liberada`, (await page.locator(".mission-path .node:not(.locked)").count()) === 1);
   await shot("mundo");
 
   for (const m of MISSIONS) {
-    // W0-07 exige o Selo da Voz: compra na lojinha da Tia Nanda
-    if (m.id === "W0-07") {
-      const lock = await page.textContent('[data-mission="W0-07"]');
-      ok(`[${label}] W0-07 trancada até comprar o Selo da Voz`, lock.includes("Selo Voz"), lock);
+    // missão trancada por selo: compra na lojinha da Tia Nanda
+    const lock = await page.textContent(`[data-mission="${m.id}"]`);
+    if (lock.includes("Precisa do Selo")) {
       await page.click(".shop-btn");
-      await page.click('.buy-btn[data-seal="voice"]');
-      ok(`[${label}] comprou o Selo da Voz por 30 🪙`, (await page.textContent(".shop-item")).includes("Seu!"));
+      const bought = [];
+      for (const seal of m.seals_required ?? []) {
+        if (await page.locator(`.buy-btn[data-seal="${seal}"]`).count()) { await page.click(`.buy-btn[data-seal="${seal}"]`); bought.push(seal); }
+      }
       await page.click(".modal-close");
+      const after = await page.textContent(`[data-mission="${m.id}"]`);
+      ok(`[${label}] ${m.id} trancada até comprar o selo (${bought.join(", ")}) na lojinha; depois abre`, bought.length > 0 && !after.includes("Precisa do Selo"), after);
     }
-    if (m.id === "W0-B") {
+    if (m.id.endsWith("-B")) {
       await page.click(".manual-btn");
-      await page.fill(".manual-search", "float");
+      const word = WORLD === 0 ? "float" : WORLD === 1 ? "fatia" : "if";
+      await page.fill(".manual-search", word);
       const hits = await page.locator(".manual-item").count();
-      ok(`[${label}] Manual com busca ("float" acha ${hits} páginas)`, hits >= 2);
+      ok(`[${label}] Manual com busca ("${word}" acha ${hits} páginas)`, hits >= 1);
       await page.click(".manual-item >> nth=0");
       ok(`[${label}] página do Manual abre`, await page.isVisible(".manual-page h3"));
       await page.click(".modal-close");
@@ -75,6 +100,8 @@ async function journey(label, contextOpts, mobile) {
             }
           }
           if (m.id === "W0-01" && i === 3) await shot("w001-aula-erro");
+          if (card.boxes && !(await page.isVisible(".lesson-card .index-boxes"))) ok(`[${label}] ${m.id} cartão ${i + 1} mostra as caixinhas`, false);
+          if (m.id === "W1-04" && i === 0) await shot("w104-caixinhas");
           if (i < m.lesson_cards.length - 1) await page.click(".flow-foot .continue-btn");
         }
         await cont();
@@ -157,6 +184,7 @@ async function journey(label, contextOpts, mobile) {
         ok(`[${label}] ${m.id} entregue com 3 estrelas (${steps.length} etapas, ${((Date.now() - t0) / 1000).toFixed(1)} s)`, txt.includes("⭐⭐⭐"), txt);
         if (m.id === "W0-06" || m.id === "W0-B") await shot(`${m.id}-entrega`);
         if (m.id === "W0-B") ok(`[${label}] boss dá o cargo de Entregador e reconecta o Mundo 1`, txt.includes("Entregador") && txt.includes("Mundo 1"), txt);
+        else if (m.type === "boss") ok(`[${label}] boss reconecta o Mundo ${WORLD + 1}`, txt.includes(`Mundo ${WORLD + 1}`), txt);
         await page.click('.flow-foot .btn:has-text("Mundo")');
         await page.waitForSelector(".mission-path .node");
         break;
@@ -165,19 +193,41 @@ async function journey(label, contextOpts, mobile) {
     }
   }
   const stars = await page.locator(".node.done").count();
-  ok(`[${label}] mapa do mundo: as 10 missões com estrelas`, stars === MISSIONS.length, stars);
+  ok(`[${label}] mapa do mundo: as ${MISSIONS.length} missões com estrelas`, stars === MISSIONS.length, stars);
   const tips = await page.textContent(".tips-pill");
-  ok(`[${label}] gorjetas acumuladas: ${tips.trim()}`, Number(tips.replace(/\D/g, "")) > 300, tips);
+  ok(`[${label}] gorjetas acumuladas: ${tips.trim()}`, Number(tips.replace(/\D/g, "")) > 150, tips);
   await shot("mundo-fim");
   // o Mundo 1 aparece liberado no Mapa da Trama
   await page.click(".back-btn");
   await page.waitForSelector(".planet-label");
-  ok(`[${label}] Mundo 1 liberado no Mapa da Trama`, (await page.locator('.planet-label[data-world="1"].locked').count()) === 0);
+  ok(`[${label}] Mundo ${WORLD + 1} liberado no Mapa da Trama`, (await page.locator(`.planet-label[data-world="${WORLD + 1}"].locked`).count()) === 0);
   ok(`[${label}] console do navegador sem erros`, errors.length === 0, errors.join("\n"));
   await browser.close();
 }
 
+// seção 2.5: o boss só abre com domínio médio >= 60 nos conceitos do mundo
+async function gateCheck() {
+  if (WORLD === 0) return;
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 } });
+  const s = seedSave(WORLD);
+  for (const m of MISSIONS.filter((x) => x.type !== "boss")) {
+    s.stars[m.id] = 1; s.rewarded[m.id] = 1;
+    if (m.parts) s.progress[m.id] = { step: "deliver", visited: [], mapDone: false, mapSkipped: false, revealed: [], hints: 0, phaseStars: m.parts.map(() => 1) };
+    for (const c of m.concepts ?? []) s.mastery[c] = { score: 50, box: 0, due: "2099-01-01", seen: 0, last: "2099-01-01" };
+  }
+  await ctx.addInitScript((x) => localStorage.setItem("correio-da-trama/save", x), JSON.stringify(s));
+  const page = await ctx.newPage();
+  await page.goto(URL_ + `?w=${WORLD}`);
+  await page.waitForSelector(".mission-path .node");
+  const boss = MISSIONS.find((x) => x.type === "boss");
+  const txt = await page.textContent(`[data-mission="${boss.id}"]`);
+  ok(`[gate] ${boss.id} trancado com domínio médio 50 (< 60)`, txt.includes("Domínio médio do mundo: 50/60"), txt);
+  await browser.close();
+}
+
+await gateCheck();
 await journey("desktop", { viewport: { width: 1366, height: 800 }, deviceScaleFactor: 1 }, false);
 await journey("android", { ...devices["Pixel 7"] }, true);
-console.log(fail ? `\n${fail} falha(s)` : "\nMundo 0 completo nos dois aparelhos!");
+console.log(fail ? `\n${fail} falha(s)` : `\nMundo ${WORLD} completo nos dois aparelhos!`);
 process.exit(fail ? 1 : 0);

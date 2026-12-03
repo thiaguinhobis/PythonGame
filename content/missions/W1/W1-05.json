@@ -1,0 +1,201 @@
+{
+  "id": "W1-05",
+  "world": 1,
+  "type": "concept",
+  "icon": "📋",
+  "title": "A lista de espera",
+  "concepts": [
+    "in-operator",
+    "find-count",
+    "startswith"
+  ],
+  "requires_missions": [
+    "W1-04"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label"
+  ],
+  "briefing": [
+    {
+      "npc": "sora",
+      "pt": "Quem não tem cisterna espera na fila da água. A lista vem num papel só: Ana,Sora,Dudu."
+    },
+    {
+      "npc": "dudu",
+      "pt": "Quero saber quantas pessoas tem, se a vó Sora está na fila e se eu sou o último!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Perguntas de sim ou não respondem True (verdadeiro) ou False (falso). Você viu esses dois no Mundo 0, lembra do bool?"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "contains",
+      "pt": "contém"
+    },
+    {
+      "en": "count",
+      "pt": "contar"
+    },
+    {
+      "en": "find",
+      "pt": "achar"
+    },
+    {
+      "en": "starts with",
+      "pt": "começa com"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "in pergunta: está dentro?",
+      "body_pt": "\"Beto\" in lista responde True se o pedaço aparece dentro do texto e False se não aparece.",
+      "example": "print(\"Beto\" in \"Ana,Beto,Caio\")\nprint(\"Zé\" in \"Ana,Beto,Caio\")",
+      "runnable": true,
+      "expect_output": "True\nFalse"
+    },
+    {
+      "title": "count conta",
+      "body_pt": "texto.count(\",\") responde quantas vezes a vírgula aparece. Com 2 vírgulas, a lista tem 3 nomes.",
+      "example": "lista = \"Ana,Beto,Caio\"\nprint(lista.count(\",\"))\nprint(lista.count(\",\") + 1)",
+      "runnable": true,
+      "expect_output": "2\n3"
+    },
+    {
+      "title": "find acha a posição",
+      "body_pt": "texto.find(\"Beto\") responde a posição onde o pedaço começa. Se não achar, responde -1.",
+      "example": "lista = \"Ana,Beto,Caio\"\nprint(lista.find(\"Beto\"))\nprint(lista.find(\"Zé\"))",
+      "runnable": true,
+      "expect_output": "4\n-1",
+      "boxes": "Ana,Beto,Caio"
+    },
+    {
+      "title": "find a partir de uma posição, e rfind",
+      "body_pt": "find(\"-\", 3) começa a procurar na posição 3. rfind procura do fim para o começo e responde a última ocorrência.",
+      "example": "codigo = \"TR-2026-NYM-0042\"\nprint(codigo.find(\"-\"))\nprint(codigo.find(\"-\", 3))\nprint(codigo.rfind(\"-\"))",
+      "runnable": true,
+      "expect_output": "2\n7\n11",
+      "boxes": "TR-2026-NYM-0042"
+    },
+    {
+      "title": "startswith e endswith",
+      "body_pt": "texto.startswith(\"Ana\") responde se o texto começa com Ana. endswith é para o final.",
+      "example": "lista = \"Ana,Sora,Dudu\"\nprint(lista.startswith(\"Ana\"))\nprint(lista.endswith(\"Dudu\"))",
+      "runnable": true,
+      "expect_output": "True\nTrue"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(\"x\" in \"Tarsis\")",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "False",
+        "True",
+        "Erro"
+      ],
+      "answer": "False",
+      "explain_pt": "Não tem x em Tarsis, então a resposta é False."
+    },
+    {
+      "code": "print(\"banana\".find(\"na\"))",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "2",
+        "4",
+        "-1"
+      ],
+      "answer": "2",
+      "explain_pt": "b é 0, a é 1, n é 2: o primeiro \"na\" começa na posição 2."
+    }
+  ],
+  "investigate": {
+    "code": "lista = \"Ana,Sora,Dudu\"\ntem_sora = \"Sora\" in lista\nposicao = lista.find(\"Sora\")\nprint(tem_sora)\nprint(posicao)\n",
+    "note_pt": "Passo a passo: tem_sora guarda um bool (True) e posicao guarda um int (4). Veja os tipos no painel Variáveis.",
+    "boxes": "Ana,Sora,Dudu"
+  },
+  "modify": {
+    "starter_code": "lista = \"Ana,Sora,Dudu\"\nprint(lista.count(\",\") + 1)\n",
+    "task_pt": "Na linha de baixo, mostre se \"Dudu\" está na lista (True ou False) usando in.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "3\nTrue",
+        "visible": true,
+        "label_pt": "Ana,Sora,Dudu"
+      }
+    ],
+    "reference_solution": "lista = \"Ana,Sora,Dudu\"\nprint(lista.count(\",\") + 1)\nprint(\"Dudu\" in lista)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça a lista de espera (nomes separados por vírgula, sem espaços) e mostre 4 linhas: quantas pessoas, se \"Sora\" está na lista (True/False), a posição onde o nome dela começa (ou -1) e se a lista termina com \"Dudu\". Exemplo: Ana,Sora,Dudu → 3 · True · 4 · True.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "nao esta",
+          "fora",
+          "ausente",
+          "-1",
+          "pode nao"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "3\nTrue\n4\nTrue",
+        "visible": true,
+        "label_pt": "Ana,Sora,Dudu",
+        "inputs": [
+          "Ana,Sora,Dudu"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "1\nFalse\n-1\nFalse",
+        "visible": false,
+        "label_pt": "lista sem a Sora (Leo)",
+        "inputs": [
+          "Leo"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "2\nTrue\n0\nTrue",
+        "visible": false,
+        "label_pt": "Sora em primeiro",
+        "inputs": [
+          "Sora,Dudu"
+        ]
+      }
+    ],
+    "two_star": {
+      "max_lines": 5
+    },
+    "reference_solution": "# ENTRADA: a lista de espera, um texto com nomes separados por vírgula\n# FAZER: contar as pessoas e procurar a Sora e o Dudu\n# RESTRIÇÕES: a Sora pode não estar na lista (find responde -1)\n# RESULTADO: 4 linhas: quantas pessoas, se a Sora está, a posição dela e se termina com Dudu\n# PASSOS: ler, contar vírgulas + 1, usar in, find e endswith, mostrar\nlista = input(\"Lista: \")\nprint(lista.count(\",\") + 1)\nprint(\"Sora\" in lista)\nprint(lista.find(\"Sora\"))\nprint(lista.endswith(\"Dudu\"))\n"
+  },
+  "hints": [
+    "Quantas pessoas = quantas vírgulas + 1.",
+    "Manual: in, find e count.",
+    "print(lista.count(\",\") + 1), print(\"Sora\" in lista), print(lista.find(\"Sora\")), print(lista.endswith(\"Dudu\"))."
+  ],
+  "rewards": {
+    "tips": 35,
+    "xp": 50,
+    "manual_pages": [
+      "in-find"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "dudu",
+      "pt": "Eu sou o último da fila... True. Pelo menos agora é oficial."
+    }
+  ]
+}

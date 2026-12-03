@@ -1,0 +1,211 @@
+{
+  "id": "W1-02",
+  "world": 1,
+  "type": "concept",
+  "icon": "🏷️",
+  "title": "Os nomes dos bairros",
+  "concepts": [
+    "string-methods",
+    "len",
+    "immutability"
+  ],
+  "requires_missions": [
+    "W1-01"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label"
+  ],
+  "briefing": [
+    {
+      "npc": "dudu",
+      "pt": "Olha o caderno da cisterna: \"  vila das dunas\", \"VILA DAS DUNAS\", \"Vila das dunas  \"... É tudo o mesmo bairro!"
+    },
+    {
+      "npc": "sora",
+      "pt": "Cada pessoa escreve de um jeito. Precisamos de uma etiqueta oficial, sempre igual."
+    },
+    {
+      "npc": "pip",
+      "pt": "Com o Selo da Etiqueta, todo texto ganha MÉTODOS: comandos que vêm depois de um ponto, como nome.upper()."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "method",
+      "pt": "método"
+    },
+    {
+      "en": "upper case",
+      "pt": "maiúsculas"
+    },
+    {
+      "en": "strip",
+      "pt": "tirar das pontas"
+    },
+    {
+      "en": "length",
+      "pt": "comprimento"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Método: uma função que pertence ao valor",
+      "body_pt": "Um método vem depois de um ponto, colado no valor. \"tarsis\".upper() responde o mesmo texto em maiúsculas.",
+      "example": "print(\"tarsis\".upper())",
+      "runnable": true,
+      "expect_output": "TARSIS"
+    },
+    {
+      "title": "lower e title",
+      "body_pt": "lower() deixa tudo minúsculo. title() deixa a primeira letra de cada palavra maiúscula, como nome próprio.",
+      "example": "nome = \"vila DAS dunas\"\nprint(nome.lower())\nprint(nome.title())",
+      "runnable": true,
+      "expect_output": "vila das dunas\nVila Das Dunas"
+    },
+    {
+      "title": "strip tira os espaços das pontas",
+      "body_pt": "strip() tira os espaços do começo e do fim (os do meio ficam). Os colchetes no exemplo só mostram onde o texto começa e termina.",
+      "example": "print(\"[\" + \"  oasis  \".strip() + \"]\")",
+      "runnable": true,
+      "expect_output": "[oasis]"
+    },
+    {
+      "title": "replace troca pedaços",
+      "body_pt": "texto.replace(velho, novo) responde o texto com cada pedaço velho trocado pelo novo.",
+      "example": "print(\"seto norte\".replace(\"seto\", \"setor\"))",
+      "runnable": true,
+      "expect_output": "setor norte"
+    },
+    {
+      "title": "len conta os caracteres",
+      "body_pt": "len(texto) responde quantos caracteres o texto tem. Espaço também conta!",
+      "example": "print(len(\"Tarsis\"))\nprint(len(\" a b \"))",
+      "runnable": true,
+      "expect_output": "6\n5"
+    },
+    {
+      "title": "O texto original não muda",
+      "body_pt": "Um método responde um texto NOVO. O original fica igual. Para guardar a versão limpa, escreva nome = nome.strip().",
+      "example": "nome = \"  dunas \"\nnome.strip()\nprint(\"[\" + nome + \"]\")\nnome = nome.strip()\nprint(\"[\" + nome + \"]\")",
+      "runnable": true,
+      "expect_output": "[  dunas ]\n[dunas]"
+    }
+  ],
+  "predict": [
+    {
+      "code": "s = \"oasis\"\ns.upper()\nprint(s)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "oasis",
+        "OASIS",
+        "Erro"
+      ],
+      "answer": "oasis",
+      "explain_pt": "s.upper() respondeu \"OASIS\", mas ninguém guardou a resposta. s continua \"oasis\". Para mudar: s = s.upper()."
+    },
+    {
+      "code": "print(len(\"Vila Sul\"))",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "8",
+        "7",
+        "2"
+      ],
+      "answer": "8",
+      "explain_pt": "V-i-l-a, o espaço, S-u-l: 8 caracteres. O espaço conta!"
+    }
+  ],
+  "investigate": {
+    "code": "bairro = \"  vila sul  \"\nlimpo = bairro.strip()\nprint(len(bairro))\nprint(len(limpo))\n",
+    "note_pt": "Passo a passo: bairro continua com os espaços e limpo é um texto novo, sem eles. Compare os dois no painel Variáveis."
+  },
+  "modify": {
+    "starter_code": "bairro = \"  setor   NORTE \"\nbairro = bairro.strip()\nprint(bairro)\n",
+    "task_pt": "A etiqueta tem que sair Setor Norte. Troque os espaços duplos do meio por um só com bairro = bairro.replace(\"  \", \" \") (duas vezes, porque são 3 espaços) e use .title().",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Setor Norte",
+        "visible": true,
+        "label_pt": "Setor Norte"
+      }
+    ],
+    "reference_solution": "bairro = \"  setor   NORTE \"\nbairro = bairro.strip()\nbairro = bairro.replace(\"  \", \" \")\nbairro = bairro.replace(\"  \", \" \")\nbairro = bairro.title()\nprint(bairro)\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça o nome de um bairro (digitado de qualquer jeito) e mostre a etiqueta oficial: BAIRRO: Nome (n letras), em que n é o len do nome já limpo. Exemplo: \"  vila das dunas \" → BAIRRO: Vila Das Dunas (14 letras).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "espaco",
+          "strip",
+          "ponta"
+        ],
+        [
+          "maiuscul",
+          "title",
+          "caixa alta",
+          "grito"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "BAIRRO: Vila Das Dunas (14 letras)",
+        "visible": true,
+        "label_pt": "  vila das dunas ",
+        "inputs": [
+          "  vila das dunas "
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "BAIRRO: Norte (5 letras)",
+        "visible": false,
+        "label_pt": "nome com espaços sobrando no começo",
+        "inputs": [
+          "    norte"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "BAIRRO: Oásis (5 letras)",
+        "visible": false,
+        "label_pt": "nome todo em maiúsculas (OÁSIS)",
+        "inputs": [
+          "OÁSIS"
+        ],
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 4
+    },
+    "reference_solution": "# ENTRADA: o nome de um bairro, digitado de qualquer jeito\n# FAZER: limpar e padronizar o nome para a etiqueta\n# RESTRIÇÕES: tirar os espaços das pontas com strip; nome em maiúsculas vira title\n# RESULTADO: BAIRRO: Nome (n letras)\n# PASSOS: ler, strip, title, contar com len, mostrar\nnome = input(\"Bairro: \")\nnome = nome.strip()\nnome = nome.title()\nprint(f\"BAIRRO: {nome} ({len(nome)} letras)\")\n"
+  },
+  "hints": [
+    "Três passos: limpar as pontas, ajustar as maiúsculas, contar. Lembre de GUARDAR cada resultado (nome = nome.strip()).",
+    "Manual: métodos de string e len.",
+    "nome = input(...), nome = nome.strip(), nome = nome.title(), print(f\"BAIRRO: {nome} ({len(nome)} letras)\")."
+  ],
+  "rewards": {
+    "tips": 35,
+    "xp": 50,
+    "manual_pages": [
+      "string-methods",
+      "len"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "dudu",
+      "pt": "Vila Das Dunas, 14 letras! Até o meu caderno ficou bonito."
+    }
+  ]
+}

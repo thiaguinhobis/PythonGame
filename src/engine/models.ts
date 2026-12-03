@@ -416,3 +416,135 @@ export function makePip(): THREE.Group {
   g.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.1, 6), std(PALETTE.metal), 0, 0.18, 0), mesh(new THREE.SphereGeometry(0.022, 8, 6), glow(PALETTE.magenta, 2), 0, 0.24, 0));
   return g;
 }
+
+// ---------- Mundos 1 e 2: deserto de Tarsis e campos de Vela ----------
+export interface Theme { deckA: number; deckB: number; rim: number; rock: number; rockDark: number; deco: "space" | "desert" | "meadow" }
+export const THEMES: Record<string, Theme> = {
+  station: { deckA: PALETTE.deckA, deckB: PALETTE.deckB, rim: PALETTE.rim, rock: PALETTE.rock, rockDark: PALETTE.rockDark, deco: "space" },
+  desert: { deckA: 0xe8c07a, deckB: 0xdcb26a, rim: 0xc99a52, rock: 0x9a6a3a, rockDark: 0x7a4f2a, deco: "desert" },
+  meadow: { deckA: 0x86c46a, deckB: 0x79b85e, rim: 0x8a6a44, rock: 0x6e5236, rockDark: 0x523c28, deco: "meadow" },
+};
+
+/** Cisterna de Tarsis: tanque com a água aparecendo pela janela de vidro. */
+export function makeCistern(level = 0.6): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.9, 20), std(0xd9b98a, { roughness: 0.7 }), 0, 0.45, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 20), std(0x9a6a3a), 0, 0.92, 0));
+  const water = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.8 * level, 20), glow(0x3fb8ff, 0.6), 0, 0.05 + 0.4 * level, 0.08);
+  water.material = new THREE.MeshStandardMaterial({ color: 0x3fb8ff, emissive: 0x1f6fbf, emissiveIntensity: 0.6, transparent: true, opacity: 0.85 });
+  g.add(water);
+  for (const y of [0.25, 0.65]) {
+    const ring = mesh(new THREE.TorusGeometry(0.385, 0.02, 6, 24), std(PALETTE.metal, { metalness: 0.6 }), 0, y, 0);
+    ring.rotation.x = Math.PI / 2;
+    g.add(ring);
+  }
+  return g;
+}
+
+/** Cúpula (casa) de Tarsis. */
+export function makeDome(seed = 1): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  const s = 0.38 + rand() * 0.12;
+  g.add(mesh(new THREE.SphereGeometry(s, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), std(0xf2e0c0, { roughness: 0.6 }), 0, 0, 0));
+  g.add(mesh(new THREE.CircleGeometry(0.12, 16), std(0x3a2a20), 0, 0.12, s - 0.01));
+  const win = mesh(new THREE.CircleGeometry(0.06, 12), glow(PALETTE.yellow, 1.4), 0.18, s * 0.6, s * 0.72);
+  win.lookAt(0.5, s * 0.9, 2);
+  g.add(win);
+  return g;
+}
+
+/** Cacto (enfeite do deserto). */
+export function makeCactus(seed: number): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  const mat = std(0x4f9a52, { roughness: 0.6 });
+  const h = 0.25 + rand() * 0.2;
+  g.add(mesh(new THREE.CapsuleGeometry(0.05, h, 4, 8), mat, 0, h / 2 + 0.05, 0));
+  if (rand() > 0.4) {
+    const arm = mesh(new THREE.CapsuleGeometry(0.03, 0.1, 4, 8), mat, 0.07, h * 0.6, 0);
+    arm.rotation.z = -0.5;
+    g.add(arm);
+  }
+  return g;
+}
+
+/** Tufo de grama com florzinha (enfeite do campo). */
+export function makeGrass(seed: number): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  const mat = std(0x5fae4a, { roughness: 0.7 });
+  for (let i = 0; i < 4; i++) {
+    const b = mesh(new THREE.ConeGeometry(0.025, 0.16 + rand() * 0.1, 4), mat, (rand() - 0.5) * 0.12, 0.09, (rand() - 0.5) * 0.12);
+    b.rotation.set((rand() - 0.5) * 0.5, 0, (rand() - 0.5) * 0.5);
+    g.add(b);
+  }
+  if (rand() > 0.5) g.add(mesh(new THREE.SphereGeometry(0.035, 8, 6), glow(rand() > 0.5 ? 0xffe14a : 0xff7ab8, 0.8), 0, 0.2, 0));
+  return g;
+}
+
+/** Moinho de Vela: as pás giram conforme a máquina ligada (lento, rápido, travado). */
+export function makeMill(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.14, 0.24, 1.3, 10), std(0xe9e1d0, { roughness: 0.6 }), 0, 0.65, 0));
+  g.add(mesh(new THREE.ConeGeometry(0.2, 0.25, 10), std(0xb5543a), 0, 1.42, 0));
+  const hub = new THREE.Group();
+  hub.name = "mill-blades";
+  hub.position.set(0, 1.2, 0.2);
+  for (let i = 0; i < 4; i++) {
+    const blade = mesh(new THREE.BoxGeometry(0.1, 0.55, 0.02), std(0xf6efe2), 0, 0.3, 0);
+    const arm = new THREE.Group();
+    arm.add(blade);
+    arm.rotation.z = (i * Math.PI) / 2;
+    hub.add(arm);
+  }
+  hub.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), std(PALETTE.metal), 0, 0, 0));
+  g.add(hub);
+  g.userData.spin = 0.4;
+  return g;
+}
+
+/** Bomba d'água: a luz fica verde quando liga. */
+export function makePump(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(rbox(0.5, 0.4, 0.4, 0.06), std(0x3c6fa8, { metalness: 0.3, roughness: 0.4 }), 0, 0.2, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 10), std(PALETTE.metal, { metalness: 0.6 }), 0.18, 0.5, 0));
+  const light = mesh(new THREE.SphereGeometry(0.06, 10, 8), glow(0xff5a4a, 1.6), -0.12, 0.45, 0.12);
+  light.name = "pump-light";
+  g.add(light);
+  return g;
+}
+
+/** Aspersor: espirra água quando a bomba liga. */
+export function makeSprinkler(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.3, 8), std(PALETTE.metal, { metalness: 0.6 }), 0, 0.15, 0));
+  g.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), std(0x3c6fa8), 0, 0.32, 0));
+  const spray = new THREE.Group();
+  spray.name = "spray";
+  spray.visible = false;
+  const mat = new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0.8 });
+  for (let i = 0; i < 10; i++) {
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), mat);
+    drop.userData.a = (i / 10) * Math.PI * 2;
+    spray.add(drop);
+  }
+  spray.position.y = 0.32;
+  g.add(spray);
+  return g;
+}
+
+/** Canteiro de uma cultura (milho, feijão, braquiária). Quando irrigado, fica mais verde. */
+export function makeCrop(kind: string): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(rbox(0.9, 0.1, 0.9, 0.03), std(0x6b4a2e, { roughness: 0.9 }), 0, 0.05, 0));
+  const color = kind === "milho" ? 0xd8c24a : kind === "feijao" ? 0x7aa84a : 0x9fbf5a;
+  const mat = std(color, { roughness: 0.6 });
+  g.userData.cropMat = mat;
+  for (let i = 0; i < 9; i++) {
+    const x = ((i % 3) - 1) * 0.27, z = (Math.floor(i / 3) - 1) * 0.27;
+    const h = kind === "milho" ? 0.4 : kind === "feijao" ? 0.22 : 0.16;
+    g.add(mesh(new THREE.ConeGeometry(0.06, h, 5), mat, x, 0.1 + h / 2, z));
+  }
+  return g;
+}

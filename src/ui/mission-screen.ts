@@ -288,6 +288,7 @@ export class MissionScreen {
     else if (step === "investigate") {
       B.append(h("div", { class: "say" }, h("span", { class: "who" }, "🤖"),
         h("div", {}, h("b", {}, "Pip"), h("p", {}, m.investigate!.note_pt))),
+        ...(m.investigate!.boxes ? [indexBoxes(m.investigate!.boxes)] : []),
         h("pre", { class: "code-sample" }, m.investigate!.code));
       const go = h("button", { class: "btn", onclick: () => this.execute("step") }, "⏭ Rodar passo a passo");
       this.foot(go, this.continueBtn());
@@ -365,6 +366,7 @@ export class MissionScreen {
     const card = h("article", { class: "lesson-card" },
       h("div", { class: "card-count" }, `Cartão ${this.cardIndex + 1} de ${cards.length}`),
       h("h3", {}, c.title), h("p", {}, c.body_pt),
+      c.boxes ? indexBoxes(c.boxes, c.boxes_highlight) : null,
       c.example ? h("pre", { class: "code-sample" }, c.example) : null,
       c.example && c.runnable !== false ? h("button", { class: "btn small run-example", onclick: () => this.runSnippet(c.example!, c.example_inputs ?? [], out) }, "▶ Rodar exemplo") : null,
       out);
@@ -825,4 +827,12 @@ function starText(n: number) {
 function vocabBox(vocab: { en: string; pt: string }[]) {
   return h("div", { class: "vocab" }, h("b", {}, "🇬🇧 Vocabulário: "),
     ...vocab.map((v, i) => h("span", {}, `${i ? " · " : ""}`, h("i", {}, v.en), ` = ${v.pt}`)));
+}
+
+/** Caixinhas numeradas sobre cada caractere (índice positivo em cima, negativo embaixo). hl = fatia [a, b) destacada. */
+export function indexBoxes(text: string, hl?: [number, number]) {
+  const chars = Array.from(text);
+  return h("div", { class: "index-boxes", role: "img", "aria-label": `Caixinhas de ${text}: posições de 0 a ${chars.length - 1}` },
+    ...chars.map((ch, i) => h("span", { class: `ibox ${hl && i >= hl[0] && i < hl[1] ? "hl" : ""}` },
+      h("small", { class: "ipos" }, String(i)), h("b", {}, ch === " " ? "␣" : ch), h("small", { class: "ineg" }, String(i - chars.length)))));
 }

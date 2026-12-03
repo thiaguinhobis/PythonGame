@@ -256,7 +256,8 @@ function checkDaily(entries) {
         if (t.kind === "predict") {
           const run = (code) => { runs++; return rt.run({ code: fill(code, v), mode: "run", seals, inputs: [] }); };
           const right = run(t.code);
-          if (right.error) { bad(id, `o código dá erro${tag}: ${right.error.pt}`); continue; }
+          if (right.error && !t.expect_error) { bad(id, `o código dá erro${tag}: ${right.error.pt}`); continue; }
+          if (!right.error && t.expect_error) { bad(id, `expect_error, mas o código não dá erro${tag}`); continue; }
           const correct = predictOutput(right);
           const wrong = new Set((t.wrong ?? []).map((w) => predictOutput(run(w))));
           if (wrong.has(correct)) bad(id, `uma alternativa errada mostra a mesma coisa que a certa${tag}: ${JSON.stringify(correct)}`);

@@ -1,0 +1,184 @@
+{
+  "id": "W1-B",
+  "world": 1,
+  "type": "boss",
+  "icon": "🏜️",
+  "title": "Miragem do Índice",
+  "concepts": [
+    "slicing",
+    "negative-index",
+    "find-count"
+  ],
+  "requires_missions": [
+    "W1-06"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label"
+  ],
+  "unlocks_seals": [
+    "choice"
+  ],
+  "briefing": [
+    {
+      "npc": "sora",
+      "pt": "Cuidado no deserto, entregador. Ao meio-dia os códigos tremem como miragem e mudam de tamanho."
+    },
+    {
+      "npc": "pip",
+      "pt": "É o chefe de Tarsis! Ele se alimenta de IndexError. Cada teste que você passa apaga um pedaço dele."
+    }
+  ],
+  "boss": {
+    "name": "Miragem do Índice",
+    "intro": [
+      {
+        "npc": "mirage",
+        "pt": "TR-2026-NYM-0042... ou era TR-2026-CALIGO-0007? Hihihi. Contar posições à mão não vai te salvar!"
+      },
+      {
+        "npc": "bento",
+        "pt": "Mapa 5Qs na Fase 1, novato. Nas RESTRIÇÕES, pense: o mundo tem sempre o mesmo tamanho? E o número?"
+      }
+    ],
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "tamanho",
+          "muda",
+          "varia",
+          "letras"
+        ],
+        [
+          "0000",
+          "zero"
+        ]
+      ]
+    },
+    "phases": [
+      {
+        "title": "Fase 1: as partes de um código fixo",
+        "starter_code": "# Mapa 5Qs (vale para as 3 fases)\n# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\ncodigo = \"TR-2026-NYM-0042\"\n",
+        "task_pt": "O código tem o formato TR-2026-NYM-0042. Mostre 3 linhas: Ano: 2026, Mundo: NYM e Nº: 0042, usando fatias.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Ano: 2026\nMundo: NYM\nNº: 0042",
+            "visible": true,
+            "label_pt": "TR-2026-NYM-0042"
+          },
+          {
+            "kind": "stdout",
+            "expect": "Ano: 2031\nMundo: ORU\nNº: 0999",
+            "visible": false,
+            "label_pt": "outro código do mesmo tamanho",
+            "inject": {
+              "codigo": "TR-2031-ORU-0999"
+            }
+          }
+        ],
+        "two_star": {
+          "max_lines": 4
+        },
+        "reference_solution": "# Mapa 5Qs (vale para as 3 fases)\n# ENTRADA: códigos de rastreio no formato TR-ano-mundo-número\n# FAZER: extrair as partes do código com índices e fatias\n# RESTRIÇÕES: o nome do mundo muda de tamanho (3, 4 ou 6 letras); o número pode ser 0000\n# RESULTADO: as partes do código, uma por linha\n# PASSOS: achar as posições dos traços com find e rfind, fatiar e mostrar\ncodigo = \"TR-2026-NYM-0042\"\nprint(f\"Ano: {codigo[3:7]}\")\nprint(f\"Mundo: {codigo[8:11]}\")\nprint(f\"Nº: {codigo[12:]}\")\n"
+      },
+      {
+        "title": "Fase 2: o final e a assinatura",
+        "starter_code": "codigo = \"TR-2026-NYM-0042\"\n",
+        "task_pt": "Mostre Final: com os 4 últimos caracteres (use índice negativo) e Assinatura: com o primeiro e o último caractere juntos. Exemplo: Final: 0042 e Assinatura: T2.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Final: 0042\nAssinatura: T2",
+            "visible": true,
+            "label_pt": "TR-2026-NYM-0042"
+          },
+          {
+            "kind": "stdout",
+            "expect": "Final: 1200\nAssinatura: T0",
+            "visible": false,
+            "label_pt": "outro código",
+            "inject": {
+              "codigo": "TR-2026-VEL-1200"
+            }
+          },
+          {
+            "kind": "stdout",
+            "expect": "Final: 0000\nAssinatura: X0",
+            "visible": false,
+            "label_pt": "número 0000",
+            "inject": {
+              "codigo": "XR-1999-NYM-0000"
+            },
+            "revealed_by": 1
+          }
+        ],
+        "two_star": {
+          "max_lines": 3
+        },
+        "reference_solution": "codigo = \"TR-2026-NYM-0042\"\nprint(f\"Final: {codigo[-4:]}\")\nprint(f\"Assinatura: {codigo[0]}{codigo[-1]}\")\n"
+      },
+      {
+        "title": "Fase 3: mundos de tamanho diferente",
+        "starter_code": "codigo = \"TR-2026-CALIGO-0007\"\n",
+        "task_pt": "Agora o nome do mundo muda de tamanho (CALIGO, VELA, NYM). Ache o segundo traço com codigo.find(\"-\", 3) e o último com codigo.rfind(\"-\"). Mostre Mundo: CALIGO e Nº: 0007.",
+        "tests": [
+          {
+            "kind": "stdout",
+            "expect": "Mundo: CALIGO\nNº: 0007",
+            "visible": true,
+            "label_pt": "TR-2026-CALIGO-0007"
+          },
+          {
+            "kind": "stdout",
+            "expect": "Mundo: VELA\nNº: 1200",
+            "visible": false,
+            "label_pt": "mundo com 4 letras (VELA)",
+            "inject": {
+              "codigo": "TR-2026-VELA-1200"
+            },
+            "revealed_by": 0
+          },
+          {
+            "kind": "stdout",
+            "expect": "Mundo: NYM\nNº: 0000",
+            "visible": false,
+            "label_pt": "mundo com 3 letras e número 0000",
+            "inject": {
+              "codigo": "TR-2026-NYM-0000"
+            },
+            "revealed_by": 0
+          }
+        ],
+        "two_star": {
+          "max_lines": 5
+        },
+        "reference_solution": "codigo = \"TR-2026-CALIGO-0007\"\ninicio = codigo.find(\"-\", 3) + 1\nfim = codigo.rfind(\"-\")\nprint(f\"Mundo: {codigo[inicio:fim]}\")\nprint(f\"Nº: {codigo[fim + 1:]}\")\n"
+      }
+    ],
+    "victory": [
+      {
+        "npc": "mirage",
+        "pt": "Nããão! Você contou do fim e achou os traços... a miragem se desfaz!"
+      },
+      {
+        "npc": "sora",
+        "pt": "Tarsis está reconectada à Trama. A Tia Nanda já está vendendo o Selo da Escolha para o próximo mundo."
+      }
+    ]
+  },
+  "hints": [
+    "Fase 1: conte as posições. T=0, R=1, -=2, então o ano começa no 3.",
+    "Fase 2: codigo[-4:] pega os 4 últimos. Fase 3: o mundo fica entre o 2º traço + 1 e o último traço.",
+    "Fase 3: inicio = codigo.find(\"-\", 3) + 1; fim = codigo.rfind(\"-\"); mundo = codigo[inicio:fim]; número = codigo[fim + 1:]."
+  ],
+  "rewards": {
+    "tips": 90,
+    "xp": 130,
+    "manual_pages": [
+      "mirage"
+    ]
+  }
+}

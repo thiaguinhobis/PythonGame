@@ -7,6 +7,20 @@
       "after": "W0-06",
       "desc_pt": "Libera input() (o programa pergunta e espera a resposta), as conversões int(), float(), str() e as f-strings.",
       "nanda_pt": "Selo da Voz! Agora seus programas podem conversar com as pessoas. O Pip está doido pra te fazer perguntas."
+    },
+    {
+      "seal": "label",
+      "price": 40,
+      "after": "W1-01",
+      "desc_pt": "Libera os métodos de texto (upper, strip, replace, find...), len(), os colchetes de índice e fatia, e o in.",
+      "nanda_pt": "Selo da Etiqueta! Agora cada texto tem os seus métodos. Tarsis vai ficar toda etiquetadinha."
+    },
+    {
+      "seal": "choice",
+      "price": 60,
+      "after": "W1-B",
+      "desc_pt": "Libera as comparações (==, <, >...), if, else, elif, and, or, not e match. Seu programa vai poder DECIDIR.",
+      "nanda_pt": "Selo da Escolha! Lá em Vela nada acontece sem uma condição. Leva, que você vai precisar."
     }
   ]
 }

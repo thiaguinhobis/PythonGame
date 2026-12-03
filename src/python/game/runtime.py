@@ -61,15 +61,19 @@ class ExecResult:
 
 
 class _Inject(ast.NodeTransformer):
-    """Troca o valor de `nome = valor` no topo do programa (usado pelos testes)."""
+    """Troca o valor da PRIMEIRA linha `nome = valor` do programa (usado pelos testes).
+    As atribuições seguintes (ex.: `c1 = abs(c1)`) ficam como o jogador escreveu."""
 
     def __init__(self, values):
         self.values = values
 
     def visit_Module(self, node):
+        seen = set()
         for stmt in node.body:
             if (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1
-                    and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id in self.values):
+                    and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id in self.values
+                    and stmt.targets[0].id not in seen):
+                seen.add(stmt.targets[0].id)
                 stmt.value = ast.copy_location(ast.Constant(self.values[stmt.targets[0].id]), stmt.value)
         return node
 

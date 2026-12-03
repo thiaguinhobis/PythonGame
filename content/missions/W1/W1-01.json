@@ -1,0 +1,188 @@
+{
+  "id": "W1-01",
+  "world": 1,
+  "type": "concept",
+  "icon": "💧",
+  "title": "As cisternas",
+  "concepts": [
+    "builtins-return"
+  ],
+  "requires_missions": [],
+  "seals_required": [
+    "badge",
+    "voice"
+  ],
+  "unlocks_seals": [
+    "label"
+  ],
+  "briefing": [
+    {
+      "npc": "sora",
+      "pt": "Bem-vindo a Tarsis, entregador. Aqui cada gota é contada. Temos três cisternas e os sensores mandam leituras todo dia."
+    },
+    {
+      "npc": "dudu",
+      "pt": "Eu anoto tudo no caderno! Mas às vezes o sensor manda número negativo... dá pra ter -30 litros?"
+    },
+    {
+      "npc": "pip",
+      "pt": "Não dá! É erro de sensor. Hoje você conhece funções que RESPONDEM com um valor: max, min, abs e a velha conhecida round."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "absolute",
+      "pt": "absoluto (sem sinal)"
+    },
+    {
+      "en": "maximum",
+      "pt": "máximo"
+    },
+    {
+      "en": "minimum",
+      "pt": "mínimo"
+    },
+    {
+      "en": "average",
+      "pt": "média"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Funções que respondem",
+      "body_pt": "print() FAZ uma coisa (mostra no console). Outras funções RESPONDEM: max(3, 7) responde 7. A resposta pode ser guardada numa variável.",
+      "example": "maior = max(3, 7)\nprint(maior)",
+      "runnable": true,
+      "expect_output": "7"
+    },
+    {
+      "title": "max e min com vários valores",
+      "body_pt": "max() responde o maior e min() o menor, com quantos valores você quiser, separados por vírgula.",
+      "example": "print(min(1200, 800, 950))\nprint(max(1200, 800, 950))",
+      "runnable": true,
+      "expect_output": "800\n1200"
+    },
+    {
+      "title": "abs tira o sinal",
+      "body_pt": "abs() responde o valor absoluto: o número sem o sinal de menos. abs(-30) é 30 e abs(30) continua 30.",
+      "example": "print(abs(-30))\nprint(abs(30))",
+      "runnable": true,
+      "expect_output": "30\n30"
+    },
+    {
+      "title": "Respostas dentro de contas",
+      "body_pt": "Como max e min respondem números, dá para usar a resposta direto numa conta, como a diferença entre a cisterna mais cheia e a mais vazia.",
+      "example": "c1 = 1200\nc2 = 800\nvariacao = max(c1, c2) - min(c1, c2)\nprint(variacao)",
+      "runnable": true,
+      "expect_output": "400"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(abs(-4) + max(1, 9, 3))",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "13",
+        "5",
+        "-4 9"
+      ],
+      "answer": "13",
+      "explain_pt": "abs(-4) responde 4 e max(1, 9, 3) responde 9. Depois o Python soma: 4 + 9 = 13."
+    },
+    {
+      "code": "x = min(5, 2, 8)\nprint(x * 10)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "20",
+        "50",
+        "80"
+      ],
+      "answer": "20",
+      "explain_pt": "min responde 2, que fica guardado em x. 2 * 10 = 20."
+    }
+  ],
+  "investigate": {
+    "code": "c1 = -30\nc2 = 800\nc1 = abs(c1)\nmaior = max(c1, c2)\nprint(maior)\n",
+    "note_pt": "Rode passo a passo e olhe o painel Variáveis: c1 começa -30 e vira 30 depois do abs. A resposta do max fica guardada em maior."
+  },
+  "modify": {
+    "starter_code": "c1 = 1200\nc2 = 800\nc3 = 950\nmaior = max(c1, c2, c3)\nprint(maior)\n",
+    "task_pt": "Na linha de baixo, mostre também a diferença entre a cisterna mais cheia e a mais vazia (maior menos menor).",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "1200\n400",
+        "visible": true,
+        "label_pt": "1200, 800, 950"
+      }
+    ],
+    "reference_solution": "c1 = 1200\nc2 = 800\nc3 = 950\nmaior = max(c1, c2, c3)\nprint(maior)\nprint(maior - min(c1, c2, c3))\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\nc1 = 1200\nc2 = 800\nc3 = 950\n",
+    "task_pt": "As leituras podem vir negativas por erro de sensor: use o valor absoluto de cada uma antes de tudo. Mostre 4 linhas: Maior: X, Menor: X, Média: X (com round, 1 casa) e Variação: X (maior menos menor). Exemplo com 1200, 800, 950: Maior: 1200 · Menor: 800 · Média: 983.3 · Variação: 400.",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "absolut",
+          "abs",
+          "negativ",
+          "sinal",
+          "sensor"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Maior: 1200\nMenor: 800\nMédia: 983.3\nVariação: 400",
+        "visible": true,
+        "label_pt": "1200, 800, 950"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Maior: 950\nMenor: 30\nMédia: 593.3\nVariação: 920",
+        "visible": false,
+        "label_pt": "uma leitura negativa (-30) por erro de sensor",
+        "inject": {
+          "c1": -30
+        },
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Maior: 500\nMenor: 500\nMédia: 500.0\nVariação: 0",
+        "visible": false,
+        "label_pt": "três cisternas iguais",
+        "inject": {
+          "c1": 500,
+          "c2": 500,
+          "c3": 500
+        }
+      }
+    ],
+    "two_star": {
+      "max_lines": 12
+    },
+    "reference_solution": "# ENTRADA: três leituras c1, c2 e c3, em litros\n# FAZER: achar a maior, a menor, a média e a variação\n# RESTRIÇÕES: leitura negativa é erro de sensor, então usar o valor absoluto (abs) de cada uma\n# RESULTADO: 4 linhas: Maior, Menor, Média (1 casa) e Variação\n# PASSOS: tirar o sinal com abs, calcular max, min e a média, mostrar tudo\nc1 = 1200\nc2 = 800\nc3 = 950\nc1 = abs(c1)\nc2 = abs(c2)\nc3 = abs(c3)\nmaior = max(c1, c2, c3)\nmenor = min(c1, c2, c3)\nprint(f\"Maior: {maior}\")\nprint(f\"Menor: {menor}\")\nprint(f\"Média: {round((c1 + c2 + c3) / 3, 1)}\")\nprint(f\"Variação: {maior - menor}\")\n"
+  },
+  "hints": [
+    "Releia a RESTRIÇÃO do mapa: o que fazer com uma leitura negativa antes de calcular?",
+    "Manual: funções que devolvem valor (abs, min, max) e round.",
+    "c1 = abs(c1) (o mesmo para c2 e c3), depois maior = max(c1, c2, c3) e menor = min(...). Média: round((c1 + c2 + c3) / 3, 1)."
+  ],
+  "rewards": {
+    "tips": 35,
+    "xp": 50,
+    "manual_pages": [
+      "builtins-return"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "sora",
+      "pt": "Agora sabemos o que cada cisterna tem de verdade. A Tia Nanda abriu uma banca aqui: ela vende o Selo da Etiqueta, vai precisar dele para os nomes dos bairros."
+    }
+  ]
+}

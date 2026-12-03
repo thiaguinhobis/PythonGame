@@ -5,8 +5,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Action, Scene } from "../python/types";
 import {
-  CourierModel, makeBelt, makeCounter, makeCrystal, makeCrystalRock, makePackage, makePip, makePlant, makePortal, makeShip,
-  PALETTE, rng, rockGeometry, type Appearance,
+  CourierModel, makeBelt, makeCactus, makeCistern, makeCounter, makeCrop, makeCrystal, makeCrystalRock, makeDome, makeGrass,
+  makeMill, makePackage, makePip, makePlant, makePortal, makePump, makeShip, makeSprinkler,
+  PALETTE, rng, rockGeometry, THEMES, type Appearance,
 } from "./models";
 import { addSpaceBackdrop, Stage } from "./space";
 
@@ -26,6 +27,7 @@ export class GameScene {
   private sun: THREE.DirectionalLight;
   private packages = new Map<string, THREE.Group>();
   private counters = new Map<string, THREE.Group>();
+  private machines = new Map<string, THREE.Object3D[]>();  // world.activate("id") → objetos que reagem
   private data: Scene | null = null;
   private offset = new THREE.Vector2();
   private particles: { mesh: THREE.Mesh; vel: THREE.Vector3; life: number }[] = [];
@@ -96,6 +98,7 @@ export class GameScene {
     const cell = (x: number, z: number) => data.map[z]?.[x] ?? "~";
     const solid = (x: number, z: number) => cell(x, z) !== "~";
     const rand = rng(data.id.length * 97 + width * 13 + depth);
+    const theme = THEMES[data.theme ?? "station"] ?? THEMES.station;
 
     // 1. ladrilhos do piso (um InstancedMesh só: rápido no celular)
     const tiles: [number, number][] = [];
@@ -107,7 +110,7 @@ export class GameScene {
     tiles.forEach(([x, z], i) => {
       m.makeTranslation(this.wx(x), -0.06, this.wz(z));
       tileMesh.setMatrixAt(i, m);
-      tileMesh.setColorAt(i, c.set((x + z) % 2 ? PALETTE.deckA : PALETTE.deckB).offsetHSL(0, 0, (rand() - 0.5) * 0.03));
+      tileMesh.setColorAt(i, c.set((x + z) % 2 ? theme.deckA : theme.deckB).offsetHSL(0, 0, (rand() - 0.5) * 0.03));
     });
     tileMesh.receiveShadow = true;
     this.root.add(tileMesh);
@@ -138,7 +141,7 @@ export class GameScene {
         q.setFromEuler(new THREE.Euler(rand() * 3, rand() * 3, rand() * 3)), new THREE.Vector3(s, s * (1.3 + d * 0.5), s)));
     }
     const slabMesh = new THREE.InstancedMesh(new RoundedBoxGeometry(1.02, 0.36, 1.02, 2, 0.08),
-      new THREE.MeshStandardMaterial({ color: PALETTE.rim, roughness: 0.7 }), slabs.length);
+      new THREE.MeshStandardMaterial({ color: theme.rim, roughness: 0.7 }), slabs.length);
     slabs.forEach((mm, i) => slabMesh.setMatrixAt(i, mm));
     slabMesh.receiveShadow = true;
     slabMesh.castShadow = true;
@@ -146,14 +149,15 @@ export class GameScene {
       new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true }), rocks.length);
     rocks.forEach((mm, i) => {
       rockMesh.setMatrixAt(i, mm);
-      rockMesh.setColorAt(i, c.set(i % 3 ? PALETTE.rock : PALETTE.rockDark));
+      rockMesh.setColorAt(i, c.set(i % 3 ? theme.rock : theme.rockDark));
     });
     this.root.add(slabMesh, rockMesh);
 
     // 3. enfeites na borda: cristais e plantinhas alienígenas
     rims.forEach((r, i) => {
       if (rand() > 0.33) return;
-      const deco = rand() > 0.5 ? makeCrystal(i + 3) : makePlant(i + 7);
+      const deco = theme.deco === "desert" ? (rand() > 0.5 ? makeCactus(i + 3) : makeCrystal(i + 5))
+        : theme.deco === "meadow" ? makeGrass(i + 7) : rand() > 0.5 ? makeCrystal(i + 3) : makePlant(i + 7);
       const along = (rand() - 0.5) * 0.4;
       deco.position.set(this.wx(r.x) + r.dx * 0.43 + (r.dz ? along : 0), -0.06, this.wz(r.z) + r.dz * 0.43 + (r.dx ? along : 0));
       deco.rotation.y = rand() * 6;
@@ -183,12 +187,24 @@ export class GameScene {
       }
     }
     this.ship = null;
+    this.machines.clear();
     for (const d of data.decor ?? []) {
       let obj: THREE.Object3D | null = null;
       if (d.type === "portal") obj = makePortal();
+      else if (d.type === "cistern") obj = makeCistern(d.level ?? 0.6);
+      else if (d.type === "dome") obj = makeDome(d.at[0] * 7 + d.at[1]);
+      else if (d.type === "mill") obj = makeMill();
+      else if (d.type === "pump") obj = makePump();
+      else if (d.type === "sprinkler") obj = makeSprinkler();
+      else if (d.type === "crop") obj = makeCrop(d.kind ?? "milho");
       else if (d.type === "crates") obj = makeCrystalRock(d.at[0] * 5 + d.at[1]);
       else if (d.type === "ship") { obj = this.ship = makeShip(); obj.scale.setScalar(1.3); obj.rotation.y = -0.5; }
-      if (obj) { obj.position.set(this.wx(d.at[0]), d.type === "ship" ? 0.4 : 0, this.wz(d.at[1])); this.root.add(obj); }
+      if (obj) {
+        obj.position.set(this.wx(d.at[0]), d.type === "ship" ? 0.4 : 0, this.wz(d.at[1]));
+        if (d.rot) obj.rotation.y = d.rot;
+        this.root.add(obj);
+        for (const id of d.machines ?? []) this.machines.set(id, [...(this.machines.get(id) ?? []), obj]);
+      }
     }
 
     this.root.add(this.courier.group, this.pip);
@@ -345,6 +361,11 @@ export class GameScene {
         if (!instant) this.confetti(this.root.localToWorld(end.clone()));
         break;
       }
+      case "activate": {
+        this.activateMachine(a.machine ?? "");
+        await run(() => {}, 500);
+        break;
+      }
       case "say": {
         if (!instant) this.showBubble(a.text ?? "");
         await run(() => {}, 700);
@@ -370,6 +391,20 @@ export class GameScene {
   async applyInstant(actions: Action[], n: number) {
     this.reset();
     for (let i = 0; i < n; i++) await this.perform(actions[i], true);
+  }
+
+  /** world.activate("id"): moinho muda de velocidade, bomba acende, aspersores espirram, canteiro fica verde. */
+  private activateMachine(id: string) {
+    const MILL: Record<string, number> = { mill_slow: 1.5, mill_fast: 9, mill_lock: 0 };
+    for (const obj of this.machines.get(id) ?? []) {
+      if (obj.getObjectByName("mill-blades")) obj.userData.spin = MILL[id] ?? 3;
+      const light = obj.getObjectByName("pump-light") as THREE.Mesh | undefined;
+      if (light) { const m = light.material as THREE.MeshStandardMaterial; m.color.set(0x4cff7a); m.emissive.set(0x4cff7a); }
+      const spray = obj.getObjectByName("spray");
+      if (spray) spray.visible = true;
+      const crop = obj.userData.cropMat as THREE.MeshStandardMaterial | undefined;
+      if (crop) { crop.color.set(0x3fcf5a); crop.emissive.set(0x1f6f2a); crop.emissiveIntensity = 0.5; }
+    }
   }
 
   private confetti(at: THREE.Vector3) {
@@ -418,6 +453,12 @@ export class GameScene {
       if (o.name === "belt-arrows") o.children.forEach((a) => { a.position.x = ((a.position.x + 0.5 + dt * 0.5) % 1) - 0.5; });
       else if (o.name === "portal-beam") o.scale.set(1 + Math.sin(time * 3) * 0.04, 1, 1 + Math.sin(time * 3) * 0.04);
       else if (o.name === "ship-fire") o.scale.y = 0.8 + Math.random() * 0.4;
+      else if (o.name === "mill-blades") o.rotation.z -= dt * (o.parent?.userData.spin ?? 0);
+      else if (o.name === "spray" && o.visible) o.children.forEach((d, i) => {
+        const t = (time * 1.6 + i * 0.1) % 1;
+        const a = d.userData.a + time * 0.5;
+        d.position.set(Math.cos(a) * t * 0.5, Math.sin(t * Math.PI) * 0.35, Math.sin(a) * t * 0.5);
+      });
       else if (o.name === "holo") ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.28 + Math.sin(time * 5) * 0.06;
     });
     if (this.follow) this.controls.target.lerp(new THREE.Vector3(cp.x, -0.3, cp.z), 0.08);

@@ -186,5 +186,19 @@ r = rt.run({
 check("expect_var_lines confere os valores das variáveis", r.tests[0].passed, r.tests[0]);
 check("has_comment reprova código sem comentário", !r.tests[1].passed, r.tests[1]);
 
+// ---------- F3: injeção só na primeira atribuição; "in" é do Selo da Etiqueta ----------
+r = rt.run({ code: "c1 = 5\nc1 = abs(c1)\nprint(c1)", mode: "test", seals: ALL,
+  tests: [{ kind: "stdout", expect: "30", inject: { c1: -30 }, visible: true }] });
+check("inject troca só a primeira atribuição (c1 = abs(c1) continua)", r.star_count >= 1, r.tests);
+r = rt.run({ code: 'print("Sora" in "Ana,Sora")', mode: "run", seals: ["badge", "voice", "label"] });
+check("in / not in só precisa do Selo da Etiqueta", !r.error && r.stdout === "True\n", r.error ?? r.stdout);
+r = rt.run({ code: "print(3 < 5)", mode: "run", seals: ["badge", "voice", "label"] });
+check("comparação < ainda precisa do Selo da Escolha", r.error?.phase === "seal", r.error);
+r = rt.run({ code: 'x = input()\nprint(x * 2)', mode: "test", seals: ALL,
+  tests: [{ kind: "same_as", solution: 'x = input()\nprint(x + x)', inputs: ["ab"] }] });
+check("same_as compara com a saída da solução", r.star_count >= 1, r.tests);
+r = rt.run({ code: 'print("x")', mode: "test", seals: ALL, tests: [{ kind: "same_as", solution: 'print("y")' }] });
+check("same_as falha quando a saída é diferente", r.star_count === 0 && r.tests[0].message.includes("y"), r.tests);
+
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

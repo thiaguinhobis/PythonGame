@@ -18,6 +18,8 @@ export interface World {
   style: string;
   colors: string[];
   first_mission: string | null;
+  scene?: string;              // cena 3D do mapa do mundo e fundo das missões
+  missions_planned?: number;
 }
 
 export interface StarMapOptions {

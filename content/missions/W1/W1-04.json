@@ -1,0 +1,201 @@
+{
+  "id": "W1-04",
+  "world": 1,
+  "type": "concept",
+  "icon": "✂️",
+  "title": "Recortes",
+  "concepts": [
+    "slicing",
+    "step-slicing"
+  ],
+  "requires_missions": [
+    "W1-03"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label"
+  ],
+  "briefing": [
+    {
+      "npc": "sora",
+      "pt": "Os pacotes que chegam de fora têm códigos compridos: TR2026NYM0042. Tem o ano, o mundo de destino e o número, tudo grudado."
+    },
+    {
+      "npc": "pip",
+      "pt": "Uma letra a gente já pega. Hoje vamos pegar um PEDAÇO: é o fatiamento, codigo[a:b]."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "slice",
+      "pt": "fatia"
+    },
+    {
+      "en": "start",
+      "pt": "começo"
+    },
+    {
+      "en": "stop",
+      "pt": "fim (não incluído)"
+    },
+    {
+      "en": "step",
+      "pt": "passo"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Fatia: do a até ANTES do b",
+      "body_pt": "codigo[2:6] pega os caracteres das posições 2, 3, 4 e 5. O 6 não entra, como numa fatia de pão em que o corte final fica de fora.",
+      "example": "codigo = \"TR2026NYM0042\"\nprint(codigo[2:6])",
+      "runnable": true,
+      "expect_output": "2026",
+      "boxes": "TR2026NYM0042",
+      "boxes_highlight": [
+        2,
+        6
+      ]
+    },
+    {
+      "title": "Sem começo ou sem fim",
+      "body_pt": "codigo[:2] vai do início até antes do 2. codigo[9:] vai do 9 até o final.",
+      "example": "codigo = \"TR2026NYM0042\"\nprint(codigo[:2])\nprint(codigo[9:])",
+      "runnable": true,
+      "expect_output": "TR\n0042",
+      "boxes": "TR2026NYM0042",
+      "boxes_highlight": [
+        9,
+        13
+      ]
+    },
+    {
+      "title": "Passo",
+      "body_pt": "Um terceiro número é o passo: [::2] pega um caractere sim, outro não.",
+      "example": "print(\"ABCDEF\"[::2])",
+      "runnable": true,
+      "expect_output": "ACE"
+    },
+    {
+      "title": "Ao contrário",
+      "body_pt": "Passo -1 anda de trás para a frente: [::-1] inverte o texto.",
+      "example": "print(\"Tarsis\"[::-1])",
+      "runnable": true,
+      "expect_output": "sisraT"
+    },
+    {
+      "title": "📦 Pacote misterioso",
+      "body_pt": "Chegou um bilhete sem remetente, escrito ao contrário. Rode o exemplo para ler.",
+      "example": "bilhete = \".lartnec oãçatse an uoçemoc ocE O\"\nprint(bilhete[::-1])",
+      "runnable": true,
+      "expect_output": "O Eco começou na estação central."
+    }
+  ],
+  "predict": [
+    {
+      "code": "print(\"TR2026NYM0042\"[2:6])",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "2026",
+        "R202",
+        "20260"
+      ],
+      "answer": "2026",
+      "explain_pt": "Posições 2, 3, 4 e 5: 2026. A posição 6 (N) fica de fora."
+    },
+    {
+      "code": "print(\"PARDAL\"[-3:])",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "DAL",
+        "RDA",
+        "PAR"
+      ],
+      "answer": "DAL",
+      "explain_pt": "-3 é o antepenúltimo (D) e, sem fim, vai até o final: DAL."
+    }
+  ],
+  "investigate": {
+    "code": "codigo = \"TR2026NYM0042\"\nano = codigo[2:6]\nmundo = codigo[6:9]\nprint(ano)\nprint(mundo)\n",
+    "note_pt": "Passo a passo: cada fatia é um texto novo. Conte nas caixinhas: o ano ocupa 2 a 5 e o mundo 6 a 8.",
+    "boxes": "TR2026NYM0042"
+  },
+  "modify": {
+    "starter_code": "codigo = \"TR2026NYM0042\"\nano = codigo[2:6]\nprint(ano)\n",
+    "task_pt": "Na linha de baixo, mostre o mundo de destino (NYM) com outra fatia.",
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "2026\nNYM",
+        "visible": true,
+        "label_pt": "2026 e NYM"
+      }
+    ],
+    "reference_solution": "codigo = \"TR2026NYM0042\"\nano = codigo[2:6]\nprint(ano)\nprint(codigo[6:9])\n"
+  },
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\ncodigo = \"TR2026NYM0042\"\n",
+    "task_pt": "O código tem sempre 13 caracteres: TR + ano (4) + mundo (3) + número (4). Mostre: Ano: 2026 | Mundo: NYM | Nº: 0042. Use fatias: o teste troca o código!",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "fatia",
+          "mao",
+          "posic",
+          "muda",
+          "outro codigo"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Ano: 2026 | Mundo: NYM | Nº: 0042",
+        "visible": true,
+        "label_pt": "TR2026NYM0042"
+      },
+      {
+        "kind": "stdout",
+        "expect": "Ano: 2027 | Mundo: VEL | Nº: 1200",
+        "visible": false,
+        "label_pt": "outro código (TR2027VEL1200)",
+        "inject": {
+          "codigo": "TR2027VEL1200"
+        },
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Ano: 2030 | Mundo: ORU | Nº: 0007",
+        "visible": false,
+        "label_pt": "número com zeros (TR2030ORU0007)",
+        "inject": {
+          "codigo": "TR2030ORU0007"
+        }
+      }
+    ],
+    "two_star": {
+      "max_lines": 5
+    },
+    "reference_solution": "# ENTRADA: o código de 13 caracteres (TR + ano + mundo + número)\n# FAZER: separar o ano, o mundo e o número\n# RESTRIÇÕES: usar fatias pela posição, nada de escrever o texto à mão (o código muda)\n# RESULTADO: Ano: 2026 | Mundo: NYM | Nº: 0042\n# PASSOS: fatiar [2:6], [6:9] e [9:], mostrar numa linha\ncodigo = \"TR2026NYM0042\"\nano = codigo[2:6]\nmundo = codigo[6:9]\nnumero = codigo[9:]\nprint(f\"Ano: {ano} | Mundo: {mundo} | Nº: {numero}\")\n"
+  },
+  "hints": [
+    "Conte as posições nas caixinhas. O ano começa no 2 e termina antes do 6.",
+    "Manual: fatiamento.",
+    "ano = codigo[2:6], mundo = codigo[6:9], numero = codigo[9:], e um print com f-string."
+  ],
+  "rewards": {
+    "tips": 40,
+    "xp": 55,
+    "manual_pages": [
+      "slicing"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "pip",
+      "pt": "\"O Eco começou na estação central\"... Quem mandou esse bilhete? Bip. Vou guardar no meu banco de dados de mistérios."
+    }
+  ]
+}

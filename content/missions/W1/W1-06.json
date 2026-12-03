@@ -1,0 +1,151 @@
+{
+  "id": "W1-06",
+  "world": 1,
+  "type": "expedition",
+  "icon": "🧭",
+  "title": "Divisão da água",
+  "concepts": [
+    "f-string-align"
+  ],
+  "requires_missions": [
+    "W1-05"
+  ],
+  "seals_required": [
+    "badge",
+    "voice",
+    "label"
+  ],
+  "briefing": [
+    {
+      "npc": "sora",
+      "pt": "Não queremos que a máquina decida por nós. Queremos VER as opções, lado a lado, e votar."
+    },
+    {
+      "npc": "pip",
+      "pt": "Expedição de fim de semana! Uma tabela com 3 jeitos de dividir a água entre Norte, Centro e Sul. Tudo que você aprendeu nos Mundos 0 e 1."
+    },
+    {
+      "npc": "dudu",
+      "pt": "E as colunas têm que ficar retinhas, senão ninguém entende!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "align",
+      "pt": "alinhar"
+    },
+    {
+      "en": "width",
+      "pt": "largura"
+    },
+    {
+      "en": "column",
+      "pt": "coluna"
+    },
+    {
+      "en": "share",
+      "pt": "parte (de uma divisão)"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Alinhar numa largura",
+      "body_pt": "Na f-string, {x:>6} ocupa 6 espaços com o valor encostado à DIREITA. {x:<6} encosta à ESQUERDA. Os colchetes mostram a largura.",
+      "example": "print(f\"[{42:>6}]\")\nprint(f\"[{'Sul':<6}]\")",
+      "runnable": true,
+      "expect_output": "[    42]\n[Sul   ]"
+    },
+    {
+      "title": "Uma tabela",
+      "body_pt": "Larguras iguais em todas as linhas fazem as colunas ficarem retinhas: texto à esquerda, números à direita.",
+      "example": "print(f\"{'Norte':<10}{1000:>10}\")\nprint(f\"{'Sul':<10}{50:>10}\")",
+      "runnable": true,
+      "expect_output": "Norte           1000\nSul               50"
+    }
+  ],
+  "create": {
+    "starter_code": "# ENTRADA:\n# FAZER:\n# RESTRIÇÕES:\n# RESULTADO:\n# PASSOS:\n",
+    "task_pt": "Peça o total de litros (int) e a população do Norte, do Centro e do Sul (nessa ordem). Mostre a tabela: cabeçalho Opção/Norte/Centro/Sul/Reserva e 3 linhas. Igual: total // 3 para cada um, e a sobra (total % 3) na reserva. Proporcional: round(total * pop / soma) para cada um, e a reserva é o que sobrar do total. Reserva10: guarde total // 10, divida o resto igualmente com //, e a reserva é tudo que não foi entregue. A 1ª coluna tem largura 12 (à esquerda) e as outras largura 10 (à direita).",
+    "ritual": {
+      "mode": "comments",
+      "restriction_keywords": [
+        [
+          "zero",
+          "vazio",
+          "ninguem"
+        ],
+        [
+          "largura",
+          "alinh",
+          "coluna"
+        ]
+      ]
+    },
+    "tests": [
+      {
+        "kind": "stdout",
+        "expect": "Opção            Norte    Centro       Sul   Reserva\nIgual             1000      1000      1000         0\nProporcional      1440      1080       480         0\nReserva10          900       900       900       300",
+        "visible": true,
+        "label_pt": "3000 litros; 1200, 900 e 400 pessoas",
+        "inputs": [
+          "3000",
+          "1200",
+          "900",
+          "400"
+        ]
+      },
+      {
+        "kind": "stdout",
+        "expect": "Opção            Norte    Centro       Sul   Reserva\nIgual             1000      1000      1000         0\nProporcional      2000         0      1000         0\nReserva10          900       900       900       300",
+        "visible": false,
+        "label_pt": "um bairro sem ninguém (população zero)",
+        "inputs": [
+          "3000",
+          "500",
+          "0",
+          "250"
+        ],
+        "revealed_by": 0
+      },
+      {
+        "kind": "stdout",
+        "expect": "Opção            Norte    Centro       Sul   Reserva\nIgual              333       333       333         1\nProporcional       167       333       500         0\nReserva10          300       300       300       100",
+        "visible": false,
+        "label_pt": "total que não divide por 3",
+        "inputs": [
+          "1000",
+          "10",
+          "20",
+          "30"
+        ],
+        "revealed_by": 1
+      }
+    ],
+    "two_star": {
+      "max_lines": 16
+    },
+    "reference_solution": "# ENTRADA: total de litros e a população do Norte, do Centro e do Sul\n# FAZER: montar uma tabela com 3 opções de divisão da água\n# RESTRIÇÕES: um bairro pode ter população zero (a soma nunca é zero); colunas com largura 10\n# RESULTADO: tabela alinhada com cabeçalho e 3 linhas (Igual, Proporcional, Reserva10)\n# PASSOS: ler e converter, calcular cada opção e a sobra, mostrar com :<10 e :>10\ntotal = int(input(\"Total de litros: \"))\nnorte = int(input(\"População do Norte: \"))\ncentro = int(input(\"População do Centro: \"))\nsul = int(input(\"População do Sul: \"))\nsoma = norte + centro + sul\nigual = total // 3\np_norte = round(total * norte / soma)\np_centro = round(total * centro / soma)\np_sul = round(total * sul / soma)\nguardado = total // 10\ncada = (total - guardado) // 3\nprint(f\"{'Opção':<12}{'Norte':>10}{'Centro':>10}{'Sul':>10}{'Reserva':>10}\")\nprint(f\"{'Igual':<12}{igual:>10}{igual:>10}{igual:>10}{total % 3:>10}\")\nprint(f\"{'Proporcional':<12}{p_norte:>10}{p_centro:>10}{p_sul:>10}{total - p_norte - p_centro - p_sul:>10}\")\nprint(f\"{'Reserva10':<12}{cada:>10}{cada:>10}{cada:>10}{total - 3 * cada:>10}\")\n"
+  },
+  "hints": [
+    "Comece pelas contas, depois cuide do alinhamento. Imprima uma linha de cada vez e compare com o esperado.",
+    "Manual: alinhamento em f-string, // e %, round.",
+    "Cabeçalho: print(f\"{'Opção':<12}{'Norte':>10}...\"). Igual: igual = total // 3 e reserva total % 3. Reserva10: guardado = total // 10; cada = (total - guardado) // 3; reserva = total - 3 * cada."
+  ],
+  "rewards": {
+    "tips": 70,
+    "xp": 90,
+    "manual_pages": [
+      "align"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "sora",
+      "pt": "Tarsis votou: a opção Proporcional venceu. 🗳️"
+    },
+    {
+      "npc": "pip",
+      "pt": "Viu? O programa mostrou as opções, mas quem decidiu foram as pessoas. Guarda isso: vai ser importante no fim da Trama."
+    }
+  ]
+}

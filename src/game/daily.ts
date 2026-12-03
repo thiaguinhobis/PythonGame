@@ -18,6 +18,7 @@ export interface DailyTemplate {
   solution?: string;                           // consertar/completar/escrever: a solução (gera a saída esperada)
   inputs?: string[][];                         // cada lista de respostas do input() vira um teste
   explain_pt: string;
+  expect_error?: boolean;                      // prever: a resposta certa é "💥 Dá erro"
 }
 
 export interface DailyItem {

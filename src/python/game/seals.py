@@ -84,6 +84,9 @@ if hasattr(ast, "TemplateStr"):  # t-strings do Python 3.14
 
 def node_requirement(node):
     """Qual selo este nó exige? Devolve (selo, recurso) ou None."""
+    # "x" in texto é do Mundo 1 (Selo da Etiqueta); as outras comparações são do Mundo 2 (Selo da Escolha)
+    if isinstance(node, ast.Compare) and all(isinstance(op, (ast.In, ast.NotIn)) for op in node.ops):
+        return "label", "in / not in"
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
         return "choice", "not"
     if isinstance(node, ast.Call):

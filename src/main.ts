@@ -88,7 +88,7 @@ function openWorld(id: number, arriving = false) {
   app.className = "app-world";
   const world = WORLDS[id];
   const list = worldMissions(id);
-  const screen: WorldScreen = new WorldScreen(app, world, list, SCENES["agency_lobby"] ?? null, save, {
+  const screen: WorldScreen = new WorldScreen(app, world, list, SCENES[world.scene ?? "agency_lobby"] ?? null, save, {
     back: openMap,
     play: (m) => openMission(m.id),
     shop: () => openShop(save, SHOP, MISSIONS, () => screen.refresh()),
@@ -113,7 +113,7 @@ function openMission(id: string) {
   current?.dispose();
   app.className = "app-mission";
   const mission = MISSIONS[id] ?? MISSIONS["F1-SANDBOX"];
-  const sceneId = mission.scene ?? (mission.world === 0 ? "agency_lobby" : undefined);
+  const sceneId = mission.scene ?? WORLDS[mission.world]?.scene;
   const screen = new MissionScreen(app, bridge, mission, sceneId ? SCENES[sceneId] ?? null : null, save, {
     back: () => openWorld(mission.world),
     backLabel: "🗺️ Mundo",

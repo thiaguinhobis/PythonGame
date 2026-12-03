@@ -82,6 +82,9 @@ export interface Scene {
   map: string[];
   start: { at: [number, number]; facing: string };
   objects: SceneObject[];
-  decor?: { type: string; at: [number, number] }[];
+  decor?: { type: string; at: [number, number]; machines?: string[]; kind?: string; level?: number; rot?: number }[];
   variants?: unknown[];
+  theme?: "station" | "desert" | "meadow";
+  machines?: string[];
+  sensors?: Record<string, unknown>;
 }

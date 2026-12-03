@@ -1,0 +1,425 @@
+{
+ "_doc": "Templates do Desafio do Dia do Mundo 1 (Tarsis). $nome = parâmetro sorteado.",
+ "templates": [
+  {
+   "id": "w1-max",
+   "concept": "builtins-return",
+   "kind": "predict",
+   "code": "print(max($a, $b, $c))",
+   "wrong": [
+    "print(min($a, $b, $c))",
+    "print($a + $b + $c)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "max responde o maior dos valores.",
+   "params": {
+    "a": [
+     12,
+     40,
+     7
+    ],
+    "b": [
+     33,
+     5
+    ],
+    "c": [
+     21,
+     18
+    ]
+   }
+  },
+  {
+   "id": "w1-abs",
+   "concept": "builtins-return",
+   "kind": "predict",
+   "code": "print(abs($a) + $b)",
+   "wrong": [
+    "print($a + $b)",
+    "print(abs($a + $b))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "abs tira o sinal só do número de dentro dos parênteses.",
+   "params": {
+    "a": [
+     -5,
+     -12,
+     -3
+    ],
+    "b": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "id": "w1-var",
+   "concept": "builtins-return",
+   "kind": "write",
+   "code": "c1 = $a\nc2 = $b\n",
+   "solution": "c1 = $a\nc2 = $b\nprint(max(c1, c2) - min(c1, c2))",
+   "task_pt": "Mostre a diferença entre a maior e a menor cisterna (use max e min).",
+   "explain_pt": "max(c1, c2) - min(c1, c2) funciona com qualquer ordem dos valores.",
+   "params": {
+    "a": [
+     900,
+     300,
+     1500
+    ],
+    "b": [
+     450,
+     1200
+    ]
+   }
+  },
+  {
+   "id": "w1-upper",
+   "concept": "string-methods",
+   "kind": "predict",
+   "code": "print(\"$s\".upper())",
+   "wrong": [
+    "print(\"$s\")",
+    "print(\"$s\".title())"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "upper() deixa tudo em maiúsculas.",
+   "params": {
+    "s": [
+     "vela",
+     "sul norte",
+     "dunas"
+    ]
+   }
+  },
+  {
+   "id": "w1-strip",
+   "concept": "string-methods",
+   "kind": "fix",
+   "code": "nome = \"  $s  \"\nnome.strip()\nprint(\"[\" + nome + \"]\")",
+   "solution": "nome = \"  $s  \"\nnome = nome.strip()\nprint(\"[\" + nome + \"]\")",
+   "task_pt": "O programa deveria mostrar [$s] sem espaços, mas não mostra. Conserte.",
+   "explain_pt": "O método responde um texto novo: é preciso guardar com nome = nome.strip().",
+   "params": {
+    "s": [
+     "oasis",
+     "vila sul",
+     "norte"
+    ]
+   }
+  },
+  {
+   "id": "w1-immut",
+   "concept": "immutability",
+   "kind": "predict",
+   "code": "s = \"$s\"\ns.upper()\nprint(s)",
+   "wrong": [
+    "s = \"$s\"\ns = s.upper()\nprint(s)",
+    "print(\"$s\".title())"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "Ninguém guardou a resposta do upper(): s continua igual.",
+   "params": {
+    "s": [
+     "tarsis",
+     "agua"
+    ]
+   }
+  },
+  {
+   "id": "w1-len",
+   "concept": "len",
+   "kind": "predict",
+   "code": "print(len(\"$s\"))",
+   "wrong": [
+    "print(len(\"$s\") - 1)",
+    "print(len(\"$s\".strip()) + 1)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "len conta todos os caracteres, inclusive os espaços.",
+   "params": {
+    "s": [
+     "Vila Sul",
+     "Tarsis",
+     "Oásis Norte"
+    ]
+   }
+  },
+  {
+   "id": "w1-len-write",
+   "concept": "len",
+   "kind": "complete",
+   "code": "nome = input(\"Nome: \")\nprint(___)",
+   "solution": "nome = input(\"Nome: \")\nprint(len(nome))",
+   "task_pt": "Troque ___ para mostrar quantos caracteres o nome tem.",
+   "explain_pt": "len(nome) responde o tamanho do texto.",
+   "inputs": [
+    [
+     "Sora"
+    ],
+    [
+     "Dudu Lima"
+    ]
+   ]
+  },
+  {
+   "id": "w1-index",
+   "concept": "indexing",
+   "kind": "predict",
+   "code": "print(\"$s\"[$i])",
+   "wrong": [
+    "print(\"$s\"[$i + 1])",
+    "print(\"$s\"[$i - 1])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A contagem começa no zero.",
+   "params": {
+    "s": [
+     "PARDAL",
+     "TARSIS"
+    ],
+    "i": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "id": "w1-neg",
+   "concept": "negative-index",
+   "kind": "predict",
+   "code": "print(\"$s\"[-1])",
+   "wrong": [
+    "print(\"$s\"[0])",
+    "print(\"$s\"[-2])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "[-1] é sempre o último caractere.",
+   "params": {
+    "s": [
+     "TRS42",
+     "AB7",
+     "VELA9"
+    ]
+   }
+  },
+  {
+   "id": "w1-last",
+   "concept": "negative-index",
+   "kind": "fix",
+   "code": "codigo = input(\"Código: \")\nprint(codigo[4])",
+   "solution": "codigo = input(\"Código: \")\nprint(codigo[-1])",
+   "task_pt": "O programa deveria mostrar o último caractere de QUALQUER código, mas quebra com códigos curtos. Conserte.",
+   "explain_pt": "[4] só serve para códigos de 5 caracteres. [-1] serve para todos.",
+   "inputs": [
+    [
+     "TRS42"
+    ],
+    [
+     "AB7"
+    ]
+   ]
+  },
+  {
+   "id": "w1-indexerr",
+   "concept": "index-error",
+   "kind": "predict",
+   "code": "print(\"$s\"[$n])",
+   "wrong": [
+    "print(\"$s\"[$n - 1])",
+    "print(\"$s\"[-1])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "ABCD tem 4 caracteres, nas posições 0 a 3. O índice 4 não existe: IndexError.",
+   "params": {
+    "s": [
+     "ABCD"
+    ],
+    "n": [
+     4
+    ]
+   },
+   "expect_error": true
+  },
+  {
+   "id": "w1-slice",
+   "concept": "slicing",
+   "kind": "predict",
+   "code": "print(\"$s\"[$a:$b])",
+   "wrong": [
+    "print(\"$s\"[$a:$b + 1])",
+    "print(\"$s\"[$a + 1:$b])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "A fatia vai do a até ANTES do b.",
+   "params": {
+    "s": [
+     "TR2026NYM0042"
+    ],
+    "a": [
+     2,
+     6
+    ],
+    "b": [
+     9,
+     10
+    ]
+   }
+  },
+  {
+   "id": "w1-slice-write",
+   "concept": "slicing",
+   "kind": "complete",
+   "code": "codigo = \"TR$y$m0042\"\nprint(___)",
+   "solution": "codigo = \"TR$y$m0042\"\nprint(codigo[2:6])",
+   "task_pt": "Troque ___ por uma fatia que mostre só o ano ($y).",
+   "explain_pt": "O ano ocupa as posições 2, 3, 4 e 5: codigo[2:6].",
+   "params": {
+    "y": [
+     "2026",
+     "2031"
+    ],
+    "m": [
+     "NYM",
+     "ORU"
+    ]
+   }
+  },
+  {
+   "id": "w1-rev",
+   "concept": "step-slicing",
+   "kind": "predict",
+   "code": "print(\"$s\"[::-1])",
+   "wrong": [
+    "print(\"$s\"[::2])",
+    "print(\"$s\"[1:])"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "[::-1] inverte o texto.",
+   "params": {
+    "s": [
+     "Tarsis",
+     "Pardal",
+     "Eco"
+    ]
+   }
+  },
+  {
+   "id": "w1-in",
+   "concept": "in-operator",
+   "kind": "predict",
+   "code": "print(\"$x\" in \"$s\")",
+   "wrong": [
+    "print(\"$x\" not in \"$s\")",
+    "print(\"$s\".find(\"$x\"))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "in responde True se o pedaço aparece dentro do texto.",
+   "params": {
+    "x": [
+     "Sora",
+     "Leo"
+    ],
+    "s": [
+     "Ana,Sora,Dudu"
+    ]
+   }
+  },
+  {
+   "id": "w1-find",
+   "concept": "find-count",
+   "kind": "predict",
+   "code": "print(\"$s\".find(\"$x\"))",
+   "wrong": [
+    "print(\"$s\".count(\"$x\"))",
+    "print(\"$s\".rfind(\"$x\") + 1)"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "find responde a posição onde o pedaço começa (ou -1).",
+   "params": {
+    "s": [
+     "Ana,Sora,Dudu"
+    ],
+    "x": [
+     "Sora",
+     "Dudu",
+     "Zé"
+    ]
+   }
+  },
+  {
+   "id": "w1-count",
+   "concept": "find-count",
+   "kind": "write",
+   "code": "lista = input(\"Lista: \")\n",
+   "solution": "lista = input(\"Lista: \")\nprint(lista.count(\",\") + 1)",
+   "task_pt": "Mostre quantas pessoas tem na lista (nomes separados por vírgula).",
+   "explain_pt": "Quantidade de nomes = vírgulas + 1.",
+   "inputs": [
+    [
+     "Ana,Sora,Dudu"
+    ],
+    [
+     "Leo"
+    ]
+   ]
+  },
+  {
+   "id": "w1-ends",
+   "concept": "startswith",
+   "kind": "predict",
+   "code": "print(\"$s\".endswith(\"$x\"))",
+   "wrong": [
+    "print(\"$s\".startswith(\"$x\"))",
+    "print(\"$s\".find(\"$x\"))"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": "endswith pergunta só pelo final do texto.",
+   "params": {
+    "s": [
+     "Ana,Sora,Dudu"
+    ],
+    "x": [
+     "Ana",
+     "Dudu"
+    ]
+   }
+  },
+  {
+   "id": "w1-align",
+   "concept": "f-string-align",
+   "kind": "predict",
+   "code": "print(f\"[{$n:>5}]\")",
+   "wrong": [
+    "print(f\"[{$n:<5}]\")",
+    "print(f\"[{$n}]\")"
+   ],
+   "question_pt": "O que aparece no console?",
+   "explain_pt": ":>5 ocupa 5 espaços e encosta o valor à direita.",
+   "params": {
+    "n": [
+     7,
+     42,
+     300
+    ]
+   }
+  },
+  {
+   "id": "w1b-echo",
+   "concept": "slicing",
+   "kind": "write",
+   "code": "codigo = input(\"Código: \")\n",
+   "solution": "codigo = input(\"Código: \")\nprint(codigo[-4:])",
+   "task_pt": "A Miragem voltou! Mostre só os 4 últimos caracteres do código, de qualquer tamanho.",
+   "explain_pt": "[-4:] pega do quarto de trás para a frente até o fim.",
+   "inputs": [
+    [
+     "TR-2026-NYM-0042"
+    ],
+    [
+     "TR-2026-CALIGO-0007"
+    ]
+   ],
+   "echo": "W1-B"
+  }
+ ]
+}

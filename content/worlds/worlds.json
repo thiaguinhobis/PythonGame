@@ -16,7 +16,8 @@
         "#ffd9a8"
       ],
       "first_mission": "F1-SANDBOX",
-      "missions_planned": 10
+      "missions_planned": 10,
+      "scene": "agency_lobby"
     },
     {
       "id": 1,
@@ -33,7 +34,8 @@
         "#f3d29b"
       ],
       "first_mission": null,
-      "missions_planned": 7
+      "missions_planned": 7,
+      "scene": "tarsis_plaza"
     },
     {
       "id": 2,
@@ -50,7 +52,8 @@
         "#2f7a3f"
       ],
       "first_mission": null,
-      "missions_planned": 11
+      "missions_planned": 11,
+      "scene": "vela_field"
     },
     {
       "id": 3,
