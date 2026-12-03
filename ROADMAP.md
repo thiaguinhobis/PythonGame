@@ -17,7 +17,7 @@
 ## Marcos principais
 | # | Marco | Semana | Data-alvo | Status |
 |---|---|---|---|---|
-| M1 | Mundo 0 jogável (motor + primeiras missões) | 2 | 20/12/2026 | ☐ |
+| M1 | Mundo 0 jogável (motor + primeiras missões) | 2 | 20/12/2026 | ☑ 03/12/2026 |
 | M2 | Primeiro programa completo (calculadora de frete) + Pacote-Mímico vencido | 4 | 03/01/2027 | ☐ |
 | M3 | Fundamentos de decisão e repetição (Mundos 1 a 3 concluídos) | 11 | 21/02/2027 | ☐ |
 | M4 | **Exame de Licença** (simulado PCEP) aprovado no jogo | 16 | 28/03/2027 | ☐ |
@@ -37,10 +37,10 @@
 - Concluído em: F1 em 03/12/2026 (adiantada; estudo da semana pendente)
 
 **Semana 2 · 14/12 → 20/12**
-- Construção: ☐ **F2: Mundo 0 completo** (W0-01 a W0-09 + boss Pacote-Mímico, crachá 3D, Mapa 5Qs, lojinha, Manual)
+- Construção: ☑ **F2: Mundo 0 completo** (W0-01 a W0-09 + boss Pacote-Mímico, crachá 3D, Mapa 5Qs, lojinha, Manual)
 - Estudo: ☐ Jogar W0-01 a W0-04 assim que ficarem prontas
-- ☐ **M1 atingido**
-- Concluído em: ____
+- ☑ **M1 atingido**
+- Concluído em: 03/12/2026 (construção adiantada; o estudo da semana continua valendo)
 
 **Semana 3 · 21/12 → 27/12** *(Natal, semana leve)*
 - Construção: pausa, ou ☐ ajustes do Mundo 0 a partir do que eu achei jogando
@@ -176,3 +176,4 @@
 | 03/12/2026 | F1 (Motor) feita antes da Semana 1 (começou e terminou em 03/12) | Sobrou tempo antes de 07/12; adiantar o motor dá folga para a F2 |
 | 03/12/2026 | `input()` usa reexecução com fila de respostas (alternativa da seção 11.5), não SharedArrayBuffer | Funciona no GitHub Pages e no celular sem cabeçalhos COOP/COEP nem service worker |
 | 03/12/2026 | Tema visual espacial indie + Mapa da Trama (planetas, card do problema, cinemática de viagem). História, currículo e API `courier` iguais | Pedido do Thiago; entra antes da F2 sem mudar as semanas |
+| 03/12/2026 | F2 (Mundo 0 completo) feita em 03/12, antes da Semana 2. Domínio ≥ 60 por mundo ficou para a F3 | Dá folga: o Thiago já pode jogar o Mundo 0 inteiro na Semana 1 |

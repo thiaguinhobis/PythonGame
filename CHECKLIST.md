@@ -34,17 +34,17 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Cinemática de viagem: embarcar na nave → decolar → viajar (linhas de velocidade) → o planeta cresce → mergulho → a nave pousa na ilha e o entregador pula (botão Pular; movimento reduzido pula tudo)
 - ☑ Validado no desktop e no celular (e2e: 7 verificações novas do mapa e da viagem), console sem erros; botão 🗺️ Mapa volta da missão
 
-## F2: Mundo 0 completo (Semana 2 do roadmap)
-- ☐ Fluxo PRIMM na Tela de Missão: Briefing → Aula (cartões com ▶ Rodar exemplo) → Prever → Investigar (passo a passo) → Modificar → Criar → Entregar
-- ☐ Mapa 5Qs: formulário guiado (W0-01 a W0-06) → comentários no topo do código (a partir da W0-07); restrições revelam testes escondidos
-- ☐ Crachá 3D: as variáveis da W0-03/W0-04 mudam o modelo ao vivo (nome flutuando, altura, cor, antena, mochila)
-- ☐ Missões W0-01, W0-02, W0-03, W0-04, W0-05, W0-06, W0-07, W0-08, W0-09
-- ☐ Boss W0-B Pacote-Mímico (3 fases, vida = testes)
-- ☐ Lojinha da Tia Nanda: Selo da Voz por 30 🪙 depois da W0-06
-- ☐ Manual do Entregador: páginas do Mundo 0, com busca
-- ☐ Gorjetas, XP, estrelas no mapa do mundo; boss abre só com todas as missões com ≥ 1 estrela
-- ☐ Validador: relatório de cobertura do checklist do CURRICULUM.md (item 6)
-- ☐ Validador 100% + e2e jogando W0-01 → W0-B no desktop e no celular
+## F2: Mundo 0 completo (concluída em 03/12/2026, era a Semana 2 do roadmap)
+- ☑ Fluxo PRIMM na Tela de Missão: Briefing → Aula (cartões com ▶ Rodar exemplo) → Prever → Investigar (passo a passo) → Modificar → Criar → Entregar (e2e passa por todas as etapas das 10 missões)
+- ☑ Mapa 5Qs: formulário guiado (W0-01 a W0-06) → comentários no topo do código (a partir da W0-07); restrições revelam testes escondidos (validador confere que todo `revealed_by` pode ser revelado; e2e: resposta errada ganha comentário do Seu Bento na W0-04 e o Seu Bento barra a entrega sem mapa na W0-07)
+- ☑ Crachá 3D: as variáveis da W0-03/W0-04 mudam o modelo ao vivo (nome flutuando, altura, cor, boné, mochila) (e2e confere o nome "Thiago" na cena)
+- ☑ Missões W0-01, W0-02, W0-03, W0-04, W0-05, W0-06, W0-07, W0-08, W0-09 (W0-09 em Parte A e Parte B)
+- ☑ Boss W0-B Pacote-Mímico (3 fases, vida = testes mostrados como corações; vitória dá o cargo Entregador e liga o Mundo 1 no Mapa da Trama)
+- ☑ Lojinha da Tia Nanda: Selo da Voz por 30 🪙 depois da W0-06 (e2e compra antes da W0-07)
+- ☑ Manual do Entregador: 17 páginas do Mundo 0, com busca sem acento (e2e: "float" acha ≥ 2 páginas)
+- ☑ Gorjetas, XP, estrelas no mapa do mundo; boss abre só com todas as missões com ≥ 1 estrela (e2e termina com as 10 missões com estrelas e 🪙 384)
+- ☑ Validador: relatório de cobertura do checklist do CURRICULUM.md (item 6; `npm run validate -- --cobertura` mostra tudo)
+- ☑ Validador 100% + e2e jogando W0-01 → W0-B no desktop e no celular (`scripts/e2e-world0.mjs`, agora dentro de `npm run test:e2e`), console sem erros
 
 ## F3 a F8
 Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram aqui quando a fase começar.
@@ -57,4 +57,8 @@ Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram 
 | 03/12/2026 | `input()` reexecuta o programa com a fila de respostas | Funciona no GitHub Pages e no celular sem COOP/COEP |
 | 03/12/2026 | Tema visual espacial indie; história, currículo e API do entregador continuam iguais | Pedido do Thiago |
 | 03/12/2026 | Save v2 com `unlockedWorlds` (começa em [0]); `?m=ID` abre missão direto (testes) | Mapa precisa saber quais mundos estão ligados à Trama |
+| 03/12/2026 | Tela do Mundo (ilha 3D + caminho de missões) entre o Mapa da Trama e a missão | A viagem pousa no planeta; dali se escolhe a missão, a loja e o Manual |
+| 03/12/2026 | W0-09 dividida em Parte A e Parte B, cada uma com seu Mapa 5Qs em comentários | Missão longa demais para 15 min no celular |
+| 03/12/2026 | Vida do boss = corações, um por teste de cada fase | Mostra o progresso sem esconder quais testes faltam |
+| 03/12/2026 | Domínio ≥ 60 para liberar mundo fica para a F3 (junto com a revisão espaçada) | Precisa do Painel da Licença, que é da F3 |
 | 03/12/2026 | Visual original gerado por código (sem o pacote pago da ithappy usado como referência) | Licença: o pacote é comercial |
