@@ -63,7 +63,7 @@
 - Concluído em: ____
 
 **Semana 7 · 18/01 → 24/01**
-- Construção: ☐ **F4: Mundo 3** (Miral, mochila, grade 3D) + portal da Terra
+- Construção: ☑ **F4: Mundo 3** (Miral, mochila, grade 3D) + portal da Terra (concluída em 03/12/2026)
 - Estudo: ☐ **Mundo 2, Vela** (W2-01 a W2-05)
 - Concluído em: ____
 
@@ -178,3 +178,4 @@
 | 03/12/2026 | Tema visual espacial indie + Mapa da Trama (planetas, card do problema, cinemática de viagem). História, currículo e API `courier` iguais | Pedido do Thiago; entra antes da F2 sem mudar as semanas |
 | 03/12/2026 | F2 (Mundo 0 completo) feita em 03/12, antes da Semana 2. Domínio ≥ 60 por mundo ficou para a F3 | Dá folga: o Thiago já pode jogar o Mundo 0 inteiro na Semana 1 |
 | 03/12/2026 | F3 (Mundos 1 e 2 + Desafio do Dia + revisão espaçada + Painel) feita em 03/12, antes da Semana 5. `in` ficou no Selo Etiqueta; W2-08 com comandos curtos/longos; W2-10 sem teste de lâmina negativa (com as regras do Seu Tião ela nunca fica abaixo de 2, o `max(0, …)` fica como boa prática) | Construção adiantada: o Thiago pode jogar até o Mundo 2 quando quiser, no ritmo do estudo |
+| 03/12/2026 | F4 (Mundo 3 + portal da Terra) feita em 03/12, antes da Semana 7. W3-06 sem listas (sum/max/min foram para W3-10); comparações com None via `is None`; gravidade invertida só na fase 1 do W3-B1; W3-11 usa " - " no lugar de "–"; T-01/T-02 viraram missões extras opcionais com código conferido pelo jogo | Mundo 3 jogável inteiro; a ordem dos conceitos respeita o que já foi ensinado |

@@ -58,7 +58,18 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Validador 100% + e2e: Desafio do Dia, Painel e os Mundos 1 e 2 jogados no desktop e no celular, console sem erros
 - Evidência: `npm run check` (typecheck, 115 testes do runtime, 39 da revisão, validador 100% com 29 missões e 77 templates diários) e `npm run test:e2e` (Desafio do Dia + Mundos 0, 1 e 2 jogados no desktop 1366×800 e no Pixel 7, console sem erros, boss bloqueado com domínio 50)
 
-## F4 a F8
+## F4: Mundo 3 Miral + portal da Terra (Semana 7 do roadmap) ☑ concluída 03/12/2026
+- ☑ Motor: robô R-07 (`robot.move/goto/collect/mark/home`, posição em float), `world.read_next()`, `world.grid()`, `world.fruit_spots()`, `world.guess()`; novas checagens de teste (posição, frutos marcados/colhidos, peso, chutes, entregas)
+- ☑ Cena 3D: tema floresta, robô com hélice, frutos por tipo, marcas brilhantes, cofre com mostrador e luz, câmera segue o robô
+- ☑ Mundo 3 Miral: W3-01 a W3-18 (while, break/continue, for/range, acumuladores, listas, métodos, fatias, enumerate/zip, laços aninhados, float/round, for-else), W3-17 extra
+- ☑ Chefes: W3-B1 Carrossel Infinito (não reconecta) e W3-B2 Portal Um-a-Mais (rank Entregador Sênior, abre o Mundo 4)
+- ☑ Selos Persistência, Repetição e Caixa na lojinha; selos de tupla (desempacotar = Repetição, `return a, b` = Silêncio)
+- ☑ Portal da Terra: missões T-01 (Mundo 2) e T-02 (Mundo 3) opcionais; o jogo roda o script com o nome digitado e confere o código do VS Code
+- ☑ Manual do Mundo 3 (19 páginas) + Desafio do Dia do Mundo 3 (26 templates, ecos dos dois chefes)
+- ☑ Validador 100% + e2e: Mundos 0, 1, 2 (com T-01) e 3 (com T-02) jogados no desktop e no celular, console sem erros; prints das cenas W3-03/12/13/14/18 conferidos
+- Evidência: `npm run check` (typecheck, 122 testes do runtime, 39 da revisão, validador 100% com 103 templates diários e 1057 execuções) e `npm run test:e2e` (agora com o Mundo 3)
+
+## F5 a F8
 Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram aqui quando a fase começar.
 
 ---

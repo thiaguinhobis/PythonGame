@@ -11,6 +11,7 @@ const { chromium, devices } = require("playwright");
 const WORLD = Number(process.argv[2] ?? 0);
 const URL_ = process.argv[3] ?? "http://localhost:4173/";
 const SHOTS = process.argv[4] ?? null;
+const SCENE_SHOTS = ["W2-04", "W2-09", "W2-10", "W3-03", "W3-12", "W3-13", "W3-14", "W3-18"];
 const load = (w) => readdirSync(`content/missions/W${w}`).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/missions/W${w}/${f}`, "utf8")))
   .sort((a, b) => (a.order ?? a.id).localeCompare(b.order ?? b.id, "en", { numeric: true }));
 const MISSIONS = load(WORLD);
@@ -170,7 +171,7 @@ async function journey(label, contextOpts, mobile) {
           await shot(`${m.id}-cracha`);
         }
         // prints das cenas com máquinas (só quando pediu prints): roda respondendo os input() do 1º teste
-        if (SHOTS && s === "create" && ["W2-04", "W2-09", "W2-10"].includes(m.id)) {
+        if (SHOTS && s === "create" && SCENE_SHOTS.includes(m.id)) {
           const answers = [...(stage.tests.find((x) => x.inputs)?.inputs ?? [])];
           await page.click('.tools-main .btn:has-text("Rodar")');
           for (const a of answers) {
