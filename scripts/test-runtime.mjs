@@ -260,6 +260,8 @@ check("sem files, o programa roda fora da pasta da missão (Mundos 0-6)", r.stdo
 const MOD = 'import ferramentas\nprint(ferramentas.dobro(21))\n# ===== arquivo: ferramentas.py =====\ndef dobro(x):\n    return x * 2\n\nif __name__ == "__main__":\n    print("só quando roda direto")\n';
 r = rt.run({ code: MOD, mode: "run", seals: W7, files: {} });
 check("módulo próprio no mesmo editor (marcador # ===== arquivo: x.py =====) e __name__", !r.error && r.stdout === "42\n" && !("ferramentas.py" in (r.files ?? {})), r.error ?? r.stdout);
+r = rt.run({ code: MOD, mode: "run", seals: W7 });
+check("módulo próprio funciona também em missão sem pasta de arquivos (W7-10)", !r.error && r.stdout === "42\n", r.error ?? r.stdout);
 r = rt.run({ code: MOD.replace("return x * 2", "return x * 3"), mode: "run", seals: W7, files: {} });
 check("módulo editado é recarregado na próxima execução", r.stdout === "63\n", r.error ?? r.stdout);
 r = rt.run({ code: 'import ferramentas\n# ===== arquivo: ferramentas.py =====\ndef f():\n    return 1 / 0\nf()\n', mode: "run", seals: W7, files: {} });

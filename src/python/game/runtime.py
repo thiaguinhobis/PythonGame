@@ -185,10 +185,11 @@ def snapshot_files(skip=()):
 def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, record=False,
             max_steps=DEFAULT_MAX_STEPS, inject=None, api=API_NAMES, silent=False, probes=None, files=None):
     res = ExecResult()
-    modules = {}
-    if files is not None:
-        code_main, modules = split_modules(code)
-    else:
+    # módulos do jogador (# ===== arquivo: x.py =====) também ganham uma pasta, mesmo sem arquivos da missão
+    code_main, modules = split_modules(code)
+    if files is None and modules:
+        files = {}
+    if files is None:
         _leave_sandbox()
     linecache.cache[PLAYER_FILE] = (len(code), None, code.splitlines(True), PLAYER_FILE)
 
