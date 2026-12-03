@@ -1,61 +1,65 @@
-// Cena 3D (Three.js): monta a grade a partir do JSON da cena e anima a fila de ações.
+// Cena 3D da missão: uma ilha flutuante no espaço, montada a partir do JSON da cena,
+// e a animação da fila de ações que o Python devolve.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Action, Scene } from "../python/types";
-import { CourierModel, makeBelt, makeCounter, makeCrates, makePackage, makePip, makePortal, PALETTE, type Appearance } from "./models";
+import {
+  CourierModel, makeBelt, makeCounter, makeCrystal, makeCrystalRock, makePackage, makePip, makePlant, makePortal, makeShip,
+  PALETTE, rng, rockGeometry, type Appearance,
+} from "./models";
+import { addSpaceBackdrop, Stage } from "./space";
 
 const FACING_ANGLE: Record<string, number> = { south: 0, east: Math.PI / 2, north: Math.PI, west: -Math.PI / 2 };
 const STEP_MS = 320;
+const BELT_TOP = 0.29;
 
 export interface SceneOptions { lowPower: boolean; reducedMotion: boolean }
 
 export class GameScene {
-  private renderer: THREE.WebGLRenderer;
-  private scene = new THREE.Scene();
-  private camera: THREE.PerspectiveCamera;
+  private stage: Stage;
   private controls: OrbitControls;
-  private root = new THREE.Group();       // tudo que muda ao trocar de cena
+  private root = new THREE.Group();        // tudo que muda ao trocar de cena
   private courier = new CourierModel();
   private pip = makePip();
+  private ship: THREE.Group | null = null;
+  private sun: THREE.DirectionalLight;
   private packages = new Map<string, THREE.Group>();
   private counters = new Map<string, THREE.Group>();
   private data: Scene | null = null;
   private offset = new THREE.Vector2();
-  private timer = new THREE.Timer();
   private particles: { mesh: THREE.Mesh; vel: THREE.Vector3; life: number }[] = [];
   private bubble: HTMLDivElement;
   private bubbleUntil = 0;
   private flash: HTMLDivElement;
   private follow = false;
   private gridSize: [number, number] | null = null;
-  private framedVisible = false;  // já enquadrou com a cena visível (tamanho real)?
-  private running = true;
+  private framedVisible = false;   // já enquadrou com a cena visível (tamanho real)?
   speed = 1;
 
   constructor(private container: HTMLElement, private opts: SceneOptions) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: !opts.lowPower, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, opts.lowPower ? 1.5 : 2));
-    this.renderer.shadowMap.enabled = !opts.lowPower;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    container.appendChild(this.renderer.domElement);
-    this.renderer.domElement.setAttribute("aria-label", "Cena 3D da missão");
+    this.stage = new Stage(container, { lowPower: opts.lowPower });
+    const { scene, camera, renderer } = this.stage;
+    renderer.domElement.setAttribute("aria-label", "Cena 3D da missão");
 
-    this.scene.background = new THREE.Color(0x1b2a38);
-    this.scene.fog = new THREE.Fog(0x1b2a38, 14, 30);
-    this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls = new OrbitControls(camera, renderer.domElement);
     this.controls.enableDamping = true;
-    this.controls.maxPolarAngle = Math.PI * 0.47;
-    this.controls.minDistance = 4;
+    this.controls.maxPolarAngle = Math.PI * 0.48;
+    this.controls.minDistance = 3;
     this.controls.maxDistance = 30;
 
-    const hemi = new THREE.HemisphereLight(0xfff4e0, 0x3a4a5a, 1.6);
-    const sun = new THREE.DirectionalLight(0xffffff, 1.8);
-    sun.position.set(5, 10, 6);
-    sun.castShadow = !opts.lowPower;
-    sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
-    this.scene.add(hemi, sun, this.root);
+    // luz: céu frio + chão quente, sol com sombra e um contorno roxo por trás
+    scene.add(new THREE.HemisphereLight(0xb9c6ff, 0x4a2a3a, 1.1));
+    this.sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+    this.sun.position.set(6, 12, 7);
+    this.sun.castShadow = !opts.lowPower;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.bias = -0.0005;
+    this.sun.shadow.normalBias = 0.02;
+    const rim = new THREE.DirectionalLight(0xb06bff, 1.4);
+    rim.position.set(-8, 4, -10);
+    scene.add(this.sun, this.sun.target, rim, this.root);
+    const animateBackdrop = addSpaceBackdrop(scene, opts.lowPower);
 
     // balão de fala e flash de erro são HTML por cima do canvas
     this.bubble = document.createElement("div");
@@ -64,9 +68,14 @@ export class GameScene {
     this.flash.className = "scene-flash";
     container.append(this.bubble, this.flash);
 
-    new ResizeObserver(() => this.resize()).observe(container);
-    this.resize();
-    this.loop();
+    this.stage.onResize = () => {
+      // a aba da cena estava escondida (tamanho 0) quando a cena carregou: enquadra agora
+      if (!this.framedVisible && this.container.clientWidth > 0 && this.gridSize) this.frameCamera(...this.gridSize);
+    };
+    this.stage.onUpdate((dt, time) => {
+      animateBackdrop(dt);
+      this.animate(dt, time);
+    });
   }
 
   // ---------- montar a cena ----------
@@ -78,41 +87,86 @@ export class GameScene {
     const depth = data.map.length;
     const width = Math.max(...data.map.map((r) => r.length));
     this.offset.set((width - 1) / 2, (depth - 1) / 2);
+    const cell = (x: number, z: number) => data.map[z]?.[x] ?? "~";
+    const solid = (x: number, z: number) => cell(x, z) !== "~";
+    const rand = rng(data.id.length * 97 + width * 13 + depth);
 
-    // chão: um InstancedMesh para todos os ladrilhos (rápido no celular)
+    // 1. ladrilhos do piso (um InstancedMesh só: rápido no celular)
     const tiles: [number, number][] = [];
-    data.map.forEach((row, z) => [...row].forEach((ch, x) => { if (ch !== "~") tiles.push([x, z]); }));
-    const tileGeo = new THREE.BoxGeometry(0.98, 0.12, 0.98);
-    const floor = new THREE.InstancedMesh(tileGeo, new THREE.MeshStandardMaterial({ roughness: 0.9 }), tiles.length);
+    for (let z = 0; z < depth; z++) for (let x = 0; x < width; x++) if (solid(x, z)) tiles.push([x, z]);
+    const tileMesh = new THREE.InstancedMesh(new RoundedBoxGeometry(0.95, 0.12, 0.95, 2, 0.04),
+      new THREE.MeshStandardMaterial({ roughness: 0.62 }), tiles.length);
     const m = new THREE.Matrix4();
     const c = new THREE.Color();
     tiles.forEach(([x, z], i) => {
-      m.setPosition(this.wx(x), -0.06, this.wz(z));
-      floor.setMatrixAt(i, m);
-      floor.setColorAt(i, c.set((x + z) % 2 ? PALETTE.floorA : PALETTE.floorB));
+      m.makeTranslation(this.wx(x), -0.06, this.wz(z));
+      tileMesh.setMatrixAt(i, m);
+      tileMesh.setColorAt(i, c.set((x + z) % 2 ? PALETTE.deckA : PALETTE.deckB).offsetHSL(0, 0, (rand() - 0.5) * 0.03));
     });
-    floor.receiveShadow = true;
-    this.root.add(floor);
+    tileMesh.receiveShadow = true;
+    this.root.add(tileMesh);
 
-    // base escura em volta (a "plataforma" da Agência)
-    const base = new THREE.Mesh(new THREE.BoxGeometry(width + 0.6, 0.3, depth + 0.6), new THREE.MeshStandardMaterial({ color: PALETTE.tealDark }));
-    base.position.y = -0.28;
-    base.receiveShadow = true;
-    this.root.add(base);
+    // 2. a ilha: laje da borda + pedras penduradas embaixo (mais fundas no meio)
+    const edgeDist = (x: number, z: number) => {
+      let d = 0;
+      while (d < 4 && solid(x - d - 1, z) && solid(x + d + 1, z) && solid(x, z - d - 1) && solid(x, z + d + 1)) d++;
+      return d;
+    };
+    const slabs: THREE.Matrix4[] = [];
+    const rocks: THREE.Matrix4[] = [];
+    const rims: { x: number; z: number; dx: number; dz: number }[] = [];
+    const q = new THREE.Quaternion();
+    for (const [x, z] of tiles) {
+      slabs.push(new THREE.Matrix4().makeTranslation(this.wx(x), -0.24, this.wz(z)));
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        if (!solid(x + dx, z + dz)) {
+          slabs.push(new THREE.Matrix4().compose(new THREE.Vector3(this.wx(x) + dx * 0.32, -0.26, this.wz(z) + dz * 0.32), q.identity(),
+            new THREE.Vector3(dx ? 0.42 : 1.02, 0.9, dz ? 0.42 : 1.02)));
+          rims.push({ x, z, dx, dz });
+        }
+      }
+      const d = edgeDist(x, z);
+      const s = 0.7 + d * 0.15 + rand() * 0.3;
+      rocks.push(new THREE.Matrix4().compose(
+        new THREE.Vector3(this.wx(x) + (rand() - 0.5) * 0.3, -0.6 - d * 0.5 - rand() * 0.3, this.wz(z) + (rand() - 0.5) * 0.3),
+        q.setFromEuler(new THREE.Euler(rand() * 3, rand() * 3, rand() * 3)), new THREE.Vector3(s, s * (1.3 + d * 0.5), s)));
+    }
+    const slabMesh = new THREE.InstancedMesh(new RoundedBoxGeometry(1.02, 0.36, 1.02, 2, 0.08),
+      new THREE.MeshStandardMaterial({ color: PALETTE.rim, roughness: 0.7 }), slabs.length);
+    slabs.forEach((mm, i) => slabMesh.setMatrixAt(i, mm));
+    slabMesh.receiveShadow = true;
+    slabMesh.castShadow = true;
+    const rockMesh = new THREE.InstancedMesh(rockGeometry(0.6, 1, 0.4, 21),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true }), rocks.length);
+    rocks.forEach((mm, i) => {
+      rockMesh.setMatrixAt(i, mm);
+      rockMesh.setColorAt(i, c.set(i % 3 ? PALETTE.rock : PALETTE.rockDark));
+    });
+    this.root.add(slabMesh, rockMesh);
 
-    data.map.forEach((row, z) => [...row].forEach((ch, x) => {
-      let obj: THREE.Object3D | null = null;
-      if (ch === "#") obj = makeCrates();
-      else if (ch === "=") obj = makeBelt();
+    // 3. enfeites na borda: cristais e plantinhas alienígenas
+    rims.forEach((r, i) => {
+      if (rand() > 0.33) return;
+      const deco = rand() > 0.5 ? makeCrystal(i + 3) : makePlant(i + 7);
+      const along = (rand() - 0.5) * 0.4;
+      deco.position.set(this.wx(r.x) + r.dx * 0.43 + (r.dz ? along : 0), -0.06, this.wz(r.z) + r.dz * 0.43 + (r.dx ? along : 0));
+      deco.rotation.y = rand() * 6;
+      this.root.add(deco);
+    });
+
+    // 4. terreno que bloqueia: pedras com cristais (#) e esteiras (=)
+    for (let z = 0; z < depth; z++) for (let x = 0; x < width; x++) {
+      const ch = cell(x, z);
+      const obj = ch === "#" ? makeCrystalRock(x * 31 + z * 7 + 1) : ch === "=" ? makeBelt() : null;
       if (obj) { obj.position.set(this.wx(x), 0, this.wz(z)); this.root.add(obj); }
-    }));
+    }
 
+    // 5. pacotes, balcões e decoração
     for (const o of data.objects) {
       const [x, z] = o.at;
-      const onBelt = data.map[z]?.[x] === "=";
       if (o.type === "package") {
         const p = makePackage();
-        p.position.set(this.wx(x), onBelt ? 0.38 : 0, this.wz(z));
+        p.position.set(this.wx(x), cell(x, z) === "=" ? BELT_TOP : 0, this.wz(z));
         this.packages.set(o.id, p);
         this.root.add(p);
       } else if (o.type === "counter") {
@@ -122,23 +176,40 @@ export class GameScene {
         this.root.add(ct);
       }
     }
+    this.ship = null;
     for (const d of data.decor ?? []) {
-      const obj = d.type === "portal" ? makePortal() : d.type === "crates" ? makeCrates() : null;
-      if (obj) { obj.position.set(this.wx(d.at[0]), 0, this.wz(d.at[1])); this.root.add(obj); }
+      let obj: THREE.Object3D | null = null;
+      if (d.type === "portal") obj = makePortal();
+      else if (d.type === "crates") obj = makeCrystalRock(d.at[0] * 5 + d.at[1]);
+      else if (d.type === "ship") { obj = this.ship = makeShip(); obj.scale.setScalar(1.3); obj.rotation.y = -0.5; }
+      if (obj) { obj.position.set(this.wx(d.at[0]), d.type === "ship" ? 0.4 : 0, this.wz(d.at[1])); this.root.add(obj); }
     }
+
     this.root.add(this.courier.group, this.pip);
     this.placeCourier(data.start.at[0], data.start.at[1], data.start.facing);
+    // sombra só onde precisa (fica mais nítida)
+    const half = Math.max(width, depth) / 2 + 2;
+    Object.assign(this.sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 40 });
+    this.sun.shadow.camera.updateProjectionMatrix();
+    // a decoração (como a nave) pode ficar fora da grade: o enquadramento inclui tudo
+    const xs = [0, width - 1, ...(data.decor ?? []).map((d) => d.at[0])];
+    const zs = [0, depth - 1, ...(data.decor ?? []).map((d) => d.at[1])];
+    this.bounds = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
     this.gridSize = [width, depth];
     this.frameCamera(width, depth);
   }
 
-  /** Volta tudo para o estado inicial da cena. */
+  private bounds = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
+
+  /** Volta tudo para o estado inicial da cena (mantendo a câmera onde está). */
   reset() {
+    this.courier.hands.clear();
+    this.courier.group.rotation.x = 0;
     if (this.data) {
-      const cam = this.camera.position.clone();
+      const cam = this.stage.camera.position.clone();
       const target = this.controls.target.clone();
       this.load(this.data);
-      this.camera.position.copy(cam);
+      this.stage.camera.position.copy(cam);
       this.controls.target.copy(target);
     }
     this.hideBubble();
@@ -157,22 +228,24 @@ export class GameScene {
     this.courier.rest();
   }
 
-  /** Põe a câmera longe o bastante para a grade inteira caber na tela (em pé ou deitada). */
+  /** Põe a câmera longe o bastante para a ilha inteira caber na tela (em pé ou deitada). */
   private frameCamera(width: number, depth: number) {
+    const cam = this.stage.camera;
     const aspect = Math.max(this.container.clientWidth, 1) / Math.max(this.container.clientHeight, 1);
-    const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
+    const vHalf = THREE.MathUtils.degToRad(cam.fov / 2);
     const hHalf = Math.atan(Math.tan(vHalf) * aspect);
-    const fitW = (width + 1.5) / 2 / Math.tan(hHalf);
-    const fitD = (depth + 2.5) / 2 / Math.tan(vHalf);
-    const dist = Math.max(fitW, fitD) * 1.05;
-    this.camera.position.set(0, dist * 0.72, dist * 0.7);
-    this.scene.fog = new THREE.Fog(0x1b2a38, dist * 1.4, dist * 3);
-    this.controls.target.set(0, 0, 0);
+    const b = this.bounds;
+    const spanW = Math.max(width, b.maxX - b.minX + 1) + 1.5;
+    const spanD = Math.max(depth, b.maxZ - b.minZ + 1) + 3.5;
+    const cx = this.wx((b.minX + b.maxX) / 2), cz = this.wz((b.minZ + b.maxZ) / 2);
+    const dist = Math.max(spanW / 2 / Math.tan(hHalf), spanD / 2 / Math.tan(vHalf)) * 1.02;
+    cam.position.set(cx + dist * 0.18, dist * 0.6, cz + dist * 0.8);
+    this.controls.target.set(cx, -0.5, cz);
     this.controls.update();
     this.framedVisible = this.container.clientWidth > 0;
   }
 
-  // ---------- animação ----------
+  // ---------- animação das ações ----------
   private tween(ms: number, fn: (t: number) => void): Promise<void> {
     const dur = this.opts.reducedMotion ? 0 : ms / this.speed;
     if (dur <= 0) { fn(1); return Promise.resolve(); }
@@ -191,7 +264,9 @@ export class GameScene {
   /** Anima uma ação. instant=true só aplica o resultado (usado no passo a passo para trás). */
   async perform(a: Action, instant = false) {
     const g = this.courier.group;
-    const run = instant ? (fn: (t: number) => void) => { fn(1); return Promise.resolve(); } : (fn: (t: number) => void, ms = STEP_MS) => this.tween(ms, fn);
+    const run = instant
+      ? (fn: (t: number) => void) => { fn(1); return Promise.resolve(); }
+      : (fn: (t: number) => void, ms = STEP_MS) => this.tween(ms, fn);
     switch (a.type) {
       case "walk": {
         const from = g.position.clone();
@@ -211,7 +286,9 @@ export class GameScene {
       case "jump": {
         const from = g.position.clone();
         const to = new THREE.Vector3(this.wx(a.to[0]), 0, this.wz(a.to[2]));
-        await run((t) => { g.position.lerpVectors(from, to, t); g.position.y = Math.sin(t * Math.PI) * 0.9; }, 520);
+        if (!instant) this.courier.thrust(true);
+        await run((t) => { g.position.lerpVectors(from, to, t); g.position.y = Math.sin(t * Math.PI) * 0.9; }, 560);
+        this.courier.thrust(false);
         break;
       }
       case "bump": {
@@ -224,8 +301,8 @@ export class GameScene {
       }
       case "fall": {
         const from = g.position.clone();
-        const to = new THREE.Vector3(this.wx(a.to[0]), -2, this.wz(a.to[2]));
-        await run((t) => { g.position.lerpVectors(from, to, t * t); }, 600);
+        const to = new THREE.Vector3(this.wx(a.to[0]), -4, this.wz(a.to[2]));
+        await run((t) => { g.position.lerpVectors(from, to, t * t); g.rotation.x = t * 1.5; }, 700);
         this.doFlash();
         break;
       }
@@ -242,12 +319,12 @@ export class GameScene {
         const start = p.getWorldPosition(new THREE.Vector3());
         const n = this.courier.hands.children.length;
         await run((t) => {
-          const end = this.courier.hands.localToWorld(new THREE.Vector3(0, n * 0.33, 0));
-          p.position.lerpVectors(start, end, ease(t));
+          const end = this.courier.hands.localToWorld(new THREE.Vector3(0, n * 0.35, 0));
+          p.position.copy(this.root.worldToLocal(start.clone().lerp(end, ease(t))));
           p.position.y += Math.sin(t * Math.PI) * 0.4;
         }, 380);
         this.courier.hands.attach(p);
-        p.position.set(0, n * 0.33, 0);
+        p.position.set(0, n * 0.35 - 0.1, 0);
         p.rotation.set(0, 0, 0);
         break;
       }
@@ -257,9 +334,9 @@ export class GameScene {
         if (!p) break;
         this.root.attach(p);
         const start = p.position.clone();
-        const end = counter ? counter.position.clone().setY(0.76) : start.clone();
+        const end = counter ? counter.position.clone().setY(counter.userData.dropY ?? 0.66) : start.clone();
         await run((t) => { p.position.lerpVectors(start, end, ease(t)); p.position.y += Math.sin(t * Math.PI) * 0.5; }, 420);
-        if (!instant) this.confetti(end);
+        if (!instant) this.confetti(this.root.localToWorld(end.clone()));
         break;
       }
       case "say": {
@@ -290,13 +367,14 @@ export class GameScene {
   }
 
   private confetti(at: THREE.Vector3) {
-    const colors = [PALETTE.orange, PALETTE.teal, 0xf1c40f, 0xe74c3c, 0xffffff];
-    const geo = new THREE.BoxGeometry(0.06, 0.06, 0.01);
-    for (let i = 0; i < (this.opts.lowPower ? 20 : 50); i++) {
-      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colors[i % colors.length] }));
+    const colors = [PALETTE.orange, PALETTE.cyan, PALETTE.yellow, PALETTE.magenta, 0xffffff];
+    const geo = new THREE.BoxGeometry(0.06, 0.06, 0.012);
+    for (let i = 0; i < (this.stage.lowPower ? 24 : 60); i++) {
+      const color = colors[i % colors.length];
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.2 }));
       mesh.position.copy(at).setY(at.y + 0.4);
       const vel = new THREE.Vector3((Math.random() - 0.5) * 3, 2.5 + Math.random() * 2.5, (Math.random() - 0.5) * 3);
-      this.scene.add(mesh);
+      this.stage.scene.add(mesh);
       this.particles.push({ mesh, vel, life: 1.6 });
     }
   }
@@ -317,54 +395,47 @@ export class GameScene {
     this.bubble.style.display = "none";
   }
 
-  // ---------- laço de renderização ----------
-  private resize() {
-    const w = this.container.clientWidth || 1;
-    const h = this.container.clientHeight || 1;
-    this.renderer.setSize(w, h, false);
-    this.renderer.domElement.style.width = "100%";
-    this.renderer.domElement.style.height = "100%";
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    // a aba da cena estava escondida (tamanho 0) quando a cena carregou: enquadra agora
-    if (!this.framedVisible && this.container.clientWidth > 0 && this.gridSize) this.frameCamera(...this.gridSize);
-  }
-
-  private loop = () => {
-    if (!this.running) return;
-    requestAnimationFrame(this.loop);
-    this.timer.update();
-    const dt = Math.min(this.timer.getDelta(), 0.05);
-    const time = this.timer.getElapsed();
-    // Pip flutua perto do entregador
+  // ---------- animações contínuas (a cada quadro) ----------
+  private animate(dt: number, time: number) {
+    const cam = this.stage.camera;
+    this.courier.update(time);
     const cp = this.courier.group.position;
-    this.pip.position.lerp(new THREE.Vector3(cp.x + 0.55, 1.45 + Math.sin(time * 2.2) * 0.08, cp.z + 0.35), 0.06);
-    this.pip.lookAt(this.camera.position);
-    if (this.follow) this.controls.target.lerp(new THREE.Vector3(cp.x, 0, cp.z), 0.08);
+    // Pip flutua perto do entregador
+    this.pip.position.lerp(new THREE.Vector3(cp.x + 0.6, 1.55 + Math.sin(time * 2.2) * 0.08, cp.z + 0.35), 0.06);
+    this.pip.lookAt(cam.position);
+    // a nave paira e os motores tremulam
+    if (this.ship) {
+      this.ship.position.y = 0.4 + Math.sin(time * 1.4) * 0.12;
+      this.ship.rotation.z = Math.sin(time * 1.1) * 0.05;
+    }
+    this.root.traverse((o) => {
+      if (o.name === "belt-arrows") o.children.forEach((a) => { a.position.x = ((a.position.x + 0.5 + dt * 0.5) % 1) - 0.5; });
+      else if (o.name === "portal-beam") o.scale.set(1 + Math.sin(time * 3) * 0.04, 1, 1 + Math.sin(time * 3) * 0.04);
+      else if (o.name === "ship-fire") o.scale.y = 0.8 + Math.random() * 0.4;
+      else if (o.name === "holo") ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.28 + Math.sin(time * 5) * 0.06;
+    });
+    if (this.follow) this.controls.target.lerp(new THREE.Vector3(cp.x, -0.3, cp.z), 0.08);
     for (const p of this.particles) {
       p.vel.y -= 6 * dt;
       p.mesh.position.addScaledVector(p.vel, dt);
       p.mesh.rotation.x += dt * 8;
       p.life -= dt;
     }
-    for (const p of this.particles.filter((q) => q.life <= 0)) this.scene.remove(p.mesh);
+    for (const p of this.particles.filter((q) => q.life <= 0)) this.stage.scene.remove(p.mesh);
     this.particles = this.particles.filter((p) => p.life > 0);
     if (this.bubble.style.display === "block") {
       if (performance.now() > this.bubbleUntil) this.hideBubble();
       else {
-        const v = this.courier.group.position.clone().setY(1.6).project(this.camera);
+        const v = this.courier.group.getWorldPosition(new THREE.Vector3()).setY(1.75).project(cam);
         this.bubble.style.left = `${(v.x * 0.5 + 0.5) * this.container.clientWidth}px`;
         this.bubble.style.top = `${(-v.y * 0.5 + 0.5) * this.container.clientHeight}px`;
       }
     }
-    this.root.traverse((o) => { if (o.name === "portal-inner") o.rotation.z = time; });
     this.controls.update();
-    this.renderer.render(this.scene, this.camera);
-  };
+  }
 
   dispose() {
-    this.running = false;
-    this.renderer.dispose();
+    this.stage.dispose();
   }
 }
 

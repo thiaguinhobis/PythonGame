@@ -1,170 +1,409 @@
-// Modelos low-poly feitos só de primitivas (cápsulas, esferas, caixas). Sem assets externos.
+// Modelos 3D do tema espacial, todos gerados por código (sem arquivos externos).
+// Estilo: indie cartoon, formas arredondadas, cores fortes e peças que brilham (o bloom faz o brilho).
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-const mat = (color: number | string, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
-  new THREE.MeshStandardMaterial({ color, roughness: 0.7, flatShading: true, ...extra });
-
-export const PALETTE = {
-  floorA: 0xf2e3c9, floorB: 0xe8d3b0, orange: 0xf28c28, teal: 0x1a9c9c, tealDark: 0x0f6a70,
-  wood: 0xb5733d, cardboard: 0xc99a5b, tape: 0xe8d9a8, belt: 0x37474f, metal: 0x90a4ae, skin: 0xf1c27d,
-};
-
-export interface Appearance {
-  height: number;          // em metros (1.78 = escala 1)
-  uniformColor: string;    // nome de cor ou #hex
-  hasCap: boolean;
-  backpackStyle: "classic" | "sport" | "vintage";
+// ---------- utilidades ----------
+export function rng(seed: number) {
+  // gerador de números aleatórios com semente: a cena fica sempre igual
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-export const DEFAULT_APPEARANCE: Appearance = { height: 1.7, uniformColor: "#1a9c9c", hasCap: true, backpackStyle: "classic" };
+const std = (color: number | string, o: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
+  new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...o });
+const glow = (color: number, intensity = 2) => std(color, { emissive: color, emissiveIntensity: intensity, roughness: 0.4 });
+const rbox = (w: number, h: number, d: number, r = 0.05, seg = 3) => new RoundedBoxGeometry(w, h, d, seg, r);
 
-/** O entregador: corpo em cápsula, cabeça, boné, mochila. Olha para +z. */
+function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+/** Pedra low-poly: icosaedro com os vértices empurrados ao acaso. */
+export function rockGeometry(radius: number, detail: number, jitter: number, seed: number) {
+  const g = new THREE.IcosahedronGeometry(radius, detail);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const rand = rng(seed);
+  const moved = new Map<string, number>();
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const key = `${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}`;
+    if (!moved.has(key)) moved.set(key, 1 + (rand() - 0.5) * jitter);
+    v.multiplyScalar(moved.get(key)!);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+export const PALETTE = {
+  deckA: 0xd98c5f, deckB: 0xcb7d52, rim: 0xb86a43, rock: 0x7a4430, rockDark: 0x5c3224,
+  suit: 0xf3f5fb, accent: 0x20b8c8, orange: 0xff8a2a, cyan: 0x5ff3ff, magenta: 0xff5fd2,
+  purple: 0x7b68d9, metal: 0x8d9ab5, dark: 0x252b44, yellow: 0xffd23f, green: 0x6fdc6f,
+};
+
+// ---------- o herói (astronauta chibi) ----------
+export interface Appearance {
+  height: number;          // em metros (1.78 = escala 1)
+  uniformColor: string;    // cor dos detalhes do traje: nome de cor ou #hex
+  hasCap: boolean;         // antena no capacete
+  backpackStyle: "classic" | "sport" | "vintage";
+}
+export const DEFAULT_APPEARANCE: Appearance = { height: 1.7, uniformColor: "#20b8c8", hasCap: true, backpackStyle: "classic" };
+
 export class CourierModel {
-  group = new THREE.Group();     // posição e rotação no mundo
-  private body = new THREE.Group(); // escala (altura) e animação de passo
-  private uniformMat = mat(PALETTE.teal);
-  private cap: THREE.Group;
-  private backpack: THREE.Mesh;
-  hands = new THREE.Group();     // onde os pacotes carregados ficam
+  group = new THREE.Group();      // posição e direção no mundo
+  private body = new THREE.Group(); // escala, balanço
+  private accentMat = std(PALETTE.accent, { roughness: 0.45 });
+  private packMat = std(0xb8c2d6, { metalness: 0.3, roughness: 0.4 });
+  private legs: THREE.Group[] = [];
+  private arms: THREE.Group[] = [];
+  private eyes: THREE.Mesh[] = [];
+  private antenna = new THREE.Group();
+  private helmet = new THREE.Group();
+  private flames: THREE.Mesh[] = [];
+  private nextBlink = 2;
+  private walking = 0;
+  hands = new THREE.Group();      // onde as caixas carregadas ficam
 
   constructor() {
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.32, 4, 10), this.uniformMat);
-    torso.position.y = 0.48;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), mat(PALETTE.skin));
-    head.position.y = 0.93;
-    const eyeMat = mat(0x222222);
-    for (const x of [-0.07, 0.07]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), eyeMat);
-      eye.position.set(x, 0.96, 0.18);
-      this.body.add(eye);
-    }
-    // pernas
-    const legMat = mat(0x34495e);
-    for (const x of [-0.1, 0.1]) {
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.16, 3, 6), legMat);
-      leg.position.set(x, 0.14, 0);
-      leg.name = "leg";
+    const suit = new THREE.MeshPhysicalMaterial({ color: PALETTE.suit, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.4 });
+    const dark = std(PALETTE.dark, { roughness: 0.6 });
+
+    // pernas com botas
+    for (const x of [-0.095, 0.095]) {
+      const leg = new THREE.Group();
+      leg.position.set(x, 0.3, 0);
+      leg.add(mesh(new THREE.CapsuleGeometry(0.075, 0.1, 6, 12), suit, 0, -0.1, 0));
+      leg.add(mesh(rbox(0.16, 0.1, 0.21, 0.045), dark, 0, -0.25, 0.025));
+      this.legs.push(leg);
       this.body.add(leg);
     }
-    // boné
-    this.cap = new THREE.Group();
-    const capTop = new THREE.Mesh(new THREE.SphereGeometry(0.205, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(PALETTE.orange));
-    const brim = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.025, 0.16), mat(PALETTE.orange));
-    brim.position.set(0, 0.0, 0.2);
-    this.cap.add(capTop, brim);
-    this.cap.position.y = 0.97;
-    // mochila
-    this.backpack = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.34, 0.16), mat(PALETTE.wood));
-    this.backpack.position.set(0, 0.55, -0.24);
-    this.hands.position.set(0, 0.62, 0.32);
-    this.body.add(torso, head, this.cap, this.backpack, this.hands);
-    this.body.traverse((o) => { o.castShadow = true; });
+    // tronco, cinto e painel do peito
+    this.body.add(mesh(new THREE.CapsuleGeometry(0.2, 0.13, 8, 16), suit, 0, 0.52, 0));
+    const belt = mesh(new THREE.TorusGeometry(0.195, 0.028, 8, 24), this.accentMat, 0, 0.41, 0);
+    belt.rotation.x = Math.PI / 2;
+    this.body.add(belt);
+    this.body.add(mesh(rbox(0.19, 0.12, 0.06, 0.025), this.accentMat, 0, 0.56, 0.175));
+    [PALETTE.cyan, PALETTE.yellow, PALETTE.magenta].forEach((c, i) =>
+      this.body.add(mesh(new THREE.SphereGeometry(0.017, 8, 6), glow(c, 2.5), -0.05 + i * 0.05, 0.56, 0.208)));
+    // braços com luvas (o grupo gira no ombro)
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Group();
+      arm.position.set(side * 0.22, 0.66, 0);
+      const upper = mesh(new THREE.CapsuleGeometry(0.06, 0.14, 6, 10), suit, side * 0.02, -0.12, 0);
+      upper.rotation.z = side * 0.18;
+      arm.add(upper, mesh(new THREE.SphereGeometry(0.075, 12, 10), this.accentMat, side * 0.045, -0.27, 0));
+      this.arms.push(arm);
+      this.body.add(arm);
+    }
+    this.body.add(mesh(new THREE.TorusGeometry(0.15, 0.035, 8, 20), std(PALETTE.metal, { metalness: 0.6, roughness: 0.3 }), 0, 0.73, 0)).children.at(-1)!.rotation.x = Math.PI / 2;
+
+    // capacete grande (cabeça grande = fofo)
+    this.helmet.position.y = 0.98;
+    this.helmet.add(mesh(new THREE.SphereGeometry(0.3, 32, 24), suit));
+    const visorMat = new THREE.MeshPhysicalMaterial({
+      color: 0x101735, roughness: 0.06, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2,
+    });
+    const visor = mesh(new THREE.SphereGeometry(0.306, 32, 20, Math.PI / 2 - 0.95, 1.9, Math.PI * 0.3, Math.PI * 0.4), visorMat);
+    visor.castShadow = false;
+    this.helmet.add(visor);
+    // olhos de LED no visor + sorriso
+    const eyeMat = glow(PALETTE.cyan, 3);
+    for (const x of [-0.085, 0.085]) {
+      const eye = mesh(new THREE.CapsuleGeometry(0.028, 0.045, 4, 8), eyeMat, x, 0.01, 0.297);
+      eye.castShadow = false;
+      this.eyes.push(eye);
+      this.helmet.add(eye);
+    }
+    const smile = mesh(new THREE.TorusGeometry(0.035, 0.009, 6, 14, Math.PI), eyeMat, 0, -0.075, 0.297);
+    smile.rotation.z = Math.PI;
+    this.helmet.add(smile);
+    // "orelhas" do capacete
+    for (const side of [-1, 1]) {
+      const ear = mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.07, 20), this.accentMat, side * 0.29, 0, 0);
+      ear.rotation.z = Math.PI / 2;
+      this.helmet.add(ear, mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.075, 16), glow(PALETTE.orange, 1.5), side * 0.3, 0, 0));
+      this.helmet.children.at(-1)!.rotation.z = Math.PI / 2;
+    }
+    // antena (vale como o "boné" do crachá)
+    const stick = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 6), std(PALETTE.metal, { metalness: 0.7 }), 0, 0.09, 0);
+    this.antenna.add(stick, mesh(new THREE.SphereGeometry(0.04, 12, 10), glow(PALETTE.orange, 2.5), 0, 0.2, 0));
+    this.antenna.position.set(0.13, 0.25, -0.04);
+    this.antenna.rotation.z = -0.35;
+    this.helmet.add(this.antenna);
+    this.body.add(this.helmet);
+
+    // jetpack com chamas
+    const pack = new THREE.Group();
+    pack.position.set(0, 0.56, -0.23);
+    pack.add(mesh(rbox(0.32, 0.34, 0.17, 0.06), this.packMat));
+    pack.add(mesh(rbox(0.2, 0.05, 0.03, 0.015), glow(PALETTE.cyan, 2), 0, 0.08, -0.09));
+    for (const x of [-0.08, 0.08]) {
+      pack.add(mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.1, 14), std(PALETTE.dark, { metalness: 0.6 }), x, -0.21, 0));
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.25, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffa84a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+      flame.position.set(x, -0.38, 0);
+      flame.rotation.x = Math.PI;
+      flame.scale.setScalar(0.001);
+      this.flames.push(flame);
+      pack.add(flame);
+    }
+    this.body.add(pack);
+
+    this.hands.position.set(0, 0.52, 0.34);
+    this.body.add(this.hands);
     this.group.add(this.body);
   }
 
   setAppearance(a: Partial<Appearance>) {
     const full = { ...DEFAULT_APPEARANCE, ...a };
-    const s = THREE.MathUtils.clamp(full.height / 1.78, 0.6, 1.35);
-    this.body.scale.setScalar(s);
-    try { this.uniformMat.color.set(full.uniformColor); } catch { this.uniformMat.color.set(PALETTE.teal); }
-    this.cap.visible = full.hasCap;
-    const bp = this.backpack.material as THREE.MeshStandardMaterial;
-    bp.color.set(full.backpackStyle === "sport" ? 0xe74c3c : full.backpackStyle === "vintage" ? 0x8d6e63 : PALETTE.wood);
+    this.body.scale.setScalar(THREE.MathUtils.clamp(full.height / 1.78, 0.6, 1.35));
+    try { this.accentMat.color.set(full.uniformColor); } catch { this.accentMat.color.set(PALETTE.accent); }
+    this.antenna.visible = full.hasCap;
+    this.packMat.color.set(full.backpackStyle === "sport" ? 0xff5a4f : full.backpackStyle === "vintage" ? 0xb08d57 : 0xb8c2d6);
   }
 
-  /** Balanço de caminhada (t de 0 a 1). */
+  /** Passo de caminhada (t de 0 a 1). */
   stride(t: number) {
-    const swing = Math.sin(t * Math.PI * 2) * 0.5;
-    let i = 0;
-    this.body.children.forEach((c) => { if (c.name === "leg") { c.rotation.x = i++ ? swing : -swing; } });
-    this.body.position.y = Math.abs(Math.sin(t * Math.PI * 2)) * 0.05;
+    this.walking = 1;
+    const s = Math.sin(t * Math.PI * 2);
+    this.legs[0].rotation.x = s * 0.6;
+    this.legs[1].rotation.x = -s * 0.6;
+    if (!this.carrying) { this.arms[0].rotation.x = -s * 0.5; this.arms[1].rotation.x = s * 0.5; }
+    this.body.position.y = Math.abs(s) * 0.05;
   }
 
   rest() {
-    this.body.children.forEach((c) => { if (c.name === "leg") c.rotation.x = 0; });
+    this.walking = 0;
+    this.legs.forEach((l) => (l.rotation.x = 0));
     this.body.position.y = 0;
+  }
+
+  thrust(on: boolean) {
+    this.flames.forEach((f) => f.scale.setScalar(on ? 1 : 0.001));
+  }
+
+  private get carrying() {
+    return this.hands.children.length > 0;
+  }
+
+  /** Animações contínuas: respirar, piscar, braços segurando a caixa. */
+  update(time: number) {
+    if (!this.walking) {
+      this.body.position.y = Math.sin(time * 2.4) * 0.012;
+      this.helmet.rotation.z = Math.sin(time * 1.3) * 0.04;
+    }
+    const armTarget = this.carrying ? -1.25 : this.walking ? null : 0;
+    if (armTarget !== null) this.arms.forEach((a) => (a.rotation.x += (armTarget - a.rotation.x) * 0.2));
+    if (time > this.nextBlink) {
+      this.eyes.forEach((e) => (e.scale.y = 0.15));
+      if (time > this.nextBlink + 0.12) {
+        this.eyes.forEach((e) => (e.scale.y = 1));
+        this.nextBlink = time + 2 + Math.random() * 3;
+      }
+    }
+    this.flames.forEach((f) => { if (f.scale.x > 0.01) f.scale.y = 0.8 + Math.random() * 0.5; });
   }
 }
 
+// ---------- objetos do mundo ----------
+
+/** Caixa de suprimentos (o "pacote"). */
 export function makePackage(): THREE.Group {
   const g = new THREE.Group();
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.32, 0.42), mat(PALETTE.cardboard));
-  box.position.y = 0.16;
-  const tape = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.02, 0.08), mat(PALETTE.tape));
-  tape.position.y = 0.325;
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.1), mat(0xffffff));
-  label.position.set(0, 0.18, 0.212);
-  g.add(box, tape, label);
-  g.traverse((o) => { o.castShadow = true; });
+  const shell = std(0xe8edf6, { metalness: 0.25, roughness: 0.35 });
+  g.add(mesh(rbox(0.42, 0.34, 0.42, 0.05), shell, 0, 0.17, 0));
+  for (const y of [0.08, 0.26]) g.add(mesh(rbox(0.435, 0.04, 0.435, 0.015), std(PALETTE.orange), 0, y, 0));
+  g.add(mesh(rbox(0.2, 0.06, 0.02, 0.01), glow(PALETTE.cyan, 2.2), 0, 0.17, 0.215));
+  const handle = mesh(new THREE.TorusGeometry(0.07, 0.015, 6, 14, Math.PI), std(PALETTE.dark), 0, 0.34, 0);
+  g.add(handle);
   return g;
 }
 
+/** Balcão holográfico com a Chefe Marga (de headset, como no suporte ao cliente). */
 export function makeCounter(): THREE.Group {
   const g = new THREE.Group();
-  const desk = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.7, 0.8), mat(PALETTE.orange));
-  desk.position.y = 0.35;
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.86), mat(PALETTE.wood));
-  top.position.y = 0.73;
-  // Chefe Marga atrás do balcão (de primitivas)
-  const marga = new THREE.Group();
-  const mBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.3, 4, 8), mat(0x8e44ad));
-  mBody.position.y = 0.95;
-  const mHead = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 8), mat(0xd9a066));
-  mHead.position.y = 1.38;
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2.2), mat(0x5d4037));
-  hair.position.y = 1.41;
-  marga.add(mBody, mHead, hair);
-  marga.position.z = 0.0;
-  g.add(desk, top, marga);
-  g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
+  g.add(mesh(rbox(0.95, 0.6, 0.7, 0.08), std(0x3b3f73, { roughness: 0.4 }), 0, 0.3, 0.05));
+  g.add(mesh(rbox(1.0, 0.06, 0.78, 0.03), std(0xd8deea, { metalness: 0.3, roughness: 0.3 }), 0, 0.62, 0.05));
+  g.add(mesh(rbox(0.9, 0.05, 0.02, 0.01), glow(PALETTE.cyan, 2), 0, 0.42, 0.405));
+  // tela holográfica
+  const holo = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26),
+    new THREE.MeshBasicMaterial({ color: 0x5ff3ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  holo.position.set(-0.22, 0.9, 0.2);
+  holo.rotation.y = 0.3;
+  holo.name = "holo";
+  g.add(holo);
+  // Marga (atrás do balcão, olhando para +z)
+  const m = new THREE.Group();
+  m.position.set(0.12, 0.3, -0.18);
+  const skin = std(0xc98b5e), hair = std(0x3a2418);
+  m.add(mesh(new THREE.CapsuleGeometry(0.19, 0.2, 8, 14), std(0x8a4fd8), 0, 0.5, 0));
+  m.add(mesh(new THREE.SphereGeometry(0.22, 24, 18), skin, 0, 0.93, 0));
+  m.add(mesh(new THREE.SphereGeometry(0.235, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.55), hair, 0, 0.95, -0.01));
+  m.add(mesh(new THREE.SphereGeometry(0.1, 14, 10), hair, 0, 1.15, -0.12));
+  for (const x of [-0.075, 0.075]) {
+    m.add(mesh(new THREE.SphereGeometry(0.03, 10, 8), std(0x15151f), x, 0.92, 0.2));
+    m.add(mesh(new THREE.SphereGeometry(0.009, 6, 6), glow(0xffffff, 1), x + 0.01, 0.935, 0.226));
+  }
+  const headset = mesh(new THREE.TorusGeometry(0.235, 0.018, 6, 20, Math.PI), std(PALETTE.dark), 0, 0.95, 0);
+  headset.rotation.z = 0;
+  m.add(headset, mesh(new THREE.SphereGeometry(0.05, 10, 8), std(PALETTE.orange), 0.23, 0.92, 0));
+  const mic = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.16, 6), std(PALETTE.dark), 0.2, 0.86, 0.1);
+  mic.rotation.x = Math.PI / 2.6;
+  m.add(mic);
+  g.add(m);
+  g.userData.dropY = 0.66;
   return g;
 }
 
-export function makeCrates(): THREE.Group {
+/** Pedra com cristais (as casas "#" do mapa). */
+export function makeCrystalRock(seed = 1): THREE.Group {
   const g = new THREE.Group();
-  const m = mat(PALETTE.wood);
-  const a = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.8), m);
-  a.position.y = 0.3;
-  const b = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.55), mat(PALETTE.cardboard));
-  b.position.set(0.05, 0.82, 0.02);
-  b.rotation.y = 0.4;
-  g.add(a, b);
-  g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
+  const rand = rng(seed);
+  const rock = mesh(rockGeometry(0.38, 1, 0.35, seed), std(0x6a5a9a, { flatShading: true, roughness: 0.8 }), 0, 0.22, 0);
+  rock.scale.set(1.1, 0.75, 1.0);
+  g.add(rock);
+  const colors = [PALETTE.cyan, PALETTE.magenta, 0x9b7bff];
+  for (let i = 0; i < 4; i++) {
+    const h = 0.35 + rand() * 0.4;
+    const c = mesh(new THREE.OctahedronGeometry(0.11, 0), glow(colors[i % 3], 1.4), (rand() - 0.5) * 0.4, 0.38 + h * 0.3, (rand() - 0.5) * 0.4);
+    c.scale.set(1, h * 3, 1);
+    c.rotation.set((rand() - 0.5) * 0.7, rand() * 3, (rand() - 0.5) * 0.7);
+    g.add(c);
+  }
   return g;
 }
 
+/** Esteira com setas amarelas que andam. */
 export function makeBelt(): THREE.Group {
   const g = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1, 0.35, 0.8), mat(PALETTE.metal));
-  base.position.y = 0.17;
-  const band = new THREE.Mesh(new THREE.BoxGeometry(1, 0.04, 0.7), mat(PALETTE.belt));
-  band.position.y = 0.36;
-  g.add(base, band);
-  g.traverse((o) => { o.receiveShadow = true; });
+  g.add(mesh(rbox(1, 0.26, 0.86, 0.05), std(PALETTE.metal, { metalness: 0.5, roughness: 0.35 }), 0, 0.13, 0));
+  g.add(mesh(rbox(1.0, 0.03, 0.72, 0.01), std(0x22263b, { roughness: 0.8 }), 0, 0.27, 0));
+  const s = new THREE.Shape();
+  s.moveTo(-0.1, 0.16); s.lineTo(0.06, 0); s.lineTo(-0.1, -0.16); s.lineTo(-0.02, -0.16); s.lineTo(0.14, 0); s.lineTo(-0.02, 0.16); s.closePath();
+  const geo = new THREE.ShapeGeometry(s);
+  geo.rotateX(-Math.PI / 2);
+  const mat = glow(PALETTE.yellow, 1.6);
+  const arrows = new THREE.Group();
+  arrows.name = "belt-arrows";
+  for (let i = 0; i < 3; i++) {
+    const a = new THREE.Mesh(geo, mat);
+    a.position.set(-0.33 + i * 0.33, 0.29, 0);
+    arrows.add(a);
+  }
+  g.add(arrows);
   return g;
 }
 
+/** Plataforma de teletransporte. */
 export function makePortal(): THREE.Group {
   const g = new THREE.Group();
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 8, 24),
-    mat(PALETTE.teal, { emissive: PALETTE.teal, emissiveIntensity: 0.6 }));
-  ring.position.y = 0.6;
-  const inner = new THREE.Mesh(new THREE.CircleGeometry(0.37, 24),
-    new THREE.MeshBasicMaterial({ color: 0x7fffd4, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
-  inner.position.y = 0.6;
-  inner.name = "portal-inner";
-  g.add(ring, inner);
+  g.add(mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.1, 32), std(PALETTE.metal, { metalness: 0.6, roughness: 0.3 }), 0, 0.05, 0));
+  const ring = mesh(new THREE.TorusGeometry(0.36, 0.035, 10, 36), glow(PALETTE.cyan, 3), 0, 0.11, 0);
+  ring.rotation.x = Math.PI / 2;
+  g.add(ring);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.6, 32, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x8ffcff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  beam.position.y = 0.9;
+  beam.name = "portal-beam";
+  g.add(beam);
   return g;
 }
 
-/** Pip, o drone: esfera com um olho, flutuando. */
+/** Plantinha alienígena (enfeite da borda da ilha). */
+export function makePlant(seed: number): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  const pink = rand() > 0.5;
+  const mat = std(pink ? 0xff6fae : 0x58c978, { roughness: 0.5 });
+  const n = 2 + Math.floor(rand() * 3);
+  for (let i = 0; i < n; i++) {
+    const h = 0.12 + rand() * 0.22;
+    const stem = mesh(new THREE.CapsuleGeometry(0.035, h, 4, 8), mat, (rand() - 0.5) * 0.14, h / 2 + 0.03, (rand() - 0.5) * 0.14);
+    stem.rotation.set((rand() - 0.5) * 0.6, 0, (rand() - 0.5) * 0.6);
+    g.add(stem);
+    if (pink) g.add(mesh(new THREE.SphereGeometry(0.04, 8, 6), glow(0xffd1ec, 1.2), stem.position.x, h + 0.07, stem.position.z));
+  }
+  return g;
+}
+
+/** Cristal solto (enfeite da borda). */
+export function makeCrystal(seed: number): THREE.Group {
+  const g = new THREE.Group();
+  const rand = rng(seed);
+  const color = [PALETTE.cyan, PALETTE.magenta, 0x9b7bff][Math.floor(rand() * 3)];
+  for (let i = 0; i < 3; i++) {
+    const h = 0.15 + rand() * 0.25;
+    const c = mesh(new THREE.OctahedronGeometry(0.06, 0), glow(color, 1.6), (rand() - 0.5) * 0.12, h * 0.6, (rand() - 0.5) * 0.12);
+    c.scale.set(1, h * 6, 1);
+    c.rotation.set((rand() - 0.5) * 0.8, rand() * 3, (rand() - 0.5) * 0.8);
+    g.add(c);
+  }
+  return g;
+}
+
+/** A nave Pardal: pequena, redonda, com cabine de vidro e motores acesos. */
+export function makeShip(): THREE.Group {
+  const g = new THREE.Group();
+  const hull = new THREE.MeshPhysicalMaterial({ color: 0xf2f4fa, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  const body = mesh(new THREE.CapsuleGeometry(0.32, 0.9, 10, 20), hull);
+  body.rotation.z = Math.PI / 2;
+  g.add(body);
+  for (const x of [-0.15, 0.25]) {
+    const band = mesh(new THREE.TorusGeometry(0.325, 0.03, 8, 28), std(PALETTE.orange), x, 0, 0);
+    band.rotation.y = Math.PI / 2;
+    g.add(band);
+  }
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x7fe9ff, roughness: 0.05, metalness: 0.1, transmission: 0, clearcoat: 1, emissive: 0x1a6f8a, emissiveIntensity: 0.6 });
+  g.add(mesh(new THREE.SphereGeometry(0.22, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass, 0.35, 0.18, 0));
+  // asas
+  const wing = new THREE.Shape();
+  wing.moveTo(0, 0); wing.lineTo(0.55, 0); wing.lineTo(0.25, 0.55); wing.lineTo(0.05, 0.55); wing.closePath();
+  const wingGeo = new THREE.ExtrudeGeometry(wing, { depth: 0.05, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 });
+  for (const side of [-1, 1]) {
+    const w = mesh(wingGeo, std(PALETTE.orange, { roughness: 0.45 }), -0.35, -0.05, side * 0.25);
+    w.rotation.x = side * Math.PI / 2;
+    g.add(w);
+  }
+  const fin = mesh(wingGeo, std(PALETTE.accent), -0.45, 0.2, -0.025);
+  fin.scale.set(0.7, 0.6, 1);
+  g.add(fin);
+  // motores
+  for (const z of [-0.14, 0.14]) {
+    const eng = mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.22, 16), std(PALETTE.dark, { metalness: 0.6, roughness: 0.3 }), -0.72, -0.05, z);
+    eng.rotation.z = Math.PI / 2;
+    g.add(eng);
+    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.4, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff9a3c, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    fire.position.set(-0.98, -0.05, z);
+    fire.rotation.z = Math.PI / 2;
+    fire.name = "ship-fire";
+    g.add(fire);
+  }
+  return g;
+}
+
+/** Pip, o drone: esfera branca com faixa de visor e um olho que brilha. */
 export function makePip(): THREE.Group {
   const g = new THREE.Group();
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), mat(0xecf0f1, { metalness: 0.3 }));
-  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat(0x1abc9c, { emissive: 0x1abc9c, emissiveIntensity: 0.9 }));
-  eye.position.z = 0.11;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.015, 6, 20), mat(PALETTE.orange));
+  g.add(mesh(new THREE.SphereGeometry(0.14, 24, 18), new THREE.MeshPhysicalMaterial({ color: 0xf5f7fc, roughness: 0.3, clearcoat: 1 })));
+  const band = mesh(new THREE.SphereGeometry(0.143, 24, 8, Math.PI / 2 - 0.9, 1.8, Math.PI * 0.38, Math.PI * 0.22), std(0x121a33, { roughness: 0.1, metalness: 0.4 }));
+  g.add(band);
+  g.add(mesh(new THREE.SphereGeometry(0.035, 12, 10), glow(PALETTE.cyan, 3), 0, 0.005, 0.135));
+  const ring = mesh(new THREE.TorusGeometry(0.18, 0.012, 6, 28), glow(PALETTE.orange, 1.2));
   ring.rotation.x = Math.PI / 2;
-  g.add(shell, eye, ring);
+  ring.name = "pip-ring";
+  g.add(ring);
+  g.add(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.1, 6), std(PALETTE.metal), 0, 0.18, 0), mesh(new THREE.SphereGeometry(0.022, 8, 6), glow(PALETTE.magenta, 2), 0, 0.24, 0));
   return g;
 }

@@ -10,14 +10,55 @@
     "........",
     "........"
   ],
-  "start": {"at": [0, 2], "facing": "east"},
+  "start": {
+    "at": [
+      0,
+      2
+    ],
+    "facing": "east"
+  },
   "objects": [
-    {"id": "pkg1", "type": "package", "at": [3, 0], "to": "marga"},
-    {"id": "marga", "type": "counter", "at": [6, 4], "label": "Balcão da Marga"}
+    {
+      "id": "pkg1",
+      "type": "package",
+      "at": [
+        3,
+        0
+      ],
+      "to": "marga"
+    },
+    {
+      "id": "marga",
+      "type": "counter",
+      "at": [
+        6,
+        4
+      ],
+      "label": "Balcão da Marga"
+    }
   ],
   "decor": [
-    {"type": "portal", "at": [7, 0]},
-    {"type": "crates", "at": [0, 5]}
+    {
+      "type": "portal",
+      "at": [
+        7,
+        0
+      ]
+    },
+    {
+      "type": "crates",
+      "at": [
+        0,
+        5
+      ]
+    },
+    {
+      "type": "ship",
+      "at": [
+        -2,
+        1
+      ]
+    }
   ],
   "variants": []
 }
