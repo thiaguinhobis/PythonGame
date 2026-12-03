@@ -1,0 +1,73 @@
+// Save do jogo no localStorage, com número de versão e migração.
+// Regra: nunca apagar o progresso do jogador. Se o formato mudar, escreva uma migração.
+
+export interface SaveData {
+  version: number;
+  codes: Record<string, string>;      // código de cada missão
+  stars: Record<string, number>;      // melhor nota (0 a 3) de cada missão
+  seals: string[];                    // selos comprados
+  tips: number;                       // gorjetas (🪙)
+  xp: number;
+  settings: { fontSize: number; speed: number; reducedMotion: boolean };
+  streak: { days: number; last: string | null };
+}
+
+export const SAVE_VERSION = 1;
+const KEY = "correio-da-trama/save";
+
+export function defaultSave(): SaveData {
+  return {
+    version: SAVE_VERSION,
+    codes: {},
+    stars: {},
+    seals: ["badge"],
+    tips: 0,
+    xp: 0,
+    settings: { fontSize: matchMedia("(max-width: 820px)").matches ? 16 : 15, speed: 1, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches },
+    streak: { days: 0, last: null },
+  };
+}
+
+// Cada função leva o save da versão N para a N+1.
+const MIGRATIONS: Record<number, (old: any) => any> = {
+  // 1: (s) => ({ ...s, version: 2, novoCampo: ... }),
+};
+
+export function migrate(raw: any): SaveData {
+  let s = raw && typeof raw === "object" ? raw : {};
+  if (!s.version) s = { ...defaultSave(), ...s, version: 1 };
+  while (s.version < SAVE_VERSION) {
+    const step = MIGRATIONS[s.version];
+    if (!step) break;
+    s = step(s);
+  }
+  const d = defaultSave();
+  return { ...d, ...s, settings: { ...d.settings, ...s.settings }, streak: { ...d.streak, ...s.streak } };
+}
+
+export function loadSave(): SaveData {
+  try {
+    const text = localStorage.getItem(KEY);
+    return migrate(text ? JSON.parse(text) : null);
+  } catch {
+    return defaultSave();
+  }
+}
+
+let timer: number | undefined;
+export function storeSave(s: SaveData, immediate = false) {
+  const write = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* modo privado ou cota cheia: segue sem salvar */ }
+  };
+  clearTimeout(timer);
+  if (immediate) write();
+  else timer = window.setTimeout(write, 400);
+}
+
+export function exportSave(s: SaveData): string {
+  return JSON.stringify(s, null, 2);
+}
+
+export function importSave(text: string): SaveData {
+  return migrate(JSON.parse(text));
+}
