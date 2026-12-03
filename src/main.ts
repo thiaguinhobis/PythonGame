@@ -19,4 +19,5 @@ const bridge = new PythonBridge();
 const params = new URLSearchParams(location.search);
 const mission = MISSIONS[params.get("m") ?? "F1-SANDBOX"] ?? MISSIONS["F1-SANDBOX"];
 const app = document.getElementById("app")!;
-new MissionScreen(app, bridge, mission, mission.scene ? SCENES[mission.scene] : null, save);
+const screen = new MissionScreen(app, bridge, mission, mission.scene ? SCENES[mission.scene] : null, save);
+(window as any).__game = screen.testHooks();

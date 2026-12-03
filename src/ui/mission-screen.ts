@@ -258,7 +258,7 @@ export class MissionScreen {
     const isTest = res.mode === "test";
     if (!isTest) this.renderStdout(res.stdout);
     for (const w of res.warnings ?? []) this.els.console.append(h("div", { class: "warn" }, "⚠️ ", w.pt));
-    if (res.final_vars) this.renderVars(res.final_vars);
+    if (res.final_vars?.global) this.renderVars(res.final_vars);
     if (isTest) this.renderTests(res);
 
     const hasActions = res.actions.length > 0;
@@ -407,6 +407,15 @@ export class MissionScreen {
     this.els.stepTools.hidden = true;
     this.editor.highlightLine(null);
     this.editor.setReadOnly(false);
+  }
+
+  // ---------- ganchos para testes automáticos (scripts/e2e.mjs) ----------
+  testHooks() {
+    return {
+      setCode: (c: string) => this.editor.setCode(c),
+      getCode: () => this.editor.code,
+      setSpeed: (n: number) => { this.scene3d.speed = n; },
+    };
   }
 
   // ---------- ajustes ----------

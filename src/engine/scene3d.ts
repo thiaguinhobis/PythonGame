@@ -21,12 +21,14 @@ export class GameScene {
   private counters = new Map<string, THREE.Group>();
   private data: Scene | null = null;
   private offset = new THREE.Vector2();
-  private clock = new THREE.Clock();
+  private timer = new THREE.Timer();
   private particles: { mesh: THREE.Mesh; vel: THREE.Vector3; life: number }[] = [];
   private bubble: HTMLDivElement;
   private bubbleUntil = 0;
   private flash: HTMLDivElement;
   private follow = false;
+  private gridSize: [number, number] | null = null;
+  private framedVisible = false;  // já enquadrou com a cena visível (tamanho real)?
   private running = true;
   speed = 1;
 
@@ -45,7 +47,7 @@ export class GameScene {
     this.controls.enableDamping = true;
     this.controls.maxPolarAngle = Math.PI * 0.47;
     this.controls.minDistance = 4;
-    this.controls.maxDistance = 22;
+    this.controls.maxDistance = 30;
 
     const hemi = new THREE.HemisphereLight(0xfff4e0, 0x3a4a5a, 1.6);
     const sun = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -126,6 +128,7 @@ export class GameScene {
     }
     this.root.add(this.courier.group, this.pip);
     this.placeCourier(data.start.at[0], data.start.at[1], data.start.facing);
+    this.gridSize = [width, depth];
     this.frameCamera(width, depth);
   }
 
@@ -154,13 +157,19 @@ export class GameScene {
     this.courier.rest();
   }
 
+  /** Põe a câmera longe o bastante para a grade inteira caber na tela (em pé ou deitada). */
   private frameCamera(width: number, depth: number) {
-    const size = Math.max(width, depth);
-    const narrow = this.container.clientWidth < this.container.clientHeight;
-    const dist = size * (narrow ? 1.75 : 1.15) + 2;
-    this.camera.position.set(0, dist * 0.75, dist * 0.8);
+    const aspect = Math.max(this.container.clientWidth, 1) / Math.max(this.container.clientHeight, 1);
+    const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
+    const hHalf = Math.atan(Math.tan(vHalf) * aspect);
+    const fitW = (width + 1.5) / 2 / Math.tan(hHalf);
+    const fitD = (depth + 2.5) / 2 / Math.tan(vHalf);
+    const dist = Math.max(fitW, fitD) * 1.05;
+    this.camera.position.set(0, dist * 0.72, dist * 0.7);
+    this.scene.fog = new THREE.Fog(0x1b2a38, dist * 1.4, dist * 3);
     this.controls.target.set(0, 0, 0);
     this.controls.update();
+    this.framedVisible = this.container.clientWidth > 0;
   }
 
   // ---------- animação ----------
@@ -317,13 +326,16 @@ export class GameScene {
     this.renderer.domElement.style.height = "100%";
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    // a aba da cena estava escondida (tamanho 0) quando a cena carregou: enquadra agora
+    if (!this.framedVisible && this.container.clientWidth > 0 && this.gridSize) this.frameCamera(...this.gridSize);
   }
 
   private loop = () => {
     if (!this.running) return;
     requestAnimationFrame(this.loop);
-    const dt = Math.min(this.clock.getDelta(), 0.05);
-    const time = this.clock.elapsedTime;
+    this.timer.update();
+    const dt = Math.min(this.timer.getDelta(), 0.05);
+    const time = this.timer.getElapsed();
     // Pip flutua perto do entregador
     const cp = this.courier.group.position;
     this.pip.position.lerp(new THREE.Vector3(cp.x + 0.55, 1.45 + Math.sin(time * 2.2) * 0.08, cp.z + 0.35), 0.06);

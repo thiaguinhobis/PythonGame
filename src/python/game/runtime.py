@@ -39,7 +39,7 @@ class ExecResult:
         self.actions = []
         self.history = []
         self.history_truncated = False
-        self.final_vars = {}
+        self.final_vars = {"global": []}
         self.error = None
         self.warnings = []
         self.steps = 0
