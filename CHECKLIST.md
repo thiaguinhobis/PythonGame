@@ -46,16 +46,17 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Validador: relatório de cobertura do checklist do CURRICULUM.md (item 6; `npm run validate -- --cobertura` mostra tudo)
 - ☑ Validador 100% + e2e jogando W0-01 → W0-B no desktop e no celular (`scripts/e2e-world0.mjs`, agora dentro de `npm run test:e2e`), console sem erros
 
-## F3: Mundos 1 e 2 (Semana 5 do roadmap)
-- ☐ Domínio por conceito (0 a 100) no save, alimentado pelas missões e pelo Desafio do Dia
-- ☐ Revisão espaçada Leitner (1, 3, 7, 14, 30 dias; errou volta para 1 dia) que agenda os pacotes devolvidos
-- ☐ Desafio do Dia (celular primeiro): 3 a 5 itens gerados de templates com parâmetros (pacotes devolvidos + intercalado + eco de boss), sequência 🔥 com 1 folga por semana, gorjeta diária + bônus
-- ☐ Painel da Licença: barras de domínio por conceito, prontidão PCEP (%), horas, linhas, erros derrotados por tipo, sequência, 5 degraus
-- ☐ Boss só abre com domínio médio ≥ 60 nos conceitos do mundo (seção 2.5)
-- ☐ Mundo 1 Tarsis: W1-01 a W1-06 + boss W1-B Miragem do Índice, Selo Etiqueta, caixinhas de índice, Manual do Mundo 1
-- ☐ Mundo 2 Vela: W2-01 a W2-10 + boss W2-B Cata-vento Contraditório, Selo Escolha, máquinas animadas (bomba, moinhos), variações de cena, Manual do Mundo 2
-- ☐ Validador: templates do Desafio do Dia (cada combinação de parâmetros roda e as alternativas erradas são diferentes da certa)
-- ☐ Validador 100% + e2e: Desafio do Dia, Painel e os Mundos 1 e 2 jogados no desktop e no celular, console sem erros
+## F3: Mundos 1 e 2 (Semana 5 do roadmap) ☑ concluída 03/12/2026
+- ☑ Domínio por conceito (0 a 100) no save, alimentado pelas missões e pelo Desafio do Dia
+- ☑ Revisão espaçada Leitner (1, 3, 7, 14, 30 dias; errou volta para 1 dia) que agenda os pacotes devolvidos
+- ☑ Desafio do Dia (celular primeiro): 3 a 5 itens gerados de templates com parâmetros (pacotes devolvidos + intercalado + eco de boss), sequência 🔥 com 1 folga por semana, gorjeta diária + bônus
+- ☑ Painel da Licença: barras de domínio por conceito, prontidão PCEP (%), horas, linhas, erros derrotados por tipo, sequência, 5 degraus
+- ☑ Boss só abre com domínio médio ≥ 60 nos conceitos do mundo (seção 2.5)
+- ☑ Mundo 1 Tarsis: W1-01 a W1-06 + boss W1-B Miragem do Índice, Selo Etiqueta, caixinhas de índice, Manual do Mundo 1
+- ☑ Mundo 2 Vela: W2-01 a W2-10 + boss W2-B Cata-vento Contraditório, Selo Escolha, máquinas animadas (bomba, moinhos), variações de cena, Manual do Mundo 2
+- ☑ Validador: templates do Desafio do Dia (cada combinação de parâmetros roda e as alternativas erradas são diferentes da certa)
+- ☑ Validador 100% + e2e: Desafio do Dia, Painel e os Mundos 1 e 2 jogados no desktop e no celular, console sem erros
+- Evidência: `npm run check` (typecheck, 115 testes do runtime, 39 da revisão, validador 100% com 29 missões e 77 templates diários) e `npm run test:e2e` (Desafio do Dia + Mundos 0, 1 e 2 jogados no desktop 1366×800 e no Pixel 7, console sem erros, boss bloqueado com domínio 50)
 
 ## F4 a F8
 Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram aqui quando a fase começar.
@@ -72,4 +73,8 @@ Ver `ROADMAP.md` e a seção 14 do `GAME_DESIGN.md`. Os itens detalhados entram 
 | 03/12/2026 | W0-09 dividida em Parte A e Parte B, cada uma com seu Mapa 5Qs em comentários | Missão longa demais para 15 min no celular |
 | 03/12/2026 | Vida do boss = corações, um por teste de cada fase | Mostra o progresso sem esconder quais testes faltam |
 | 03/12/2026 | Domínio ≥ 60 para liberar mundo fica para a F3 (junto com a revisão espaçada) | Precisa do Painel da Licença, que é da F3 |
+| 03/12/2026 | `in` / `not in` pertencem ao Selo Etiqueta (não ao Escolha) | W1-05 usa `in` antes de o Selo Escolha existir |
+| 03/12/2026 | Injeção dos testes troca só a PRIMEIRA atribuição de cada variável | Senão `c1 = abs(c1)` virava constante e o teste mentia |
+| 03/12/2026 | W2-08 usa comandos curtos/longos (f/frente, e/esquerda...) e W2-09 é uma ponte de uma fileira com 3 variações | Cabe no celular e os vãos ficam visíveis |
+| 03/12/2026 | Editor e códigos sem ligaduras de fonte | `>=` aparecia como `≥` e confundia quem digita |
 | 03/12/2026 | Visual original gerado por código (sem o pacote pago da ithappy usado como referência) | Licença: o pacote é comercial |

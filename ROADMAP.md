@@ -54,9 +54,9 @@
 
 ### 🧠 Bloco 2: Fundamentos (semanas 5 a 11)
 **Semana 5 · 04/01 → 10/01**
-- Construção: ☐ **F3: Mundos 1 e 2** + Desafio do Dia + revisão espaçada + Painel da Licença
+- Construção: ☑ **F3: Mundos 1 e 2** + Desafio do Dia + revisão espaçada + Painel da Licença
 - Estudo: ☐ Desafio do Dia diário (revisão do Mundo 0)
-- Concluído em: ____
+- Concluído em: F3 em 03/12/2026 (estudo da semana ainda aberto)
 
 **Semana 6 · 11/01 → 17/01**
 - Estudo: ☐ **Mundo 1, Tarsis** (W1-01 a W1-06 + boss Miragem do Índice)
@@ -177,3 +177,4 @@
 | 03/12/2026 | `input()` usa reexecução com fila de respostas (alternativa da seção 11.5), não SharedArrayBuffer | Funciona no GitHub Pages e no celular sem cabeçalhos COOP/COEP nem service worker |
 | 03/12/2026 | Tema visual espacial indie + Mapa da Trama (planetas, card do problema, cinemática de viagem). História, currículo e API `courier` iguais | Pedido do Thiago; entra antes da F2 sem mudar as semanas |
 | 03/12/2026 | F2 (Mundo 0 completo) feita em 03/12, antes da Semana 2. Domínio ≥ 60 por mundo ficou para a F3 | Dá folga: o Thiago já pode jogar o Mundo 0 inteiro na Semana 1 |
+| 03/12/2026 | F3 (Mundos 1 e 2 + Desafio do Dia + revisão espaçada + Painel) feita em 03/12, antes da Semana 5. `in` ficou no Selo Etiqueta; W2-08 com comandos curtos/longos; W2-10 sem teste de lâmina negativa (com as regras do Seu Tião ela nunca fica abaixo de 2, o `max(0, …)` fica como boa prática) | Construção adiantada: o Thiago pode jogar até o Mundo 2 quando quiser, no ritmo do estudo |
