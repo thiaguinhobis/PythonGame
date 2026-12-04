@@ -17,6 +17,7 @@ import { playStinger, setBossIntensity, setCalm } from "../audio/music";
 import { duckMusic } from "../audio/mixer";
 import { PythonBridge, TimeoutError } from "../python/bridge";
 import type { Action, HistoryEntry, Mode, PyError, RunResult, Scene, Vars } from "../python/types";
+import { DEV } from "../state/devmode";
 import { newProgress, storeSave, type MissionProgress, type SaveData } from "../state/save";
 import { clear, h } from "./dom";
 import { renderMapForm } from "./map-form";
@@ -258,7 +259,7 @@ export class MissionScreen {
     const L = this.els.flowSteps;
     clear(L);
     this.steps.forEach((id, i) => {
-      const can = this.prog.visited.includes(id);
+      const can = DEV || this.prog.visited.includes(id); // 🧪 Modo Avaliador: pula para qualquer etapa
       L.append(h("li", { class: `${id === this.step ? "current" : ""} ${can ? "visited" : ""}` },
         h("button", { disabled: !can, "data-step": id, title: stepLabel(id, this.mission), onclick: () => can && this.goStep(id) },
           h("span", { class: "n" }, String(i + 1)), h("span", { class: "t" }, stepLabel(id, this.mission)))));
@@ -274,6 +275,7 @@ export class MissionScreen {
     } else if (stage) {
       const icon = this.step === "modify" ? "✏️" : this.step.startsWith("phase") ? "👑" : "📦";
       S.append(h("b", {}, `${icon} ${stepLabel(this.step, this.mission)}: `), (this.mission.world >= 7 && stage.task_en) ? stage.task_en : stage.task_pt);
+      if (DEV && stage.reference_solution) S.append(" ", h("button", { class: "btn small dev-solution", onclick: () => this.editor.setCode(stage.reference_solution!) }, "🧪 Colar a solução"));
     } else {
       S.append(h("span", { class: "muted" }, "📝 Rascunho livre. Siga a etapa "), h("b", {}, stepLabel(this.step, this.mission)), h("span", { class: "muted" }, " no painel da missão."));
     }

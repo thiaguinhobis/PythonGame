@@ -1,4 +1,5 @@
 // Recompensas e liberação de missões (seções 2.5, 5.5 e 5.7 do GAME_DESIGN.md).
+import { DEV } from "../state/devmode.ts";
 import { phasesOf, type Mission } from "./mission";
 import type { MissionProgress, SaveData } from "../state/save";
 import { averageMastery, practice, today } from "../state/review.ts";
@@ -55,6 +56,7 @@ export function awardMission(save: SaveData, m: Mission, prog: MissionProgress):
 
 /** Uma missão abre quando as anteriores têm pelo menos 1 estrela e o jogador tem os selos. O boss exige todas. */
 export function missionLock(save: SaveData, m: Mission, worldMissions: Mission[]): string | null {
+  if (DEV) return null; // 🧪 Modo Avaliador: tudo liberado
   const done = (id: string) => (save.stars[id] ?? 0) > 0;
   if (m.type === "boss") {
     const pending = worldMissions.filter((x) => x.type !== "boss" && x.type !== "exam" && x.type !== "final" && x.type !== "contract" && !x.extra && !done(x.id));

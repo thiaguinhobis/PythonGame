@@ -8,6 +8,7 @@ import { apiContext, keepEntities, meName, unlockedFor } from "../game/api";
 import { sfx } from "../audio/sfx";
 import { PythonBridge, TimeoutError } from "../python/bridge";
 import type { RunResult, Scene, TestResult } from "../python/types";
+import { DEV } from "../state/devmode";
 import { storeSave, type SaveData } from "../state/save";
 import { clear, h } from "./dom";
 import workshopData from "../../content/workshop.json";
@@ -18,7 +19,7 @@ const CODE_KEY = "OFICINA";
 const CHALLENGE_TIPS = 5;
 
 /** A Oficina abre depois da missão que ensina os objetos (W0-05b). */
-export const workshopOpen = (save: SaveData) => (save.stars?.[WORKSHOP.unlocked_by] ?? 0) > 0;
+export const workshopOpen = (save: SaveData) => DEV || (save.stars?.[WORKSHOP.unlocked_by] ?? 0) > 0;
 
 export class WorkshopScreen {
   private editor: CodeEditor;
@@ -31,7 +32,7 @@ export class WorkshopScreen {
 
   constructor(private root: HTMLElement, private bridge: PythonBridge, private scene: Scene | null, private save: SaveData,
     nav: { back: () => void; backLabel: string }) {
-    apiContext.unlocked = unlockedFor(save); // só o que as missões terminadas já ensinaram
+    apiContext.unlocked = DEV ? null : unlockedFor(save); // só o que as missões terminadas já ensinaram (no Modo Avaliador, tudo)
     const me = meName(save);
     this.status = h("span", { class: "py-status" }, "🐍 Carregando o Python…");
     const top = h("header", { class: "topbar" },
@@ -80,7 +81,7 @@ export class WorkshopScreen {
   }
 
   private get done() { return (this.save.workshop ??= { done: [] }).done; }
-  private get openChallenges() { return WORKSHOP.challenges.filter((c) => (this.save.stars?.[c.needs] ?? 0) > 0); }
+  private get openChallenges() { return WORKSHOP.challenges.filter((c) => DEV || (this.save.stars?.[c.needs] ?? 0) > 0); }
 
   private renderWall() {
     clear(this.wall);

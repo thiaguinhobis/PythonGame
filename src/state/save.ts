@@ -1,5 +1,6 @@
 // Save do jogo no localStorage, com número de versão e migração.
 // Regra: nunca apagar o progresso do jogador. Se o formato mudar, escreva uma migração.
+import { DEV } from "./devmode.ts";
 import { newDaily, type DailyState, type MasteryMap } from "./review.ts";
 
 export interface SaveData {
@@ -76,7 +77,8 @@ export function newProgress(): MissionProgress {
 }
 
 export const SAVE_VERSION = 3;
-const KEY = "correio-da-trama/save";
+// Modo Avaliador (?dev=1) grava em outro lugar: nunca mexe no progresso de verdade
+const KEY = DEV ? "correio-da-trama/save-dev" : "correio-da-trama/save";
 
 export function defaultSave(): SaveData {
   return {

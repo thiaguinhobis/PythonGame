@@ -684,3 +684,15 @@ button { font: inherit; color: inherit; }
   .ws-side { flex: 1; }
   .ws-editor .cm-editor { max-height: 30dvh; }
 }
+
+/* 🧪 Modo Avaliador (?dev=1) */
+.dev-badge { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 8px;
+  padding: 5px 8px 5px 12px; border-radius: 999px; background: rgba(140, 60, 220, 0.92); color: #fff; font-size: 13px; font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); white-space: nowrap; pointer-events: auto; }
+.dev-badge .btn { padding: 2px 10px; }
+.dev-solution { margin-left: 4px; padding: 1px 8px; font-size: 12px; }
+@media (max-width: 820px) {
+  /* no celular vira um botãozinho no canto, acima da barra de ferramentas, sem cobrir as abas */
+  .dev-badge { left: auto; right: 10px; bottom: 150px; transform: none; padding: 4px 6px 4px 9px; font-size: 12px; }
+  .dev-badge .dev-long { display: none; }
+}

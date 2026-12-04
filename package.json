@@ -20,7 +20,8 @@
     "test:cloud": "node scripts/e2e-cloud.mjs",
     "test:audio": "node scripts/e2e-audio.mjs",
     "test:logic": "node scripts/e2e-logic.mjs",
-    "test:mp": "node scripts/e2e-programmable.mjs"
+    "test:mp": "node scripts/e2e-programmable.mjs",
+    "test:dev": "node scripts/e2e-dev.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

@@ -56,6 +56,16 @@ npx vite preview --port 4173
 
 E, em outro PowerShell: `npm run test:e2e` (joga os Mundos 0 a 10 no desktop e no Android) e `npm run test:pwa` (confere que o jogo instala e roda sem internet). Precisa do Playwright: `npx playwright install chromium`.
 
+## 🧪 Modo Avaliador (para quem quer conhecer o jogo inteiro sem fazer o caminho)
+
+Abra **https://thiaguinhobis.github.io/PythonGame/?dev=1**
+
+- Todos os mundos, missões, selos, páginas do Manual e a Oficina do Pardal liberados; 9999 🪙.
+- Dentro da missão dá para pular para qualquer etapa e há o botão **🧪 Colar a solução** nas etapas de código.
+- Usa um **save separado** e não sincroniza com a nuvem: o progresso de quem joga de verdade nunca é tocado.
+- Continua ligado enquanto a aba estiver aberta; para sair, toque em **Sair** no selo roxo (ou abra o link com `?dev=0`).
+- Atalhos: `?dev=1&w=3` abre o Mundo 3; `?dev=1&m=W5-02` abre uma missão; `?dev=1&o=0` abre a Oficina; `?dev=1&d=1` o Desafio do Dia.
+
 ## Jogar pelo link (GitHub Pages) e instalar no celular
 
 O workflow `.github/workflows/deploy.yml` publica o jogo a cada push na `main`:

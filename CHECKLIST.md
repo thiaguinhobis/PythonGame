@@ -166,6 +166,10 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Validador roda cada missão só com a API liberada até ela; test:py +14; `npm run test:mp` (desktop + Pixel 7)
 - ☐ Livro de Habilidades (Mundo 4) e eventos `on_gap`... (Mundo 5); `shop.buy`, `pardal.fly_to`, portas e pontes
 
+## Extra: 🧪 Modo Avaliador (pedido do Thiago em 04/12/2026, para um amigo dev testar) ☑ concluída 04/12/2026
+- ☑ `?dev=1` libera mundos, missões, selos, Manual e Oficina; pular etapas; botão "Colar a solução"; 9999 🪙
+- ☑ Save separado (`correio-da-trama/save-dev`), sem nuvem; selo roxo com "Sair"; `npm run test:dev` (desktop + Pixel 7)
+
 ---
 
 ## Decisões registradas

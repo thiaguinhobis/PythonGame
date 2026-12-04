@@ -14,6 +14,7 @@ import { openPanel, type PanelConcept } from "./ui/panel";
 import { PythonBridge } from "./python/bridge";
 import type { Scene } from "./python/types";
 import { loadSave, storeSave } from "./state/save";
+import { DEV, exitDev } from "./state/devmode";
 import { cloudConfig, pullMerged, startCloudSync } from "./state/cloud";
 import { h } from "./ui/dom";
 import { setupAudio, setAudioSettings } from "./audio/mixer";
@@ -57,6 +58,7 @@ const worldMissions = (w: number) =>
   Object.entries(missionFiles).filter(([path, m]) => m.world === w && m.type !== "contract" && !path.includes("/dev/")).map(([, m]) => m).sort(order);
 
 const save = loadSave();
+if (DEV) setupDev();
 const realMissions = Object.entries(missionFiles).filter(([path]) => !path.includes("/dev/")).map(([, m]) => m);
 backfillMastery(save, realMissions);
 setCurriculum(realMissions);
@@ -231,17 +233,28 @@ function openDaily(mode: "daily" | "train", back: () => void, backLabel: string)
   fadeIn();
 }
 
+/** 🧪 Modo Avaliador: todos os mundos, selos e páginas do Manual, muitas moedas e um selo na tela para sair. */
+function setupDev() {
+  save.unlockedWorlds = WORLDS.map((w) => w.id);
+  save.seals = [...new Set(["badge", ...SHOP.map((i) => i.seal)])];
+  save.manual = [...new Set([...save.manual, ...MANUAL.map((p) => p.id)])];
+  save.tips = Math.max(save.tips, 9999);
+  if (!save.appearance?.name) save.appearance = { ...save.appearance, name: "Avaliador" };
+  storeSave(save, true);
+  document.body.append(h("div", { class: "dev-badge", role: "status" },
+    "🧪", h("span", { class: "dev-long" }, " Modo Avaliador: tudo liberado, save separado"),
+    h("button", { class: "btn small", onclick: exitDev }, "Sair")));
+}
+
 // ☁️ Antes de abrir a primeira tela, puxa o progresso do outro aparelho (desiste em 4 s sem sinal)
 async function start() {
-  if (cloudConfig()) {
+  if (cloudConfig() && !DEV) { // 🧪 o Modo Avaliador não mexe na nuvem
     app.append(h("p", { class: "cloud-boot" }, "☁️ Buscando seu progresso na nuvem..."));
     const merged = await pullMerged(save);
     app.querySelector(".cloud-boot")?.remove();
     if (merged) {
       Object.assign(save, merged);
       backfillMastery(save, realMissions);
-setCurriculum(realMissions);
-apiContext.save = save; // toda execução do Python leva o nome do jogador e a aparência
       storeSave(save, true);
     }
     startCloudSync(save);
