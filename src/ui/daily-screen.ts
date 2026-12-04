@@ -232,10 +232,14 @@ export class DailyScreen {
         lines.push(r.usedOff ? `🔥 Sequência: ${r.streak} dias (usou a folga da semana)` : `🔥 Sequência: ${r.streak} dia(s)`);
       } else lines.push("Desafio refeito: a gorjeta do dia já tinha sido paga.");
     }
-    for (const [k, item] of this.items.entries()) {
+    // um conceito por linha (dois itens do mesmo conceito: errou algum, aparece 📉)
+    const seen = new Map<string, boolean>();
+    for (const [k, item] of this.items.entries()) seen.set(item.concept, (seen.get(item.concept) ?? true) && !!this.results[k]);
+    for (const [concept, allRight] of seen) {
+      const item = { concept };
       const m = this.save.mastery[item.concept];
       const name = this.concepts[item.concept]?.name_pt ?? item.concept;
-      lines.push(`${this.results[k] ? "📈" : "📉"} ${name}: domínio ${m?.score ?? 0}${m ? ` · revisão em ${m.due.split("-").reverse().slice(0, 2).join("/")}` : ""}`);
+      lines.push(`${allRight ? "📈" : "📉"} ${name}: domínio ${m?.score ?? 0}${m ? ` · revisão em ${m.due.split("-").reverse().slice(0, 2).join("/")}` : ""}`);
     }
     storeSave(this.save, true);
     this.refreshPills();

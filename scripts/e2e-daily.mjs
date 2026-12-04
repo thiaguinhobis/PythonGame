@@ -47,16 +47,22 @@ async function session(label, contextOpts, mobile) {
   const count = await page.evaluate(() => window.__game.count());
   ok(`[${label}] desafio tem 3 a 5 itens (${count})`, count >= 3 && count <= 5);
   const labels = [];
+  const concepts = new Set();
   for (let i = 0; i < count; i++) {
     await page.waitForSelector(".daily-tag");
     const it = await page.evaluate(() => window.__game.item());
     labels.push(it.label);
+    concepts.add(it.concept);
     if (it.kind === "predict") {
       await page.waitForSelector(".daily-card .btn.choice");
       const answer = await page.evaluate(() => window.__game.item().answer);
       // erra o primeiro de propósito (para ver o conceito voltar amanhã)
-      if (i === 0) await page.locator(".daily-card .btn.choice").filter({ hasNotText: answer }).first().click();
-      else await page.locator(".daily-card .btn.choice").filter({ hasText: answer }).first().click();
+      // compara o texto inteiro do botão (a resposta "1" não pode casar com a opção "10")
+      const choices = page.locator(".daily-card .btn.choice");
+      const texts = (await choices.allTextContents()).map((t) => t.trim());
+      const idx = i === 0 ? texts.findIndex((t) => t !== answer.trim()) : texts.indexOf(answer.trim());
+      if (idx < 0) ok(`[${label}] item ${i + 1}: a resposta certa está entre as opções`, false, `${answer} / ${texts.join(" | ")}`);
+      await choices.nth(Math.max(idx, 0)).click();
       await page.waitForSelector(".predict-feedback:not([hidden])");
       if (i === 0) await shot("prever");
     } else {
@@ -77,13 +83,13 @@ async function session(label, contextOpts, mobile) {
     labels.includes("returned") && labels.includes("interleaved") && labels.includes("echo"));
   await page.waitForSelector(".daily-summary");
   const sum = await page.textContent(".daily-summary");
-  ok(`[${label}] resultado ${count - 1}/${count} com gorjeta do dia e sequência 🔥 1`, sum.includes(`${count - 1}/${count}`) && sum.includes("gorjeta do dia") && sum.includes("Sequência: 1"), sum);
+  ok(`[${label}] resultado ${count - 1}/${count} com gorjeta do dia e sequência 🔥 1`, sum.includes(`${count - 1}/${count}`) && (sum.match(/📈|📉/g) ?? []).length === concepts.size && sum.includes("gorjeta do dia") && sum.includes("Sequência: 1"), sum);
   ok(`[${label}] o item errado volta amanhã`, sum.includes("📉"), sum);
   await shot("resultado");
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("correio-da-trama/save")));
   ok(`[${label}] save: histórico do dia e gorjeta (${saved.tips} 🪙)`, saved.daily.history[saved.daily.last]?.total === count && saved.tips > 100);
   const moved = Object.values(saved.mastery).filter((m) => m.due > saved.daily.last).length;
-  ok(`[${label}] revisão espaçada reagendou ${moved} conceito(s)`, moved >= count);
+  ok(`[${label}] revisão espaçada reagendou ${moved} conceito(s) (o desafio tinha ${concepts.size} diferentes)`, moved >= concepts.size);
 
   // Painel da Licença
   await page.click('.daily-summary .btn:has-text("Painel")');

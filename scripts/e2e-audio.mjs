@@ -93,6 +93,8 @@ async function journey(label, opts, mobile) {
   await page.waitForSelector(".say .tw");
   await gesture();
   ok(`[${label}] missão de chefe toca a trilha do boss`, await waitLog("music:boss"));
+  ok(`[${label}] Seu Bento fala com a voz dele (grave, lenta, bip a cada 3 letras)`, await waitLog("voice:bento", 30000));
+  ok(`[${label}] o chefe fala com letras tremendo`, (await page.locator(".boss-intro .tw-shake").count()) > 0);
   // 5) Texto instantâneo: nada fica escondido
   await page.evaluate((k) => { const s = JSON.parse(localStorage.getItem(k)); s.settings.audio.textSpeed = "instant"; localStorage.setItem(k, JSON.stringify(s)); }, KEY);
   await page.goto(URL_ + "?w=0");
