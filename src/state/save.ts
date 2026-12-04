@@ -65,6 +65,8 @@ export interface MissionProgress {
   revealed: number[];        // testes escondidos revelados pelas restrições
   hints: number;             // níveis de dica usados (-20% cada)
   phaseStars: number[];      // boss: estrelas de cada fase
+  logicSolved?: number;      // F10: quantos quebra-cabeças da etapa Lógica/Clínica já foram resolvidos
+  logicMistakes?: number;    // F10: tentativas erradas (decidem as estrelas quando a missão não tem código)
 }
 
 export function newProgress(): MissionProgress {

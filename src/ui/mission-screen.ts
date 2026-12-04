@@ -19,6 +19,7 @@ import type { Action, HistoryEntry, Mode, PyError, RunResult, Scene, Vars } from
 import { newProgress, storeSave, type MissionProgress, type SaveData } from "../state/save";
 import { clear, h } from "./dom";
 import { renderMapForm } from "./map-form";
+import { renderPuzzle } from "./logic";
 
 export type { Mission } from "../game/mission";
 
@@ -57,6 +58,7 @@ export class MissionScreen {
   private prog: MissionProgress;
   private cardIndex = 0;
   private predictIndex = 0;
+  private logicIndex = 0;
   private lastAward: Award | null = null;
   private lastAwardSounded = false;
 
@@ -214,6 +216,7 @@ export class MissionScreen {
     if (save) storeSave(this.save);
     this.cardIndex = 0;
     this.predictIndex = 0;
+    this.logicIndex = 0;
     if (step !== "deliver") { this.lastAward = null; this.lastAwardSounded = false; }
     // 🔊 escrevendo código: só pad e baixo; nas outras etapas, a música inteira
     setCalm(step === "create" || step === "modify" || step.startsWith("phase") || step.startsWith("improve"));
@@ -314,6 +317,7 @@ export class MissionScreen {
       this.foot(this.continueBtn(this.prog.visited.length > 1 ? "Continuar ▶" : "Começar ▶"));
     } else if (step === "lesson") this.renderCard();
     else if (step === "predict") this.renderPredict();
+    else if (step === "logic") this.renderLogic();
     else if (step === "investigate") {
       B.append(sayBox("pip", m.investigate!.note_pt),
         ...(m.investigate!.boxes ? [indexBoxes(m.investigate!.boxes)] : []),
@@ -504,6 +508,38 @@ export class MissionScreen {
   }
 
   // ---------- prever ----------
+  // ---------- F10: Oficina de Lógica / Clínica de Erros (quebra-cabeças de tocar) ----------
+  private renderLogic() {
+    const B = this.els.flowBody;
+    const m = this.mission;
+    const ps = m.logic!;
+    const prog = this.prog;
+    const i = Math.min(this.logicIndex, ps.length - 1);
+    const last = i === ps.length - 1;
+    const solved = () => (prog.logicSolved ?? 0) > i;
+    // jogando de novo do começo: as tentativas erradas recomeçam do zero
+    if (i === 0 && (prog.logicSolved ?? 0) >= ps.length) prog.logicMistakes = 0;
+    const next = last ? this.continueBtn("Continuar ▶", solved())
+      : h("button", { class: "btn primary continue-btn pz-next", onclick: () => { this.logicIndex++; this.renderStep(); this.els.flowBody.scrollTop = 0; } }, "Próximo ▶");
+    (next as HTMLButtonElement).disabled = !solved();
+    const el = renderPuzzle(ps[i], `${m.id}:${i}`, (ok) => {
+      if (!ok) { prog.logicMistakes = (prog.logicMistakes ?? 0) + 1; storeSave(this.save, true); return; }
+      prog.logicSolved = Math.max(prog.logicSolved ?? 0, i + 1);
+      if (last && !m.create && !phasesOf(m)) {
+        // sem código: as estrelas vêm das tentativas (⭐⭐⭐ sem erro, ⭐⭐ até 3 erros, ⭐ resolvido)
+        const miss = prog.logicMistakes ?? 0;
+        const stars = miss === 0 ? 3 : miss <= 3 ? 2 : 1;
+        if (stars > (this.save.stars[m.id] ?? 0)) this.save.stars[m.id] = stars;
+        this.els.stars.textContent = starText(this.save.stars[m.id] ?? 0);
+      }
+      storeSave(this.save, true);
+      (next as HTMLButtonElement).disabled = false;
+      this.pipSays(last ? "Resolvido! Clique em Continuar ▶." : "Boa! Clique em Próximo ▶.");
+    });
+    B.append(h("div", { class: "card-count" }, `${stepLabel("logic", m)} ${i + 1} de ${ps.length}`), el);
+    this.foot(next);
+  }
+
   private renderPredict() {
     const B = this.els.flowBody;
     const qs = this.mission.predict!;

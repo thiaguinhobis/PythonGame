@@ -67,7 +67,7 @@ export interface ProjectExport {
 export interface Mission {
   id: string;
   world: number;
-  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra" | "exam" | "project" | "mystery" | "final" | "contract";
+  type: "concept" | "practice" | "expedition" | "boss" | "scene" | "reading" | "terra" | "exam" | "project" | "mystery" | "final" | "contract" | "logic" | "clinic";
   order?: string;                // posição no caminho do mundo (padrão: o id). Ex.: T-01 vem depois do boss
   extra?: boolean;               // ⭐extra: opcional, não conta para liberar o boss
   reconnects?: boolean;          // boss: false = não reconecta o próximo mundo (o 1º boss de um mundo com 2); true numa missão comum = reconecta (Mundo 8)
@@ -94,6 +94,7 @@ export interface Mission {
   vocab?: { en: string; pt: string }[];
   lesson_cards?: LessonCard[];
   predict?: Predict[];
+  logic?: Puzzle[];              // F10: quebra-cabeças de lógica / Clínica de Erros (sem digitar código)
   investigate?: { code: string; note_pt: string; inputs?: string[]; boxes?: string; probes?: string[]; files?: MissionFiles };
   modify?: CodeStage;
   create?: CodeStage;
@@ -103,6 +104,27 @@ export interface Mission {
   rewards?: { tips: number; xp: number; manual_pages?: string[]; unlock_shop?: string[]; rank?: string; cosmetic?: string };
   outro?: Line[];
 }
+
+// ---- F10: Oficina de Lógica e Clínica de Erros com IA (LOGICA.md) ----
+// Quebra-cabeças de tocar (celular primeiro): ninguém precisa digitar código para treinar a lógica.
+interface PuzzleBase { title_pt: string; intro_pt?: string; hint_pt?: string; explain_pt: string }
+export interface Distractor { text: string; why_pt: string }
+/** Problema de Parsons: pôr os passos na ordem certa (com peças que não fazem parte, opcional). */
+export interface OrderPuzzle extends PuzzleBase { kind: "order"; items: string[]; distractors?: Distractor[]; code?: boolean }
+/** Célula a preencher numa tabela (teste de mesa, tabela-verdade). Com options vira um seletor. */
+export interface Blank { answer: string; options?: string[] }
+export interface TablePuzzle extends PuzzleBase { kind: "table"; code?: string; columns: string[]; rows: (string | Blank)[][] }
+export interface FlowNode { id: string; kind: "start" | "end" | "io" | "step" | "if"; text: string; next?: string; yes?: string; no?: string }
+/** Fluxograma + pergunta: seguir o caminho com uma entrada e dizer o que sai. */
+export interface FlowPuzzle extends PuzzleBase { kind: "flow"; nodes: FlowNode[]; question_pt: string; choices: string[]; answer: string; wrong_pt?: Record<string, string>; path?: string[] }
+export interface ChoicePuzzle extends PuzzleBase { kind: "choice"; question_pt: string; code?: string; choices: string[]; answer: string; wrong_pt?: Record<string, string> }
+/** Tocar na linha certa (ex.: a linha do erro numa mensagem do Python). */
+export interface LinesPuzzle extends PuzzleBase { kind: "lines"; text: string; answer: number[]; wrong_pt?: Record<string, string> }
+/** Montar um bom pedido de ajuda para a IA: marcar o que entra e o que não entra. */
+export interface PromptPuzzle extends PuzzleBase { kind: "prompt"; code?: string; error?: string; parts: { text: string; good: boolean; why_pt: string }[] }
+/** Avaliar respostas de IA: qual dá para confiar? */
+export interface AiPuzzle extends PuzzleBase { kind: "ai"; asked: string; answers: { label: string; text: string; ok: boolean; why_pt: string }[] }
+export type Puzzle = OrderPuzzle | TablePuzzle | FlowPuzzle | ChoicePuzzle | LinesPuzzle | PromptPuzzle | AiPuzzle;
 
 /** F9: uma fase de contrato. O contrato (C1, C2...) está em content/contracts.json. */
 export interface ContractPhase {
@@ -123,15 +145,16 @@ export interface TerraTask {
   download?: { name: string; content: string };  // arquivo que o jogador baixa do jogo (ex.: um CSV)
 }
 
-export type StepId = "briefing" | "lesson" | "predict" | "investigate" | "modify" | "map" | "create" | "terra" | `phase${number}` | `improve${number}` | "deliver";
+export type StepId = "briefing" | "lesson" | "predict" | "logic" | "investigate" | "modify" | "map" | "create" | "terra" | `phase${number}` | `improve${number}` | "deliver";
 
 export const STEP_LABEL: Record<string, string> = {
-  briefing: "Briefing", lesson: "Aula", predict: "Prever", investigate: "Investigar",
+  briefing: "Briefing", lesson: "Aula", predict: "Prever", logic: "Lógica", investigate: "Investigar",
   modify: "Modificar", map: "Mapa 5Qs", create: "Criar", terra: "Na Terra", deliver: "Entregar",
 };
 
 export function stepLabel(id: StepId, m?: Mission) {
   if (id.startsWith("improve")) return "Melhoria";
+  if (id === "logic" && m?.type === "clinic") return "Clínica";
   if (!id.startsWith("phase")) return STEP_LABEL[id];
   const i = Number(id.slice(5));
   return m && !m.boss ? `Parte ${"ABCDEF"[i]}` : `Fase ${i + 1}`;
@@ -148,6 +171,7 @@ export function stepsOf(m: Mission): StepId[] {
   const s: StepId[] = ["briefing"];
   if (m.lesson_cards?.length) s.push("lesson");
   if (m.predict?.length) s.push("predict");
+  if (m.logic?.length) s.push("logic");
   if (m.investigate) s.push("investigate");
   if (m.modify) s.push("modify");
   const ritual = m.boss?.ritual ?? m.create?.ritual;
@@ -220,5 +244,5 @@ export const NPC: Record<string, { name: string; icon: string }> = {
 
 export const TYPE_ICON: Record<string, string> = {
   concept: "📘", practice: "📦", expedition: "🧭", boss: "👑", scene: "🚀", reading: "🔍", terra: "🌍", exam: "🎓",
-  project: "💼", mystery: "🎁", final: "🌌", contract: "📋",
+  project: "💼", mystery: "🎁", final: "🌌", contract: "📋", logic: "🧠", clinic: "🩺",
 };
