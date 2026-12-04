@@ -114,27 +114,35 @@
       "mode": "form",
       "form": {
         "entrada": {
-          "question_pt": "Quais dados entram na ficha?",
+          "question_pt": "Com quais informações a ficha trabalha?",
           "choices": [
             "Nome, idade, altura, cor, boné e mochila",
             "Só o nome",
             "O peso dos pacotes"
           ],
           "answer": "Nome, idade, altura, cor, boné e mochila",
-          "why_pt": "Isso: seis informações, cada uma com seu tipo."
+          "why_pt": "Isso: seis informações, cada uma com seu tipo.",
+          "wrong_pt": {
+            "Só o nome": "A ficha tem 6 campos: nome, idade, altura, cor, boné e mochila.",
+            "O peso dos pacotes": "A ficha é sobre você (o entregador), não sobre pacotes."
+          }
         },
         "fazer": {
-          "question_pt": "O que fazer com elas?",
+          "question_pt": "O que o programa faz com essas informações?",
           "choices": [
             "Guardar cada uma na variável certa, com o tipo certo",
             "Guardar tudo como texto",
             "Somar tudo"
           ],
           "answer": "Guardar cada uma na variável certa, com o tipo certo",
-          "why_pt": "Exato. O tipo importa!"
+          "why_pt": "Exato. O tipo importa!",
+          "wrong_pt": {
+            "Guardar tudo como texto": "Cada informação tem o seu tipo: idade é int, altura é float, boné é True ou False.",
+            "Somar tudo": "Não dá para somar nome com altura! Cada informação vai para a sua variável."
+          }
         },
         "restricoes": {
-          "question_pt": "Quais regras a máquina do crachá impõe?",
+          "question_pt": "Quais regras a máquina do crachá exige?",
           "options": [
             {
               "text": "Altura realista: entre 1.2 e 2.3 metros",
@@ -158,17 +166,21 @@
           ]
         },
         "resultado": {
-          "question_pt": "O que aparece no console no final?",
+          "question_pt": "Quando o programa terminar, o que aparece no console?",
           "choices": [
             "<class 'float'> e <class 'bool'>",
             "A ficha inteira",
             "Nada"
           ],
           "answer": "<class 'float'> e <class 'bool'>",
-          "why_pt": "Isso. E de bônus o entregador muda na cena."
+          "why_pt": "Isso. E de bônus o entregador muda na cena.",
+          "wrong_pt": {
+            "A ficha inteira": "O pedido só manda mostrar type(height) e type(has_cap), não a ficha toda.",
+            "Nada": "O pedido termina com dois prints de type(): aparecem duas linhas."
+          }
         },
         "passos": {
-          "question_pt": "Em que ordem?",
+          "question_pt": "Em que ordem as coisas acontecem?",
           "steps": [
             "Preencher as 6 variáveis com o tipo certo",
             "Mostrar o tipo de height",

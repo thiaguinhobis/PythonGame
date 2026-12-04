@@ -108,27 +108,35 @@
       "mode": "form",
       "form": {
         "entrada": {
-          "question_pt": "Quais dados o programa recebe?",
+          "question_pt": "Com quais informações o programa trabalha?",
           "choices": [
-            "Nenhum: o texto da etiqueta está no pedido",
+            "O texto da etiqueta, que já está no pedido",
             "O peso da caixa",
             "O nome digitado"
           ],
-          "answer": "Nenhum: o texto da etiqueta está no pedido",
-          "why_pt": "Isso. O texto já está pronto no pedido."
+          "answer": "O texto da etiqueta, que já está no pedido",
+          "why_pt": "Isso! O ingrediente é o texto da etiqueta, e ele já vem escrito no pedido.",
+          "wrong_pt": {
+            "O peso da caixa": "O pedido não fala em pesar nada: ele traz o texto da etiqueta.",
+            "O nome digitado": "Ninguém digita nada: o texto da etiqueta já vem pronto no pedido."
+          }
         },
         "fazer": {
-          "question_pt": "O que o programa deve fazer?",
+          "question_pt": "Qual é o trabalho do programa?",
           "choices": [
             "Mostrar a etiqueta em 3 linhas com um único print",
             "Mostrar a etiqueta com três prints",
             "Apagar a etiqueta"
           ],
           "answer": "Mostrar a etiqueta em 3 linhas com um único print",
-          "why_pt": "Exato: um print só, com quebras de linha."
+          "why_pt": "Exato: um print só, com quebras de linha.",
+          "wrong_pt": {
+            "Mostrar a etiqueta com três prints": "Quase! Mas o pedido exige UM único print: as quebras de linha vêm do \\n.",
+            "Apagar a etiqueta": "O pedido é para mostrar a etiqueta, não apagar."
+          }
         },
         "restricoes": {
-          "question_pt": "Quais regras o pedido impõe?",
+          "question_pt": "Quais regras o pedido exige?",
           "options": [
             {
               "text": "Só 1 print (as quebras de linha com \\n)",
@@ -146,17 +154,21 @@
           ]
         },
         "resultado": {
-          "question_pt": "O que aparece no final?",
+          "question_pt": "Quando o programa terminar, o que aparece no console?",
           "choices": [
             "A etiqueta com 3 linhas no console",
             "Uma linha só",
             "Um erro de aspas"
           ],
           "answer": "A etiqueta com 3 linhas no console",
-          "why_pt": "Isso."
+          "why_pt": "Isso.",
+          "wrong_pt": {
+            "Uma linha só": "O \\n quebra a linha: é um print só, mas aparecem 3 linhas.",
+            "Um erro de aspas": "Com aspas duplas por fora, o 'FRÁGIL' de aspas simples cabe dentro sem erro."
+          }
         },
         "passos": {
-          "question_pt": "Em que ordem?",
+          "question_pt": "Em que ordem você escreve o print?",
           "steps": [
             "Abrir o print com aspas duplas",
             "Escrever as 3 linhas separadas por \\n",

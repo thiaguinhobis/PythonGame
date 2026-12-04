@@ -110,27 +110,35 @@
       "mode": "form",
       "form": {
         "entrada": {
-          "question_pt": "Quais dados o programa usa?",
+          "question_pt": "Com quais informações o programa trabalha?",
           "choices": [
             "Meu nome e meu mundo de origem",
             "O peso de um pacote",
             "Nenhum"
           ],
           "answer": "Meu nome e meu mundo de origem",
-          "why_pt": "Isso: duas informações suas."
+          "why_pt": "Isso: duas informações suas.",
+          "wrong_pt": {
+            "O peso de um pacote": "O crachá não fala de pacote: ele mostra quem você é.",
+            "Nenhum": "Tem duas informações aqui: o seu nome e o mundo de onde você veio (você mesmo escreve no código)."
+          }
         },
         "fazer": {
-          "question_pt": "O que fazer com elas?",
+          "question_pt": "O que o programa faz com essas duas informações?",
           "choices": [
             "Guardar cada uma numa variável e mostrar as duas",
             "Somar as duas",
             "Mostrar só o nome"
           ],
           "answer": "Guardar cada uma numa variável e mostrar as duas",
-          "why_pt": "Exato."
+          "why_pt": "Exato.",
+          "wrong_pt": {
+            "Somar as duas": "Nome e mundo são textos: não se soma, só se guarda e mostra.",
+            "Mostrar só o nome": "O pedido quer o nome E o mundo, cada um numa linha."
+          }
         },
         "restricoes": {
-          "question_pt": "Quais regras valem?",
+          "question_pt": "Quais regras o pedido exige?",
           "options": [
             {
               "text": "Os nomes das variáveis são courier_name e home_world (sem espaço)",
@@ -148,17 +156,21 @@
           ]
         },
         "resultado": {
-          "question_pt": "O que aparece no final?",
+          "question_pt": "Quando o programa terminar, o que aparece no console?",
           "choices": [
             "Duas linhas: o nome e o mundo",
             "O texto courier_name",
             "Nada"
           ],
           "answer": "Duas linhas: o nome e o mundo",
-          "why_pt": "Isso. Lembre: print da variável SEM aspas."
+          "why_pt": "Isso. Lembre: print da variável SEM aspas.",
+          "wrong_pt": {
+            "O texto courier_name": "print(courier_name) sem aspas mostra o que está DENTRO da variável (o seu nome), não o nome dela.",
+            "Nada": "O plano tem dois prints: aparecem duas linhas."
+          }
         },
         "passos": {
-          "question_pt": "Em que ordem?",
+          "question_pt": "Em que ordem as coisas acontecem?",
           "steps": [
             "Guardar o nome em courier_name",
             "Guardar o mundo em home_world",

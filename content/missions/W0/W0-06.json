@@ -166,30 +166,38 @@
       "mode": "form",
       "form": {
         "entrada": {
-          "question_pt": "Quais dados o programa recebe?",
+          "question_pt": "Com quais números o programa trabalha?",
           "choices": [
             "O número de pacotes e a capacidade da caixa",
             "O peso de cada pacote",
             "Nenhum"
           ],
           "answer": "O número de pacotes e a capacidade da caixa",
-          "why_pt": "Isso: as duas variáveis do topo."
+          "why_pt": "Isso: as duas variáveis do topo.",
+          "wrong_pt": {
+            "O peso de cada pacote": "O pedido não fala em peso: só em quantos pacotes são e quantos cabem em cada caixa.",
+            "Nenhum": "Tem dois números no pedido: 47 pacotes e capacidade 6 por caixa."
+          }
         },
         "fazer": {
-          "question_pt": "O que calcular?",
+          "question_pt": "O que o programa calcula?",
           "choices": [
             "Caixas cheias, sobras e total de caixas",
             "Só o total de pacotes",
             "A média de peso"
           ],
           "answer": "Caixas cheias, sobras e total de caixas",
-          "why_pt": "Exato: três contas."
+          "why_pt": "Exato: três contas.",
+          "wrong_pt": {
+            "Só o total de pacotes": "O total de pacotes (47) já vem no pedido. A conta é de caixas: cheias, sobras e total.",
+            "A média de peso": "Não tem peso neste pedido."
+          }
         },
         "restricoes": {
-          "question_pt": "Quais cuidados?",
+          "question_pt": "Quais regras o pedido exige?",
           "options": [
             {
-              "text": "Usar as variáveis nas contas, nada de escrever 7, 5 e 8 à mão",
+              "text": "Usar as variáveis nas contas (nada de escrever os resultados 7, 5 e 8 direto no print)",
               "correct": true,
               "reveals": 0
             },
@@ -205,17 +213,21 @@
           ]
         },
         "resultado": {
-          "question_pt": "O que aparece no final?",
+          "question_pt": "Quando o programa terminar, o que aparece no console?",
           "choices": [
             "3 números, um por linha",
             "Uma frase",
             "Um erro"
           ],
           "answer": "3 números, um por linha",
-          "why_pt": "Isso: 7, 5 e 8 com esses valores."
+          "why_pt": "Isso: 7, 5 e 8 com esses valores.",
+          "wrong_pt": {
+            "Uma frase": "São três prints de contas: aparecem 3 números.",
+            "Um erro": "Com // e % as contas funcionam: sem erro, aparecem 3 números."
+          }
         },
         "passos": {
-          "question_pt": "Em que ordem?",
+          "question_pt": "Em que ordem as coisas acontecem?",
           "steps": [
             "Mostrar pacotes // capacidade",
             "Mostrar pacotes % capacidade",

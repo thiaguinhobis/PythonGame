@@ -106,27 +106,35 @@
       "mode": "form",
       "form": {
         "entrada": {
-          "question_pt": "Quais dados o programa recebe?",
+          "question_pt": "Com quais informações o programa trabalha?",
           "choices": [
-            "Nenhum: as frases já estão no pedido",
+            "As 3 frases do pedido",
             "O nome do cliente",
             "Um número digitado"
           ],
-          "answer": "Nenhum: as frases já estão no pedido",
-          "why_pt": "Isso. Tudo o que precisamos já está escrito no pedido."
+          "answer": "As 3 frases do pedido",
+          "why_pt": "Isso! Os ingredientes são as 3 frases: elas já vêm escritas no pedido, é só colocar no código.",
+          "wrong_pt": {
+            "O nome do cliente": "O pedido não fala de cliente nenhum: ele traz 3 frases prontas.",
+            "Um número digitado": "Ninguém digita número aqui: o pedido traz 3 frases prontas."
+          }
         },
         "fazer": {
-          "question_pt": "O que o programa deve fazer?",
+          "question_pt": "Qual é o trabalho do programa?",
           "choices": [
             "Mostrar 3 frases no console, na ordem",
             "Calcular o frete",
             "Perguntar o nome"
           ],
           "answer": "Mostrar 3 frases no console, na ordem",
-          "why_pt": "Exato: três prints, na ordem certa."
+          "why_pt": "Exato: três prints, na ordem certa.",
+          "wrong_pt": {
+            "Calcular o frete": "Não tem conta neste pedido: ele pede para mostrar frases.",
+            "Perguntar o nome": "O programa não pergunta nada: ele só mostra as frases."
+          }
         },
         "restricoes": {
-          "question_pt": "O que não pode dar errado?",
+          "question_pt": "Quais regras o pedido exige?",
           "options": [
             {
               "text": "As frases precisam ser iguaizinhas às do pedido (maiúsculas e pontuação)",
@@ -144,17 +152,21 @@
           ]
         },
         "resultado": {
-          "question_pt": "O que aparece no final?",
+          "question_pt": "Quando o programa terminar, o que aparece no console?",
           "choices": [
             "3 linhas no console",
             "Um número",
             "Nada"
           ],
           "answer": "3 linhas no console",
-          "why_pt": "Isso: três linhas, uma embaixo da outra."
+          "why_pt": "Isso: três linhas, uma embaixo da outra.",
+          "wrong_pt": {
+            "Um número": "Não tem conta, então não sai número: saem as frases.",
+            "Nada": "Se não aparecesse nada, o pedido não seria cumprido! Cada print mostra uma linha."
+          }
         },
         "passos": {
-          "question_pt": "Em que ordem?",
+          "question_pt": "Em que ordem as coisas acontecem?",
           "steps": [
             "print da frase 1",
             "print da frase 2",

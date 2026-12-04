@@ -109,24 +109,32 @@
       "mode": "form",
       "form": {
         "entrada": {
-          "question_pt": "Quais informações você usa?",
+          "question_pt": "O que você precisa olhar para planejar o caminho?",
           "choices": [
             "O mapa do salão: onde estão o pacote e o balcão",
             "O nome do cliente",
             "O peso do pacote"
           ],
           "answer": "O mapa do salão: onde estão o pacote e o balcão",
-          "why_pt": "Isso. Olhe a cena 3D e conte os quadradinhos."
+          "why_pt": "Isso. Olhe a cena 3D e conte os quadradinhos.",
+          "wrong_pt": {
+            "O nome do cliente": "O nome não muda o caminho: o que importa é onde estão o pacote e o balcão.",
+            "O peso do pacote": "O peso não muda o caminho: o que importa é onde estão o pacote e o balcão."
+          }
         },
         "fazer": {
-          "question_pt": "O que o entregador deve fazer?",
+          "question_pt": "Qual é o trabalho do entregador?",
           "choices": [
             "Pegar o pacote e entregar no balcão",
             "Só andar até o balcão",
             "Pular a esteira"
           ],
           "answer": "Pegar o pacote e entregar no balcão",
-          "why_pt": "Exato."
+          "why_pt": "Exato.",
+          "wrong_pt": {
+            "Só andar até o balcão": "Sem pegar o pacote antes, não tem o que entregar!",
+            "Pular a esteira": "O pedido é levar o pacote até o balcão, não pular nada."
+          }
         },
         "restricoes": {
           "question_pt": "O que não pode acontecer?",
@@ -147,17 +155,21 @@
           ]
         },
         "resultado": {
-          "question_pt": "Como sabemos que deu certo?",
+          "question_pt": "Como a gente sabe que deu certo?",
           "choices": [
             "O pacote está no balcão",
             "O entregador está parado",
             "Apareceu um texto no console"
           ],
           "answer": "O pacote está no balcão",
-          "why_pt": "Isso: entregue é entregue."
+          "why_pt": "Isso: entregue é entregue.",
+          "wrong_pt": {
+            "O entregador está parado": "Ficar parado não prova nada: o que importa é o pacote em cima do balcão.",
+            "Apareceu um texto no console": "Aqui o resultado aparece na cena, não no console: o pacote no balcão."
+          }
         },
         "passos": {
-          "question_pt": "Em que ordem?",
+          "question_pt": "Em que ordem as coisas acontecem?",
           "steps": [
             "Andar até ficar de frente para o pacote",
             "Pegar o pacote (pick_up)",

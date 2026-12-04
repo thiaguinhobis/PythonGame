@@ -168,11 +168,16 @@ function checkRitual(m) {
       if (!f) { bad(id, "ritual form sem o campo form"); continue; }
       for (const k of ["entrada", "fazer", "resultado"]) {
         if (!f[k]?.choices?.includes(f[k]?.answer)) bad(id, `Mapa 5Qs: a resposta de ${k.toUpperCase()} não está entre as opções`);
+        // quem erra precisa aprender POR QUE errou (pedido do Thiago: "precisa agregar, não confundir")
+        for (const c of f[k]?.choices ?? []) if (c !== f[k].answer && !f[k].wrong_pt?.[c]) bad(id, `Mapa 5Qs: a opção errada "${c}" de ${k.toUpperCase()} não tem explicação (wrong_pt)`);
+        const cs = f[k]?.choices ?? [];
+        for (const c of cs) if (cs.some((d) => d !== c && d.includes(c))) bad(id, `Mapa 5Qs: a opção "${c}" está dentro de outra opção de ${k.toUpperCase()} (confunde e quebra os testes)`);
       }
       const opts = f.restricoes?.options ?? [];
       if (!opts.some((o) => o.correct)) bad(id, "Mapa 5Qs: RESTRIÇÕES sem nenhuma opção correta");
       for (const o of opts) {
         if (o.reveals !== undefined && !o.correct) bad(id, `Mapa 5Qs: a opção errada "${o.text}" revela um teste`);
+        if (!o.correct && !o.why_pt) bad(id, `Mapa 5Qs: a restrição errada "${o.text}" não explica por que está errada (why_pt)`);
         if (o.reveals !== undefined) revealable.add(o.reveals);
       }
       if ((f.passos?.steps ?? []).length < 2) bad(id, "Mapa 5Qs: PASSOS precisa de pelo menos 2 passos");

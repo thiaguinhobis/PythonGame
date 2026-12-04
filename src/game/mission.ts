@@ -27,7 +27,7 @@ export interface Predict {
   inputs?: string[];
 }
 
-export interface Choice { question_pt: string; choices: string[]; answer: string; why_pt?: string }
+export interface Choice { question_pt: string; choices: string[]; answer: string; why_pt?: string; wrong_pt?: Record<string, string> } // wrong_pt: por que cada opção errada está errada (Mapa 5Qs)
 export interface RitualForm {
   entrada: Choice;
   fazer: Choice;
