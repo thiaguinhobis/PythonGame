@@ -149,6 +149,14 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Validador exige `wrong_pt` em escolha errada e rejeita alternativa contida em outra; Manual "Método 5Qs" explica o porquê
 - ☑ Testes: validador 149 missões 100%; `npm run check` ok; e2e Mundo 0 74 ✅; test:audio 44 ✅; test:pwa 26 ✅; test:cloud 17 ✅ (desktop + Pixel 7, console sem erros); suíte completa test:e2e (Mundos 0 a 10 + contratos) 1136 ✅ e 0 ❌
 
+## F10a: 🧠 Oficina de Lógica do Mundo 0 (pedido do Thiago em 04/12/2026) ☑ concluída 04/12/2026
+- ☑ Pesquisa e desenho em LOGICA.md (fontes, o que entra e o que fica de fora); F10 na seção 14 do GDD; Oficina no CURRICULUM
+- ☑ Motor `src/ui/logic.ts`: etapa Lógica com 7 tipos de toque (ordenar, tabela, fluxograma, escolha, linha, pedido para IA, avaliar IA); errar explica e mostra a dica; "Próximo" só depois do acerto; o retorno rola para a tela no celular
+- ☑ L0-1 o robô literal, L0-2 o que importa?, L0-3 teste de mesa, L0-4 pseudocódigo e fluxograma; 3 conceitos novos; 3 páginas do Manual
+- ☑ Caminho: L0-1 → L0-2 → W0-01 … W0-06 → L0-3 → W0-07 → L0-4 → W0-08; save antigo (W0-01 feita) continua jogando
+- ☑ Validador: regras dos quebra-cabeças (resposta entre as opções, `wrong_pt` em toda opção errada, setas do fluxograma, peça intrusa diferente dos passos)
+- ☑ Testes: `npm run test:logic` (erra de propósito em cada tipo, confere retorno, dica, estrelas e console, desktop + Pixel 7); e2e do Mundo 0 joga as 4 missões (82 ✅); test:logic 50 ✅; check, test:audio 44 ✅ e test:pwa 26 ✅
+
 ---
 
 ## Decisões registradas
@@ -183,3 +191,4 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 | 03/12/2026 | Contratos são missões `type: "contract"` com `world` = mundo do chefe que libera; ficam fora do caminho do mundo e não trancam o chefe | Treinar tarefas de vaga desde o Mundo 4 sem mexer na progressão principal |
 | 03/12/2026 | Explicação escrita corrigida por palavras-chave + resposta-modelo na entrega | Sem IA o jogo não avalia o sentido do texto; comparar com o modelo ensina o formato que os avaliadores pedem |
 | 03/12/2026 | Funções `test_` ensinadas nos cartões de C1-2/C2-1 (antes do W9-08) | Usam só `def`, `assert` e `try/except`, já ensinados até o Mundo 6 |
+| 04/12/2026 | Oficina de Lógica obrigatória no caminho do Mundo 0 (não opcional) | Lógica antes da linguagem; sem ela o boss não abre |

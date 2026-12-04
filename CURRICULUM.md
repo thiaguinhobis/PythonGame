@@ -70,6 +70,15 @@ Todo item precisa aparecer em pelo menos uma missão. O validador gera este rela
 
 ---
 
+### 🧠 Oficina de Lógica do Mundo 0 (F10a, LOGICA.md)
+Quebra-cabeças de tocar, sem digitar código. Estrelas pelas tentativas (⭐⭐⭐ sem erro).
+| Missão | Onde fica | Conceitos | Quebra-cabeças |
+|---|---|---|---|
+| L0-1 🧠 O robô literal | antes da W0-01 | algoritmo, pensamento computacional | ordenar o café (com peça intrusa), o passo esquecido, a ordem importa, viu um padrão? (prévia do laço) |
+| L0-2 🧠 O que importa? | antes da W0-01 (a W0-01 espera ela) | abstração, entrada → processamento → saída, decomposição | dados que importam no frete, radar (entra/processa/sai), decompor a calculadora, por onde começar |
+| L0-3 🧠 Teste de mesa | depois da W0-06 (a W0-07 espera ela) | teste de mesa, variáveis, atribuição | tabela de variáveis linha por linha, a conta que não se refaz sozinha, ache o erro de lógica |
+| L0-4 🧠 Pseudocódigo e fluxograma | depois da W0-07 (a W0-08 espera ela) | pseudocódigo, fluxograma, algoritmo | ordenar o pseudocódigo, seguir o fluxograma, teste de mesa com decisão (caso de borda: 10 não é maior que 10), LEIA → `input()` |
+
 ### W0-01 📘 Primeiro dia
 - **Conceitos:** o que é um programa, o que é código, o que é Python, console, executar, `print`, texto entre aspas.
 - **Briefing:** a Chefe Marga atropela o jogador na porta: "Você é o novato? Ótimo. Aqui tudo funciona com Python. O Pip te explica. Tenho 40 entregas atrasadas!"

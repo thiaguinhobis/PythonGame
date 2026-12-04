@@ -621,6 +621,7 @@ Um script `validate-content` que, para **cada missão**:
 | **F7: Mundos 9 e 10** | Projetos, rotas em grafo, final com escolha, créditos com estatísticas | Os 4 projetos são exportáveis para o GitHub, com README em inglês gerado a partir do jogo |
 | **F8: Publicação** | Build estático, PWA (instalável no celular, funciona offline depois do primeiro carregamento), publicação | Abre pelo link no celular e no PC |
 | **F9: Quadro de Contratos** | Problemas reais de vagas em contratos de 3 fases (seção 5.13). **F9a:** quadro, `tests_vs`, `comment_keywords`, C1 e C2 · **F9b:** aulas de SQL + C7 · **F9c:** C3 e C8 · **F9d:** C4, C5 e C6 · **F9e:** projeto Caçador de Vagas | Validador passa. Cada fase abre só depois do chefe certo; a solução de referência ganha 3 estrelas e o código inicial, nenhuma; os testes do jogador reprovam todas as versões com bug |
+| **F10: Lógica de programação** | Oficina de Lógica e Clínica de Erros com IA (LOGICA.md). **F10a:** motor de quebra-cabeças + L0-1..L0-4 · **F10b:** tutor teste de mesa · **F10c:** Clínica de Erros com IA · **F10d:** lógica antes de `if`, laços e funções · **F10e:** Livro de Padrões + missão integradora | Validador passa (resposta entre as opções, explicação em toda opção errada). Errar explica sem dar a resposta; só avança depois do acerto; funciona por toque no celular |
 
 **Em toda fase:** abrir o jogo no navegador (desktop e viewport de celular), jogar as missões novas do início ao fim e conferir o console sem erros.
 
@@ -631,6 +632,7 @@ Um script `validate-content` que, para **cada missão**:
 - CS50P (Harvard), grátis em cs50.harvard.edu/python
 - Exame PCEP-30-03 (Python Institute): 35 questões, 50 min, 70%
 - Curso de Lógica de Programação 2.0 + Curso de Python (YouTube): Método 5Qs, os 4 pilares, mini-projetos
+- LOGICA.md: pesquisa de lógica de programação (Parsons, teste de mesa, pensamento computacional, erros com IA)
 - Vídeo "5 degraus para aprender Python": prova de conceito → fundamentos → ferramentas → projetos → IA
 - PRIMM (Predict–Run–Investigate–Modify–Make): abordagem de ensino de programação
 - Documentação oficial: docs.python.org/3 (tutorial e biblioteca padrão)

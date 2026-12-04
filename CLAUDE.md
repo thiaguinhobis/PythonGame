@@ -6,6 +6,8 @@
 3. **CURRICULUM.md**: todas as missões, do zero absoluto ao nível profissional. **Fonte de verdade do conteúdo.**
 4. **ROADMAP.md**: linha do tempo de 26 semanas juntando construção e estudo. **Marque as caixinhas e a data ao terminar cada fase.**
 5. **AUDIO.md**: trilhas, efeitos sonoros e vozes "bip por letra" (complemento da seção 10 do GAME_DESIGN.md).
+6. **MUNDO_PROGRAMAVEL.md**: tudo que o jogador escreve muda o jogo (personagem com o nome do jogador, objetos com métodos e atributos ao vivo, `help()`, Oficina do Pardal, habilidades e eventos), com um registro único de API (complemento do GAME_DESIGN.md).
+7. **LOGICA.md**: a Oficina de Lógica (pensamento computacional, teste de mesa, fluxograma) e as fontes da pesquisa.
 
 Se houver conflito: CURRICULUM.md manda no conteúdo e GAME_DESIGN.md manda no resto.
 

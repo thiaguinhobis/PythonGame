@@ -166,6 +166,15 @@ Problemas reais de vagas remotas viram contratos de 3 fases. Cada fase abre sozi
 - Construção: ☐ **F9e:** projeto final Caçador de Vagas (5º projeto do GitHub)
 - Estudo: ☐ C1-1 (abre depois do chefe do Mundo 4, Semana 13) · ☐ C2-1 (chefe do Mundo 5, Semana 14) · ☐ C1-2 e C2-2 (chefe do Mundo 6, Semana 15) · ☐ C1-3 e C2-3 (chefe do Mundo 9, Semana 25)
 
+### 🧠 Construção extra: F10, Lógica de programação (pedido do Thiago em 04/12/2026)
+Treinar a lógica **antes** da linguagem, como recomendou um programador sênior (LOGICA.md). A Oficina entra no caminho do Mundo 0: **faça a L0-1 e a L0-2 antes de continuar**.
+- Construção: ☑ **F10a:** motor de quebra-cabeças de tocar + Oficina de Lógica do Mundo 0 (L0-1 a L0-4) (concluída em 04/12/2026)
+- Construção: ☐ **F10b:** tutor teste de mesa (quando o código dá a resposta errada sem erro)
+- Construção: ☐ **F10c:** Clínica de Erros com IA (ler o erro, montar o pedido, avaliar a resposta da IA)
+- Construção: ☐ **F10d:** lógica antes do `if` (Mundo 2), dos laços (Mundo 3) e das funções (Mundo 4)
+- Construção: ☐ **F10e:** Livro de Padrões + missão integradora em 4 camadas
+- Estudo: ☐ L0-1 ☐ L0-2 ☐ L0-3 (depois da W0-06) ☐ L0-4 (depois da W0-07)
+
 ---
 
 ## Painel rápido (atualizar no domingo)
@@ -193,3 +202,4 @@ Problemas reais de vagas remotas viram contratos de 3 fases. Cada fase abre sozi
 | 03/12/2026 | F7 (Mundos 9 e 10) e F8 (Publicação) feitas em 03/12. Pacotes misteriosos em todos os mundos; três finais (central, federado, secreto); 4 projetos exportáveis com README em inglês (P5 é treino); o jogo instala no celular e roda Python sem internet; exportar/importar save para levar o progresso entre aparelhos | Toda a construção terminou: daqui em diante o roadmap é só estudo |
 | 03/12/2026 | F9a (Quadro de Contratos com C1 e C2) feita em 03/12, depois de uma pesquisa de vagas remotas. Cada fase abre depois do chefe do mundo que ensinou o necessário; o jogo corrige sozinho os testes do jogador (contra versões com bug escondidas) e confere a explicação escrita por palavras-chave, mostrando uma resposta-modelo | Treinar desde cedo as tarefas que aparecem nas vagas (avaliação de IA paga em dólar), sem cobrar nada que ainda não foi ensinado |
 | 04/12/2026 | Áudio adicionado (AUDIO.md, F1 + F2 da seção 7): falas letra por letra com voz de bip para cada personagem (Pip, Marga, Bento e os demais da tabela 4.2; Maré pulsa sem som), marcações `{shake}` `{wave}` `{slow}` `{color}` `{pause}` e código entre crases; efeitos de rodar, passo a passo, erro, teste, entrega, estrelas, moedas, carimbo, golpe e queda do chefe, decolagem e Manual; trilhas `title`, `agency`, `trama_map`, `boss` e `victory`, com crossfade, música calma enquanto escreve código e ducking ao digitar; 🔊 nas Configurações com volumes separados salvos no save. Tudo sintetizado com Web Audio API pura (sem Tone.js nem arquivos). Os outros mundos usam `trama_map` até ganharem trilha própria | Pedido do Thiago; Web Audio pura não aumenta o download no celular e faz tudo o que a seção 4.3 pede |
+| 04/12/2026 | F10a (Oficina de Lógica) feita em 04/12, depois de pesquisa (Parsons, teste de mesa, pensamento computacional, cursos e vídeos de lógica). 4 missões de tocar no Mundo 0 entram no caminho (W0-01, W0-07 e W0-08 passam a esperar por elas); estrelas pelas tentativas | Um programador sênior recomendou aprender lógica antes da linguagem; o jogo só treinava a lógica junto com o Python |
