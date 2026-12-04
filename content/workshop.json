@@ -1,0 +1,134 @@
+{
+  "_doc": "Oficina do Pardal (MUNDO_PROGRAMAVEL.md, seção 6): sandbox liberado depois da W0-05b. Os desafios da parede são opcionais e usam os mesmos testes das missões; cada um só aparece quando a missão em 'needs' foi feita (nada é cobrado antes de ser ensinado).",
+  "unlocked_by": "W0-05b",
+  "scene": "workshop",
+  "starter": "# 🛠️ Oficina do Pardal: aqui não tem pedido nem teste. Experimente!\n# Dica: help({me}) e help(pardal) mostram o que você já pode usar.\n{me}.walk(2)\n",
+  "challenges": [
+    {
+      "id": "pintura",
+      "title_pt": "🎨 Pinte a nave de dourado (gold)",
+      "needs": "W0-05b",
+      "tests": [
+        {
+          "kind": "state",
+          "obj": "pardal",
+          "attr": "color",
+          "equals": "gold",
+          "changed": true
+        }
+      ]
+    },
+    {
+      "id": "visual",
+      "title_pt": "🧢 Uniforme verde (green) e sem boné",
+      "needs": "W0-05b",
+      "tests": [
+        {
+          "kind": "state",
+          "obj": "player",
+          "attr": "uniform_color",
+          "equals": "green",
+          "changed": true
+        },
+        {
+          "kind": "state",
+          "obj": "player",
+          "attr": "has_cap",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "id": "gigante",
+      "title_pt": "📏 Fique com a altura máxima (2.3 m)",
+      "needs": "W0-05b",
+      "tests": [
+        {
+          "kind": "state",
+          "obj": "player",
+          "attr": "height",
+          "equals": 2.3,
+          "changed": true
+        }
+      ]
+    },
+    {
+      "id": "entrega",
+      "title_pt": "📦 Leve o pacote até a bancada",
+      "needs": "W0-05",
+      "tests": [
+        {
+          "kind": "world",
+          "check": "all_delivered"
+        }
+      ]
+    },
+    {
+      "id": "quadrado",
+      "title_pt": "🔄 Ande num quadrado e termine onde começou",
+      "needs": "W0-05",
+      "tests": [
+        {
+          "kind": "world",
+          "check": "courier_at",
+          "args": [
+            1,
+            0,
+            3
+          ]
+        },
+        {
+          "kind": "world",
+          "check": "min_actions",
+          "args": [
+            "turn",
+            4
+          ]
+        },
+        {
+          "kind": "world",
+          "check": "min_walked",
+          "args": [
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "danca",
+      "title_pt": "💃 Dance: vire 8 vezes usando um for",
+      "needs": "W3-04",
+      "tests": [
+        {
+          "kind": "ast",
+          "rule": "uses",
+          "node": "For",
+          "label_pt": "um for"
+        },
+        {
+          "kind": "world",
+          "check": "min_actions",
+          "args": [
+            "turn",
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fala",
+      "title_pt": "💬 Faça o entregador dizer o nome da nave",
+      "needs": "W4-01",
+      "tests": [
+        {
+          "kind": "world",
+          "check": "min_actions",
+          "args": [
+            "say",
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

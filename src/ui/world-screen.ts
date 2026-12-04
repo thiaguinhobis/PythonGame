@@ -1,4 +1,5 @@
 // Mapa do Mundo: a ilha do planeta em 3D e as missões como pontos num caminho, com estrelas e cadeados.
+import { WORKSHOP, workshopOpen } from "./workshop-screen";
 import { GameScene } from "../engine/scene3d";
 import type { Appearance } from "../engine/models";
 import { TYPE_ICON, type Mission } from "../game/mission";
@@ -17,6 +18,7 @@ export interface WorldNav {
   panel: () => void;
   contracts: () => void;
   contractsDue: () => number;
+  workshop: () => void;            // 🛠️ Oficina do Pardal (modo livre)
 }
 
 export class WorldScreen {
@@ -42,6 +44,9 @@ export class WorldScreen {
         h("button", { class: "btn manual-btn", onclick: () => nav.manual() }, "📖 Manual"),
         h("button", { class: "btn daily-btn", onclick: () => nav.daily() }, "📅 Desafio do Dia"),
         h("button", { class: "btn panel-btn", onclick: () => nav.panel() }, "🪪 Painel"),
+        workshopOpen(save)
+          ? h("button", { class: "btn workshop-btn", onclick: () => nav.workshop() }, "🛠️ Oficina do Pardal")
+          : h("button", { class: "btn workshop-btn", disabled: true, title: `Abre depois da missão ${WORKSHOP.unlocked_by}` }, `🔒 Oficina (após ${WORKSHOP.unlocked_by})`),
         this.boardBtn),
       this.list);
     root.append(top, h("main", { class: "world" }, h("section", { class: "world-scene" }, sceneHost), panel));
@@ -52,6 +57,7 @@ export class WorldScreen {
     const look = save.appearance as Partial<Appearance> & { name?: string };
     this.scene3d.setAppearance(look);
     this.scene3d.setNameTag(look.name ?? null);
+    this.scene3d.setShipColor((save.ship?.color as string | undefined) ?? null);
     this.refresh();
   }
 

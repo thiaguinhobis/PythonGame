@@ -5,6 +5,8 @@
 >
 > **Lembrete:** o jogador começa do zero absoluto. Os poderes aparecem aos poucos, **na mesma ordem do CURRICULUM.md**. Nunca exigir algo que ainda não foi ensinado.
 
+> **Status (04/12/2026):** ☑ registro único, personagem com o nome do jogador, atributos ao vivo (uniforme, boné, altura, nave), `help()`/`dir()`, autocompletar, Manual automático, cadeados, W0-05b e Oficina do Pardal (fase F11a). ☐ Livro de Habilidades (Mundo 4), eventos (Mundo 5), `shop.buy`, `pardal.fly_to`, portas e pontes. Obs.: o nome vira objeto na W0-05b (depois da primeira entrega), não na W0-03, para não ensinar objeto antes de função.
+
 ---
 
 ## 1. O personagem tem o nome do jogador (no código)

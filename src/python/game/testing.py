@@ -202,6 +202,10 @@ def _check_world(test, res):
     if check == "min_walked":
         n = sum(1 for a in w.actions if a.get("type") == "walk")
         return n >= test["args"][0], f"O entregador nadou {n} trecho(s); era para nadar pelo menos {test['args'][0]}. Você chamou a função?"
+    if check == "min_actions":  # ex.: {"check": "min_actions", "args": ["turn", 8]}
+        kind, need = test["args"]
+        n = sum(1 for a in w.actions if a.get("type") == kind)
+        return n >= need, f"Ações {kind}: {n}; era para fazer pelo menos {need}."
     if check == "delivered_count":
         return len(w.delivered) == test["args"][0], f"Entregas feitas: {len(w.delivered)}; o esperado era {test['args'][0]}."
     if check == "delivered_to":

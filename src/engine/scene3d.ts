@@ -285,6 +285,13 @@ export class GameScene {
     this.courier.setAppearance(a);
   }
 
+  /** Foto da cena (Oficina do Pardal): PNG em data URL. */
+  snapshot(): string {
+    const { renderer, scene, camera } = this.stage;
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL("image/png");
+  }
+
   /** Cor da nave Pardal (pardal.color); vale também quando a cena recarrega. */
   shipColor: string | null = null;
   setShipColor(color: string | null) {
@@ -613,7 +620,9 @@ export class GameScene {
       else {
         const v = this.courier.group.getWorldPosition(new THREE.Vector3()).setY(1.75).project(cam);
         this.bubble.style.left = `${(v.x * 0.5 + 0.5) * this.container.clientWidth}px`;
-        this.bubble.style.top = `${(-v.y * 0.5 + 0.5) * this.container.clientHeight}px`;
+        // com o crachá flutuando, o balão sobe para não ficar escondido atrás dele
+        const lift = this.nameTag.style.display === "block" ? this.nameTag.offsetHeight + 6 : 0;
+        this.bubble.style.top = `${(-v.y * 0.5 + 0.5) * this.container.clientHeight - lift}px`;
       }
     }
     this.controls.update();

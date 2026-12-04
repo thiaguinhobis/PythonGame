@@ -1,0 +1,68 @@
+{
+  "id": "workshop",
+  "name_pt": "Oficina do Pardal",
+  "theme": "hangar",
+  "map": [
+    "........",
+    "........",
+    "........",
+    "........",
+    "........"
+  ],
+  "start": {
+    "at": [
+      1,
+      3
+    ],
+    "facing": "east"
+  },
+  "objects": [
+    {
+      "id": "p1",
+      "type": "package",
+      "at": [
+        4,
+        1
+      ]
+    },
+    {
+      "id": "balcao",
+      "type": "counter",
+      "at": [
+        7,
+        3
+      ],
+      "label": "Bancada"
+    }
+  ],
+  "decor": [
+    {
+      "type": "ship",
+      "at": [
+        -2,
+        1
+      ]
+    },
+    {
+      "type": "crates",
+      "at": [
+        0,
+        -1
+      ]
+    },
+    {
+      "type": "crates",
+      "at": [
+        6,
+        -1
+      ]
+    },
+    {
+      "type": "lamp",
+      "at": [
+        3,
+        -1
+      ]
+    }
+  ]
+}

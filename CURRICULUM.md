@@ -158,6 +158,16 @@ Quebra-cabeças de tocar, sem digitar código. Estrelas pelas tentativas (⭐⭐
 - **Investigar:** passo a passo com a câmera seguindo.
 - **Modificar:** sequência pronta com um passo errado (`turn("left")` no lugar de `"right"`). Corrigir.
 - **Criar:** do início até o pacote (`pick_up`) e até o balcão (`deliver`), na cena `agency_hall`.
+
+### W0-05b 🪪 Seu nome no código (Mundo Programável)
+- **Conceitos:** objeto, método (ação, com parênteses) × atributo (característica, sem parênteses), atributo "ao vivo" muda com `=`, só leitura, `help()` e `dir()`, a nave `pardal`.
+- **Briefing:** o sistema do Correio cadastrou o jogador: o nome do crachá vira um objeto no código (`thiago`), e `courier` continua sendo um apelido.
+- **Aula:** você é um objeto · por que minúsculo e sem acento (regras de nome da W0-03) · método × atributo · atributos ao vivo (`uniform_color`, `has_cap`, `height`) · só leitura (`position`, `facing`) · a nave (`pardal.color`, `pardal.name`) · `help()` e `dir()`.
+- **Prever:** `facing` antes e depois de `turn("left")`; `pardal.color = "blue"` e `print`.
+- **Investigar:** `help(thiago)` e `dir(pardal)`: o que é ao vivo? quantos 🔒?
+- **Modificar:** cor em português e `"False"` entre aspas: corrigir para `purple` e `False`.
+- **Criar:** mudar a cor do uniforme, pintar e dar nome à nave e mostrar o nome com `print` (testes `state`).
+- **Depois:** abre a **🛠️ Oficina do Pardal** (modo livre, com desafios opcionais na parede).
 - **Testes:** `world` (`all_delivered`); ⭐⭐ combustível ≤ 14 ações. Escondido: nenhum (os testes de variação de cena só começam no Mundo 2).
 - **Erros esperados:** `courier.walk` sem parênteses (o Pip avisa: "Você apontou para o comando, mas não mandou executar. Faltou o `()`"); bater na parede (o mundo para e o Pip mostra onde); `turn("esquerda")` (o Pip diz que a API é em inglês: `"left"`).
 - **Recompensa:** 30 🪙. Manual: "chamar funções", "API do entregador". Vocabulário: *walk, turn, pick up, deliver, argument*.

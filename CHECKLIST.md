@@ -157,6 +157,15 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Validador: regras dos quebra-cabeças (resposta entre as opções, `wrong_pt` em toda opção errada, setas do fluxograma, peça intrusa diferente dos passos)
 - ☑ Testes: `npm run test:logic` (erra de propósito em cada tipo, confere retorno, dica, estrelas e console, desktop + Pixel 7); e2e do Mundo 0 joga as 4 missões (82 ✅); test:logic 50 ✅; check, test:audio 44 ✅ e test:pwa 26 ✅
 
+## F11a: 🪪 Mundo Programável (MUNDO_PROGRAMAVEL.md, pedido do Thiago em 04/12/2026) ☑ concluída 04/12/2026
+- ☑ Registro único `content/api/registry.json`: objetos, métodos, atributos (ao vivo e só leitura), `unlocked_by`, doc e exemplo
+- ☑ `api.py`: personagem com o nome do jogador (+ `courier` como apelido), 🔒 com a missão que ensina, nome errado com sugestão, valores conferidos, ação `set` (combustível 0), `help()` e `dir()` em português; o nome do jogador não pede o Selo da Etiqueta
+- ☑ JS: `{me}` no texto das missões, cadeados pela ordem do currículo, autocompletar e páginas do Manual gerados do registro, cena e nave mudam ao vivo, `save.ship`
+- ☑ W0-05b "Seu nome no código" (W0-06 espera por ela), cartão na W0-03, 2 conceitos e 1 página do Manual; teste `state`
+- ☑ 🛠️ Oficina do Pardal: modo livre depois da W0-05b, código salvo, 📸 foto, 7 desafios da parede (cada um só aparece depois da missão que ensina o necessário)
+- ☑ Validador roda cada missão só com a API liberada até ela; test:py +14; `npm run test:mp` (desktop + Pixel 7)
+- ☐ Livro de Habilidades (Mundo 4) e eventos `on_gap`... (Mundo 5); `shop.buy`, `pardal.fly_to`, portas e pontes
+
 ---
 
 ## Decisões registradas

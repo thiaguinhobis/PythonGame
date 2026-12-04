@@ -112,7 +112,6 @@ export function apiManualPages(save: SaveData) {
     const label = obj.names[0] === "{me}" ? me : obj.names[0];
     const open = obj.members.filter((m) => done.includes(m.unlocked_by));
     const locked = obj.members.length - open.length;
-    const width = Math.max(...open.map((m) => m.example.split("{me}").join(label).length));
     pages.push({
       id: `api-${obj.id}`, auto: true, runnable: false,
       world: Number(/^W(\d+)/.exec(obj.unlocked_by)?.[1] ?? 0),
@@ -120,7 +119,7 @@ export function apiManualPages(save: SaveData) {
       body_pt: `${obj.intro_pt.split("{me}").join(label)} Métodos são ações (com parênteses); atributos são características ` +
         `(os "ao vivo" mudam a cena com =). No código, help(${label}) mostra esta mesma lista e dir(${label}) só os nomes.` +
         (locked ? ` 🔒 Ainda faltam ${locked} para liberar nas próximas missões.` : ""),
-      example: open.map((m) => `${m.example.split("{me}").join(label).padEnd(width)}  # ${m.doc_pt}`).join("\n"),
+      example: open.map((m) => `# ${m.doc_pt}\n${m.example.split("{me}").join(label)}`).join("\n\n"),
       vocab: open.filter((m) => m.kind === "method").slice(0, 6).map((m) => ({ en: m.name.replace("_", " "), pt: m.doc_pt.split(/[.,:]/)[0].toLowerCase() })),
     });
   }

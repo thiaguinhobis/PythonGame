@@ -18,6 +18,7 @@ export interface SaveData {
   rewarded: Record<string, number>;   // estrelas que já renderam gorjeta
   appearance: Record<string, unknown>; // último crachá rodado (W0-03/W0-04) e o que o código mudou ao vivo
   ship?: Record<string, unknown>;     // Mundo Programável: a nave Pardal (pardal.color, pardal.name)
+  workshop?: { done: string[] };      // Oficina do Pardal: desafios da parede já cumpridos
   mastery: MasteryMap;                // domínio e revisão espaçada por conceito
   daily: DailyState;                  // Desafio do Dia: sequência 🔥 e histórico
   stats: Stats;                       // Painel da Licença

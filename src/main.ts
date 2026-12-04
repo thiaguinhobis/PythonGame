@@ -21,6 +21,7 @@ import { playMusic, setMusicLowPower } from "./audio/music";
 import { sfx } from "./audio/sfx";
 import { worldTrack } from "./audio/tracks";
 import { MissionScreen } from "./ui/mission-screen";
+import { WORKSHOP, WorkshopScreen } from "./ui/workshop-screen";
 import { apiContext, personalize, setCurriculum, unlockedFor } from "./game/api";
 import { openManual, openShop, type ManualPage, type ShopItem } from "./ui/overlays";
 import { openSettings } from "./ui/settings";
@@ -131,6 +132,7 @@ function openWorld(id: number, arriving = false) {
     panel,
     contracts: () => board(id),
     contractsDue: () => openContracts(save, realMissions),
+    workshop: () => openWorkshop(id),
   });
   current = screen;
   game.__game = { screen: "world", play: (mid: string) => openMission(mid) };
@@ -188,6 +190,17 @@ function openMission(id: string) {
   fadeIn();
 }
 
+/** 🛠️ Oficina do Pardal: modo livre (MUNDO_PROGRAMAVEL.md, seção 6). */
+function openWorkshop(fromWorld: number) {
+  current?.dispose();
+  app.className = "app-workshop";
+  playMusic(worldTrack(fromWorld));
+  const screen = new WorkshopScreen(app, bridge, SCENES[WORKSHOP.scene] ?? null, save, { back: () => openWorld(fromWorld), backLabel: "🗺️ Mundo" });
+  current = screen;
+  game.__game = { screen: "workshop", ...screen.testHooks() };
+  fadeIn();
+}
+
 function openEnding(asked: EndingId, missionId: string) {
   current?.dispose();
   app.className = "app-ending";
@@ -237,6 +250,7 @@ apiContext.save = save; // toda execução do Python leva o nome do jogador e a 
   if (params.get("d")) openDaily("daily", () => openMap(), "🌌 Trama");
   else if (params.get("m")) openMission(params.get("m")!);
   else if (params.get("w")) openWorld(Number(params.get("w")));
+  else if (params.get("o")) openWorkshop(Number(params.get("o")) || 0);
   else openMap();
 }
 void start();
