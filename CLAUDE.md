@@ -5,6 +5,7 @@
 2. **GAME_DESIGN.md**: o design completo do jogo (história, mecânicas, pedagogia, arquitetura técnica, fases de entrega). **Fonte principal do que construir.**
 3. **CURRICULUM.md**: todas as missões, do zero absoluto ao nível profissional. **Fonte de verdade do conteúdo.**
 4. **ROADMAP.md**: linha do tempo de 26 semanas juntando construção e estudo. **Marque as caixinhas e a data ao terminar cada fase.**
+5. **AUDIO.md**: trilhas, efeitos sonoros e vozes "bip por letra" (complemento da seção 10 do GAME_DESIGN.md).
 
 Se houver conflito: CURRICULUM.md manda no conteúdo e GAME_DESIGN.md manda no resto.
 
