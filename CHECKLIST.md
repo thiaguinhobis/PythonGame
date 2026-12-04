@@ -142,6 +142,13 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Testes: 12 da marcação em `npm run test:review` (74 ok); `npm run test:audio` com 42 ✅ (desktop + Android, inclui as vozes de Marga, Pip e Bento; console sem erros)
 - ☐ Próximos: trilha de cada mundo (1 a 10), `boss_eco`, `world_restored`, `daily`, finais, passos com som de chão, voz do jogador no crachá
 
+## Extra: 🗺️ Mapa 5Qs mais claro (pedido do Thiago em 04/12/2026) ☑ concluída 04/12/2026
+- ☑ Caixa "Por que existe o Mapa 5Qs?": é lógica de programação (pensar antes de escrever), 3 motivos (erro nº 1 de iniciante, teste escondido + 10% de moedas, prova/entrevista/chamado de cliente) e a máquina de café
+- ☑ Cada pergunta mostra "Pergunta N de 5", o significado da etapa (💡) e o exemplo da máquina de café (☕); o pedido fica sempre à vista
+- ☑ W0-01..06: perguntas reescritas em linguagem simples; toda escolha errada explica por que está errada (`wrong_pt`)
+- ☑ Validador exige `wrong_pt` em escolha errada e rejeita alternativa contida em outra; Manual "Método 5Qs" explica o porquê
+- ☑ Testes: validador 149 missões 100%; `npm run check` ok; e2e Mundo 0 74 ✅; test:audio 44 ✅; test:pwa 26 ✅; test:cloud 17 ✅ (desktop + Pixel 7, console sem erros)
+
 ---
 
 ## Decisões registradas
@@ -158,6 +165,7 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 | 03/12/2026 | Injeção dos testes troca só a PRIMEIRA atribuição de cada variável | Senão `c1 = abs(c1)` virava constante e o teste mentia |
 | 03/12/2026 | W2-08 usa comandos curtos/longos (f/frente, e/esquerda...) e W2-09 é uma ponte de uma fileira com 3 variações | Cabe no celular e os vãos ficam visíveis |
 | 03/12/2026 | Editor e códigos sem ligaduras de fonte | `>=` aparecia como `≥` e confundia quem digita |
+| 04/12/2026 | Mapa 5Qs mantido e explicado (não removido) | É a parte de lógica de programação do jogo; o problema era a falta de explicação, não o método |
 | 03/12/2026 | Visual original gerado por código (sem o pacote pago da ithappy usado como referência) | Licença: o pacote é comercial |
 | 03/12/2026 | Exame de Licença cobre os blocos 1 a 4 do PCEP-30-03 (sem arquivos/imports) | A prova real só tem 4 blocos e arquivos/módulos são ensinados no Mundo 7, depois do exame |
 | 03/12/2026 | No Mundo 6, quem reconecta o Mundo 7 é o Exame (o chefe tem `reconnects: false`) | Seção 7.5: passar no exame libera o Mundo 7 |

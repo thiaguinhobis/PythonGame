@@ -254,8 +254,8 @@
     {
       "id": "5qs",
       "world": 0,
-      "title": "Método 5Qs (o mapa da entrega)",
-      "body_pt": "Antes de codar, responda: ENTRADA (que dados recebo?), FAZER (o que faço com eles?), RESTRIÇÕES (o que pode dar errado?), RESULTADO (o que entrego?) e PASSOS (a sequência). A partir da W0-07 o mapa vai em comentários no topo do código. Cada restrição certa revela um teste escondido do Pip.",
+      "title": "Método 5Qs (lógica de programação)",
+      "body_pt": "Lógica de programação é pensar a solução antes de escrever. O Mapa 5Qs faz isso em 5 perguntas: ENTRADA (com quais informações o programa trabalha?), FAZER (qual é o trabalho?), RESTRIÇÕES (quais regras o pedido exige?), RESULTADO (o que aparece no fim?) e PASSOS (em que ordem?). Por que usar: evita sair digitando sem entender o pedido; cada restrição certa revela um teste escondido do Pip; e é o mesmo jeito de pensar cobrado em prova, em entrevista (input, output, constraints) e num chamado de cliente. A partir da W0-07 o mapa vai em comentários no topo do código.",
       "example": "# ENTRADA: peso e distância\n# FAZER: calcular o frete\n# RESTRIÇÕES: peso com casas decimais\n# RESULTADO: Frete: R$ X.XX\n# PASSOS: ler, converter, calcular, mostrar\nprint(\"Mapa pronto!\")",
       "vocab": [
         {

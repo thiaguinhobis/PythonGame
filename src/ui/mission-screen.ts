@@ -338,7 +338,7 @@ export class MissionScreen {
           this.nextStep();
         },
         restart: () => { this.prog.mapDone = false; this.renderStep(); },
-      });
+      }, m.create?.task_pt);
       this.foot(this.continueBtn("Continuar ▶", this.prog.mapDone || this.prog.mapSkipped));
     } else if (step === "modify" || step === "create" || step.startsWith("phase") || step.startsWith("improve")) {
       this.renderCodeStep();
