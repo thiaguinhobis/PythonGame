@@ -9,7 +9,7 @@ export interface SaveData {
   seals: string[];                    // selos comprados
   tips: number;                       // gorjetas (🪙)
   xp: number;
-  settings: { fontSize: number; speed: number; reducedMotion: boolean };
+  settings: { fontSize: number; speed: number; reducedMotion: boolean; audio: AudioSettings };
   streak: { days: number; last: string | null }; // (v1/v2; a sequência agora mora em daily)
   unlockedWorlds: number[];           // mundos ligados à Trama no mapa estelar
   progress: Record<string, MissionProgress>; // onde parou em cada missão
@@ -24,6 +24,15 @@ export interface SaveData {
   projects: ProjectsState;            // Mundo 9+: melhorias, exportações e o final
   updatedAt?: number;                 // quando foi salvo pela última vez (para juntar com o save da nuvem)
 }
+
+/** 🔊 Volumes (0 a 1) e opções do áudio (AUDIO.md seção 5). */
+export interface AudioSettings {
+  master: number; music: number; sfx: number; voices: number;
+  muted: boolean; voicesOn: boolean;
+  textSpeed: "slow" | "normal" | "fast" | "instant";
+  reduceRepetitive: boolean;            // acessibilidade: menos bips e sem tique do passo a passo
+}
+export const defaultAudio = (): AudioSettings => ({ master: 0.7, music: 0.35, sfx: 0.6, voices: 0.55, muted: false, voicesOn: true, textSpeed: "normal", reduceRepetitive: false });
 
 /** Mundo 9+: desafios de melhoria feitos, projetos exportados e o final escolhido. */
 export interface ProjectsState {
@@ -73,7 +82,7 @@ export function defaultSave(): SaveData {
     seals: ["badge"],
     tips: 0,
     xp: 0,
-    settings: { fontSize: matchMedia("(max-width: 820px)").matches ? 16 : 15, speed: 1, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches },
+    settings: { fontSize: matchMedia("(max-width: 820px)").matches ? 16 : 15, speed: 1, reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches, audio: defaultAudio() },
     streak: { days: 0, last: null },
     unlockedWorlds: [0],
     progress: {},
@@ -106,7 +115,7 @@ export function migrate(raw: any): SaveData {
     s = step(s);
   }
   const d = defaultSave();
-  return { ...d, ...s, settings: { ...d.settings, ...s.settings }, streak: { ...d.streak, ...s.streak },
+  return { ...d, ...s, settings: { ...d.settings, ...s.settings, audio: { ...d.settings.audio, ...s.settings?.audio } }, streak: { ...d.streak, ...s.streak },
     daily: { ...d.daily, ...s.daily }, stats: { ...d.stats, ...s.stats }, exam: { ...d.exam, ...s.exam },
     projects: { ...d.projects, ...s.projects } };
 }

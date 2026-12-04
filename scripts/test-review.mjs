@@ -6,6 +6,7 @@ import { crc32, makeZip } from "../src/game/zip.ts";
 import { adaptability, chosenMode, computeEnding, parseRoute, projectFiles } from "../src/game/project.ts";
 import { defaultSave } from "../src/state/save.ts";
 import { mergeSaves } from "../src/state/merge.ts";
+import { parseMarkup, plainText, delayAfter, isVoiced } from "../src/audio/markup.ts";
 import { execFileSync } from "node:child_process";
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -154,6 +155,25 @@ eq("modo do final", [chosenMode('x = 1\nMODE = "federated"\n'), chosenMode("MODE
   const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
   eq("nuvem: juntar de novo não muda nada", canon(mergeSaves(m, cel)), canon(m));
   eq("nuvem: a ordem não muda as estrelas", mergeSaves(cel, pc).stars, m.stars);
+}
+
+// 🔊 diálogo letra por letra: marcação e pausas de fala (AUDIO.md 4.1)
+{
+  const g = parseMarkup("Oi, {shake}Pip{/shake}! Use `print(1)`.{pause=500}Fim");
+  eq("marcação: texto limpo sem as tags", plainText("Oi, {shake}Pip{/shake}! Use `print(1)`.{pause=500}Fim"), "Oi, Pip! Use print(1).Fim");
+  eq("marcação: {shake} só nas letras de dentro", g.filter((x) => x.shake).map((x) => x.text).join(""), "Pip");
+  eq("marcação: código entre crases vem inteiro, de uma vez", g.filter((x) => x.code).map((x) => x.text), ["print(1)"]);
+  eq("marcação: {pause=500} vai na letra seguinte", g.find((x) => x.pause)?.text, "F");
+  eq("marcação: {color=#ffd27a}", parseMarkup("{color=#ffd27a}print{/color} x").filter((x) => x.color).length, 5);
+  eq("marcação: cor inválida é ignorada", parseMarkup("{color=red;x}a{/color}")[0].color, undefined);
+  eq("marcação: emoji composto conta como 1 letra", parseMarkup("👩‍💼a").length, 2);
+  eq("marcação: acento é letra com voz; espaço e pontuação não", [isVoiced("ç"), isVoiced(" "), isVoiced("!")], [true, false, false]);
+  const t = parseMarkup("a, b. c... d");
+  const d = (i) => delayAfter(t, i, 32);
+  eq("pausas: letra 32 ms, vírgula +120, ponto +300", [d(0), d(1), d(4)], [32, 152, 332]);
+  eq("pausas: reticências 150 ms por ponto", [d(7), d(8), d(9)], [182, 182, 182]);
+  eq("pausas: Marga fala 1.5× mais rápido", delayAfter(t, 0, 30, 1.5), 20);
+  eq("pausas: velocidade instantânea não espera", delayAfter(t, 1, 0), 0);
 }
 
 console.log(`${pass} ok, ${fail} falharam`);
