@@ -132,6 +132,16 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ e2e com GitHub de mentira (`npm run test:cloud`, 17 ✅): token errado, PC cria o Gist, celular recebe o progresso do PC sem perder o dele, Sincronizar agora, PC puxa ao abrir, nuvem travada não trava o jogo, Desconectar; console sem erros nos dois aparelhos
 - ☑ Sanidade: `npm run check`, `test:pwa`, e2e básico e contratos verdes
 
+## Extra: 🔊 áudio (AUDIO.md, pedido do Thiago em 04/12/2026) ☑ concluída 04/12/2026
+- ☑ `src/audio/`: mixer (canais de música, efeitos e vozes; acorda no 1º toque; pausa com a aba escondida), vozes, efeitos, trilhas e tocador com crossfade
+- ☑ Diálogos letra por letra (`src/ui/dialogue.ts`) em briefing, Pip, aula de investigar, recado da Marga no mapa, Tia Nanda, Rubi e Desafio do Dia; tocar/Espaço/Enter completa a fala; o texto inteiro fica no HTML desde o começo
+- ☑ Vozes da tabela 4.2 (Pip, Marga, Bento, Zeno, Nanda, Sora, Tião, R-07, Maré sem som, Brasa, Porta 13, Nox, MATRIZ, Eco e bosses com letras tremendo)
+- ☑ Efeitos: rodar, passo a passo, erro, teste passou/falhou, pegar/entregar pacote, estrelas, moedas, carimbo da loja, golpe e queda do chefe, decolagem, Manual
+- ☑ Trilhas: título (1ª vez no mapa) → Mapa da Trama, Agência (Mundo 0 e contratos), boss, vitória; calma ao escrever código, melodia volta ao rodar, ducking ao digitar
+- ☑ 🔊 Configurações: geral, música, efeitos, vozes, silenciar, vozes on/off, velocidade do texto, reduzir sons repetitivos (salvo no save)
+- ☑ Testes: 12 da marcação em `npm run test:review` (74 ok); `npm run test:audio` com 42 ✅ (desktop + Android, inclui as vozes de Marga, Pip e Bento; console sem erros)
+- ☐ Próximos: trilha de cada mundo (1 a 10), `boss_eco`, `world_restored`, `daily`, finais, passos com som de chão, voz do jogador no crachá
+
 ---
 
 ## Decisões registradas
@@ -160,6 +170,7 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 | 03/12/2026 | Projeto P5 sem exportar | Os 4 exportáveis já cobrem a meta de 3 no GitHub (CLAUDE.md) com folga; o P5 é treino de rotas |
 | 03/12/2026 | Service worker próprio gerado no build (sem plugin) | Lista exata dos arquivos do Pyodide, sem dependência nova |
 | 03/12/2026 | Save continua por navegador, com exportar/importar | Sem servidor nem conta: o jogo é um site estático no GitHub Pages |
+| 04/12/2026 | Áudio com Web Audio API pura, sem Tone.js | Faz tudo o que o AUDIO.md 4.3 pede sem aumentar o download (importante no celular) |
 | 03/12/2026 | Save na nuvem por Gist secreto do GitHub do próprio Thiago (token só `gist`) | Continua sem servidor nosso; ele já tem GitHub (Mundo 8) e o Gist guarda o histórico de versões |
 | 03/12/2026 | Contratos são missões `type: "contract"` com `world` = mundo do chefe que libera; ficam fora do caminho do mundo e não trancam o chefe | Treinar tarefas de vaga desde o Mundo 4 sem mexer na progressão principal |
 | 03/12/2026 | Explicação escrita corrigida por palavras-chave + resposta-modelo na entrega | Sem IA o jogo não avalia o sentido do texto; comparar com o modelo ensina o formato que os avaliadores pedem |

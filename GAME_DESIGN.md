@@ -457,7 +457,7 @@ Contraste AA, nada de informação só por cor (ícones junto), atalhos de tecla
 - **Efeitos:** pacote entregue (confete + brilho), erro (glitch rápido + som), boss (estilhaço por teste), portal (túnel de luz).
 - **Câmera:** terceira pessoa com órbita (arrastar / pinça). Durante a execução, segue o entregador. Há um botão de câmera cinemática.
 - **Desempenho:** *instanced meshes* para blocos, sombras só no desktop, `pixelRatio` limitado a 2. O **modo leve** é automático em celular fraco (sem sombras, menos partículas, cena simplificada).
-- **Áudio (opcional no MVP):** bipes do Pip e do Pardal, som de entrega, trilha leve por mundo, tudo com controle de volume.
+- **Áudio:** detalhado no `AUDIO.md`. Já no jogo: falas letra por letra com voz de bip por personagem, efeitos das ações e trilhas `title`, `agency`, `trama_map`, `boss` e `victory`, tudo sintetizado (`src/audio/`) e com volumes separados nas Configurações. Pendente: trilha própria dos Mundos 1 a 10, `boss_eco`, `world_restored`, `daily` e finais.
 
 ---
 
