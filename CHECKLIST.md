@@ -201,3 +201,4 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 | 03/12/2026 | Explicação escrita corrigida por palavras-chave + resposta-modelo na entrega | Sem IA o jogo não avalia o sentido do texto; comparar com o modelo ensina o formato que os avaliadores pedem |
 | 03/12/2026 | Funções `test_` ensinadas nos cartões de C1-2/C2-1 (antes do W9-08) | Usam só `def`, `assert` e `try/except`, já ensinados até o Mundo 6 |
 | 04/12/2026 | Oficina de Lógica obrigatória no caminho do Mundo 0 (não opcional) | Lógica antes da linguagem; sem ela o boss não abre |
+| 04/12/2026 | Aba de dúvidas inteligente (IA) adiada | Decisão do Thiago: fica para depois; as opções estudadas foram Claude com chave própria, botão "copiar pergunta" para a IA, busca offline no Manual |
