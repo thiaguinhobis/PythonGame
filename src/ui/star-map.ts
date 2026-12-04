@@ -2,6 +2,7 @@
 // Tocar num planeta mostra o problema dele. "Viajar" toca a cinemática: embarcar, decolar,
 // atravessar o espaço, o planeta crescer e o mergulho até a civilização.
 import * as THREE from "three";
+import { typeInto } from "./dialogue";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CourierModel, makeShip, PALETTE, type Appearance } from "../engine/models";
 import { Asteroids, glowTexture, makeStars, planetTexture, Stage } from "../engine/space";
@@ -30,6 +31,7 @@ export interface StarMapOptions {
   reducedMotion: boolean;
   appearance?: Partial<Appearance>;
   onTravel: (world: World) => void;
+  onDepart?: () => void;              // 🔊 ronco da nave decolando
   onDaily?: () => void;
   onPanel?: () => void;
   onSettings?: () => void;
@@ -78,7 +80,9 @@ export class StarMap {
         this.installBtn,
         opts.onSettings ? h("button", { class: "btn small settings-btn", "aria-label": "Configurações", title: "Configurações", onclick: () => opts.onSettings!() }, "⚙️") : null,
         h("span", { class: "pill" }, `🪙 ${opts.tips}`)));
-    const hint = h("div", { class: "map-hint" }, "👩‍💼 ", h("b", {}, "Marga: "), "Novato! Toque num planeta para ver o problema de lá. O seu primeiro destino é a Agência Central.");
+    const hintText = h("span", {});
+    const hint = h("div", { class: "map-hint" }, "👩‍💼 ", h("b", {}, "Marga: "), hintText);
+    typeInto(hintText, "Novato! Toque num planeta para ver o problema de lá. O seu primeiro destino é a Agência Central.", "marga", hint);
     const screen = h("div", { class: "starmap" }, this.host, this.layer, hint, this.card, this.skipBtn);
     root.append(top, screen);
 
@@ -357,6 +361,7 @@ export class StarMap {
     if (this.traveling) return;
     this.traveling = true;
     this.skip = false;
+    this.opts.onDepart?.();
     this.card.hidden = true;
     this.layer.hidden = true;
     this.root.querySelector(".map-hint")?.setAttribute("hidden", "");

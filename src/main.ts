@@ -16,6 +16,10 @@ import type { Scene } from "./python/types";
 import { loadSave, storeSave } from "./state/save";
 import { cloudConfig, pullMerged, startCloudSync } from "./state/cloud";
 import { h } from "./ui/dom";
+import { setupAudio, setAudioSettings } from "./audio/mixer";
+import { playMusic, setMusicLowPower } from "./audio/music";
+import { sfx } from "./audio/sfx";
+import { worldTrack } from "./audio/tracks";
 import { MissionScreen } from "./ui/mission-screen";
 import { openManual, openShop, type ManualPage, type ShopItem } from "./ui/overlays";
 import { openSettings } from "./ui/settings";
@@ -66,6 +70,10 @@ const bridge = new PythonBridge();
 const app = document.getElementById("app")!;
 setupPwa();
 const lowPower = matchMedia("(max-width: 820px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4;
+// 🔊 áudio sintetizado (AUDIO.md): acorda no primeiro toque/tecla; volumes vêm do save
+setupAudio(save.settings.audio);
+setMusicLowPower(lowPower);
+let titlePlayed = false;
 
 let current: { dispose(): void } | null = null;
 const game = window as unknown as { __game?: unknown };
@@ -82,6 +90,8 @@ function fadeIn() {
 /** route: ids dos mundos da rota achada pelo código do jogador (Mundo 9); back: volta para a missão. */
 function openMap(route?: number[], back?: () => void) {
   current?.dispose();
+  // 1ª vez na sessão: tema de título (a nave partindo), depois o tema contemplativo do mapa
+  if (!titlePlayed) { titlePlayed = true; playMusic("title", "trama_map"); } else playMusic("trama_map");
   app.className = "app-map";
   const map = new StarMap(app, WORLDS, {
     unlocked: new Set(save.unlockedWorlds),
@@ -90,9 +100,10 @@ function openMap(route?: number[], back?: () => void) {
     reducedMotion: save.settings.reducedMotion,
     appearance: save.appearance,
     onTravel: (w) => openWorld(w.id, true),
+    onDepart: () => sfx("takeoff"),
     onDaily: () => openDaily("daily", () => openMap(), "🌌 Trama"),
     onPanel: panel,
-    onSettings: () => openSettings(save, () => map.setReducedMotion(save.settings.reducedMotion)),
+    onSettings: () => openSettings(save, () => { map.setReducedMotion(save.settings.reducedMotion); setAudioSettings(save.settings.audio); }),
     due: dueConcepts(save.mastery, today()).length,
     route,
     onRouteDone: back,
@@ -106,11 +117,12 @@ function openWorld(id: number, arriving = false) {
   app.className = "app-world";
   const world = WORLDS[id];
   const list = worldMissions(id);
+  playMusic(worldTrack(id));
   const screen: WorldScreen = new WorldScreen(app, world, list, SCENES[world.scene ?? "agency_lobby"] ?? null, save, {
     back: () => openMap(),
     play: (m) => openMission(m.id),
     shop: () => openShop(save, SHOP, MISSIONS, () => screen.refresh()),
-    manual: () => openManual(save, MANUAL, bridge),
+    manual: () => { sfx("page"); openManual(save, MANUAL, bridge); },
     daily: () => openDaily("daily", () => openWorld(id), "🗺️ Mundo"),
     panel,
     contracts: () => board(id),
@@ -144,6 +156,7 @@ function openMission(id: string) {
   app.className = "app-mission";
   const mission = MISSIONS[id] ?? MISSIONS["F1-SANDBOX"];
   if (mission.exam) return openExam(mission);
+  playMusic(mission.boss || mission.type === "boss" ? "boss" : mission.contract ? "agency" : worldTrack(mission.world));
   const sceneId = mission.scene ?? WORLDS[mission.world]?.scene;
   const screen = new MissionScreen(app, bridge, mission, sceneId ? SCENES[sceneId] ?? null : null, save, {
     back: () => {
@@ -157,7 +170,7 @@ function openMission(id: string) {
       const n = nextMission(mission);
       return n ? () => openMission(n.id) : undefined;
     },
-    openManual: () => openManual(save, MANUAL, bridge),
+    openManual: () => { sfx("page"); openManual(save, MANUAL, bridge); },
     route: (names) => {
       const ids = names.map((n) => WORLDS.findIndex((w) => w.name.toLowerCase() === n.toLowerCase()));
       openMap(ids.filter((i) => i >= 0), () => openMission(id));

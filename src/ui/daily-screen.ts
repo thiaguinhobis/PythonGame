@@ -1,6 +1,7 @@
 // Desafio do Dia e Treino livre (seção 7.2): 3 a 5 itens curtos, feitos para o celular, sem cena 3D.
 // Cada item é um "pacote devolvido" (revisão espaçada), um intercalado ou um eco de boss.
 import { CodeEditor } from "../editor/editor";
+import { sayBox } from "./dialogue";
 import { createSymbolBar } from "../editor/symbolbar";
 import { buildDaily, dailyTests, fill, LABEL_PT, shuffleFor, type DailyItem, type DailyTemplate } from "../game/daily.ts";
 import { TimeoutError, type PythonBridge } from "../python/bridge";
@@ -82,7 +83,10 @@ export class DailyScreen {
 
   private say(icon: string, who: string, text: string) {
     clear(this.body);
-    this.body.append(h("div", { class: "say" }, h("span", { class: "who" }, icon), h("div", {}, h("b", {}, who), h("p", {}, text))));
+    const box = sayBox("pip", text);
+    box.querySelector(".who")!.textContent = icon;
+    box.querySelector("b")!.textContent = who;
+    this.body.append(box);
   }
 
   private renderDots() {

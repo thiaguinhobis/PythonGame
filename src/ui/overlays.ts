@@ -1,5 +1,7 @@
 // Janelas por cima do jogo: a lojinha da Tia Nanda (selos) e o Manual do Entregador (com busca).
 import type { PythonBridge } from "../python/bridge";
+import { sayBox } from "./dialogue";
+import { sfx } from "../audio/sfx";
 import type { Mission } from "../game/mission";
 import { sealName } from "../game/progress";
 import { storeSave, type SaveData } from "../state/save";
@@ -25,8 +27,7 @@ export function modal(title: string, onClose: () => void, ...body: (HTMLElement 
 /** Selos aparecem na loja só depois da missão de "dor" correspondente (seção 5.3). */
 export function openShop(save: SaveData, items: ShopItem[], missions: Record<string, Mission>, onChange: () => void) {
   const list = h("div", { class: "shop-list" });
-  const say = h("div", { class: "say" }, h("span", { class: "who" }, "🛍️"), h("div", {}, h("b", {}, "Tia Nanda"),
-    h("p", {}, "Entra, querido! Aqui tem selo de licença fresquinho. Cada um libera um pedaço do Python.")));
+  let say = sayBox("nanda", "Entra, querido! Aqui tem selo de licença fresquinho. Cada um libera um pedaço do Python.");
   const wallet = h("p", { class: "wallet" });
   const render = () => {
     clear(list);
@@ -39,8 +40,8 @@ export function openShop(save: SaveData, items: ShopItem[], missions: Record<str
         save.tips -= it.price;
         save.seals.push(it.seal);
         storeSave(save, true);
-        clear(say);
-        say.append(h("span", { class: "who" }, "🛍️"), h("div", {}, h("b", {}, "Tia Nanda"), h("p", {}, it.nanda_pt)));
+        sfx("stamp");
+        say.replaceWith(say = sayBox("nanda", it.nanda_pt));
         onChange();
         render();
       } }, `Comprar por 🪙 ${it.price}`);

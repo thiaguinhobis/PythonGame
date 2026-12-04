@@ -1,6 +1,7 @@
 // F9: Quadro de Contratos. Problemas reais de vagas de emprego, em 3 fases (fácil → difícil).
 // Cada fase é uma missão (type "contract") que abre quando o jogador já aprendeu o necessário.
 import type { Mission } from "../game/mission";
+import { sayBox } from "./dialogue";
 import { missionLock, missionStars } from "../game/progress";
 import type { SaveData } from "../state/save";
 import { h } from "./dom";
@@ -30,8 +31,7 @@ export function openContracts(save: SaveData, missions: Mission[]): number {
 }
 
 export function openBoard(save: SaveData, contracts: Contract[], missions: Mission[], play: (m: Mission) => void) {
-  const say = h("div", { class: "say" }, h("span", { class: "who" }, "📋"), h("div", {}, h("b", {}, "Rubi, despachante de contratos"),
-    h("p", {}, "Esses pedidos são de verdade: é o tipo de tarefa que aparece nas vagas remotas. Cada contrato tem 3 fases, do fácil ao difícil, e cada fase abre quando você já aprendeu o que ela usa.")));
+  const say = sayBox("rubi", "Esses pedidos são de verdade: é o tipo de tarefa que aparece nas vagas remotas. Cada contrato tem 3 fases, do fácil ao difícil, e cada fase abre quando você já aprendeu o que ela usa.");
   const list = h("div", { class: "contract-list" });
   let wrap: HTMLElement;
   for (const c of contracts) {

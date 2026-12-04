@@ -10,6 +10,10 @@ import { makeZip } from "../game/zip";
 const IMPROVEMENT_TIPS = 40;
 import { appearanceFromVars, type BadgeLook } from "../game/badge";
 import { awardMission, type Award } from "../game/progress";
+import { sayBox, typeInto } from "./dialogue";
+import { sfx, type Sfx } from "../audio/sfx";
+import { playStinger, setBossIntensity, setCalm } from "../audio/music";
+import { duckMusic } from "../audio/mixer";
 import { PythonBridge, TimeoutError } from "../python/bridge";
 import type { Action, HistoryEntry, Mode, PyError, RunResult, Scene, Vars } from "../python/types";
 import { newProgress, storeSave, type MissionProgress, type SaveData } from "../state/save";
@@ -54,6 +58,7 @@ export class MissionScreen {
   private cardIndex = 0;
   private predictIndex = 0;
   private lastAward: Award | null = null;
+  private lastAwardSounded = false;
 
   constructor(
     private root: HTMLElement,
@@ -147,6 +152,8 @@ export class MissionScreen {
       doc: "",
       fontSize: s.settings.fontSize,
       onChange: (code) => {
+        duckMusic();
+        setCalm(true);
         const key = this.codeKey();
         if (key) { s.codes[key] = code; storeSave(s); }
       },
@@ -207,7 +214,9 @@ export class MissionScreen {
     if (save) storeSave(this.save);
     this.cardIndex = 0;
     this.predictIndex = 0;
-    if (step !== "deliver") this.lastAward = null;
+    if (step !== "deliver") { this.lastAward = null; this.lastAwardSounded = false; }
+    // 🔊 escrevendo código: só pad e baixo; nas outras etapas, a música inteira
+    setCalm(step === "create" || step === "modify" || step.startsWith("phase") || step.startsWith("improve"));
     clear(this.els.tests); // resultados da etapa anterior não valem para esta
     this.showOut("console");
     this.els.pip.hidden = true;
@@ -277,11 +286,8 @@ export class MissionScreen {
   }
 
   private dialog(lines: Line[]) {
-    return lines.map((line) => {
-      const npc = NPC[line.npc] ?? { name: line.npc, icon: "💬" };
-      return h("div", { class: "say" }, h("span", { class: "who", "aria-hidden": "true" }, npc.icon),
-        h("div", {}, h("b", {}, npc.name), h("p", {}, line.pt)));
-    });
+    // 🔊 letra por letra, com a voz de cada personagem (src/ui/dialogue.ts)
+    return lines.map((line) => sayBox(line.npc, line.pt));
   }
 
   private renderStep() {
@@ -309,8 +315,7 @@ export class MissionScreen {
     } else if (step === "lesson") this.renderCard();
     else if (step === "predict") this.renderPredict();
     else if (step === "investigate") {
-      B.append(h("div", { class: "say" }, h("span", { class: "who" }, "🤖"),
-        h("div", {}, h("b", {}, "Pip"), h("p", {}, m.investigate!.note_pt))),
+      B.append(sayBox("pip", m.investigate!.note_pt),
         ...(m.investigate!.boxes ? [indexBoxes(m.investigate!.boxes)] : []),
         h("pre", { class: "code-sample" }, m.investigate!.code));
       const go = h("button", { class: "btn", onclick: () => this.execute("step") }, "⏭ Rodar passo a passo");
@@ -539,7 +544,17 @@ export class MissionScreen {
     storeSave(this.save, true);
     this.els.tips.textContent = `🪙 ${this.save.tips}`;
     this.els.stars.textContent = starText(award.stars);
-    if (award.stars > 0) this.scene3d.celebrate();
+    if (award.stars > 0) {
+      this.scene3d.celebrate();
+      // 🔊 só na primeira vez que a tela de entrega aparece
+      if (!this.lastAwardSounded) {
+        this.lastAwardSounded = true;
+        playStinger("victory");
+        if (m.boss) sfx("bossDown");
+        setTimeout(() => sfx(`star${award.stars}` as Sfx), 350);
+        if (award.lines.some((l) => l.includes("🪙"))) setTimeout(() => sfx("coins"), 1100);
+      }
+    }
     B.append(h("div", { class: "deliver" },
       h("div", { class: "big-stars" }, starText(award.stars)),
       h("p", { class: "muted" }, "⭐ entregue · ⭐⭐ no prazo · ⭐⭐⭐ sem avarias"),
@@ -627,8 +642,10 @@ export class MissionScreen {
     const p = this.els.pip;
     const npc = NPC[who];
     clear(p);
-    p.append(h("span", { class: "who", "aria-hidden": "true" }, npc.icon), h("div", {}, h("b", {}, npc.name), h("p", {}, text)));
+    const line = h("p", {});
+    p.append(h("span", { class: "who", "aria-hidden": "true" }, npc.icon), h("div", {}, h("b", {}, npc.name), line));
     p.hidden = false;
+    typeInto(line, text, who, p);
   }
 
   showTab(tab: Tab) {
@@ -664,6 +681,8 @@ export class MissionScreen {
     this.scene3d.reset();
     clear(this.els.console);
     this.els.pip.hidden = true;
+    sfx("run");
+    setCalm(false);
     try {
       const res = await this.runWithInputs(mode);
       if (!res) return;
@@ -841,10 +860,13 @@ export class MissionScreen {
 
   private onAction(a: Action) {
     if (a.line) this.editor.highlightLine(a.line);
+    const sound: Partial<Record<string, Sfx>> = { pick_up: "pop", deliver: "deliver", bump: "testFail", fall: "error" };
+    if (sound[a.type]) sfx(sound[a.type]!);
     this.els.fuel.textContent = `⛽ ${a.fuel}`;
   }
 
   private showError(err: PyError) {
+    sfx("error");
     if (err.line) this.editor.markError(err.line);
     // Mundo 7+: a mensagem original em inglês vem primeiro (como no trabalho de verdade); o Pip traduz a um toque
     const englishFirst = this.mission.world >= 7;
@@ -920,6 +942,7 @@ export class MissionScreen {
     }
     const stars = res.stars ?? [false, false, false];
     const count = res.star_count ?? 0;
+    sfx(stars[0] ? "testPass" : "testFail");
     if (!isModify) {
       const starLine = stars.map((s) => (s ? "⭐" : "☆")).join("");
       T.append(h("div", { class: "stars-row" }, h("span", { class: "big-stars" }, starLine),
@@ -951,7 +974,12 @@ export class MissionScreen {
       this.prog.phaseStars[i] = Math.max(before, count);
       const boss = this.mission.boss;
       if (!boss) this.pipSays(count > 0 ? `${stepLabel(this.step, this.mission)} entregue com ${count} estrela(s). Continue ▶` : "Ainda não. Confira os testes.");
-      else if (count > 0 && before === 0) this.pipSays(`💥 Acertou o ${boss.name}! Ele perdeu um coração.`);
+      else if (count > 0 && before === 0) {
+        sfx("bossHit");
+        const phases = boss.phases.length;
+        setBossIntensity(this.prog.phaseStars.filter((x) => x > 0).length / phases);
+        this.pipSays(`💥 Acertou o ${boss.name}! Ele perdeu um coração.`);
+      }
       else if (count > 0) this.pipSays(`Fase vencida com ${count} estrela(s).`);
       else this.pipSays(`O ${boss.name} riu e se regenerou! Confira os testes.`);
     } else {
@@ -998,6 +1026,7 @@ export class MissionScreen {
     const next = delta === Infinity ? hist.length - 1 : Math.max(0, Math.min(hist.length - 1, st.i + delta));
     if (next === prev) return;
     st.i = next;
+    sfx("tick");
     const e: HistoryEntry = hist[next];
     const prevAct = prev >= 0 ? hist[prev].act : 0;
     // console até aqui

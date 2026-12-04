@@ -3,6 +3,9 @@
 import { exportSave, importSave, storeSave, type SaveData } from "../state/save";
 import { cloudConfig, connect, disconnect, pullMerged, pushNow, TOKEN_URL } from "../state/cloud";
 import { clear, h } from "./dom";
+import { setAudioSettings } from "../audio/mixer";
+import { blip } from "../audio/voices";
+import { sfx } from "../audio/sfx";
 import { modal } from "./overlays";
 
 const MIN_FONT = 13, MAX_FONT = 22;
@@ -57,6 +60,8 @@ export function openSettings(save: SaveData, onChange: () => void) {
         fontValue,
         h("button", { class: "btn small font-up", "aria-label": "Aumentar letra", onclick: () => setFont(1) }, "A+"))),
     h("label", { class: "settings-row" }, h("span", {}, "Menos animação (viagens curtas, bom para celular fraco)"), motion),
+    h("hr", {}),
+    soundSection(save),
     h("hr", {}),
     cloudSection(save),
     h("hr", {}),
@@ -128,4 +133,34 @@ function cloudSection(save: SaveData): HTMLElement {
   };
   render();
   return h("div", {}, box, msg);
+}
+
+/** 🔊 Volumes separados (música, efeitos, vozes), silenciar, vozes e velocidade do texto (AUDIO.md seção 5). */
+function soundSection(save: SaveData): HTMLElement {
+  const a = save.settings.audio;
+  const changed = () => { setAudioSettings(a); storeSave(save, true); };
+  const slider = (key: "master" | "music" | "sfx" | "voices", label: string, preview?: () => void) => {
+    const out = h("b", { class: "vol-value" }, `${Math.round(a[key] * 100)}%`);
+    const input = h("input", { type: "range", min: "0", max: "100", step: "5", value: String(Math.round(a[key] * 100)), class: `vol vol-${key}`, "aria-label": label,
+      oninput: () => { a[key] = Number(input.value) / 100; out.textContent = `${input.value}%`; changed(); },
+      onchange: () => preview?.() });
+    return h("label", { class: "settings-row sound-row" }, h("span", {}, label), h("div", { class: "settings-ctl" }, input, out));
+  };
+  const check = (key: "muted" | "voicesOn" | "reduceRepetitive", label: string) => {
+    const input = h("input", { type: "checkbox", class: `snd-${key}`, checked: a[key], onchange: () => { a[key] = input.checked; changed(); } });
+    return h("label", { class: "settings-row" }, h("span", {}, label), input);
+  };
+  const speeds = [["slow", "Lenta"], ["normal", "Normal"], ["fast", "Rápida"], ["instant", "Instantânea"]] as const;
+  const speed = h("select", { class: "text-speed", "aria-label": "Velocidade do texto", onchange: () => { a.textSpeed = speed.value as typeof a.textSpeed; changed(); } },
+    ...speeds.map(([v, l]) => h("option", { value: v, selected: a.textSpeed === v }, l)));
+  return h("div", { class: "sound-box" },
+    h("p", {}, h("b", {}, "🔊 Som")),
+    check("muted", "Silenciar tudo"),
+    slider("master", "Volume geral"),
+    slider("music", "Música"),
+    slider("sfx", "Efeitos", () => sfx("testPass")),
+    slider("voices", "Vozes", () => { blip("pip", "o"); setTimeout(() => blip("pip", "i"), 90); }),
+    check("voicesOn", "Vozes dos personagens (bip por letra)"),
+    h("label", { class: "settings-row" }, h("span", {}, "Velocidade do texto"), speed),
+    check("reduceRepetitive", "Reduzir sons repetitivos (menos bips, sem tique do passo a passo)"));
 }
