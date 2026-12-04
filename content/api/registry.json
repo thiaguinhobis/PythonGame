@@ -1,0 +1,333 @@
+{
+ "_doc": "Registro único da API do mundo (MUNDO_PROGRAMAVEL.md, seção 7). Daqui saem: as classes Python (src/python/game/api.py), help() e dir(), o autocompletar do editor, as páginas automáticas do Manual e as mensagens de 'ainda não liberado'. unlocked_by = missão que ENSINA o membro (liberado depois dela, ou durante ela). enforce=false: o objeto só é documentado (sem bloqueio). {me} = nome do jogador no código (ex.: thiago).",
+ "colors": [
+  "teal",
+  "orange",
+  "red",
+  "blue",
+  "green",
+  "purple",
+  "pink",
+  "yellow",
+  "black",
+  "white",
+  "gray",
+  "grey",
+  "brown",
+  "cyan",
+  "magenta",
+  "gold",
+  "navy",
+  "lime",
+  "coral",
+  "violet"
+ ],
+ "objects": [
+  {
+   "id": "player",
+   "names": [
+    "{me}",
+    "courier"
+   ],
+   "icon": "🧍",
+   "title_pt": "Você, o entregador",
+   "unlocked_by": "W0-05",
+   "enforce": true,
+   "intro_pt": "Seu personagem. Depois do crachá ele tem o seu nome no código; courier é um apelido do mesmo objeto.",
+   "members": [
+    {
+     "name": "walk",
+     "kind": "method",
+     "sig": "(steps)",
+     "apply": "walk()",
+     "unlocked_by": "W0-05",
+     "doc_pt": "Anda N passos para a frente.",
+     "example": "{me}.walk(3)"
+    },
+    {
+     "name": "turn",
+     "kind": "method",
+     "sig": "(\"left\" | \"right\")",
+     "apply": "turn(\"left\")",
+     "unlocked_by": "W0-05",
+     "doc_pt": "Vira para a esquerda ou para a direita, sem sair do lugar.",
+     "example": "{me}.turn(\"left\")"
+    },
+    {
+     "name": "pick_up",
+     "kind": "method",
+     "sig": "()",
+     "apply": "pick_up()",
+     "unlocked_by": "W0-05",
+     "doc_pt": "Pega o pacote que está na frente.",
+     "example": "{me}.pick_up()"
+    },
+    {
+     "name": "deliver",
+     "kind": "method",
+     "sig": "()",
+     "apply": "deliver()",
+     "unlocked_by": "W0-05",
+     "doc_pt": "Entrega o pacote para quem está na frente.",
+     "example": "{me}.deliver()"
+    },
+    {
+     "name": "position",
+     "kind": "attr",
+     "readonly": true,
+     "unlocked_by": "W0-05",
+     "doc_pt": "Onde você está, como (x, y, z). Só leitura: para mudar, ande.",
+     "example": "print({me}.position)"
+    },
+    {
+     "name": "facing",
+     "kind": "attr",
+     "readonly": true,
+     "unlocked_by": "W0-05",
+     "doc_pt": "Para onde você olha: \"north\", \"south\", \"east\" ou \"west\". Só leitura: para mudar, vire.",
+     "example": "print({me}.facing)"
+    },
+    {
+     "name": "name",
+     "kind": "attr",
+     "readonly": true,
+     "unlocked_by": "W0-05b",
+     "doc_pt": "O nome do crachá. Só leitura: para trocar, refaça o crachá (W0-03).",
+     "example": "print({me}.name)"
+    },
+    {
+     "name": "uniform_color",
+     "kind": "attr",
+     "live": true,
+     "type": "color",
+     "look": "uniformColor",
+     "unlocked_by": "W0-05b",
+     "doc_pt": "Cor do uniforme. Mudou, a tela muda na hora.",
+     "example": "{me}.uniform_color = \"purple\""
+    },
+    {
+     "name": "has_cap",
+     "kind": "attr",
+     "live": true,
+     "type": "bool",
+     "look": "hasCap",
+     "unlocked_by": "W0-05b",
+     "doc_pt": "Boné: True põe, False tira.",
+     "example": "{me}.has_cap = False"
+    },
+    {
+     "name": "height",
+     "kind": "attr",
+     "live": true,
+     "type": "float",
+     "min": 1.2,
+     "max": 2.3,
+     "look": "height",
+     "unlocked_by": "W0-05b",
+     "doc_pt": "Altura em metros (de 1.2 a 2.3).",
+     "example": "{me}.height = 1.9"
+    },
+    {
+     "name": "jump",
+     "kind": "method",
+     "sig": "()",
+     "apply": "jump()",
+     "unlocked_by": "W2-08",
+     "doc_pt": "Pula por cima da casa da frente (um vão, por exemplo).",
+     "example": "{me}.jump()"
+    },
+    {
+     "name": "look",
+     "kind": "method",
+     "sig": "()",
+     "apply": "look()",
+     "unlocked_by": "W2-09",
+     "doc_pt": "Diz o que há na frente: \"floor\", \"wall\", \"gap\", \"package\"...",
+     "example": "print({me}.look())"
+    },
+    {
+     "name": "say",
+     "kind": "method",
+     "sig": "(text)",
+     "apply": "say(\"\")",
+     "unlocked_by": "W4-01",
+     "doc_pt": "Mostra um balão de fala.",
+     "example": "{me}.say(\"Bom dia!\")"
+    }
+   ]
+  },
+  {
+   "id": "pardal",
+   "names": [
+    "pardal"
+   ],
+   "icon": "🚀",
+   "title_pt": "Pardal, a nave do Correio",
+   "unlocked_by": "W0-05b",
+   "enforce": true,
+   "intro_pt": "A nave que leva você de mundo em mundo. Dá para pintar e dar nome.",
+   "members": [
+    {
+     "name": "color",
+     "kind": "attr",
+     "live": true,
+     "type": "color",
+     "unlocked_by": "W0-05b",
+     "doc_pt": "Cor da nave. Mudou, a nave muda na hora.",
+     "example": "pardal.color = \"red\""
+    },
+    {
+     "name": "name",
+     "kind": "attr",
+     "live": true,
+     "type": "str",
+     "max_len": 20,
+     "unlocked_by": "W0-05b",
+     "doc_pt": "Nome pintado na nave (até 20 letras).",
+     "example": "pardal.name = \"Pardalzinho\""
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "names": [
+    "world"
+   ],
+   "icon": "🌍",
+   "title_pt": "O mundo da missão",
+   "unlocked_by": "W2-02",
+   "enforce": false,
+   "intro_pt": "Sensores, máquinas e mapas do lugar onde você está.",
+   "members": [
+    {
+     "name": "activate",
+     "kind": "method",
+     "sig": "(machine)",
+     "apply": "activate(\"\")",
+     "unlocked_by": "W2-02",
+     "doc_pt": "Liga uma máquina pelo nome.",
+     "example": "world.activate(\"pump\")"
+    },
+    {
+     "name": "read",
+     "kind": "method",
+     "sig": "(sensor)",
+     "apply": "read(\"\")",
+     "unlocked_by": "W2-02",
+     "doc_pt": "Lê o valor de um sensor.",
+     "example": "print(world.read(\"rain\"))"
+    },
+    {
+     "name": "read_next",
+     "kind": "method",
+     "sig": "()",
+     "apply": "read_next()",
+     "unlocked_by": "W3-02",
+     "doc_pt": "Lê o próximo valor da fila de leituras (None quando acaba).",
+     "example": "valor = world.read_next()"
+    },
+    {
+     "name": "grid",
+     "kind": "method",
+     "sig": "()",
+     "apply": "grid()",
+     "unlocked_by": "W3-12",
+     "doc_pt": "O mapa como lista de listas.",
+     "example": "grade = world.grid()"
+    },
+    {
+     "name": "fruit_spots",
+     "kind": "method",
+     "sig": "()",
+     "apply": "fruit_spots()",
+     "unlocked_by": "W3-13",
+     "doc_pt": "Lista das posições com fruto.",
+     "example": "print(world.fruit_spots())"
+    },
+    {
+     "name": "guess",
+     "kind": "method",
+     "sig": "(number)",
+     "apply": "guess()",
+     "unlocked_by": "W3-14",
+     "doc_pt": "Tenta o número do cofre: responde \"higher\", \"lower\" ou \"correct\".",
+     "example": "print(world.guess(50))"
+    }
+   ]
+  },
+  {
+   "id": "robot",
+   "names": [
+    "robot"
+   ],
+   "icon": "🤖",
+   "title_pt": "R-07, o robô coletor",
+   "unlocked_by": "W3-01",
+   "enforce": false,
+   "intro_pt": "O robô das copas de Miral.",
+   "members": [
+    {
+     "name": "move",
+     "kind": "method",
+     "sig": "(dx, dy, dz)",
+     "apply": "move(0, 0, 0)",
+     "unlocked_by": "W3-01",
+     "doc_pt": "Move o robô por (dx, dy, dz).",
+     "example": "robot.move(1, 0, 0)"
+    },
+    {
+     "name": "position",
+     "kind": "attr",
+     "readonly": true,
+     "unlocked_by": "W3-01",
+     "doc_pt": "Posição (x, y, z) do robô.",
+     "example": "print(robot.position)"
+    },
+    {
+     "name": "y",
+     "kind": "attr",
+     "readonly": true,
+     "unlocked_by": "W3-01",
+     "doc_pt": "Altura do robô.",
+     "example": "print(robot.y)"
+    },
+    {
+     "name": "goto",
+     "kind": "method",
+     "sig": "(x, z)",
+     "apply": "goto(0, 0)",
+     "unlocked_by": "W3-12",
+     "doc_pt": "Vai até a casa (x, z).",
+     "example": "robot.goto(2, 3)"
+    },
+    {
+     "name": "mark",
+     "kind": "method",
+     "sig": "()",
+     "apply": "mark()",
+     "unlocked_by": "W3-12",
+     "doc_pt": "Marca a casa atual.",
+     "example": "robot.mark()"
+    },
+    {
+     "name": "collect",
+     "kind": "method",
+     "sig": "()",
+     "apply": "collect()",
+     "unlocked_by": "W3-13",
+     "doc_pt": "Colhe o fruto da casa atual.",
+     "example": "robot.collect()"
+    },
+    {
+     "name": "home",
+     "kind": "method",
+     "sig": "()",
+     "apply": "home()",
+     "unlocked_by": "W3-13",
+     "doc_pt": "Volta para a base.",
+     "example": "robot.home()"
+    }
+   ]
+  }
+ ]
+}

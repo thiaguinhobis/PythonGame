@@ -13,13 +13,18 @@ import { allValues, dailyTests, fill } from "../src/game/daily.ts";
 import { EXAM } from "../src/game/exam.ts";
 
 const MISSION_DIR = "content/missions";
-const TEST_KINDS = new Set(["same_as", "stdout", "call", "world", "variables", "no_print", "ast", "file", "steps", "tests_vs", "comment_keywords"]);
+const TEST_KINDS = new Set(["same_as", "stdout", "call", "world", "variables", "no_print", "ast", "file", "steps", "tests_vs", "comment_keywords", "state"]);
 const SEAL_ORDER = ["badge", "voice", "label", "choice", "persistence", "repetition", "box", "silence",
   "dictionary", "organization", "shield", "file", "mold", "autoroute"];
 
 // Mundo 7+: se alguma missão usa pandas, o runner carrega o pacote antes (dos .whl locais)
 const anyPandas = readdirSync(MISSION_DIR).some((d) => readdirSync(join(MISSION_DIR, d)).some((f) => /import pandas|from pandas/.test(readFileSync(join(MISSION_DIR, d, f), "utf8"))));
-const rt = await createRuntime({ packages: anyPandas ? ["pandas"] : [] });
+const rt0 = await createRuntime({ packages: anyPandas ? ["pandas"] : [] });
+// Mundo Programável: cada missão roda só com a API liberada até ela (registry.json, unlocked_by) e com o
+// jogador "thiago" ({me} no texto vira thiago). Usar um método antes da missão que o ensina dá erro 🔒.
+const UNLOCK = { current: null };
+const ME = "thiago";
+const rt = { run: (req) => rt0.run({ player_ident: ME, unlocked: UNLOCK.current, ...req, code: String(req.code ?? "").replaceAll("{me}", ME) }) };
 // pasta virtual da missão (Mundo 7+): os arquivos da etapa ou os da missão; undefined nas missões sem pasta
 const hasFiles = (m) => !!(m.files || (m.improvements ?? []).some((p) => p.files) || m.investigate?.files || m.modify?.files || m.create?.files || (m.parts ?? []).some((p) => p.files) || (m.boss?.phases ?? []).some((p) => p.files));
 const filesOf = (m, stage) => (hasFiles(m) ? stage?.files ?? m.files ?? {} : undefined);
@@ -519,13 +524,36 @@ function checkExam(entries) {
   console.log(`Exame de Licença: ${qs.length} questões (${Object.entries(count).map(([b, n]) => `${b} ${n}`).join(", ")}), ${runs} execuções conferidas.`);
 }
 
+/** Registro único da API: toda missão citada em unlocked_by existe, e todo membro tem doc e exemplo. */
+function checkRegistry(entries) {
+  const reg = JSON.parse(readFileSync("content/api/registry.json", "utf8"));
+  const ids = new Set(entries.map((e) => e.m.id));
+  for (const o of reg.objects) {
+    const at = `registry ${o.id}`;
+    if (o.unlocked_by && !ids.has(o.unlocked_by)) bad(at, `unlocked_by "${o.unlocked_by}" não é uma missão`);
+    const seen = new Set();
+    for (const mb of o.members) {
+      if (seen.has(mb.name)) bad(at, `membro repetido "${mb.name}"`);
+      seen.add(mb.name);
+      if (!ids.has(mb.unlocked_by)) bad(at, `${mb.name}: unlocked_by "${mb.unlocked_by}" não é uma missão`);
+      if (!mb.doc_pt || !mb.example) bad(at, `${mb.name}: falta doc_pt ou example`);
+      if (mb.kind === "method" && !mb.apply) bad(at, `${mb.name}: método sem "apply" (o texto do autocompletar)`);
+      if (mb.live && !mb.type) bad(at, `${mb.name}: atributo ao vivo sem "type"`);
+    }
+  }
+}
+
 const entries = loadMissions();
 // ordem do currículo: W0 antes de W1..., e dentro do mundo pela ordem do id
 entries.sort((a, b) => (a.m.world - b.m.world) || String(a.m.order ?? a.m.id).localeCompare(String(b.m.order ?? b.m.id), "en", { numeric: true }));
 // selos que o jogador já tem em cada ponto do currículo (para o script da Terra só usar o que foi ensinado)
 const ownedAt = new Set(["badge"]);
+const unlockedSoFar = new Set();
+checkRegistry(entries);
 for (const e of entries) {
   checked++;
+  unlockedSoFar.add(e.m.id);
+  UNLOCK.current = e.dir === "dev" ? null : [...unlockedSoFar]; // missões de teste do motor: tudo liberado
   for (const s of [...(e.m.seals_required ?? []), ...(e.m.unlocks_seals ?? [])]) ownedAt.add(s);
   if (e.m.terra) {
     const names = ["Thiago", "Ana Lu", "Zé"];
@@ -551,6 +579,7 @@ for (const e of entries) {
   checkExport(e);
   checkRoute(e);
 }
+UNLOCK.current = null; // Desafio do Dia e exame: tudo liberado
 checkConcepts(entries);
 checkSealOrder(entries);
 checkManual(entries);

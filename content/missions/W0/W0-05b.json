@@ -1,0 +1,213 @@
+{
+  "id": "W0-05b",
+  "order": "W0-05b",
+  "world": 0,
+  "type": "scene",
+  "icon": "🪪",
+  "title": "Seu nome no código",
+  "concepts": [
+    "objects-attributes",
+    "help-dir"
+  ],
+  "scene": "agency_hall",
+  "requires_missions": [
+    "W0-05"
+  ],
+  "seals_required": [
+    "badge"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Primeira entrega feita, crachá na mão. O sistema do Correio te cadastrou: no código, você não é mais só \"courier\"."
+    },
+    {
+      "npc": "pip",
+      "pt": "Bip! Seu nome virou um objeto do Python: {me}. É você mesmo, lá dentro do código. E a nave Pardal também virou objeto!"
+    }
+  ],
+  "vocab": [
+    {
+      "en": "object",
+      "pt": "objeto"
+    },
+    {
+      "en": "attribute",
+      "pt": "atributo"
+    },
+    {
+      "en": "method",
+      "pt": "método"
+    },
+    {
+      "en": "help",
+      "pt": "ajuda"
+    },
+    {
+      "en": "ship",
+      "pt": "nave"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Você é um objeto",
+      "body_pt": "Objeto é uma \"coisa\" do programa que guarda características e sabe fazer ações. Você já usa um desde a W0-05: courier. Agora ele também tem o nome do seu crachá: {me}. Os dois nomes apontam para o MESMO entregador, então courier continua funcionando. (Sem nome no crachá da W0-03, ele continua só courier.)",
+      "example": "{me}.walk(1)",
+      "runnable": false
+    },
+    {
+      "title": "Por que minúsculo e sem acento?",
+      "body_pt": "Lembra das regras de nome da W0-03? Nome no Python não tem espaço nem acento, e a gente escreve em minúsculas. Por isso \"Thiago Luz\" vira thiago_luz e \"João\" vira joao. Se o nome começar com número, ganha um p_ na frente (p_2pac).",
+      "example": "print(\"Thiago Luz → thiago_luz\")",
+      "runnable": true,
+      "expect_output": "Thiago Luz → thiago_luz"
+    },
+    {
+      "title": "Método × atributo",
+      "body_pt": "Método é uma AÇÃO: tem parênteses, como {me}.walk(2). Atributo é uma CARACTERÍSTICA: sem parênteses, como {me}.facing (para onde você olha). Ler um atributo é igual a ler uma variável: print({me}.facing).",
+      "example": "print({me}.facing)",
+      "runnable": true,
+      "expect_output": "east"
+    },
+    {
+      "title": "Atributos ao vivo",
+      "body_pt": "Alguns atributos dá para MUDAR com =, igualzinho a uma variável. A cena muda na hora e fica salvo (vale no mapa e nas próximas missões). Os de hoje: uniform_color (uma cor em inglês, entre aspas), has_cap (True ou False, sem aspas) e height (um número de 1.2 a 2.3).",
+      "example": "{me}.uniform_color = \"purple\"\n{me}.has_cap = False\n{me}.height = 1.9",
+      "runnable": false
+    },
+    {
+      "title": "Só leitura",
+      "body_pt": "position e facing são só de leitura: o jogo não deixa teletransportar. Para mudar, ande com walk() ou vire com turn(). Se tentar trocar com =, o Pip explica o porquê."
+    },
+    {
+      "title": "A nave Pardal",
+      "body_pt": "A nave do Correio também é um objeto: pardal. Ela tem dois atributos ao vivo: pardal.color (a cor do casco) e pardal.name (o nome da nave, um texto entre aspas, até 20 letras).",
+      "example": "pardal.color = \"red\"\npardal.name = \"Bem-te-vi\"",
+      "runnable": false
+    },
+    {
+      "title": "help() e dir(): o manual dentro do código",
+      "body_pt": "help({me}) mostra, em português, tudo o que o objeto sabe fazer. print(dir({me})) mostra só os nomes. Programador de verdade usa isso todo dia para descobrir o que um objeto tem. O que aparece com 🔒 você libera nas próximas missões: se usar antes, o jogo avisa em que missão aprende.",
+      "example": "print(dir(pardal))",
+      "runnable": true,
+      "expect_output": "['color', 'name']"
+    }
+  ],
+  "predict": [
+    {
+      "code": "print({me}.facing)\n{me}.turn(\"left\")\nprint({me}.facing)",
+      "question_pt": "Você começa olhando para o leste (\"east\"). O que aparece no console?",
+      "choices": [
+        "east\nnorth",
+        "east\nwest",
+        "north\neast"
+      ],
+      "answer": "east\nnorth",
+      "explain_pt": "facing é um atributo: print mostra o valor. turn(\"left\") é um método: ele muda o lado, e no segundo print você já olha para o norte."
+    },
+    {
+      "code": "pardal.color = \"blue\"\nprint(pardal.color)",
+      "question_pt": "O que aparece no console?",
+      "choices": [
+        "blue",
+        "pardal.color",
+        "Erro"
+      ],
+      "answer": "blue",
+      "explain_pt": "O = guarda o valor no atributo (como numa variável) e a nave fica azul. print mostra o que está guardado: blue."
+    }
+  ],
+  "investigate": {
+    "code": "help({me})\nprint(dir(pardal))\n",
+    "note_pt": "Rode e leia o console. O help separa Métodos (ações, com parênteses) de Atributos (características). Quais atributos estão marcados como \"ao vivo\"? Quantas coisas ainda estão com 🔒?"
+  },
+  "modify": {
+    "starter_code": "{me}.uniform_color = \"roxo\"\n{me}.has_cap = \"False\"\n",
+    "task_pt": "Este código tem 2 erros: a cor está em português e o boné está entre aspas. Rode, leia o que o Pip explica e corrija para ficar de uniforme roxo (purple) e sem boné.",
+    "tests": [
+      {
+        "kind": "state",
+        "obj": "player",
+        "attr": "uniform_color",
+        "equals": "purple",
+        "changed": true,
+        "visible": true,
+        "label_pt": "uniforme roxo (purple)"
+      },
+      {
+        "kind": "state",
+        "obj": "player",
+        "attr": "has_cap",
+        "equals": false,
+        "changed": true,
+        "visible": true,
+        "label_pt": "sem boné (False, sem aspas)"
+      }
+    ],
+    "reference_solution": "{me}.uniform_color = \"purple\"\n{me}.has_cap = False\n"
+  },
+  "create": {
+    "starter_code": "# Seu visual e a sua nave: mude o que quiser!\n",
+    "task_pt": "Escreva do zero: troque a cor do seu uniforme (uniform_color), pinte a nave (pardal.color), dê um nome para ela (pardal.name) e mostre o nome da nave com print. As cores são em inglês: \"red\", \"blue\", \"green\", \"orange\", \"pink\", \"gold\"...",
+    "tests": [
+      {
+        "kind": "state",
+        "obj": "player",
+        "attr": "uniform_color",
+        "changed": true,
+        "visible": true,
+        "label_pt": "mudou a cor do uniforme",
+        "fail_pt": "Faltou mudar a cor do uniforme: {me}.uniform_color = \"uma cor\"."
+      },
+      {
+        "kind": "state",
+        "obj": "pardal",
+        "attr": "color",
+        "changed": true,
+        "visible": true,
+        "label_pt": "pintou a nave",
+        "fail_pt": "Faltou pintar a nave: pardal.color = \"uma cor\"."
+      },
+      {
+        "kind": "state",
+        "obj": "pardal",
+        "attr": "name",
+        "changed": true,
+        "visible": true,
+        "label_pt": "deu nome para a nave",
+        "fail_pt": "Faltou dar um nome para a nave: pardal.name = \"um nome\"."
+      },
+      {
+        "kind": "ast",
+        "rule": "min_calls",
+        "func": "print",
+        "min": 1,
+        "visible": true,
+        "label_pt": "mostrou o nome da nave com print"
+      }
+    ],
+    "reference_solution": "{me}.uniform_color = \"orange\"\npardal.color = \"gold\"\npardal.name = \"Bem-te-vi\"\nprint(pardal.name)\n"
+  },
+  "hints": [
+    "Atributo muda com =, sem parênteses: {me}.uniform_color = \"red\".",
+    "Texto vai entre aspas; True e False vão sem aspas.",
+    "Para ver tudo o que dá para mudar, rode help({me}) e help(pardal)."
+  ],
+  "rewards": {
+    "tips": 25,
+    "xp": 35,
+    "manual_pages": [
+      "objetos-atributos"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Olha só, estiloso. E a nave nova até que ficou bonita. Próximo!"
+    },
+    {
+      "npc": "pip",
+      "pt": "Agora a Oficina do Pardal está aberta no mapa do mundo: lá você testa comandos à vontade, sem pedido nenhum. Bip!"
+    }
+  ]
+}

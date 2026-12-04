@@ -1,4 +1,5 @@
 // Janelas por cima do jogo: a lojinha da Tia Nanda (selos) e o Manual do Entregador (com busca).
+import { apiManualPages } from "../game/api";
 import type { PythonBridge } from "../python/bridge";
 import { sayBox } from "./dialogue";
 import { sfx } from "../audio/sfx";
@@ -11,6 +12,7 @@ export interface ShopItem { seal: string; price: number; after: string; desc_pt:
 export interface ManualPage {
   id: string; world: number; title: string; body_pt: string; example?: string; runnable?: boolean;
   vocab?: { en: string; pt: string }[]; common_error?: string; read_more?: string;
+  auto?: boolean; // Mundo Programável: página gerada do registro da API (já vem filtrada)
 }
 
 export function modal(title: string, onClose: () => void, ...body: (HTMLElement | null)[]) {
@@ -57,7 +59,8 @@ export function openShop(save: SaveData, items: ShopItem[], missions: Record<str
 }
 
 export function openManual(save: SaveData, pages: ManualPage[], bridge: PythonBridge) {
-  const unlocked = pages.filter((p) => save.manual.includes(p.id));
+  pages = [...apiManualPages(save), ...pages];
+  const unlocked = pages.filter((p) => p.auto || save.manual.includes(p.id));
   const search = h("input", { type: "search", class: "manual-search", placeholder: "Buscar no Manual (ex.: aspas, input, float)…", "aria-label": "Buscar no Manual" });
   const list = h("div", { class: "manual-list" });
   const detail = h("article", { class: "manual-page", hidden: true });

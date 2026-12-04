@@ -166,6 +166,29 @@
       "common_error": "turn(\"esquerda\") não funciona: a API é em inglês."
     },
     {
+      "id": "objetos-atributos",
+      "world": 0,
+      "title": "Objetos: métodos e atributos (seu nome no código)",
+      "body_pt": "Objeto é uma coisa do programa que guarda características (atributos) e sabe fazer ações (métodos). Seu personagem tem o nome do crachá no código (minúsculo, sem acento e sem espaço) e courier é um apelido do mesmo objeto. Método tem parênteses: walk(2). Atributo não tem: facing. Atributos \"ao vivo\" mudam com = e a cena muda na hora: uniform_color, has_cap, height e, na nave, pardal.color e pardal.name. position e facing são só leitura. help(objeto) explica tudo em português; dir(objeto) lista os nomes. 🔒 = você libera numa missão mais à frente.",
+      "example": "courier.uniform_color = \"purple\"\ncourier.has_cap = False\npardal.color = \"red\"\nprint(courier.facing)\nprint(dir(pardal))",
+      "runnable": false,
+      "vocab": [
+        {
+          "en": "object",
+          "pt": "objeto"
+        },
+        {
+          "en": "attribute",
+          "pt": "atributo"
+        },
+        {
+          "en": "method",
+          "pt": "método"
+        }
+      ],
+      "common_error": "Pôr aspas no True/False (has_cap = \"False\" é texto, não booleano) ou escrever a cor em português (\"roxo\" em vez de \"purple\")."
+    },
+    {
       "id": "operators",
       "world": 0,
       "title": "Operadores aritméticos",

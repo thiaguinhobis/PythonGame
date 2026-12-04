@@ -325,5 +325,35 @@ r = rt.run({ code: "x = 1\ns = '# primeira divisão por zero, em string não val
 check("comment_keywords: texto dentro de string não conta como comentário", !r.tests[0].passed && r.tests[0].message.includes("a divisão por zero"), r.tests);
 r = rt.run({ code: "# ENTRADA: primeira divisão por zero\n# ok\n", mode: "test", seals: ALL, tests: [{ ...KW, min_words: 0 }] });
 check("comment_keywords: linhas do Mapa 5Qs não valem como explicação", !r.tests[0].passed, r.tests);
+
+// ---------- Mundo Programável (registry.json + api.py) ----------
+const ME = { player_ident: "thiago", api: ["courier"] };
+r = run("thiago.walk(2)\nprint(thiago.position)\nprint(courier.position)", ME);
+check("MP: thiago e courier são o mesmo entregador", r.stdout === "(2, 0, 2)\n(2, 0, 2)\n", r);
+r = run('thiago.uniform_color = "Purple"\nthiago.has_cap = False\npardal.color = "red"', ME);
+check("MP: atributos ao vivo viram ações 'set' com combustível 0", r.actions.filter((a) => a.type === "set").length === 3 && r.actions.every((a) => a.fuel === 0), r.actions);
+check("MP: estado final volta em entities (cor normalizada)", r.entities.player.uniform_color === "purple" && r.entities.player.has_cap === false && r.entities.pardal.color === "red", r.entities);
+r = run("print(thiago.uniform_color)", { ...ME, entities: { player: { uniform_color: "gold" } } });
+check("MP: o estado salvo entra no Python", r.stdout === "gold\n", r);
+r = run("thiago.jump()", { ...ME, unlocked: ["W0-05"] });
+check("MP: método ainda não ensinado dá 🔒 dizendo a missão", r.error?.kind === "locked" && r.error.pt.includes("W2-08"), r.error);
+r = run("print(pardal.color)", { ...ME, unlocked: ["W0-05"] });
+check("MP: a nave antes da W0-05b também avisa 🔒", r.error?.kind === "locked" && r.error.pt.includes("W0-05b"), r.error);
+r = run("thiago.wlak(2)", ME);
+check("MP: nome errado sugere o certo", r.error?.type === "AttributeError" && r.error.pt.includes("walk"), r.error);
+r = run('thiago.has_cap = "False"', ME);
+check("MP: valor do tipo errado explica (True/False sem aspas)", r.error?.pt.includes("sem aspas"), r.error);
+r = run('thiago.facing = "north"', ME);
+check("MP: atributo só de leitura não muda", r.error?.pt.includes("só de leitura"), r.error);
+r = run("print(dir(thiago))", { ...ME, unlocked: ["W0-05"] });
+check("MP: dir() só mostra o que já foi ensinado", r.stdout.includes("walk") && !r.stdout.includes("jump") && !r.stdout.includes("uniform_color"), r.stdout);
+r = run("help(thiago)", { ...ME, unlocked: ["W0-05", "W0-05b"] });
+check("MP: help() em português com métodos, atributos e cadeado", r.stdout.includes("Métodos") && r.stdout.includes("ao vivo") && r.stdout.includes("🔒"), r.stdout);
+r = run("thiago.walk(1)", { ...ME, seals: ["badge"] });
+check("MP: método do personagem não pede o Selo da Etiqueta", !r.error, r.error);
+r = run("x = 1\nthiago.walk(1)", ME);
+check("MP: objetos da API não aparecem no painel de variáveis", JSON.stringify(r.final_vars.global.map((v) => v[0])) === '["x"]', r.final_vars);
+r = rt.run({ code: 'pardal.name = "Bem-te-vi"', mode: "test", seals: ALL, ...ME, tests: [{ kind: "state", obj: "pardal", attr: "name", equals: "Bem-te-vi", changed: true }, { kind: "state", obj: "pardal", attr: "color", changed: true }] });
+check("MP: teste 'state' confere o valor e se o código mudou", r.tests[0].passed && !r.tests[1].passed, r.tests);
 console.log(`\n${pass} ok, ${fail} falharam`);
 process.exit(fail ? 1 : 0);

@@ -21,6 +21,7 @@ import { playMusic, setMusicLowPower } from "./audio/music";
 import { sfx } from "./audio/sfx";
 import { worldTrack } from "./audio/tracks";
 import { MissionScreen } from "./ui/mission-screen";
+import { apiContext, personalize, setCurriculum, unlockedFor } from "./game/api";
 import { openManual, openShop, type ManualPage, type ShopItem } from "./ui/overlays";
 import { openSettings } from "./ui/settings";
 import { openBoard, openContracts, contractLock, type Contract } from "./ui/contracts";
@@ -57,6 +58,8 @@ const worldMissions = (w: number) =>
 const save = loadSave();
 const realMissions = Object.entries(missionFiles).filter(([path]) => !path.includes("/dev/")).map(([, m]) => m);
 backfillMastery(save, realMissions);
+setCurriculum(realMissions);
+apiContext.save = save; // toda execução do Python leva o nome do jogador e a aparência
 storeSave(save, true);
 // tempo jogado (Painel da Licença): conta só com a aba visível
 setInterval(() => {
@@ -99,6 +102,7 @@ function openMap(route?: number[], back?: () => void) {
     lowPower,
     reducedMotion: save.settings.reducedMotion,
     appearance: save.appearance,
+    shipColor: (save.ship?.color as string | undefined) ?? null,
     onTravel: (w) => openWorld(w.id, true),
     onDepart: () => sfx("takeoff"),
     onDaily: () => openDaily("daily", () => openMap(), "🌌 Trama"),
@@ -158,7 +162,9 @@ function openMission(id: string) {
   if (mission.exam) return openExam(mission);
   playMusic(mission.boss || mission.type === "boss" ? "boss" : mission.contract ? "agency" : worldTrack(mission.world));
   const sceneId = mission.scene ?? WORLDS[mission.world]?.scene;
-  const screen = new MissionScreen(app, bridge, mission, sceneId ? SCENES[sceneId] ?? null : null, save, {
+  // Mundo Programável: só vale o que já foi ensinado até esta missão; {me} vira o nome do jogador
+  apiContext.unlocked = unlockedFor(save, mission.id);
+  const screen = new MissionScreen(app, bridge, personalize(mission, save), sceneId ? SCENES[sceneId] ?? null : null, save, {
     back: () => {
       if (!mission.contract) return openWorld(mission.world);
       const from = boardFrom ?? mission.world;
@@ -205,6 +211,7 @@ function openExam(mission: Mission) {
 function openDaily(mode: "daily" | "train", back: () => void, backLabel: string) {
   current?.dispose();
   app.className = "app-daily";
+  apiContext.unlocked = null;
   const screen = new DailyScreen(app, bridge, DAILY, CONCEPT_BY_ID, save, bossesBeaten(), mode, { back, backLabel, panel });
   current = screen;
   game.__game = { screen: "daily", ...screen.testHooks() };
@@ -220,6 +227,8 @@ async function start() {
     if (merged) {
       Object.assign(save, merged);
       backfillMastery(save, realMissions);
+setCurriculum(realMissions);
+apiContext.save = save; // toda execução do Python leva o nome do jogador e a aparência
       storeSave(save, true);
     }
     startCloudSync(save);

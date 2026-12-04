@@ -369,6 +369,7 @@ export function makeShip(): THREE.Group {
   const hull = new THREE.MeshPhysicalMaterial({ color: 0xd9dde8, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3 });
   const body = mesh(new THREE.CapsuleGeometry(0.32, 0.9, 10, 20), hull);
   body.rotation.z = Math.PI / 2;
+  body.name = "ship-hull";
   g.add(body);
   for (const x of [-0.15, 0.25]) {
     const band = mesh(new THREE.TorusGeometry(0.325, 0.03, 8, 28), std(PALETTE.orange), x, 0, 0);
@@ -402,6 +403,14 @@ export function makeShip(): THREE.Group {
     g.add(fire);
   }
   return g;
+}
+
+/** Mundo Programável: pardal.color = "red" pinta o casco da nave. */
+export function paintShip(ship: THREE.Object3D, color: string | null | undefined) {
+  const hull = ship.getObjectByName("ship-hull") as THREE.Mesh | undefined;
+  if (!hull) return;
+  const mat = hull.material as THREE.MeshPhysicalMaterial;
+  try { mat.color.set(color && color !== "white" ? color : 0xd9dde8); } catch { mat.color.set(0xd9dde8); }
 }
 
 /** Pip, o drone: esfera branca com faixa de visor e um olho que brilha. */

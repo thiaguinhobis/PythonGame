@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import type { Action, Scene } from "../python/types";
 import {
   CourierModel, makeBelt, makeCactus, makeCistern, makeCounter, makeCrop, makeCrystal, makeCrystalRock, makeDome, makeGrass,
-  makeMill, makeRobot, makeCoral, makeKelp, makeBubble, makeStormPole, makeTorch, makeDoor, makeTelescope, makeScrollShelf, makeDeskLamp, makeFruit, makeTree, makeMark, makeVault, makePackage, makePip, makePlant, makePortal, makePump, makeShip, makeSprinkler,
+  makeMill, makeRobot, makeCoral, makeKelp, makeBubble, makeStormPole, makeTorch, makeDoor, makeTelescope, makeScrollShelf, makeDeskLamp, makeFruit, makeTree, makeMark, makeVault, makePackage, makePip, makePlant, makePortal, makePump, makeShip, paintShip, makeSprinkler,
   PALETTE, rng, rockGeometry, THEMES, type Appearance,
 } from "./models";
 import { addSpaceBackdrop, Stage } from "./space";
@@ -242,7 +242,7 @@ export class GameScene {
       else if (d.type === "telescope") obj = makeTelescope();
       else if (d.type === "shelf") obj = makeScrollShelf(i);
       else if (d.type === "lamp") obj = makeDeskLamp();
-      else if (d.type === "ship") { obj = this.ship = makeShip(); obj.scale.setScalar(1.3); obj.rotation.y = -0.5; }
+      else if (d.type === "ship") { obj = this.ship = makeShip(); obj.scale.setScalar(1.3); obj.rotation.y = -0.5; paintShip(obj, this.shipColor); }
       if (obj) {
         obj.position.set(this.wx(d.at[0]), d.type === "ship" ? 0.4 : 0, this.wz(d.at[1]));
         if (d.rot) obj.rotation.y = d.rot;
@@ -283,6 +283,13 @@ export class GameScene {
 
   setAppearance(a: Partial<Appearance>) {
     this.courier.setAppearance(a);
+  }
+
+  /** Cor da nave Pardal (pardal.color); vale também quando a cena recarrega. */
+  shipColor: string | null = null;
+  setShipColor(color: string | null) {
+    this.shipColor = color;
+    if (this.ship) paintShip(this.ship, color);
   }
 
   private wx(x: number) { return x - this.offset.x; }
@@ -408,6 +415,20 @@ export class GameScene {
       case "activate": {
         this.activateMachine(a.machine ?? "");
         await run(() => {}, 500);
+        break;
+      }
+      case "set": {
+        // Mundo Programável: atributo ao vivo (thiago.uniform_color = "red", pardal.color = "blue"...)
+        if (a.obj === "player" && a.look) {
+          this.courier.setAppearance({ [a.look]: a.value } as Partial<Appearance>);
+          if (!instant) { this.wave(); this.showBubble(`✨ ${a.attr} = ${typeof a.value === "string" ? `"${a.value}"` : a.value === true ? "True" : a.value === false ? "False" : a.value}`); }
+        } else if (a.obj === "pardal" && a.attr === "color") {
+          this.setShipColor(String(a.value));
+          if (!instant) this.showBubble(`🚀 nave ${a.value}!`);
+        } else if (a.obj === "pardal" && a.attr === "name") {
+          if (!instant) this.showBubble(`🚀 A nave agora se chama ${a.value}`);
+        }
+        if (!instant) await run(() => {}, 500);
         break;
       }
       case "say": {

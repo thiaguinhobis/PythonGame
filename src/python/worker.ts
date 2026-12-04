@@ -3,6 +3,8 @@
 
 // Arquivos .py do runtime do jogo, embutidos como texto pelo Vite
 const gameFiles = import.meta.glob("./game/*.py", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+// Registro único da API (MUNDO_PROGRAMAVEL.md, seção 7): objetos, métodos, atributos ao vivo e bloqueios
+import registry from "../../content/api/registry.json?raw";
 
 type PyHandle = (req: string) => string;
 let handle: PyHandle | null = null;
@@ -20,6 +22,7 @@ async function init(baseUrl: string, rules: string) {
   py.runPython("import sys; sys.path.insert(0, '/game'); import runtime");
   const runtime = py.globals.get("runtime");
   runtime.configure(rules);
+  runtime.configure_api(registry);
   handle = runtime.handle as PyHandle;
 }
 

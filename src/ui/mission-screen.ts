@@ -9,6 +9,7 @@ import { makeZip } from "../game/zip";
 
 const IMPROVEMENT_TIPS = 40;
 import { appearanceFromVars, type BadgeLook } from "../game/badge";
+import { keepEntities } from "../game/api";
 import { awardMission, type Award } from "../game/progress";
 import { sayBox, typeInto } from "./dialogue";
 import { sfx, type Sfx } from "../audio/sfx";
@@ -170,6 +171,7 @@ export class MissionScreen {
     this.scene3d.speed = s.settings.speed;
     if (this.sceneData) this.scene3d.load(this.sceneData);
     this.applyBadge(s.appearance as BadgeLook, false);
+    this.scene3d.setShipColor((s.ship?.color as string | undefined) ?? null);
 
     this.showOut("console");
     this.bridge.onStatus = (st) => {
@@ -861,6 +863,8 @@ export class MissionScreen {
       await this.scene3d.play(res.actions, (_i, a) => this.onAction(a), this.playSignal);
       this.editor.highlightLine(null);
     }
+    // Mundo Programável: thiago.uniform_color = ..., pardal.color = ... ficam salvos (valem no mapa e nas próximas missões)
+    if (keepEntities(this.save, res)) storeSave(this.save);
     if (res.error) {
       this.showError(res.error);
       if (this.mobile.matches) this.showTab("console");

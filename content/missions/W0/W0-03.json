@@ -68,6 +68,10 @@
       "example": "home_world = \"Terra\"\nprint(home_world)",
       "runnable": true,
       "expect_output": "Terra"
+    },
+    {
+      "title": "Seu nome vai virar código",
+      "body_pt": "Guarde bem o courier_name: depois da primeira entrega (W0-05b), o seu nome vira um objeto no código, seguindo estas regras de nome. \"Thiago\" vira thiago, e aí thiago.walk(1) anda com VOCÊ."
     }
   ],
   "predict": [

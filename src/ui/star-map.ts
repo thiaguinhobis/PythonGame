@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { typeInto } from "./dialogue";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { CourierModel, makeShip, PALETTE, type Appearance } from "../engine/models";
+import { CourierModel, makeShip, paintShip, PALETTE, type Appearance } from "../engine/models";
 import { Asteroids, glowTexture, makeStars, planetTexture, Stage } from "../engine/space";
 import { clear, h } from "./dom";
 import { canInstall, install, onInstallChange } from "../pwa";
@@ -30,6 +30,7 @@ export interface StarMapOptions {
   lowPower: boolean;
   reducedMotion: boolean;
   appearance?: Partial<Appearance>;
+  shipColor?: string | null;          // Mundo Programável: pardal.color
   onTravel: (world: World) => void;
   onDepart?: () => void;              // 🔊 ronco da nave decolando
   onDaily?: () => void;
@@ -251,6 +252,7 @@ export class StarMap {
     const hub = this.position(0);
     this.shipHome.copy(hub).add(new THREE.Vector3(1.9, 0.3, 1.2));
     this.ship.scale.setScalar(0.55);
+    paintShip(this.ship, this.opts.shipColor);
     this.ship.position.copy(this.shipHome);
     this.ship.rotation.y = -2.4;
     this.courier.setAppearance(this.opts.appearance ?? {});

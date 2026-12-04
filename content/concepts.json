@@ -110,6 +110,18 @@
    "pcep": null
   },
   {
+   "id": "objects-attributes",
+   "name_pt": "Objetos: métodos e atributos",
+   "world": 0,
+   "pcep": null
+  },
+  {
+   "id": "help-dir",
+   "name_pt": "help() e dir()",
+   "world": 0,
+   "pcep": null
+  },
+  {
    "id": "5qs",
    "name_pt": "Mapa 5Qs",
    "world": 0,

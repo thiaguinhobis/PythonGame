@@ -73,7 +73,7 @@ class World:
         self.fuel_used = 0
         self.max_actions = max_actions
         self.fuel_costs = {"walk": 1, "turn": 1, "jump": 2, "pick_up": 1, "deliver": 1, "say": 0, "activate": 1,
-                           "robot_move": 1, "collect": 1, "mark": 0, "read": 0, "guess": 1}
+                           "robot_move": 1, "collect": 1, "mark": 0, "read": 0, "guess": 1, "set": 0}
         self.fuel_costs.update(fuel_costs or {})
         self.tracer = tracer
         self.courier = Courier(self, start["at"], start.get("facing", "east"))

@@ -21,6 +21,7 @@ import sys
 import tempfile
 
 import aio
+import api
 import errors
 import seals
 from tracer import PLAYER_FILE, StepLimit, Tracer, snapshot
@@ -56,6 +57,7 @@ class ExecResult:
         self.lines_hit = []
         self.probes = []
         self.files = None           # Mundo 7+: arquivos da pasta da missão depois de rodar {caminho: texto}
+        self.entities = {}          # Mundo Programável: estado final dos objetos (aparência do jogador, nave)
 
     def to_dict(self):
         return {
@@ -65,6 +67,7 @@ class ExecResult:
             "steps": self.steps, "prompt": self.prompt,
             "world": self.world.summary() if self.world else None,
             "lines_hit": self.lines_hit, "probes": self.probes, "files": self.files,
+            "entities": self.entities,
         }
 
 
@@ -184,7 +187,8 @@ def snapshot_files(skip=()):
 
 
 def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, record=False,
-            max_steps=DEFAULT_MAX_STEPS, inject=None, api=API_NAMES, silent=False, probes=None, files=None):
+            max_steps=DEFAULT_MAX_STEPS, inject=None, api_names=API_NAMES, silent=False, probes=None, files=None,
+            me=None, states=None, unlocked=None):
     res = ExecResult()
     # módulos do jogador (# ===== arquivo: x.py =====) também ganham uma pasta, mesmo sem arquivos da missão
     code_main, modules = split_modules(code)
@@ -203,7 +207,10 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
         return res
     res.tree = tree
 
-    # 2. selos
+    # 2. selos (o personagem com o nome do jogador conta como objeto da API, como o courier)
+    seals.PLAYER_NAMES.clear()
+    if me:
+        seals.PLAYER_NAMES.add(me)
     problem = seals.check(tree, owned_seals)
     if problem:
         res.status, res.error = "error", dict(problem, phase="seal")
@@ -226,16 +233,17 @@ def execute(code, scene=None, owned_seals=("badge",), inputs=(), echo=True, reco
 
     # 4. execução
     out = io.StringIO()
-    tracer = Tracer(max_steps=max_steps, record=record, hidden=set(api) | {"input"}, out=out)
+    tracer = Tracer(max_steps=max_steps, record=record, hidden=set(api_names) | {"input"}, out=out)
     world = World(scene, tracer=tracer)
     tracer.world = world
     res.world = world
     ns = {"__name__": "__main__", "__builtins__": builtins, "input": _make_input(inputs, out, echo)}
-    if "courier" in api:
-        ns["courier"] = world.courier
-    if "world" in api:
+    # objetos do registro único (personagem com o nome do jogador, courier, pardal, help)
+    names, res.entities = api.build(ns, world, api_names, me, states, unlocked)
+    tracer.hidden |= names
+    if "world" in api_names:
         ns["world"] = world
-    if "robot" in api:
+    if "robot" in api_names:
         ns["robot"] = world.robot
     res.namespace = ns
     random.seed(2026)  # programas determinísticos (necessário para reexecutar com input)
@@ -302,7 +310,8 @@ def handle(request_json):
     req = json.loads(request_json)
     mode = req.get("mode", "run")
     common = dict(scene=req.get("scene"), owned_seals=req.get("seals", ["badge"]),
-                  max_steps=req.get("max_steps", DEFAULT_MAX_STEPS), api=tuple(req.get("api", API_NAMES)),
+                  max_steps=req.get("max_steps", DEFAULT_MAX_STEPS), api_names=tuple(req.get("api", API_NAMES)),
+                  me=req.get("player_ident") or None, states=req.get("entities"), unlocked=req.get("unlocked"),
                   silent=bool(req.get("silent", False)), files=req.get("files"))
     if mode == "test":
         import testing
@@ -318,3 +327,8 @@ def handle(request_json):
 
 def configure(rules_json):
     errors.configure(json.loads(rules_json))
+
+
+def configure_api(registry_json):
+    """Carrega o registro único da API (content/api/registry.json)."""
+    api.configure(json.loads(registry_json))

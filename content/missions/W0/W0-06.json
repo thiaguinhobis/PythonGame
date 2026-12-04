@@ -14,7 +14,7 @@
     "string-ops"
   ],
   "requires_missions": [
-    "W0-05"
+    "W0-05b"
   ],
   "seals_required": [
     "badge"

@@ -13,6 +13,9 @@ export interface RunRequest {
   revealed?: number[];
   ritual_keywords?: string[][];
   api?: string[];
+  player_ident?: string;               // Mundo Programável: o nome do jogador no código (thiago)
+  unlocked?: string[] | null;          // missões cujos comandos já foram ensinados (null = tudo liberado)
+  entities?: Record<string, Record<string, unknown>>; // estado dos objetos (aparência, nave)
   silent?: boolean;
   probes?: string[];
   files?: Record<string, unknown>;    // Mundo 7+: arquivos da pasta da missão (texto ou objeto → .json)
@@ -25,7 +28,7 @@ export interface HistoryEntry { line: number | null; vars: Vars; out: number; ac
 
 export interface Action {
   type: "walk" | "turn" | "jump" | "bump" | "fall" | "pick_up" | "deliver" | "say" | "fumble" | "activate"
-    | "robot_move" | "collect" | "mark" | "read" | "guess";
+    | "robot_move" | "collect" | "mark" | "read" | "guess" | "set";
   line: number | null;
   fuel: number;
   from?: any;
@@ -40,6 +43,9 @@ export interface Action {
   value?: unknown;
   n?: number;
   answer?: string;
+  obj?: string;        // "set": objeto do registro (player, pardal)
+  attr?: string;       // "set": atributo ao vivo
+  look?: string | null; // "set": campo da aparência (uniformColor, hasCap, height)
 }
 
 export interface PyError {
@@ -84,6 +90,7 @@ export interface RunResult {
   ritual?: { complete: boolean; missing: string[]; revealed: number[] } | null;
   probes?: { call: string; value?: string; error?: string }[];
   files?: Record<string, string> | null; // Mundo 7+: a pasta da missão depois de rodar
+  entities?: Record<string, Record<string, unknown>>; // Mundo Programável: estado final (aparência, nave)
 }
 
 export interface SceneObject { id: string; type: string; at: [number, number]; to?: string; label?: string }

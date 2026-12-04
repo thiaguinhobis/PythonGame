@@ -16,7 +16,8 @@ export interface SaveData {
   manual: string[];                   // páginas do Manual liberadas
   rank: string;                       // cargo (Novato → Entregador → ...)
   rewarded: Record<string, number>;   // estrelas que já renderam gorjeta
-  appearance: Record<string, unknown>; // último crachá rodado (W0-03/W0-04)
+  appearance: Record<string, unknown>; // último crachá rodado (W0-03/W0-04) e o que o código mudou ao vivo
+  ship?: Record<string, unknown>;     // Mundo Programável: a nave Pardal (pardal.color, pardal.name)
   mastery: MasteryMap;                // domínio e revisão espaçada por conceito
   daily: DailyState;                  // Desafio do Dia: sequência 🔥 e histórico
   stats: Stats;                       // Painel da Licença
@@ -92,6 +93,7 @@ export function defaultSave(): SaveData {
     rank: "Novato",
     rewarded: {},
     appearance: {},
+    ship: {},
     mastery: {},
     daily: newDaily(),
     stats: { seconds: 0, runs: 0, defeated: {} },

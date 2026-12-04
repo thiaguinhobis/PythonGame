@@ -16,6 +16,7 @@ export async function createRuntime({ packages = [] } = {}) {
   py.runPython("import sys; sys.path.insert(0, '/game'); import runtime");
   const rules = readFileSync("content/errors/translations.json", "utf8");
   py.globals.get("runtime").configure(rules);
+  py.globals.get("runtime").configure_api(readFileSync("content/api/registry.json", "utf8"));
   const handle = py.globals.get("runtime").handle;
   return {
     run(request) {

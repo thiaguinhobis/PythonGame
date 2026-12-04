@@ -24,6 +24,12 @@ SEALS = {
 
 # Objetos da API do mundo: chamar métodos deles não exige o Selo da Etiqueta
 API_OBJECTS = {"courier", "world", "pardal", "robot", "bag"}
+# Mundo Programável: o personagem com o nome do jogador (ex.: thiago) também é da API. O runtime preenche a cada execução.
+PLAYER_NAMES = set()
+
+
+def _is_api(name):
+    return name in API_OBJECTS or name in PLAYER_NAMES
 
 # Funções embutidas que exigem selo
 CALL_SEALS = {
@@ -100,7 +106,7 @@ def node_requirement(node, parent=None):
             return CALL_SEALS[f.id], f"{f.id}()"
         if isinstance(f, ast.Attribute):
             base = f.value
-            if isinstance(base, ast.Name) and base.id in API_OBJECTS:
+            if isinstance(base, ast.Name) and _is_api(base.id):
                 return None
             if f.attr in LIST_ONLY_METHODS:
                 return "box", f".{f.attr}()"
@@ -167,9 +173,10 @@ def silence_check(tree):
             continue
         f = node.func
         spoke = (isinstance(f, ast.Name) and f.id == "print") or (
-            isinstance(f, ast.Attribute) and f.attr == "say" and isinstance(f.value, ast.Name) and f.value.id == "courier")
+            isinstance(f, ast.Attribute) and f.attr == "say" and isinstance(f.value, ast.Name)
+            and (f.value.id == "courier" or f.value.id in PLAYER_NAMES))
         if spoke:
-            name = "print()" if isinstance(f, ast.Name) else "courier.say()"
+            name = "print()" if isinstance(f, ast.Name) else f"{f.value.id}.say()"
             return {
                 "type": "SilenceError", "line": node.lineno, "col": node.col_offset,
                 "monster": "🤫 Guarda do Silêncio",
@@ -180,8 +187,9 @@ def silence_check(tree):
     return None
 
 
-def warnings_for(tree, api_names=API_OBJECTS):
+def warnings_for(tree, api_names=None):
     """Avisos que não impedem de rodar, como `courier.walk` sem os parênteses."""
+    api_names = api_names or (API_OBJECTS | PLAYER_NAMES)
     out = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.Expr):

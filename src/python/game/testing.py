@@ -136,6 +136,21 @@ def _check_variables(test, res):
     return True, ""
 
 
+def _check_state(test, res):
+    """Mundo Programável: confere um atributo ao vivo no fim (ex.: player.uniform_color == "purple").
+    changed=True exige que o código tenha MUDADO o atributo (uma ação "set"), não só que ele já fosse assim."""
+    obj, attr = test["obj"], test["attr"]
+    st = (res.entities or {}).get(obj)
+    if st is None:
+        return False, f"O objeto {obj} não estava disponível nesta missão."
+    sets = [a for a in res.actions if a.get("type") == "set" and a.get("obj") == obj and a.get("attr") == attr]
+    if test.get("changed") and not sets:
+        return False, test.get("fail_pt") or f"Seu código ainda não mudou {attr}. Use =, como em objeto.{attr} = ..."
+    if "equals" in test and not _same(st.get(attr), test["equals"]):
+        return False, test.get("fail_pt") or f"No fim, {attr} ficou {st.get(attr)!r}; o pedido era {test['equals']!r}."
+    return True, ""
+
+
 def _check_world(test, res):
     w = res.world
     check = test.get("check")
@@ -409,6 +424,8 @@ def evaluate(code, test, res):
         return _check_tests_vs(test, res)
     if kind == "comment_keywords":
         return _check_comment_keywords(test, code)
+    if kind == "state":
+        return _check_state(test, res)
     if kind == "steps":
         return res.steps <= test["max"], f"Seu programa executou {res.steps} passos; o limite é {test['max']}."
     return False, f"Tipo de teste desconhecido: {kind}"
@@ -480,6 +497,7 @@ def run_tests(code, tests, two_star, revealed, common, ritual_keywords=None):
         "star_count": sum(stars) if s1 else 0, "two_star_note": s2_note,
         "stdout": first_res.stdout if first_res else "",
         "actions": first_res.actions if first_res else [],
+        "entities": first_res.entities if first_res else {},
         "world": first_res.world.summary() if first_res and first_res.world else None,
         "error": None,
         "ritual": ritual_info,

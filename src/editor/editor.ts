@@ -5,6 +5,7 @@ import { python } from "@codemirror/lang-python";
 import { indentUnit, bracketMatching, syntaxHighlighting, defaultHighlightStyle, indentOnInput } from "@codemirror/language";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { autocompletion, closeBrackets, closeBracketsKeymap, type CompletionContext } from "@codemirror/autocomplete";
+import { apiContext, isOpen, meName, REGISTRY, type ApiObject } from "../game/api";
 
 // ---- destaque de linha (passo a passo) e de erro ----
 const setRunLine = StateEffect.define<number | null>();
@@ -32,30 +33,43 @@ function lineField(effect: typeof setRunLine, cls: string) {
 const runLineField = lineField(setRunLine, "cm-run-line");
 const errorLineField = lineField(setErrorLine, "cm-error-line");
 
-// ---- autocompletar da API do mundo ----
-const API: Record<string, { label: string; detail: string; info: string; apply?: string }[]> = {
-  courier: [
-    { label: "walk", apply: "walk()", detail: "(steps)", info: "Anda N passos para a frente. Ex.: courier.walk(3)" },
-    { label: "turn", apply: 'turn("left")', detail: '("left" | "right")', info: "Vira para a esquerda ou direita." },
-    { label: "pick_up", apply: "pick_up()", detail: "()", info: "Pega o pacote que está na frente." },
-    { label: "deliver", apply: "deliver()", detail: "()", info: "Entrega o pacote para quem está na frente." },
-    { label: "jump", apply: "jump()", detail: "()", info: "Pula por cima da casa da frente." },
-    { label: "say", apply: 'say("")', detail: "(text)", info: "Mostra um balão de fala." },
-    { label: "look", apply: "look()", detail: "()", info: 'O que há na frente: "floor", "wall", "package"...' },
-    { label: "position", detail: "(x, y, z)", info: "Posição atual." },
-    { label: "facing", detail: '"north"...', info: "Para onde o entregador olha." },
-  ],
-};
+// ---- autocompletar da API do mundo: sai do registro único (content/api/registry.json) ----
+// Só aparece o que já foi ensinado (os mesmos cadeados do Python); o personagem aparece com o nome do jogador.
+function objectsInScope() {
+  const save = apiContext.save;
+  const me = save ? meName(save) : "courier";
+  const found: { name: string; obj: ApiObject }[] = [];
+  for (const obj of REGISTRY.objects) {
+    if (obj.enforce && apiContext.unlocked !== null && !apiContext.unlocked.includes(obj.unlocked_by) && obj.id !== "player") continue;
+    for (const n of obj.names) found.push({ name: n === "{me}" ? me : n, obj });
+  }
+  return found;
+}
 
 function apiCompletions(ctx: CompletionContext) {
+  const scope = objectsInScope();
   const m = ctx.matchBefore(/(\w+)\.\w*$/);
-  if (!m) return null;
-  const obj = m.text.split(".")[0];
-  const items = API[obj];
-  if (!items) return null;
+  if (!m) {
+    // nome do objeto (thi → thiago, par → pardal)
+    const w = ctx.matchBefore(/\w{2,}$/);
+    if (!w) return null;
+    const options = scope.filter((o) => o.name.startsWith(w.text) && o.name !== w.text)
+      .map((o) => ({ label: o.name, detail: o.obj.icon, info: o.obj.title_pt, type: "variable" }));
+    return options.length ? { from: w.from, options } : null;
+  }
+  const name = m.text.split(".")[0];
+  const hit = scope.find((o) => o.name === name);
+  if (!hit) return null;
+  const me = hit.name;
   return {
-    from: m.from + obj.length + 1,
-    options: items.map((i) => ({ label: i.label, detail: i.detail, info: i.info, apply: i.apply ?? i.label, type: "method" })),
+    from: m.from + name.length + 1,
+    options: hit.obj.members.filter((mb) => isOpen(mb, hit.obj, apiContext.unlocked)).map((mb) => ({
+      label: mb.name,
+      detail: mb.kind === "method" ? mb.sig ?? "()" : mb.live ? "ao vivo" : "só leitura",
+      info: `${mb.doc_pt} Ex.: ${mb.example.split("{me}").join(me)}`,
+      apply: mb.kind === "method" ? mb.apply ?? `${mb.name}()` : mb.name,
+      type: mb.kind === "method" ? "method" : "property",
+    })),
   };
 }
 

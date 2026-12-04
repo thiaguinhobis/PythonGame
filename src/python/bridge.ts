@@ -1,5 +1,6 @@
 // Ponte entre a interface e o worker do Python.
 // Se o Python não responder em 8 s, o worker é encerrado e recriado (timeout duro).
+import { withApi } from "../game/api";
 import rules from "../../content/errors/translations.json";
 import type { RunRequest, RunResult } from "./types";
 
@@ -71,6 +72,7 @@ export class PythonBridge {
 
   async run(request: RunRequest): Promise<RunResult> {
     await this.readyPromise;
+    request = withApi(request); // Mundo Programável: nome do jogador, cadeados e aparência
     // Mundo 7+: pandas é carregado sob demanda, na primeira vez que o código importa (seção 11.7)
     if (!this.packagesLoaded && PACKAGE_IMPORT.test(request.code)) {
       this.onStatus("packages");

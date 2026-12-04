@@ -177,7 +177,7 @@ async function journey(label, contextOpts, mobile, seed = WORLD > 0 ? seedSave(W
         // W0-07: primeiro testa sem o mapa, e o Seu Bento barra a entrega
         if (m.id === "W0-07" && s === "create") {
           await tab("code");
-          await page.evaluate((c) => window.__game.setCode(c), stage.reference_solution.split("\n").filter((l) => !l.startsWith("#")).join("\n"));
+          await page.evaluate((c) => window.__game.setCode(c), stage.reference_solution.replaceAll("{me}", "courier").split("\n").filter((l) => !l.startsWith("#")).join("\n"));
           await page.click('.tools-main .btn:has-text("Testar")');
           await page.waitForSelector(".tests .say.bento");
           ok(`[${label}] W0-07: sem Mapa 5Qs em comentários o Seu Bento não deixa entregar`, (await page.textContent(".tests")).includes("Faltou"));
@@ -192,7 +192,7 @@ async function journey(label, contextOpts, mobile, seed = WORLD > 0 ? seedSave(W
           ok(`[${label}] Nym: print vira o Guarda do Silêncio`, errText.includes("ninguém pode falar"));
         }
         await tab("code");
-        await page.evaluate((c) => window.__game.setCode(c), stage.reference_solution);
+        await page.evaluate((c) => window.__game.setCode(c), stage.reference_solution.replaceAll("{me}", "courier"));
         if (m.silent && stage.probes && s === "create") {
           await page.click('.tools-main .btn:has-text("Rodar")');
           await page.waitForSelector(".probes", { timeout: 15000 });
@@ -254,7 +254,7 @@ async function journey(label, contextOpts, mobile, seed = WORLD > 0 ? seedSave(W
             ok(`[${label}] W7-03: erro mostra o original em inglês primeiro`, (await page.textContent(".pip-error .original-first")).includes("FileNotFoundError"));
             await shot("w703-erro-ingles");
             await tab("code");
-            await page.evaluate((c) => window.__game.setCode(c), stage.reference_solution);
+            await page.evaluate((c) => window.__game.setCode(c), stage.reference_solution.replaceAll("{me}", "courier"));
           }
         }
         await page.click('.tools-main .btn:has-text("Testar")');
