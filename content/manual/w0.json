@@ -323,6 +323,76 @@
       ],
       "common_error": "\"5\" + \"5\" dá \"55\", não 10.",
       "read_more": "Automate the Boring Stuff, 3ª ed., cap. 1"
+    },
+    {
+      "id": "pensamento-computacional",
+      "world": 0,
+      "title": "Pensamento computacional",
+      "body_pt": "Os 4 pilares da lógica, antes de qualquer linguagem. ALGORITMO: passos em ordem, sem pular nada (o computador é um gênio sem bom senso: o que não está escrito não existe). ABSTRAÇÃO: ficar só com os dados que importam (o radar quer a velocidade, não a cor do carro). DECOMPOSIÇÃO: quebrar o problema grande em pedaços fáceis. PADRÕES: ver o que se repete e escrever uma vez só (no Mundo 3 isso vira o laço for).",
+      "example": "# Entrada: peso e preço por kg (abstração: a cor da caixa fica de fora)\n# Passos: receber o peso → multiplicar → mostrar\nprint(\"Pense antes de digitar!\")",
+      "vocab": [
+        {
+          "en": "algorithm",
+          "pt": "algoritmo"
+        },
+        {
+          "en": "abstraction",
+          "pt": "abstração"
+        },
+        {
+          "en": "decomposition",
+          "pt": "decomposição"
+        },
+        {
+          "en": "pattern",
+          "pt": "padrão"
+        }
+      ],
+      "read_more": "Curso de Lógica de Programação 2.0 (os 4 pilares); CS50 semana 0"
+    },
+    {
+      "id": "teste-de-mesa",
+      "world": 0,
+      "title": "Teste de mesa",
+      "body_pt": "Fingir que você é o computador: ler uma linha por vez e anotar numa tabela o valor de cada variável DEPOIS da linha. Regras: a variável guarda só o último valor; em x = x + 1 o lado direito é calculado primeiro, com o valor antigo; uma conta feita antes não se refaz sozinha. Quando o programa dá a resposta errada sem mensagem de erro, o teste de mesa mostra a linha onde o valor saiu do esperado.",
+      "example": "peso = 2\npreco = 4\nfrete = peso * preco   # frete = 8\npeso = 5               # frete continua 8!\nprint(frete)",
+      "vocab": [
+        {
+          "en": "trace table",
+          "pt": "teste de mesa"
+        },
+        {
+          "en": "desk check",
+          "pt": "teste de mesa"
+        },
+        {
+          "en": "logic error",
+          "pt": "erro de lógica"
+        }
+      ],
+      "read_more": "Raspberry Pi Foundation, Pedagogy Quick Read: Code Tracing"
+    },
+    {
+      "id": "fluxograma",
+      "world": 0,
+      "title": "Pseudocódigo e fluxograma",
+      "body_pt": "Dois jeitos de escrever o plano antes do código. PSEUDOCÓDIGO: os passos em português, um por linha: INÍCIO, LEIA (receber um dado), CALCULE, ESCREVA (mostrar), SE ... ENTÃO ... SENÃO (decidir), FIM. FLUXOGRAMA: o plano em caixinhas com setas. No papel: oval = início/fim, paralelogramo = entrada/saída, retângulo = cálculo, losango = pergunta de sim ou não. Do plano ao Python: LEIA vira input(), ESCREVA vira print() e SE vira if (Mundo 2).",
+      "example": "# LEIA peso  (no programa de verdade: peso = float(input(\"Peso: \")))\npeso = 2\n# CALCULE frete = peso × 4\nfrete = peso * 4\n# ESCREVA frete\nprint(frete)",
+      "vocab": [
+        {
+          "en": "pseudocode",
+          "pt": "pseudocódigo"
+        },
+        {
+          "en": "flowchart",
+          "pt": "fluxograma"
+        },
+        {
+          "en": "decision",
+          "pt": "decisão"
+        }
+      ],
+      "read_more": "Curso em Vídeo, Curso de Algoritmos (Gustavo Guanabara), aulas 1 a 8"
     }
   ]
 }

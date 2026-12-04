@@ -1,0 +1,183 @@
+{
+  "id": "L0-2",
+  "world": 0,
+  "type": "logic",
+  "icon": "🧠",
+  "order": "W0-00b",
+  "title": "Oficina de Lógica 2: o que importa?",
+  "concepts": [
+    "5qs",
+    "computational-thinking"
+  ],
+  "requires_missions": [
+    "L0-1"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Chegou um pedido enorme e bagunçado. Metade é informação inútil. Como sempre."
+    },
+    {
+      "npc": "pip",
+      "pt": "Programador bom é filtro bom: pega só o que o programa precisa e quebra o resto em pedaços pequenos."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "input",
+      "pt": "entrada"
+    },
+    {
+      "en": "process",
+      "pt": "processar"
+    },
+    {
+      "en": "output",
+      "pt": "saída"
+    },
+    {
+      "en": "abstraction",
+      "pt": "abstração"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Abstração: ficar só com o que importa",
+      "body_pt": "Um radar de velocidade não precisa saber a cor do carro nem o nome do motorista. Ele precisa de duas coisas: a velocidade do carro e o limite da rua. Escolher só os dados que importam para o problema se chama abstração."
+    },
+    {
+      "title": "Todo programa: entra → processa → sai",
+      "body_pt": "ENTRADA: os dados com que o programa trabalha. PROCESSAMENTO: o que ele faz com eles (contas, comparações). SAÍDA: o que ele mostra no fim. É o resumo do Mapa 5Qs que você vai usar em toda missão."
+    },
+    {
+      "title": "Decompor: problema grande vira pedaços",
+      "body_pt": "'Organizar a festa da Agência' assusta. 'Fazer a lista de convidados', 'comprar o bolo' e 'mandar os convites' não. Quebre o problema até cada pedaço ser fácil, e resolva um de cada vez."
+    }
+  ],
+  "logic": [
+    {
+      "kind": "choice",
+      "title_pt": "Abstração: o frete",
+      "question_pt": "Pedido: 'Calcule o frete de uma caixa azul, de papelão, de 4 kg, que a Ana vai mandar na terça. O frete custa R$ 3 por kg.'\n\nDe quais dados o programa PRECISA para fazer a conta?",
+      "choices": [
+        "O peso (4 kg) e o preço por kg (R$ 3)",
+        "A cor, o material e o dia",
+        "O nome da Ana e o peso"
+      ],
+      "answer": "O peso (4 kg) e o preço por kg (R$ 3)",
+      "wrong_pt": {
+        "A cor, o material e o dia": "Cor, material e dia não mudam a conta do frete. São detalhes da história, não dados do problema.",
+        "O nome da Ana e o peso": "O peso entra, mas o nome não muda a conta. E faltou o preço por kg."
+      },
+      "explain_pt": "Abstração é isso: de 7 informações, só 2 entram na conta. O resto é ruído."
+    },
+    {
+      "kind": "table",
+      "title_pt": "O radar: entra, processa ou sai?",
+      "intro_pt": "O radar da avenida mede a velocidade dos carros. Classifique cada parte do programa dele.",
+      "columns": [
+        "Parte do programa",
+        "É o quê?"
+      ],
+      "rows": [
+        [
+          "A velocidade medida do carro",
+          {
+            "answer": "Entrada",
+            "options": [
+              "Entrada",
+              "Processamento",
+              "Saída"
+            ]
+          }
+        ],
+        [
+          "O limite da rua (60 km/h)",
+          {
+            "answer": "Entrada",
+            "options": [
+              "Entrada",
+              "Processamento",
+              "Saída"
+            ]
+          }
+        ],
+        [
+          "Comparar a velocidade com o limite",
+          {
+            "answer": "Processamento",
+            "options": [
+              "Entrada",
+              "Processamento",
+              "Saída"
+            ]
+          }
+        ],
+        [
+          "Mostrar 'Multa!' ou 'Tudo certo'",
+          {
+            "answer": "Saída",
+            "options": [
+              "Entrada",
+              "Processamento",
+              "Saída"
+            ]
+          }
+        ]
+      ],
+      "hint_pt": "Entrada é o que o programa recebe; processamento é o trabalho; saída é o que aparece no fim.",
+      "explain_pt": "Repare que a entrada pode ter mais de um dado (a velocidade e o limite). E a cor do carro? Nem entrou: abstração."
+    },
+    {
+      "kind": "order",
+      "title_pt": "Decomponha a calculadora de frete",
+      "intro_pt": "Na W0-08 você vai construir uma calculadora de frete. Ponha os pedaços na ordem. Duas peças não fazem parte.",
+      "items": [
+        "Receber o peso da caixa",
+        "Multiplicar o peso pelo preço por kg",
+        "Mostrar o valor do frete"
+      ],
+      "distractors": [
+        {
+          "text": "Perguntar a cor da caixa",
+          "why_pt": "a cor não muda o frete. Abstração: fica de fora."
+        },
+        {
+          "text": "Mostrar 'Frete pago!' antes de calcular",
+          "why_pt": "antes da conta ainda não existe frete para mostrar. A saída vem no fim."
+        }
+      ],
+      "explain_pt": "Três pedaços pequenos: entrada (o peso), processamento (a conta) e saída (mostrar). Cada um é fácil sozinho."
+    },
+    {
+      "kind": "choice",
+      "title_pt": "Por onde começar?",
+      "question_pt": "A Marga mandou: 'organize as entregas do dia'. Qual é um bom PRIMEIRO pedaço?",
+      "choices": [
+        "Fazer a lista dos pacotes que precisam sair hoje",
+        "Resolver tudo de uma vez, de cabeça",
+        "Sair entregando o pacote mais pesado"
+      ],
+      "answer": "Fazer a lista dos pacotes que precisam sair hoje",
+      "wrong_pt": {
+        "Resolver tudo de uma vez, de cabeça": "De cabeça e de uma vez é como se trava: o problema grande assusta. Quebre em pedaços.",
+        "Sair entregando o pacote mais pesado": "Sem a lista, você nem sabe quais pacotes saem hoje. Começar pela ação, sem o plano, é o erro nº 1."
+      },
+      "explain_pt": "Comece pelo pedaço que dá informação para os outros: com a lista na mão, os próximos passos aparecem sozinhos."
+    }
+  ],
+  "hints": [
+    "Pergunte: se eu mudar esse dado, a resposta muda? Se não muda, ele não importa.",
+    "Entrada → processamento → saída: o que chega, o trabalho, o que aparece."
+  ],
+  "rewards": {
+    "tips": 20,
+    "xp": 30
+  },
+  "outro": [
+    {
+      "npc": "bento",
+      "pt": "Filtrou o pedido como gente grande. É isso que o Mapa 5Qs pede em toda missão."
+    }
+  ]
+}

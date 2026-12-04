@@ -1,0 +1,251 @@
+{
+  "id": "L0-4",
+  "world": 0,
+  "type": "logic",
+  "icon": "🧠",
+  "order": "W0-07b",
+  "title": "Oficina de Lógica 4: pseudocódigo e fluxograma",
+  "concepts": [
+    "flowchart",
+    "algorithm"
+  ],
+  "requires_missions": [
+    "W0-07"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Antes de construir a calculadora de frete, quero o plano no papel. Plano primeiro, código depois."
+    },
+    {
+      "npc": "pip",
+      "pt": "Dá para desenhar um plano de dois jeitos: em português passo a passo (pseudocódigo) ou em caixinhas com setas (fluxograma)."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "pseudocode",
+      "pt": "pseudocódigo"
+    },
+    {
+      "en": "flowchart",
+      "pt": "fluxograma"
+    },
+    {
+      "en": "decision",
+      "pt": "decisão"
+    },
+    {
+      "en": "read",
+      "pt": "ler"
+    },
+    {
+      "en": "write",
+      "pt": "escrever"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Pseudocódigo: português organizado",
+      "body_pt": "São os passos do programa em português, um por linha, com algumas palavras fixas: INÍCIO, LEIA (receber um dado), CALCULE, ESCREVA (mostrar), SE ... ENTÃO ... SENÃO (decidir) e FIM. Não tem regra de aspas nem de parênteses: serve para pensar.",
+      "example": "INÍCIO\nLEIA peso\nCALCULE frete = peso × 4\nESCREVA frete\nFIM",
+      "runnable": false
+    },
+    {
+      "title": "Fluxograma: o plano em caixinhas",
+      "body_pt": "⏺ início e ⏹ fim. ⌨️ entrada ou saída (LEIA e ESCREVA). ⚙️ um cálculo. ❓ uma pergunta de sim ou não, que divide o caminho em dois. As setas mostram a ordem. No papel, cada um tem um formato: oval, paralelogramo, retângulo e losango."
+    },
+    {
+      "title": "Decisão: o caminho se divide",
+      "body_pt": "Uma pergunta de sim ou não ('o pacote pesa mais de 10 kg?') faz o programa seguir por um caminho ou pelo outro. Em Python isso vira o if, no Mundo 2. Aqui você só segue as setas."
+    },
+    {
+      "title": "Do plano para o Python",
+      "body_pt": "Cada linha do pseudocódigo vira uma linha de Python: LEIA vira input(), CALCULE vira uma conta e ESCREVA vira print(). Com o plano pronto, o código quase se escreve sozinho.",
+      "example": "peso = float(input(\"Peso: \"))\nfrete = peso * 4\nprint(frete)",
+      "example_inputs": [
+        "2"
+      ]
+    }
+  ],
+  "logic": [
+    {
+      "kind": "order",
+      "title_pt": "Pseudocódigo da calculadora de frete",
+      "code": true,
+      "intro_pt": "Monte o pseudocódigo na ordem. Uma peça não faz parte.",
+      "items": [
+        "INÍCIO",
+        "LEIA peso",
+        "CALCULE frete = peso × 4",
+        "ESCREVA frete",
+        "FIM"
+      ],
+      "distractors": [
+        {
+          "text": "LEIA cor da caixa",
+          "why_pt": "a cor não entra na conta do frete. Abstração: fica de fora."
+        }
+      ],
+      "explain_pt": "Entrada (LEIA), processamento (CALCULE) e saída (ESCREVA), entre o INÍCIO e o FIM. É o Mapa 5Qs virando plano."
+    },
+    {
+      "kind": "flow",
+      "title_pt": "Siga as setas",
+      "intro_pt": "Fluxograma do frete expresso: caixa pesada paga mais.",
+      "nodes": [
+        {
+          "id": "a",
+          "kind": "start",
+          "text": "Início"
+        },
+        {
+          "id": "b",
+          "kind": "io",
+          "text": "LEIA peso"
+        },
+        {
+          "id": "c",
+          "kind": "if",
+          "text": "O peso é maior que 10?",
+          "yes": "d",
+          "no": "e"
+        },
+        {
+          "id": "d",
+          "kind": "step",
+          "text": "frete = 50",
+          "next": "f"
+        },
+        {
+          "id": "e",
+          "kind": "step",
+          "text": "frete = 20"
+        },
+        {
+          "id": "f",
+          "kind": "io",
+          "text": "ESCREVA frete"
+        },
+        {
+          "id": "g",
+          "kind": "end",
+          "text": "Fim"
+        }
+      ],
+      "question_pt": "Se o peso lido for 12, o que é escrito?",
+      "choices": [
+        "50",
+        "20",
+        "12"
+      ],
+      "answer": "50",
+      "wrong_pt": {
+        "20": "20 é o caminho do 'Não'. 12 é maior que 10? Sim! Siga a seta do Sim.",
+        "12": "12 é o peso que entrou, não o frete. Siga as setas até o ESCREVA."
+      },
+      "path": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "f",
+        "g"
+      ],
+      "explain_pt": "Na pergunta, o caminho se dividiu: com 12 kg foi pelo Sim (frete = 50) e pulou o frete = 20."
+    },
+    {
+      "kind": "table",
+      "title_pt": "Teste de mesa com decisão",
+      "intro_pt": "O mesmo plano, agora em pseudocódigo. Para cada peso, diga por qual caminho ele vai e o que é escrito.",
+      "code": "LEIA peso\nSE peso maior que 10 ENTÃO\n    frete = 50\nSENÃO\n    frete = 20\nESCREVA frete",
+      "columns": [
+        "peso",
+        "Caminho",
+        "Escreve"
+      ],
+      "rows": [
+        [
+          "12",
+          "ENTÃO",
+          "50"
+        ],
+        [
+          "7",
+          {
+            "answer": "SENÃO",
+            "options": [
+              "ENTÃO",
+              "SENÃO"
+            ]
+          },
+          {
+            "answer": "20",
+            "options": [
+              "50",
+              "20",
+              "7"
+            ]
+          }
+        ],
+        [
+          "10",
+          {
+            "answer": "SENÃO",
+            "options": [
+              "ENTÃO",
+              "SENÃO"
+            ]
+          },
+          {
+            "answer": "20",
+            "options": [
+              "50",
+              "20",
+              "10"
+            ]
+          }
+        ]
+      ],
+      "hint_pt": "Leia com cuidado a linha do 10: 10 é MAIOR que 10?",
+      "explain_pt": "O 10 é um caso de borda: 10 não é maior que 10, então vai para o SENÃO. É nas bordas que mais aparecem erros, e os testes escondidos do Pip adoram elas."
+    },
+    {
+      "kind": "choice",
+      "title_pt": "Do plano para o Python",
+      "question_pt": "Qual linha de Python faz o passo 'LEIA peso'?",
+      "choices": [
+        "peso = input(\"Peso: \")",
+        "print(peso)",
+        "peso = 4"
+      ],
+      "answer": "peso = input(\"Peso: \")",
+      "wrong_pt": {
+        "print(peso)": "print mostra um valor: é o ESCREVA. Para LEIA, quem recebe o dado é o input().",
+        "peso = 4": "Assim o 4 fica escrito no código e nunca muda: o peso não é lido de ninguém."
+      },
+      "explain_pt": "LEIA vira input() e ESCREVA vira print(). Lembra da W0-07: para fazer conta, ainda falta converter com float(). Na W0-08 você transforma esse plano em Python de verdade."
+    }
+  ],
+  "hints": [
+    "Cada caixinha do fluxograma é um passo; siga só as setas.",
+    "Na pergunta de sim ou não, confira com cuidado: 'maior que' não inclui o igual."
+  ],
+  "rewards": {
+    "tips": 25,
+    "xp": 35,
+    "manual_pages": [
+      "fluxograma"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Plano aprovado. Agora vai lá e transforma isso em Python."
+    },
+    {
+      "npc": "bento",
+      "pt": "Quem desenha o caminho antes não se perde no meio."
+    }
+  ]
+}

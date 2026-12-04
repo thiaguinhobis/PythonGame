@@ -116,6 +116,24 @@
    "pcep": null
   },
   {
+   "id": "computational-thinking",
+   "name_pt": "Pensamento computacional (abstração, decomposição, padrões)",
+   "world": 0,
+   "pcep": null
+  },
+  {
+   "id": "trace-table",
+   "name_pt": "Teste de mesa",
+   "world": 0,
+   "pcep": "fund"
+  },
+  {
+   "id": "flowchart",
+   "name_pt": "Pseudocódigo e fluxograma",
+   "world": 0,
+   "pcep": null
+  },
+  {
    "id": "arithmetic",
    "name_pt": "Operações + - * /",
    "world": 0,

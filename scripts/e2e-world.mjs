@@ -6,6 +6,7 @@
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { solvePuzzle } from "./lib/puzzles.mjs";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 
@@ -126,6 +127,16 @@ async function journey(label, contextOpts, mobile, seed = WORLD > 0 ? seedSave(W
           await page.locator(".btn.choice").filter({ hasText: q.answer.split("\n")[0] }).first().click();
           await page.waitForSelector(".predict-feedback:not([hidden])");
           if (i < m.predict.length - 1) await page.click(".flow-foot .continue-btn");
+        }
+        await cont();
+        continue;
+      }
+      if (s === "logic") {
+        // F10: resolve cada quebra-cabeça com as respostas do JSON (as tentativas erradas são testadas no e2e-logic)
+        for (let i = 0; i < m.logic.length; i++) {
+          await solvePuzzle(page, m.logic[i]);
+          await page.waitForSelector(".puzzle.solved");
+          if (i < m.logic.length - 1) await page.click(".flow-foot .pz-next");
         }
         await cont();
         continue;

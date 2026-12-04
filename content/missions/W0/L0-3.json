@@ -1,0 +1,273 @@
+{
+  "id": "L0-3",
+  "world": 0,
+  "type": "logic",
+  "icon": "🧠",
+  "order": "W0-06b",
+  "title": "Oficina de Lógica 3: teste de mesa",
+  "concepts": [
+    "trace-table",
+    "variables",
+    "assignment"
+  ],
+  "requires_missions": [
+    "W0-06"
+  ],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "O balcão me trouxe um frete errado. Sem mensagem de erro, sem nada. O programa rodou e mentiu."
+    },
+    {
+      "npc": "pip",
+      "pt": "Erro de lógica! Para achar, a gente finge ser o computador: lê linha por linha e anota o valor de cada variável numa tabela."
+    },
+    {
+      "npc": "bento",
+      "pt": "No meu tempo isso se chamava teste de mesa: papel, lápis e paciência. Funciona até hoje."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "trace table",
+      "pt": "teste de mesa"
+    },
+    {
+      "en": "value",
+      "pt": "valor"
+    },
+    {
+      "en": "logic error",
+      "pt": "erro de lógica"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "O que é teste de mesa",
+      "body_pt": "É fingir que você é o computador: lê uma linha, anota numa tabela o valor de cada variável DEPOIS daquela linha e só então passa para a próxima. Sem pular linha e sem adivinhar."
+    },
+    {
+      "title": "A variável guarda o último valor",
+      "body_pt": "Se peso = 2 e depois peso = 5, a caixa 'peso' passa a guardar 5. O 2 some.",
+      "example": "peso = 2\npeso = 5\nprint(peso)"
+    },
+    {
+      "title": "O lado direito vem primeiro",
+      "body_pt": "Em peso = peso + 3, o Python primeiro calcula o lado direito com o valor antigo (2 + 3 = 5) e só depois guarda o resultado em peso.",
+      "example": "peso = 2\npeso = peso + 3\nprint(peso)"
+    },
+    {
+      "title": "Por que isso importa",
+      "body_pt": "Quando o programa dá a resposta errada sem mostrar erro nenhum, o teste de mesa mostra em qual linha o valor saiu do esperado. É assim que se acha erro de lógica, no jogo e no trabalho."
+    }
+  ],
+  "logic": [
+    {
+      "kind": "table",
+      "title_pt": "Siga as caixas, linha por linha",
+      "intro_pt": "Preencha o valor de cada variável DEPOIS de cada linha. — quer dizer que a variável ainda não existe.",
+      "code": "peso = 2\npreco = 4\nfrete = peso * preco\npeso = 5",
+      "columns": [
+        "Depois da linha",
+        "peso",
+        "preco",
+        "frete"
+      ],
+      "rows": [
+        [
+          "1",
+          {
+            "answer": "2",
+            "options": [
+              "—",
+              "2",
+              "4",
+              "5",
+              "8",
+              "20"
+            ]
+          },
+          "—",
+          "—"
+        ],
+        [
+          "2",
+          "2",
+          {
+            "answer": "4",
+            "options": [
+              "—",
+              "2",
+              "4",
+              "5",
+              "8",
+              "20"
+            ]
+          },
+          "—"
+        ],
+        [
+          "3",
+          "2",
+          "4",
+          {
+            "answer": "8",
+            "options": [
+              "—",
+              "2",
+              "4",
+              "5",
+              "8",
+              "20"
+            ]
+          }
+        ],
+        [
+          "4",
+          {
+            "answer": "5",
+            "options": [
+              "—",
+              "2",
+              "4",
+              "5",
+              "8",
+              "20"
+            ]
+          },
+          {
+            "answer": "4",
+            "options": [
+              "—",
+              "2",
+              "4",
+              "5",
+              "8",
+              "20"
+            ]
+          },
+          {
+            "answer": "8",
+            "options": [
+              "—",
+              "2",
+              "4",
+              "5",
+              "8",
+              "20"
+            ]
+          }
+        ]
+      ],
+      "hint_pt": "Na linha 4 só o peso foi mexido. As outras caixas continuam com o que tinham.",
+      "explain_pt": "Repare na linha 4: o peso virou 5, mas o frete continuou 8. O Python não refaz contas antigas sozinho: o frete só muda se você mandar calcular de novo."
+    },
+    {
+      "kind": "choice",
+      "title_pt": "O que aparece?",
+      "question_pt": "Depois dessas 4 linhas, o que print(frete) mostraria?",
+      "code": "peso = 2\npreco = 4\nfrete = peso * preco\npeso = 5\nprint(frete)",
+      "choices": [
+        "8",
+        "20",
+        "5"
+      ],
+      "answer": "8",
+      "wrong_pt": {
+        "20": "Seria 20 se o Python refizesse a conta da linha 3 com o peso novo. Ele não refaz: o frete guardou 8 e ficou assim.",
+        "5": "5 é o peso, não o frete."
+      },
+      "explain_pt": "O teste de mesa respondeu sem precisar rodar nada."
+    },
+    {
+      "kind": "table",
+      "title_pt": "Uma variável que muda",
+      "code": "caixas = 3\ncaixas = caixas + 2\ncaixas = caixas * 2",
+      "columns": [
+        "Depois da linha",
+        "caixas"
+      ],
+      "rows": [
+        [
+          "1",
+          {
+            "answer": "3",
+            "options": [
+              "3",
+              "5",
+              "6",
+              "10",
+              "12"
+            ]
+          }
+        ],
+        [
+          "2",
+          {
+            "answer": "5",
+            "options": [
+              "3",
+              "5",
+              "6",
+              "10",
+              "12"
+            ]
+          }
+        ],
+        [
+          "3",
+          {
+            "answer": "10",
+            "options": [
+              "3",
+              "5",
+              "6",
+              "10",
+              "12"
+            ]
+          }
+        ]
+      ],
+      "hint_pt": "Em cada linha, use o valor que caixas tinha na linha de cima.",
+      "explain_pt": "3 → 3 + 2 = 5 → 5 × 2 = 10. Cada linha usa o valor deixado pela linha anterior."
+    },
+    {
+      "kind": "choice",
+      "title_pt": "Ache o erro de lógica",
+      "question_pt": "A Marga queria o frete de 5 kg a R$ 4 o kg (R$ 20), mas o programa mostrou 8. Onde está o erro?",
+      "code": "peso = 2\npreco = 4\nfrete = peso * preco\npeso = 5\nprint(frete)",
+      "choices": [
+        "A conta do frete foi feita ANTES de o peso virar 5",
+        "O preço por kg está errado",
+        "O print está mostrando a variável errada"
+      ],
+      "answer": "A conta do frete foi feita ANTES de o peso virar 5",
+      "wrong_pt": {
+        "O preço por kg está errado": "O preço é 4, igual ao pedido. Olhe a ordem das linhas na sua tabela.",
+        "O print está mostrando a variável errada": "O print mostra frete, que é o que a Marga quer. O problema é o VALOR que frete guardou."
+      },
+      "explain_pt": "A solução é pôr peso = 5 antes da conta. O teste de mesa achou o problema sem mensagem de erro nenhuma: é assim que se investiga erro de lógica."
+    }
+  ],
+  "hints": [
+    "Uma linha de cada vez: o que mudou NESSA linha?",
+    "Uma conta feita lá em cima não se refaz sozinha quando outra variável muda depois."
+  ],
+  "rewards": {
+    "tips": 25,
+    "xp": 35,
+    "manual_pages": [
+      "teste-de-mesa"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Achou o erro sem nem rodar o programa? Vou te chamar de 'Mesa' agora."
+    },
+    {
+      "npc": "pip",
+      "pt": "Quando um teste falhar sem erro, lembra da tabela. Bip!"
+    }
+  ]
+}

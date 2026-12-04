@@ -61,7 +61,7 @@ function checkSchema({ m, path }) {
     if (m.terra.seal_script && !m.terra.seal_script.includes("input(")) bad(id, "o seal_script precisa pedir o nome com input()");
   } else if (m.exam) {
     if (m.type !== "exam") bad(id, "missão com exam: true precisa do type \"exam\"");
-  } else if (!codeStages(m).some(([part]) => part !== "modify")) bad(id, "a missão não tem etapa Criar (create, parts ou boss.phases)");
+  } else if (m.type !== "logic" && !codeStages(m).some(([part]) => part !== "modify")) bad(id, "a missão não tem etapa Criar (create, parts ou boss.phases)");
   checkRitual(m);
   checkProjectSchema(m);
 }
@@ -264,6 +264,70 @@ function checkExamples({ m }) {
       bad(m.id, `prever ${i + 1}: o código mostra ${JSON.stringify(out)}, mas a resposta marcada é ${JSON.stringify(q.answer)}`);
     }
   }
+}
+
+// F10: quebra-cabeças da Oficina de Lógica e da Clínica de Erros (LOGICA.md).
+// Toda resposta precisa existir entre as opções, toda opção errada precisa de explicação
+// e nenhuma peça "intrusa" pode ser igual a um passo certo.
+function checkLogic({ m }) {
+  const id = m.id;
+  if ((m.type === "logic" || m.type === "clinic") && !(m.logic ?? []).length) bad(id, `missão "${m.type}" sem quebra-cabeças em "logic"`);
+  if (m.type === "logic" && (m.create || m.parts || m.boss)) bad(id, "missão de lógica não tem código: as estrelas vêm das tentativas");
+  (m.logic ?? []).forEach((p, i) => {
+    const at = `lógica ${i + 1} (${p.kind})`;
+    if (!p.title_pt || !p.explain_pt) bad(id, `${at}: precisa de title_pt e explain_pt`);
+    const wrongs = (choices, answer, wrong) => {
+      if (!choices?.includes(answer)) bad(id, `${at}: a resposta não está entre as opções`);
+      if (new Set(choices).size !== choices?.length) bad(id, `${at}: opções repetidas`);
+      for (const c of choices ?? []) if (c !== answer && !wrong?.[c]) bad(id, `${at}: falta wrong_pt para a opção errada "${c}"`);
+    };
+    switch (p.kind) {
+      case "order":
+        if ((p.items ?? []).length < 3) bad(id, `${at}: precisa de pelo menos 3 passos`);
+        if (new Set(p.items).size !== p.items?.length) bad(id, `${at}: passos repetidos (a ordem ficaria ambígua)`);
+        for (const d of p.distractors ?? []) {
+          if (p.items.includes(d.text)) bad(id, `${at}: a peça intrusa "${d.text}" é igual a um passo certo`);
+          if (!d.why_pt) bad(id, `${at}: peça intrusa sem why_pt`);
+        }
+        break;
+      case "table": {
+        const blanks = (p.rows ?? []).flat().filter((c) => typeof c === "object");
+        if (!blanks.length) bad(id, `${at}: a tabela não tem nenhuma casa para preencher`);
+        for (const r of p.rows ?? []) if (r.length !== p.columns?.length) bad(id, `${at}: linha com ${r.length} casas para ${p.columns?.length} colunas`);
+        for (const b of blanks) if (b.options && !b.options.includes(b.answer)) bad(id, `${at}: a resposta "${b.answer}" não está nas opções da casa`);
+        break;
+      }
+      case "flow": {
+        const ids = new Set((p.nodes ?? []).map((n) => n.id));
+        if (ids.size !== p.nodes?.length) bad(id, `${at}: ids de caixinha repetidos`);
+        for (const n of p.nodes ?? []) {
+          for (const ref of [n.next, n.yes, n.no]) if (ref && !ids.has(ref)) bad(id, `${at}: a seta de "${n.id}" aponta para "${ref}", que não existe`);
+          if (n.kind === "if" && (!n.yes || !n.no)) bad(id, `${at}: a pergunta "${n.id}" precisa dos dois caminhos (yes e no)`);
+        }
+        for (const ref of p.path ?? []) if (!ids.has(ref)) bad(id, `${at}: o caminho passa por "${ref}", que não existe`);
+        wrongs(p.choices, p.answer, p.wrong_pt);
+        break;
+      }
+      case "choice":
+        wrongs(p.choices, p.answer, p.wrong_pt);
+        break;
+      case "lines": {
+        const n = (p.text ?? "").split("\n").length;
+        if (!(p.answer ?? []).length || p.answer.some((x) => x < 0 || x >= n)) bad(id, `${at}: a linha certa está fora do texto`);
+        break;
+      }
+      case "prompt":
+        if (!p.parts?.some((x) => x.good) || !p.parts?.some((x) => !x.good)) bad(id, `${at}: precisa de partes que entram e partes que não entram`);
+        for (const x of p.parts ?? []) if (!x.why_pt) bad(id, `${at}: parte sem why_pt`);
+        break;
+      case "ai":
+        if ((p.answers ?? []).filter((a) => a.ok).length !== 1) bad(id, `${at}: precisa de exatamente 1 resposta de IA confiável`);
+        for (const a of p.answers ?? []) if (!a.why_pt) bad(id, `${at}: resposta "${a.label}" sem why_pt`);
+        break;
+      default:
+        bad(id, `${at}: tipo de quebra-cabeça desconhecido`);
+    }
+  });
 }
 
 // Conceitos: só podem ser cobrados depois de apresentados (lesson_cards)
@@ -480,6 +544,7 @@ for (const e of entries) {
     }
   }
   checkSchema(e);
+  checkLogic(e);
   checkSolutions(e);
   checkExamples(e);
   checkSilence(e);

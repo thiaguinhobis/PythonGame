@@ -53,7 +53,7 @@ export class DailyScreen {
     this.items = buildDaily(this.templates, { mastery: this.save.mastery, bossesBeaten: this.bossesBeaten,
       conceptWorld: Object.fromEntries(Object.values(this.concepts).map((c) => [c.id, c.world])) }, this.date, this.mode);
     if (!this.items.length) {
-      this.say("📦", "Pip", "Ainda não tem nenhum pacote para revisar. Termine a primeira missão (W0-01) e amanhã os conceitos dela voltam aqui como pacotes devolvidos.");
+      this.say("📦", "Pip", "Ainda não tem nenhum pacote para revisar. Termine as primeiras missões do Mundo 0 e amanhã os conceitos dela voltam aqui como pacotes devolvidos.");
       this.body.append(h("button", { class: "btn primary", onclick: () => this.nav.back() }, "Voltar"));
       return;
     }

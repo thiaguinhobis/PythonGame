@@ -1,0 +1,156 @@
+{
+  "id": "L0-1",
+  "world": 0,
+  "type": "logic",
+  "icon": "🧠",
+  "order": "W0-00a",
+  "title": "Oficina de Lógica 1: o robô literal",
+  "concepts": [
+    "algorithm",
+    "computational-thinking"
+  ],
+  "requires_missions": [],
+  "briefing": [
+    {
+      "npc": "marga",
+      "pt": "Antes de te dar Python, vou te ensinar a dar ordens. O robô de carga da Agência é o mais rápido da Trama... e o mais literal."
+    },
+    {
+      "npc": "pip",
+      "pt": "Ele faz {wave}exatamente{/wave} o que você manda, na ordem que você manda. Nem um passo a mais. Igualzinho a um computador."
+    },
+    {
+      "npc": "bento",
+      "pt": "Meu primeiro chefe dizia: quem não sabe dar ordem para um robô não sabe programar. Aqui não tem código, só cabeça."
+    }
+  ],
+  "vocab": [
+    {
+      "en": "algorithm",
+      "pt": "algoritmo"
+    },
+    {
+      "en": "step",
+      "pt": "passo"
+    },
+    {
+      "en": "order",
+      "pt": "ordem"
+    },
+    {
+      "en": "pattern",
+      "pt": "padrão"
+    }
+  ],
+  "lesson_cards": [
+    {
+      "title": "Algoritmo é uma receita",
+      "body_pt": "Algoritmo é uma lista de passos, em ordem, para resolver um problema. Escovar os dentes, fazer café, entregar um pacote: tudo isso é algoritmo. Programa é um algoritmo escrito numa língua que o computador entende."
+    },
+    {
+      "title": "O computador é um gênio sem bom senso",
+      "body_pt": "Ele faz bilhões de contas por segundo, mas não adivinha nada. Se você esquecer um passo que para gente é óbvio (abrir a porta antes de entrar), ele bate a cara na porta. Programar é não pular passos."
+    },
+    {
+      "title": "A ordem importa",
+      "body_pt": "Os mesmos passos em outra ordem dão outro resultado. Apertar o botão do café antes de pôr o copo na máquina molha a mesa toda."
+    },
+    {
+      "title": "Lógica primeiro, Python depois",
+      "body_pt": "Programar tem duas partes: pensar os passos (lógica) e escrever os passos numa língua (Python). O Python só cuida da segunda. Esta Oficina treina a primeira, sem digitar nada: você só toca nas respostas."
+    }
+  ],
+  "logic": [
+    {
+      "kind": "order",
+      "title_pt": "Café na máquina da Agência",
+      "intro_pt": "Monte o algoritmo do café para o robô literal. Uma peça não faz parte: deixe ela de fora.",
+      "items": [
+        "Pegar um copo",
+        "Pôr o copo na máquina",
+        "Pôr a moeda",
+        "Apertar o botão do café",
+        "Esperar o copo encher",
+        "Tirar o copo da máquina"
+      ],
+      "distractors": [
+        {
+          "text": "Beber o café",
+          "why_pt": "o pedido era fazer o café, não beber. E o robô literal não sabe a hora de parar: se você não pediu, não entra."
+        }
+      ],
+      "hint_pt": "Comece pelo que você precisa ter na mão antes de chegar na máquina.",
+      "explain_pt": "Esse é um algoritmo: passos em ordem, um de cada vez. Trocar dois de lugar já quebra tudo."
+    },
+    {
+      "kind": "choice",
+      "title_pt": "O passo esquecido",
+      "question_pt": "Algoritmo para entregar um pacote na sala 2:\n1. Pegar o pacote\n2. Andar até a sala 2\n3. Entregar o pacote\n\nO robô bateu a cara na porta. Que passo faltou?",
+      "choices": [
+        "Abrir a porta da sala 2",
+        "Pegar o pacote de novo",
+        "Andar mais rápido"
+      ],
+      "answer": "Abrir a porta da sala 2",
+      "wrong_pt": {
+        "Pegar o pacote de novo": "Ele já pegou no passo 1. Repetir não resolve: o problema foi a porta.",
+        "Andar mais rápido": "Velocidade não abre porta. O robô só faz o que está escrito, e 'abrir a porta' não estava."
+      },
+      "explain_pt": "Para gente, abrir a porta é óbvio. Para o computador, o que não está escrito não existe. Boa parte dos erros de iniciante é um passo 'óbvio' que ficou de fora."
+    },
+    {
+      "kind": "choice",
+      "title_pt": "A ordem importa",
+      "question_pt": "O que acontece se o robô seguir estes passos?\n1. Entregar o pacote\n2. Pegar o pacote\n3. Andar até a sala 2",
+      "choices": [
+        "Dá errado: ele tenta entregar sem ter o pacote",
+        "Funciona igual, só demora mais",
+        "Ele entrega o pacote duas vezes"
+      ],
+      "answer": "Dá errado: ele tenta entregar sem ter o pacote",
+      "wrong_pt": {
+        "Funciona igual, só demora mais": "Os passos são os mesmos, mas a ordem não. No passo 1 ele ainda não tem nada na mão para entregar.",
+        "Ele entrega o pacote duas vezes": "Só existe um passo de entregar, e ele vem antes de pegar. O robô não volta para trás sozinho."
+      },
+      "explain_pt": "O computador executa de cima para baixo, uma linha de cada vez. Mesmos passos em outra ordem = outro programa."
+    },
+    {
+      "kind": "choice",
+      "title_pt": "Viu um padrão?",
+      "question_pt": "Para levar 3 caixas da esteira até o balcão, o robô faz: pegar, andar, entregar, voltar. E de novo. E de novo. Qual é o melhor jeito de escrever isso?",
+      "choices": [
+        "Repita 3 vezes: pegar, andar, entregar, voltar",
+        "Escrever os 4 passos 3 vezes seguidas",
+        "Mandar o robô levar as 3 caixas de uma vez"
+      ],
+      "answer": "Repita 3 vezes: pegar, andar, entregar, voltar",
+      "wrong_pt": {
+        "Escrever os 4 passos 3 vezes seguidas": "Funciona, mas são 12 linhas. E se fossem 100 caixas? Quando um bloco se repete, o programador escreve uma vez só e manda repetir.",
+        "Mandar o robô levar as 3 caixas de uma vez": "O robô carrega uma caixa por vez. Ignorar uma regra do problema quebra o programa (isso é uma RESTRIÇÃO do Mapa 5Qs)."
+      },
+      "hint_pt": "Qual opção continua curta mesmo se forem 100 caixas?",
+      "explain_pt": "Isso é reconhecer padrões: ver o que se repete e escrever uma vez só. Em Python, o 'repita' se chama laço (loop) e você aprende no Mundo 3."
+    }
+  ],
+  "hints": [
+    "Leia cada passo como o robô leria: sem completar nada de cabeça.",
+    "Se o robô ainda não tem uma coisa na mão, ele não consegue usar essa coisa."
+  ],
+  "rewards": {
+    "tips": 20,
+    "xp": 30,
+    "manual_pages": [
+      "pensamento-computacional"
+    ]
+  },
+  "outro": [
+    {
+      "npc": "marga",
+      "pt": "Robô intacto, café na mesa. Você tem futuro, novato."
+    },
+    {
+      "npc": "pip",
+      "pt": "Agora sim: quem pensa os passos é você. O Python só escreve. Bip!"
+    }
+  ]
+}

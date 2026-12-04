@@ -9,7 +9,7 @@
     "string",
     "console"
   ],
-  "requires_missions": [],
+  "requires_missions": ["L0-2"],
   "seals_required": [
     "badge"
   ],

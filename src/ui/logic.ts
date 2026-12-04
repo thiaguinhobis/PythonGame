@@ -23,6 +23,8 @@ export function renderPuzzle(p: Puzzle, key: string, onResult: Result): HTMLElem
     fb.hidden = false;
     fb.className = `pz-feedback ${ok ? "ok" : "bad"}`;
     fb.replaceChildren(...msg.filter((m) => m !== "").map((m) => (typeof m === "string" ? h("p", {}, m) : m)));
+    // no celular o retorno pode ficar abaixo da dobra: rola até ele
+    requestAnimationFrame(() => fb.scrollIntoView?.({ block: "nearest", behavior: "smooth" }));
   };
   const win = (...extra: (string | Node)[]) => {
     if (solved) return;
