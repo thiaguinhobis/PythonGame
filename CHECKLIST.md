@@ -147,7 +147,7 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Cada pergunta mostra "Pergunta N de 5", o significado da etapa (💡) e o exemplo da máquina de café (☕); o pedido fica sempre à vista
 - ☑ W0-01..06: perguntas reescritas em linguagem simples; toda escolha errada explica por que está errada (`wrong_pt`)
 - ☑ Validador exige `wrong_pt` em escolha errada e rejeita alternativa contida em outra; Manual "Método 5Qs" explica o porquê
-- ☑ Testes: validador 149 missões 100%; `npm run check` ok; e2e Mundo 0 74 ✅; test:audio 44 ✅; test:pwa 26 ✅; test:cloud 17 ✅ (desktop + Pixel 7, console sem erros)
+- ☑ Testes: validador 149 missões 100%; `npm run check` ok; e2e Mundo 0 74 ✅; test:audio 44 ✅; test:pwa 26 ✅; test:cloud 17 ✅ (desktop + Pixel 7, console sem erros); suíte completa test:e2e (Mundos 0 a 10 + contratos) 1136 ✅ e 0 ❌
 
 ---
 
