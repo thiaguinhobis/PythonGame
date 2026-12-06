@@ -170,6 +170,13 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ `?dev=1` libera mundos, missões, selos, Manual e Oficina; pular etapas; botão "Colar a solução"; 9999 🪙
 - ☑ Save separado (`correio-da-trama/save-dev`), sem nuvem; selo roxo com "Sair"; `npm run test:dev` (desktop + Pixel 7)
 
+## Extra: 🎮 Modo jogo (protótipo, pedido do Thiago em 06/12/2026) ☑ protótipo no ar 06/12/2026, aguardando opinião
+- ☑ `?ui=jogo` (lembrado no aparelho): cena 3D em tela cheia; Missão, Código e Console viram janelinhas que abrem quando a etapa pede
+- ☑ Computador: janelas arrastáveis pelo título e redimensionáveis, doca no canto, Pip fala por cima da cena
+- ☑ Celular: uma gaveta por vez, a câmera mira no pedaço livre da tela, a gaveta some durante a animação e volta depois
+- ☑ Botão 🗂️/🎮 na missão troca de modo sem perder progresso; modo clássico intacto; `npm run test:gameui` (desktop + Pixel 7)
+- ☐ Decidir com o Thiago se vira o padrão (e levar para a Oficina do Pardal e o Desafio do Dia)
+
 ---
 
 ## Decisões registradas

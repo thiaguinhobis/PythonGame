@@ -696,3 +696,66 @@ button { font: inherit; color: inherit; }
   .dev-badge { left: auto; right: 10px; bottom: 150px; transform: none; padding: 4px 6px 4px 9px; font-size: 12px; }
   .dev-badge .dev-long { display: none; }
 }
+
+/* ---------- 🎮 modo jogo (protótipo, ?ui=jogo): cena em tela cheia + janelinhas ---------- */
+.ui-toggle { padding: 1px 8px; }
+.app-mission.game-ui { position: relative; }
+.app-mission.game-ui > .topbar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 1000; border: 0; pointer-events: none;
+  background: linear-gradient(#0b121ae6, #0b121a00);
+}
+.app-mission.game-ui > .topbar > * { pointer-events: auto; }
+.mission.game-ui { display: block; position: relative; padding: 0; flex: 1; min-height: 0; overflow: hidden; }
+.mission.game-ui .pane-scene { position: absolute; inset: 0; border: 0; border-radius: 0; display: flex; }
+.mission.game-ui .pane.win {
+  position: absolute; display: flex; z-index: 10;
+  background: #13202bf2; border: 1px solid #2e4a63; border-radius: 14px;
+  box-shadow: 0 12px 40px #000a, 0 0 0 1px #ffffff08 inset; backdrop-filter: blur(6px);
+  animation: win-in 0.18s ease-out;
+}
+.mission.game-ui .pane.win:not(.open) { display: none; }
+@keyframes win-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+.win-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; flex: none; cursor: grab; user-select: none;
+  background: linear-gradient(#1d3243, #172836); border-bottom: 1px solid #2e4a63; border-radius: 14px 14px 0 0; touch-action: none; }
+.win-head:active { cursor: grabbing; }
+.win-title { flex: 1; font-weight: 700; font-size: 14px; }
+.win-min { background: none; border: 1px solid transparent; border-radius: 6px; color: var(--muted); cursor: pointer; padding: 0 10px; font-size: 16px; line-height: 26px; }
+.win-min:hover { border-color: var(--line); color: var(--text); }
+/* lugares iniciais no computador: missão à esquerda, código à direita, console embaixo do código */
+.mission.game-ui .pane-lesson { left: 16px; top: 58px; width: min(420px, 32vw); max-height: calc(100% - 140px); resize: both; }
+.mission.game-ui .pane-lesson .lesson { height: auto; flex: 1; overflow: auto; }
+.mission.game-ui .pane-code { right: 16px; top: 58px; bottom: 16px; width: min(600px, 42vw); resize: horizontal; }
+.mission.game-ui.console-open .pane-code { bottom: calc(34% + 24px); }
+.mission.game-ui .pane-console { right: 16px; bottom: 16px; height: 34%; width: min(600px, 42vw); resize: both; }
+.mission.game-ui .pane-code .tools { padding: 8px; border-top: 1px solid #2e4a63; flex: none; }
+/* doca: os botões que abrem e fecham as janelas */
+.game-dock { position: absolute; z-index: 1001; left: 16px; bottom: 16px; display: flex; gap: 6px;
+  padding: 6px; border-radius: 999px; background: #0d1620d9; border: 1px solid #2e4a63; box-shadow: 0 8px 24px #0008; }
+.game-dock .btn { border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+.game-dock .btn[aria-pressed="true"] { background: #24425a; border-color: var(--teal); }
+/* fala do Pip por cima da cena */
+/* no vão entre a janela da missão (esquerda) e a do código (direita), embaixo, onde a cena não tem nada importante */
+.mission.game-ui .pip-float { position: absolute; z-index: 1002; bottom: 16px; margin: 0; max-width: 520px;
+  left: calc(min(420px, 32vw) + 32px); right: calc(min(600px, 42vw) + 32px);
+  background: #1a3b3ef2; box-shadow: 0 10px 30px #000a; padding-right: 34px; }
+.mission.game-ui:not(.code-open):not(.console-open) .pip-float { right: 16px; margin-left: auto; }
+.pip-close { position: absolute; top: 4px; right: 4px; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; padding: 4px 8px; }
+
+@media (max-width: 820px) {
+  .mission.game-ui { --dock-h: 58px; }
+  .mission.game-ui .pane.win, .mission.game-ui .pane-lesson, .mission.game-ui .pane-code, .mission.game-ui .pane-console,
+  .mission.game-ui.console-open .pane-code {
+    left: 0 !important; right: 0 !important; top: auto !important; width: auto !important; max-height: none;
+    bottom: var(--dock-h) !important; height: 58% !important; border-radius: 16px 16px 0 0; resize: none; flex: none;
+    animation: sheet-in 0.2s ease-out;
+  }
+  .mission.game-ui .pane-code { height: 64% !important; }
+  .win-head { cursor: default; }
+  @keyframes sheet-in { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .mission.game-ui .pane-code.open .symbol-bar { display: flex; }
+  .game-dock { left: 0; right: 0; bottom: 0; transform: none; border-radius: 0; border-width: 1px 0 0; height: var(--dock-h); padding: 6px 8px; background: #0d1620f2; }
+  .game-dock .btn { flex: 1; padding: 6px 4px; font-size: 14px; }
+  .app-mission.game-ui > .topbar .pills { flex-wrap: nowrap; }
+  .app-mission.game-ui > .topbar .py-status.ok { display: none; } /* pronto = some, para o topo caber numa linha */
+  .mission.game-ui .pip-float { top: 54px; bottom: auto; left: 10px !important; right: 10px !important; max-width: none; margin: 0; }
+}

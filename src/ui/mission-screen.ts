@@ -18,6 +18,7 @@ import { duckMusic } from "../audio/mixer";
 import { PythonBridge, TimeoutError } from "../python/bridge";
 import type { Action, HistoryEntry, Mode, PyError, RunResult, Scene, Vars } from "../python/types";
 import { DEV } from "../state/devmode";
+import { GAME_UI, setGameUi } from "../state/uimode";
 import { newProgress, storeSave, type MissionProgress, type SaveData } from "../state/save";
 import { clear, h } from "./dom";
 import { renderMapForm } from "./map-form";
@@ -34,6 +35,8 @@ const ALL_SEALS = ["badge", "voice", "label", "choice", "persistence", "repetiti
 const SCRATCH = "# Rascunho livre: experimente o que quiser aqui.\n# O editor da missão abre na etapa Modificar ou Criar.\n";
 
 type Tab = "scene" | "code" | "console" | "lesson";
+type Win = "lesson" | "code" | "console";
+const WINS: Win[] = ["lesson", "code", "console"];
 
 export interface MissionNav {
   back: () => void;               // volta ao mapa do mundo
@@ -55,6 +58,8 @@ export class MissionScreen {
   private pendingError: string | null = null;  // tipo do último erro, para contar "erros derrotados"
   private lastErrorRule: string | null = null;
   private mobile = matchMedia("(max-width: 820px)");
+  private game = GAME_UI; // 🎮 modo jogo: cena em tela cheia + janelinhas
+  private winZ = 10;
   private steps: StepId[];
   private step: StepId;
   private prog: MissionProgress;
@@ -96,7 +101,9 @@ export class MissionScreen {
         ? h("button", { class: "btn small back-btn", title: "Voltar", onclick: () => this.nav?.back() }, this.nav.backLabel ?? "🗺️ Mapa")
         : h("div", { class: "brand" }, h("span", { class: "logo" }, "📦"), h("span", {}, "Correio da Trama")),
       h("div", { class: "mission-title" }, this.mission.title),
-      h("div", { class: "pills" }, this.els.fuel, this.els.stars, this.els.tips, this.els.pyStatus),
+      h("div", { class: "pills" }, this.els.fuel, this.els.stars, this.els.tips, this.els.pyStatus,
+        h("button", { class: "btn small ui-toggle", title: this.game ? "Voltar ao modo clássico (4 painéis)" : "Experimentar o modo jogo (tela cheia + janelinhas)",
+          onclick: () => this.switchUi() }, this.game ? "🗂️" : "🎮")),
     );
 
     // painéis
@@ -148,7 +155,8 @@ export class MissionScreen {
     const tools = h("div", { class: "tools" }, this.els.mainTools, this.els.stepTools);
 
     this.els.main = h("main", { class: "mission", "data-tab": "lesson" }, scenePane, lessonPane, codePane, tools, consolePane);
-    this.root.append(top, tabBar, this.els.main);
+    if (this.game) this.buildGameUi(top, { lesson: lessonPane, code: codePane, console: consolePane }, tools);
+    else this.root.append(top, tabBar, this.els.main);
 
     // editor
     this.editor = new CodeEditor({
@@ -165,6 +173,7 @@ export class MissionScreen {
       onTest: () => this.execute("test"),
     });
     codePane.append(createSymbolBar(this.editor));
+    if (this.game) codePane.append(tools); // no modo jogo, Rodar/Testar moram dentro da janela do código
 
     // cena 3D
     const lowPower = this.mobile.matches || (navigator.hardwareConcurrency ?? 8) <= 4;
@@ -188,8 +197,116 @@ export class MissionScreen {
 
   /** Chegada pela nave (depois da cinemática do mapa). */
   arrive() {
+    if (this.game) {
+      for (const k of WINS) this.setWin(k, false);
+      return this.scene3d.playArrival().then(() => this.layoutStep());
+    }
     this.showTab("scene");
     return this.scene3d.playArrival();
+  }
+
+  // ---------- 🎮 modo jogo: cena em tela cheia + janelinhas ----------
+  private buildGameUi(top: HTMLElement, panes: Record<Win, HTMLElement>, _tools: HTMLElement) {
+    const main = this.els.main;
+    main.classList.add("game-ui");
+    main.removeAttribute("data-tab");
+    this.root.classList.add("game-ui");
+    const titles: Record<Win, string> = { lesson: "📘 Missão", code: "⌨️ Código", console: "🖥️ Console" };
+    for (const k of WINS) {
+      const pane = panes[k];
+      this.els[`win-${k}`] = pane;
+      pane.classList.add("win");
+      pane.dataset.win = k;
+      const head = h("div", { class: "win-head" },
+        h("span", { class: "win-title" }, titles[k]),
+        h("button", { class: "win-min", title: "Minimizar", "aria-label": `Minimizar ${titles[k]}`, onclick: () => this.setWin(k, false) }, "—"));
+      pane.prepend(head);
+      pane.addEventListener("pointerdown", () => this.raise(pane));
+      this.draggable(pane, head);
+    }
+    // o Pip fala por cima da cena (não some quando a janela da missão está fechada)
+    this.els.pip.classList.add("pip-float");
+    main.append(this.els.pip);
+    const dock = h("nav", { class: "game-dock", "aria-label": "Janelas" },
+      ...WINS.map((k) => (this.els[`dock-${k}`] = h("button", { class: "btn", "data-win": k, "aria-pressed": "false", onclick: () => this.toggleWin(k) }, titles[k]))));
+    main.append(dock);
+    this.root.append(top, main);
+  }
+
+  private setWin(k: Win, open: boolean) {
+    const pane = this.els[`win-${k}`];
+    if (!pane) return;
+    pane.classList.toggle("open", open);
+    this.els[`dock-${k}`]?.setAttribute("aria-pressed", String(open));
+    this.els.main.classList.toggle(`${k}-open`, open);
+    if (open) {
+      this.raise(pane);
+      if (k === "code") requestAnimationFrame(() => this.editor.view.requestMeasure());
+    }
+    requestAnimationFrame(() => this.fitSceneToWindows());
+  }
+
+  /** No celular, a gaveta aberta cobre a parte de baixo: a cena mira no pedaço livre de cima. */
+  private fitSceneToWindows() {
+    if (!this.scene3d) return;
+    if (!this.mobile.matches) { this.scene3d.setViewInset(0); return; }
+    const area = this.els.main.getBoundingClientRect();
+    const covers = [...this.els.main.querySelectorAll<HTMLElement>(".pane.win.open, .game-dock")]
+      .map((el) => el.getBoundingClientRect().top).filter((t) => t > area.top);
+    const top = covers.length ? Math.min(...covers) : area.bottom;
+    this.scene3d.setViewInset(area.height ? (area.bottom - top) / area.height : 0);
+  }
+
+  private toggleWin(k: Win) {
+    const open = !this.els[`win-${k}`].classList.contains("open");
+    sfx("pop");
+    if (open) this.showTab(k);
+    else this.setWin(k, false);
+  }
+
+  /** Janelas certas para a etapa: a missão sempre; o código só quando a etapa tem código para escrever ou ler. */
+  private layoutStep() {
+    const codeful = !!this.stage || this.step === "investigate";
+    if (this.mobile.matches) { this.showTab(codeful ? "code" : "lesson"); return; }
+    this.setWin("lesson", true);
+    this.setWin("code", codeful);
+    this.setWin("console", false);
+  }
+
+  private raise(pane: HTMLElement) {
+    if (this.mobile.matches) return;
+    pane.style.zIndex = String(++this.winZ);
+  }
+
+  /** Arrastar a janela pela barra do título (só no computador; no celular elas são gavetas fixas). */
+  private draggable(pane: HTMLElement, handle: HTMLElement) {
+    handle.addEventListener("pointerdown", (e) => {
+      if (this.mobile.matches || (e.target as HTMLElement).closest("button")) return;
+      const box = pane.getBoundingClientRect();
+      const area = this.els.main.getBoundingClientRect();
+      const dx = e.clientX - box.left, dy = e.clientY - box.top;
+      Object.assign(pane.style, { width: `${box.width}px`, height: `${box.height}px`, right: "auto", bottom: "auto" });
+      handle.setPointerCapture(e.pointerId);
+      const move = (ev: PointerEvent) => {
+        const x = Math.min(Math.max(ev.clientX - dx - area.left, 0), area.width - 80);
+        const y = Math.min(Math.max(ev.clientY - dy - area.top, 0), area.height - 40);
+        pane.style.left = `${x}px`;
+        pane.style.top = `${y}px`;
+      };
+      const up = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); };
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", up);
+    });
+    // dois cliques no título: a janela volta para o lugar dela
+    handle.addEventListener("dblclick", () => { for (const p of ["left", "top", "right", "bottom", "width", "height"]) pane.style.removeProperty(p); });
+  }
+
+  private switchUi() {
+    setGameUi(!this.game);
+    storeSave(this.save, true);
+    const url = new URL(location.href);
+    url.search = `?m=${encodeURIComponent(this.mission.id)}`;
+    location.href = url.toString();
   }
 
   dispose() {
@@ -244,7 +361,8 @@ export class MissionScreen {
     this.renderTaskStrip();
     this.renderSteps();
     this.renderStep();
-    if (this.mobile.matches) this.showTab(stage ? "code" : "lesson");
+    if (this.game) this.layoutStep();
+    else if (this.mobile.matches) this.showTab(stage ? "code" : "lesson");
     else this.showTab("lesson");
     this.els.lesson.scrollTop = 0;
   }
@@ -684,11 +802,24 @@ export class MissionScreen {
     clear(p);
     const line = h("p", {});
     p.append(h("span", { class: "who", "aria-hidden": "true" }, npc.icon), h("div", {}, h("b", {}, npc.name), line));
+    if (this.game) p.append(h("button", { class: "pip-close", title: "Fechar", "aria-label": "Fechar a fala do Pip", onclick: (e: Event) => { e.stopPropagation(); p.hidden = true; } }, "✕"));
     p.hidden = false;
     typeInto(line, text, who, p);
   }
 
+  /** Pedido de "olhe para cá": no celular troca a aba; no modo jogo abre a janelinha (no computador também). */
+  private focusTab(tab: Tab) {
+    if (this.game || this.mobile.matches) this.showTab(tab);
+  }
+
   showTab(tab: Tab) {
+    if (this.game) {
+      // no celular, uma gaveta por vez; "scene" fecha todas para a cena aparecer inteira
+      if (tab === "scene") { if (this.mobile.matches) for (const k of WINS) this.setWin(k, false); return; }
+      this.setWin(tab, true);
+      if (this.mobile.matches) for (const k of WINS) if (k !== tab) this.setWin(k, false);
+      return;
+    }
     this.els.main.dataset.tab = tab;
     this.root.querySelectorAll<HTMLButtonElement>(".mobile-tabs button").forEach((b) =>
       b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
@@ -769,7 +900,7 @@ export class MissionScreen {
       } catch (err) {
         if (err instanceof TimeoutError) {
           this.showError(TIMEOUT_ERROR);
-          if (this.mobile.matches) this.showTab("console");
+          this.focusTab("console");
           return null;
         }
         throw err;
@@ -777,7 +908,7 @@ export class MissionScreen {
       if (res.status !== "need_input") return res;
       // pergunta ao jogador no console
       this.renderStdout(res.stdout);
-      if (this.mobile.matches) this.showTab("console");
+      this.focusTab("console");
       this.showOut("console");
       inputs.push(await this.askInput());
     }
@@ -861,19 +992,20 @@ export class MissionScreen {
 
     const hasActions = res.actions.length > 0;
     if (hasActions) {
-      if (this.mobile.matches) this.showTab("scene");
+      this.focusTab("scene");
       await this.scene3d.play(res.actions, (_i, a) => this.onAction(a), this.playSignal);
       this.editor.highlightLine(null);
+      if (this.game && this.mobile.matches && !res.error && !isTest) this.showTab("code");
     }
     // Mundo Programável: thiago.uniform_color = ..., pardal.color = ... ficam salvos (valem no mapa e nas próximas missões)
     if (keepEntities(this.save, res)) storeSave(this.save);
     if (res.error) {
       this.showError(res.error);
-      if (this.mobile.matches) this.showTab("console");
+      this.focusTab("console");
     } else if (isTest) {
       this.renderTests(res);
       this.showOut("tests");
-      if (this.mobile.matches) this.showTab("console");
+      this.focusTab("console");
       this.sameErrorCount = 0;
     } else {
       if (res.world?.all_delivered) this.pipSays("Entrega feita! 🎉 Agora clique em 🧪 Testar para ganhar as estrelas.");
@@ -882,7 +1014,9 @@ export class MissionScreen {
         : "Rodou! No console aparecem também os valores que suas funções devolvem. Quando estiver certo, 🧪 Testar.");
       else if (this.stage) this.pipSays(res.stdout || hasActions ? "Rodou! Quando achar que está certo, clique em 🧪 Testar." : "Seu programa rodou, mas não mostrou nada nem mexeu no mundo.");
       else if (!res.stdout && !hasActions) this.pipSays("Seu programa rodou, mas não mostrou nada nem mexeu no mundo.");
-      if (this.mobile.matches && !hasActions && (res.stdout || res.probes?.length)) this.showTab("console");
+      // no modo jogo (computador) o console abre sempre que houver saída; no resto, só quando a cena não mexeu
+      const wide = this.game && !this.mobile.matches;
+      if ((wide || !hasActions) && (res.stdout || res.probes?.length)) this.focusTab("console");
       this.sameErrorCount = 0;
     }
   }
@@ -946,7 +1080,7 @@ export class MissionScreen {
     // usar dica reduz a gorjeta (−20% por nível), nunca as estrelas
     if (level + 1 > this.prog.hints) { this.prog.hints = level + 1; storeSave(this.save); }
     this.hintLevel = Math.min(this.hintLevel + 1, hints.length - 1);
-    if (this.mobile.matches) this.showTab("lesson");
+    this.focusTab("lesson");
   }
 
   private renderVars(vars: Vars) {
@@ -1056,7 +1190,7 @@ export class MissionScreen {
     this.els.stepTools.hidden = false;
     this.showOut("vars");
     this.editor.setReadOnly(true);
-    if (this.mobile.matches) this.showTab("code");
+    this.focusTab("code");
     this.stepTo(+1);
   }
 

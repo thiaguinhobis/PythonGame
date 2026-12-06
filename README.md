@@ -66,6 +66,10 @@ Abra **https://thiaguinhobis.github.io/PythonGame/?dev=1**
 - Continua ligado enquanto a aba estiver aberta; para sair, toque em **Sair** no selo roxo (ou abra o link com `?dev=0`).
 - Atalhos: `?dev=1&w=3` abre o Mundo 3; `?dev=1&m=W5-02` abre uma missão; `?dev=1&o=0` abre a Oficina; `?dev=1&d=1` o Desafio do Dia.
 
+## 🎮 Modo jogo (protótipo)
+
+Abra **https://thiaguinhobis.github.io/PythonGame/?ui=jogo**: a cena 3D ocupa a tela inteira e a missão, o código e o console abrem em janelinhas quando a etapa pede. Fica lembrado no aparelho; o botão 🗂️ dentro da missão volta ao modo clássico (e o 🎮 liga de novo). O progresso é o mesmo nos dois modos.
+
 ## Jogar pelo link (GitHub Pages) e instalar no celular
 
 O workflow `.github/workflows/deploy.yml` publica o jogo a cada push na `main`:

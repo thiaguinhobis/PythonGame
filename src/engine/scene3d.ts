@@ -83,6 +83,7 @@ export class GameScene {
     this.stage.onResize = () => {
       // a aba da cena estava escondida (tamanho 0) quando a cena carregou: enquadra agora
       if (!this.framedVisible && this.container.clientWidth > 0 && this.gridSize) this.frameCamera(...this.gridSize);
+      this.applyInset();
     };
     this.stage.onUpdate((dt, time) => {
       animateBackdrop(dt);
@@ -306,6 +307,29 @@ export class GameScene {
     this.courier.group.position.set(this.wx(x), 0, this.wz(z));
     this.courier.group.rotation.y = FACING_ANGLE[facing] ?? 0;
     this.courier.rest();
+  }
+
+  private viewInset = 0;
+  /** 🎮 Modo jogo no celular: uma gaveta cobre a parte de baixo da tela (fração 0..1).
+   *  A imagem sobe e encolhe um pouco para a ilha caber no pedaço que sobra, sem mexer na câmera de verdade. */
+  setViewInset(bottom: number) {
+    const v = Math.min(Math.max(bottom, 0), 0.8);
+    if (Math.abs(v - this.viewInset) < 0.01) return;
+    this.viewInset = v;
+    this.applyInset();
+  }
+
+  private applyInset() {
+    const cam = this.stage.camera;
+    const w = this.container.clientWidth, h = this.container.clientHeight;
+    if (!this.viewInset || !w || !h) {
+      cam.clearViewOffset();
+      cam.zoom = 1;
+    } else {
+      cam.setViewOffset(w, h, 0, (h * this.viewInset) / 2, w, h);
+      cam.zoom = Math.min(1, (1 - this.viewInset) * 1.5);
+    }
+    cam.updateProjectionMatrix();
   }
 
   /** Põe a câmera longe o bastante para a ilha inteira caber na tela (em pé ou deitada). */
