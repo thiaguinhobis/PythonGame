@@ -23,7 +23,8 @@
     "test:mp": "node scripts/e2e-programmable.mjs",
     "test:dev": "node scripts/e2e-dev.mjs",
     "test:gameui": "node scripts/e2e-gameui.mjs",
-    "test:hub": "node scripts/e2e-hub.mjs"
+    "test:hub": "node scripts/e2e-hub.mjs",
+    "test:turbo": "node scripts/e2e-turbo.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

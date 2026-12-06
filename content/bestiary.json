@@ -22,7 +22,7 @@
     { "id": "ferramenta", "name": "🔧 Ferramenta Trocada", "types": ["AttributeError", "LockedError"],
       "about_pt": "Tenta usar um método ou atributo que o objeto não tem (ou que ainda está 🔒 no jogo).",
       "beat_pt": "Use dir(objeto) ou help(objeto) para ver o que ele sabe fazer; confira o tipo do valor." },
-    { "id": "carrossel", "name": "🎠 Carrossel Infinito", "types": ["StepLimit", "Timeout"],
+    { "id": "carrossel", "name": "🎠 Carrossel Infinito", "types": ["InfiniteLoop", "StepLimit", "Timeout"],
       "about_pt": "Um loop que nunca termina: a condição do while nunca fica falsa.",
       "beat_pt": "Dentro do loop, algo precisa mudar a condição (ex.: i = i + 1). Faça o teste de mesa das 3 primeiras voltas." },
     { "id": "espelho", "name": "🪞 Espelho Sem Fim", "types": ["RecursionError"],

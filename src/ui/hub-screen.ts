@@ -25,6 +25,7 @@ export interface HubData {
 export interface HubNav extends WorldNav {
   list: () => void;           // 📋 a lista clássica de missões
   bestiary: () => void;       // 👾 Bestiário
+  turbo: () => void;          // ⚡ Ronda Turbo
 }
 
 const VOICE: Record<string, string> = { marga: "marga", bento: "bento", nanda: "nanda" };
@@ -261,7 +262,7 @@ export class HubScreen {
     switch (st.action) {
       case "missions": return this.openMissions(st);
       case "shop": return this.talkThen(st, () => this.nav.shop(), "🛍️ Abrir a lojinha");
-      case "board": return this.openChoices(st, [["📅 Desafio do Dia", () => this.nav.daily()], ["📋 Contratos", () => this.nav.contracts()]]);
+      case "board": return this.openChoices(st, [["⚡ Ronda Turbo (1 a 3 min)", () => this.nav.turbo()], ["📅 Desafio do Dia", () => this.nav.daily()], ["📋 Contratos", () => this.nav.contracts()]]);
       case "library": return this.openChoices(st, [["📖 Manual do Entregador", () => this.nav.manual()], ["👾 Bestiário", () => this.nav.bestiary()]]);
       case "workshop":
         if (!workshopOpen(this.save)) return this.say(st, `A Oficina abre depois da missão ${WORKSHOP.unlocked_by}. Bip... ainda não!`);

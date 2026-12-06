@@ -10,7 +10,7 @@ import { currentStreak, finishDaily, review, today } from "../state/review.ts";
 import { storeSave, type SaveData } from "../state/save";
 import { clear, h } from "./dom";
 
-export interface DailyNav { back: () => void; backLabel: string; panel: () => void }
+export interface DailyNav { back: () => void; backLabel: string; panel: () => void; turbo?: () => void }
 export interface ConceptInfo { id: string; name_pt: string; world: number }
 
 const ERROR_CHOICE = "💥 Dá erro";
@@ -35,9 +35,12 @@ export class DailyScreen {
       h("button", { class: "btn small back-btn", onclick: () => nav.back() }, nav.backLabel),
       h("div", { class: "mission-title" }, mode === "daily" ? "📅 Desafio do Dia" : "🏋️ Treino livre"),
       this.pills);
+    // ⚡ atalho para a Ronda Turbo (1 a 3 min, só toques): também vale o Desafio do Dia
+    const turbo = nav.turbo ? h("button", { class: "btn turbo-btn", onclick: () => nav.turbo?.() },
+      "⚡ Sem tempo? ", h("b", {}, "Ronda Turbo"), h("span", { class: "muted" }, " · 1 a 3 min, só toques")) : null;
     this.dots = h("div", { class: "daily-dots", "aria-label": "Progresso" });
     this.body = h("div", { class: "daily-body" });
-    root.append(top, h("main", { class: "daily" }, h("div", { class: "daily-col" }, this.dots, this.body)));
+    root.append(top, h("main", { class: "daily" }, h("div", { class: "daily-col" }, turbo, this.dots, this.body)));
     this.refreshPills();
     this.start();
   }

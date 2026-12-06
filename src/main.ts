@@ -8,6 +8,9 @@ import { backfillMastery, missionLock, missionStars } from "./game/progress";
 import type { DailyTemplate } from "./game/daily.ts";
 import { dueConcepts, today } from "./state/review.ts";
 import { DailyScreen } from "./ui/daily-screen";
+import { TurboScreen } from "./ui/turbo-screen";
+import type { TurboItem } from "./game/turbo";
+import turboData from "../content/turbo.json";
 import { ExamScreen } from "./ui/exam-screen";
 import type { ExamQuestion } from "./game/exam";
 import { openPanel, type PanelConcept } from "./ui/panel";
@@ -139,6 +142,7 @@ function openWorld(id: number, arriving = false, asList = false) {
       shop: () => openShop(save, SHOP, MISSIONS, () => hub.refresh()),
       manual: () => { sfx("page"); openManual(save, MANUAL, bridge); },
       daily: () => openDaily("daily", () => openWorld(id), "🗺️ Mundo"),
+      turbo: () => openTurbo(() => openWorld(id), "🗺️ Mundo"),
       panel,
       contracts: () => board(id),
       contractsDue: () => openContracts(save, realMissions),
@@ -257,9 +261,21 @@ function openDaily(mode: "daily" | "train", back: () => void, backLabel: string)
   current?.dispose();
   app.className = "app-daily";
   apiContext.unlocked = null;
-  const screen = new DailyScreen(app, bridge, DAILY, CONCEPT_BY_ID, save, bossesBeaten(), mode, { back, backLabel, panel });
+  const screen = new DailyScreen(app, bridge, DAILY, CONCEPT_BY_ID, save, bossesBeaten(), mode,
+    { back, backLabel, panel, turbo: () => openTurbo(back, backLabel) });
   current = screen;
   game.__game = { screen: "daily", ...screen.testHooks() };
+  fadeIn();
+}
+
+/** ⚡ Ronda Turbo: o Desafio do Dia em 1 a 3 minutos (Caça ao Bug, Duelo do Zeno, Monta-blocos). */
+function openTurbo(back: () => void, backLabel: string) {
+  current?.dispose();
+  app.className = "app-daily";
+  apiContext.unlocked = null;
+  const screen = new TurboScreen(app, bridge, (turboData as unknown as { items: TurboItem[] }).items, save, { back, backLabel, panel });
+  current = screen;
+  game.__game = { screen: "turbo", ...screen.testHooks() };
   fadeIn();
 }
 
@@ -290,7 +306,8 @@ async function start() {
     startCloudSync(save);
   }
   const params = new URLSearchParams(location.search);
-  if (params.get("d")) openDaily("daily", () => openMap(), "🌌 Trama");
+  if (params.get("d") === "turbo") openTurbo(() => openMap(), "🌌 Trama");
+  else if (params.get("d")) openDaily("daily", () => openMap(), "🌌 Trama");
   else if (params.get("m")) openMission(params.get("m")!);
   else if (params.get("w")) openWorld(Number(params.get("w")));
   else if (params.get("o")) openWorkshop(Number(params.get("o")) || 0);

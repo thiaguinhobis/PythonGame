@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { createRuntime, loadScene } from "./lib/pyrun.mjs";
 import { allValues, dailyTests, fill } from "../src/game/daily.ts";
 import { EXAM } from "../src/game/exam.ts";
+import { blocksProgram, bugProgram, joinTokens } from "../src/game/turbo.ts";
 
 const MISSION_DIR = "content/missions";
 const TEST_KINDS = new Set(["same_as", "stdout", "call", "world", "variables", "no_print", "ast", "file", "steps", "tests_vs", "comment_keywords", "state"]);
@@ -465,6 +466,56 @@ function checkDaily(entries) {
     }
   }
   console.log(`Desafio do Dia: ${n} template(s), ${runs} execuções conferidas.`);
+  checkTurbo(known, sealsAt);
+}
+
+// 7b. ⚡ Ronda Turbo (content/turbo.json): conceitos já ensinados; Caça ao Bug = o código original dá o erro
+// declarado e o conserto certo roda (os errados dão erro ou mostram outra coisa); Duelo do Zeno = o código imprime
+// um dos portais; Monta-blocos = os blocos na ordem certa rodam, mostram algo, e embaralhados não ficam iguais.
+function checkTurbo(known, sealsAt) {
+  const { items } = JSON.parse(readFileSync("content/turbo.json", "utf8"));
+  const ids = new Set();
+  const count = { bug: 0, zeno: 0, blocks: 0 };
+  for (const it of items) {
+    const id = `turbo ${it.id}`;
+    if (ids.has(it.id)) bad(id, "id repetido");
+    ids.add(it.id);
+    if (!it.explain_pt) bad(id, "falta explain_pt");
+    if (!it.concepts?.length) { bad(id, "falta concepts"); continue; }
+    const unknown = it.concepts.filter((c) => !known.has(c) || !sealsAt[c]);
+    if (unknown.length) { bad(id, `conceito(s) não ensinado(s) em nenhuma missão: ${unknown.join(", ")}`); continue; }
+    const seals = [...new Set(it.concepts.flatMap((c) => sealsAt[c]))];
+    const run = (code) => rt.run({ code, mode: "run", seals, inputs: [] });
+    count[it.kind] = (count[it.kind] ?? 0) + 1;
+    if (it.kind === "bug") {
+      if (!it.lines?.length || it.fixes?.length !== 3 || !(it.bad >= 0 && it.bad < it.lines.length) || !(it.right >= 0 && it.right < 3)) { bad(id, "bug precisa de lines, bad, 3 fixes e right"); continue; }
+      const orig = run(bugProgram(it, null));
+      if (!orig.error) bad(id, "o código original não dá erro");
+      else if (orig.error.type !== it.error) bad(id, `o código original dá ${orig.error.type}, não ${it.error}`);
+      const good = run(bugProgram(it, it.right));
+      if (good.error) { bad(id, `o conserto certo dá erro: ${good.error.pt}`); continue; }
+      it.fixes.forEach((_, k) => {
+        if (k === it.right) return;
+        const r = run(bugProgram(it, k));
+        if (!r.error && r.stdout === good.stdout) bad(id, `o conserto errado ${k} roda e mostra o mesmo que o certo`);
+      });
+    } else if (it.kind === "zeno") {
+      const r = run(it.code + "\n");
+      if (r.error) { bad(id, `o código dá erro: ${r.error.pt}`); continue; }
+      const out = r.stdout.trim();
+      if (!it.portals?.includes(out)) bad(id, `o código mostra ${JSON.stringify(out)}, que não é um dos portais ${it.portals}`);
+      if (new Set(it.portals).size !== it.portals.length || it.portals.length < 3) bad(id, "precisa de 3 portais diferentes");
+    } else if (it.kind === "blocks") {
+      if (!it.tokens?.length || it.tokens.length < 3 || !it.task_pt) { bad(id, "blocks precisa de task_pt e 3+ tokens"); continue; }
+      const r = run(blocksProgram(it, it.tokens));
+      if (r.error) { bad(id, `os blocos na ordem certa dão erro: ${r.error.pt}  (${joinTokens(it.tokens)})`); continue; }
+      if (!r.stdout.trim()) bad(id, "os blocos na ordem certa não mostram nada (use post com um print)");
+      const rev = run(blocksProgram(it, [...it.tokens].reverse()));
+      if (!rev.error && rev.stdout === r.stdout) bad(id, "os blocos de trás para frente dão o mesmo resultado (fácil demais)");
+    } else bad(id, `kind desconhecido "${it.kind}"`);
+  }
+  for (const k of ["bug", "zeno", "blocks"]) if ((count[k] ?? 0) < 4) bad("turbo", `poucos itens do tipo ${k} (mínimo 4)`);
+  console.log(`Ronda Turbo: ${items.length} item(ns) (${count.bug} bug, ${count.zeno} zeno, ${count.blocks} blocos) conferidos.`);
 }
 
 // 8. (F5) Banco do Exame de Licença: tamanho, blocos do PCEP, formato, conceitos já ensinados antes do exame,

@@ -915,7 +915,7 @@ export function makeMonster(kind: string): THREE.Group {
     g.add(lid);
     for (let i = 0; i < 5; i++) g.add(mesh(new THREE.ConeGeometry(0.03, 0.08, 4), std(0xffffff), -0.18 + i * 0.09, 0.33, 0.24)).children.at(-1)!.rotation.x = Math.PI;
     eyes(0.48, 0.05, 0.1, 0.06);
-  } else if (kind === "Timeout" || kind === "StepLimit" || kind === "RecursionError") {
+  } else if (kind === "Timeout" || kind === "StepLimit" || kind === "InfiniteLoop" || kind === "RecursionError") {
     // 🎠 Carrossel Infinito: um cavalinho girando num poste
     g.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 8), std(0xffd23f, { metalness: 0.6 }), 0, 0.5, 0));
     g.add(mesh(new THREE.ConeGeometry(0.4, 0.2, 16), std(0xff5fd2), 0, 1.05, 0));
