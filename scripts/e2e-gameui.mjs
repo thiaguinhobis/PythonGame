@@ -17,6 +17,8 @@ const ok = (name, cond, info = "") => { console.log(`${cond ? "✅" : "❌"} ${n
 async function journey(label, opts, mobile) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext(opts);
+  // começa no clássico (para preparar o save pela lista); depois o ?ui=jogo liga o modo jogo e o teste troca de modo
+  await ctx.addInitScript(() => { if (!localStorage.getItem("correio-da-trama/ui")) localStorage.setItem("correio-da-trama/ui", "classico"); });
   const page = await ctx.newPage();
   page.setDefaultTimeout(30000);
   const errors = [];

@@ -42,6 +42,7 @@ const ok = (name, cond, info = "") => { console.log(`${cond ? "✅" : "❌"} ${n
 async function journey(label, contextOpts, mobile, seed = WORLD > 0 ? seedSave(WORLD) : null, expectEnding = null) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ...contextOpts, acceptDownloads: true });
+  await ctx.addInitScript(() => localStorage.setItem("correio-da-trama/ui", "classico")); // 🗂️ este teste é do modo clássico
   if (seed) await ctx.addInitScript((s) => { if (!localStorage.getItem("correio-da-trama/save")) localStorage.setItem("correio-da-trama/save", s); }, JSON.stringify(seed));
   const improved = new Set();
   const page = await ctx.newPage();
@@ -436,6 +437,7 @@ async function gateCheck() {
   if (WORLD === 0 || !MISSIONS.some((x) => x.type === "boss")) return; // a Terra (Mundo 8) não tem boss
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 } });
+  await ctx.addInitScript(() => localStorage.setItem("correio-da-trama/ui", "classico")); // 🗂️ este teste é do modo clássico
   const s = seedSave(WORLD);
   for (const m of MISSIONS.filter((x) => x.type !== "boss")) {
     s.stars[m.id] = 1; s.rewarded[m.id] = 1;

@@ -9,7 +9,9 @@ const ok = (n, c, info = "") => { console.log(`${c ? "✅" : "❌"} ${n}${c ? ""
 
 async function journey(label, opts) {
   const browser = await chromium.launch();
-  const page = await (await browser.newContext(opts)).newPage();
+  const ctx = await browser.newContext(opts);
+  await ctx.addInitScript(() => localStorage.setItem("correio-da-trama/ui", "classico")); // 🗂️ este teste é do modo clássico
+  const page = await ctx.newPage();
   page.setDefaultTimeout(30000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));

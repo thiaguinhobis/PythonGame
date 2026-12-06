@@ -110,6 +110,11 @@ async function journey(label, opts, mobile) {
   await page.waitForTimeout(400);
   await shot("4-scanner-nave");
 
+  // Quadro: ⚡ Ronda Turbo, Desafio do Dia e Contratos
+  await page.evaluate(() => window.__game.walkTo("quadro"));
+  await page.waitForSelector('.hub-win .hub-go:has-text("Ronda Turbo")');
+  ok(`[${label}] o Quadro oferece a Ronda Turbo e o Desafio do Dia`, (await page.textContent(".hub-win")).includes("Desafio do Dia"));
+
   // Estante do Pip → Bestiário
   await page.evaluate(() => window.__game.walkTo("estante"));
   await page.click('.hub-win .hub-go:has-text("Bestiário")');

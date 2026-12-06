@@ -6,7 +6,7 @@ import { createSymbolBar } from "../editor/symbolbar";
 import { buildDaily, dailyTests, fill, LABEL_PT, shuffleFor, type DailyItem, type DailyTemplate } from "../game/daily.ts";
 import { TimeoutError, type PythonBridge } from "../python/bridge";
 import type { RunResult } from "../python/types";
-import { currentStreak, finishDaily, review, today } from "../state/review.ts";
+import { currentStreak, finishDaily, review, shieldReady, today } from "../state/review.ts";
 import { storeSave, type SaveData } from "../state/save";
 import { clear, h } from "./dom";
 
@@ -47,7 +47,7 @@ export class DailyScreen {
 
   private refreshPills() {
     clear(this.pills);
-    this.pills.append(h("span", { class: "pill streak-pill", title: "Sequência de dias" }, `🔥 ${currentStreak(this.save.daily, this.date)}`),
+    this.pills.append(h("span", { class: "pill streak-pill", title: "Sequência de dias" }, `🔥 ${currentStreak(this.save.daily, this.date)}`), h("span", { class: `pill shield-pill ${shieldReady(this.save.daily, this.date) ? "" : "used"}`, title: shieldReady(this.save.daily, this.date) ? "🛡️ Seguro da sequência: se faltar 1 dia nesta semana, o 🔥 não zera" : "🛡️ O seguro desta semana já foi usado (volta na segunda)" }, "🛡️"),
       h("span", { class: "pill tips-pill" }, `🪙 ${this.save.tips}`));
   }
 

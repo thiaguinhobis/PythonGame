@@ -29,6 +29,7 @@ const SAVE = {
 async function session(label, contextOpts, mobile) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext(contextOpts);
+  await ctx.addInitScript(() => localStorage.setItem("correio-da-trama/ui", "classico")); // 🗂️ este teste é do modo clássico
   await ctx.addInitScript((s) => { if (!localStorage.getItem("correio-da-trama/save")) localStorage.setItem("correio-da-trama/save", s); }, JSON.stringify(SAVE));
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);

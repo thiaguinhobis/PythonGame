@@ -17,6 +17,7 @@ const ok = (name, cond, info = "") => { console.log(`${cond ? "✅" : "❌"} ${n
 async function journey(label, opts, mobile) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext(opts);
+  await ctx.addInitScript(() => localStorage.setItem("correio-da-trama/ui", "classico")); // 🗂️ este teste é do modo clássico
   const page = await ctx.newPage();
   page.setDefaultTimeout(30000);
   const errors = [];

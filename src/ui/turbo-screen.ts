@@ -7,7 +7,7 @@ import { sayBox } from "./dialogue";
 import { blocksProgram, bugProgram, buildTurbo, joinTokens, shuffleSeeded, ZENO_SECONDS, ZENO_TAUNTS, type TurboItem } from "../game/turbo";
 import { TimeoutError, type PythonBridge } from "../python/bridge";
 import type { RunResult } from "../python/types";
-import { currentStreak, finishDaily, review, today } from "../state/review.ts";
+import { currentStreak, finishDaily, review, shieldReady, today } from "../state/review.ts";
 import { storeSave, type SaveData } from "../state/save";
 import { sfx } from "../audio/sfx";
 import { clear, h } from "./dom";
@@ -36,7 +36,7 @@ export class TurboScreen {
     const top = h("header", { class: "topbar" },
       h("button", { class: "btn small back-btn", onclick: () => nav.back() }, nav.backLabel),
       h("div", { class: "mission-title" }, "⚡ Ronda Turbo"),
-      h("div", { class: "pills" }, h("span", { class: "pill streak-pill" }, `🔥 ${currentStreak(save.daily, this.date)}`), this.clock));
+      h("div", { class: "pills" }, h("span", { class: "pill streak-pill" }, `🔥 ${currentStreak(save.daily, this.date)}`), h("span", { class: `pill shield-pill ${shieldReady(save.daily, this.date) ? "" : "used"}`, title: shieldReady(save.daily, this.date) ? "🛡️ Seguro da sequência: se faltar 1 dia nesta semana, o 🔥 não zera" : "🛡️ O seguro desta semana já foi usado (volta na segunda)" }, "🛡️"), this.clock));
     this.dots = h("div", { class: "daily-dots", "aria-label": "Progresso" });
     this.body = h("div", { class: "daily-body" });
     root.append(top, h("main", { class: "daily turbo" }, h("div", { class: "daily-col" }, this.dots, this.body)));

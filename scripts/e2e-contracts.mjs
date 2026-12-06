@@ -36,6 +36,7 @@ const ok = (name, cond, info = "") => { console.log(`${cond ? "✅" : "❌"} ${n
 async function journey(label, contextOpts, mobile) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext(contextOpts);
+  await ctx.addInitScript(() => localStorage.setItem("correio-da-trama/ui", "classico")); // 🗂️ este teste é do modo clássico
   await ctx.addInitScript((s) => { if (!localStorage.getItem("correio-da-trama/save")) localStorage.setItem("correio-da-trama/save", s); }, JSON.stringify(seedSave(5)));
   const page = await ctx.newPage();
   page.setDefaultTimeout(20000);

@@ -868,3 +868,4 @@ button { font: inherit; color: inherit; }
 .chip:disabled { opacity: 0.6; cursor: default; }
 .code-sample.fixed { opacity: 0.75; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .zeno-portal .ring { animation: none; } .zeno-drone { transition: none; } }
+.shield-pill.used { opacity: 0.4; filter: grayscale(1); }

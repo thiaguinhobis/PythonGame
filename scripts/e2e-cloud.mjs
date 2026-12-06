@@ -54,6 +54,7 @@ const baseSave = (stars, tips) => ({ version: 3, codes: {}, stars, rewarded: { .
 async function device(label, opts, seed) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ ...opts, serviceWorkers: "block" });
+  await ctx.addInitScript(() => localStorage.setItem("correio-da-trama/ui", "classico")); // 🗂️ este teste é do modo clássico
   await ctx.route("https://api.github.com/**", fakeGitHub);
   await ctx.addInitScript(([k, s]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, s); }, [KEY, JSON.stringify(seed)]);
   const page = await ctx.newPage();

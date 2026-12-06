@@ -92,6 +92,11 @@ export interface DailyState {
 export const newDaily = (): DailyState => ({ last: null, streak: 0, best: 0, offWeeks: [], history: {} });
 
 /** Semana do ano (segunda a domingo), para a folga semanal. */
+/** 🛡️ Seguro da sequência: a folga desta semana ainda está guardada? (faltar 1 dia não zera o 🔥) */
+export function shieldReady(d: DailyState, date: string): boolean {
+  return !d.offWeeks.includes(weekId(date));
+}
+
 export function weekId(date: string): string {
   const [y, m, d] = date.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));

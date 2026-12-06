@@ -222,7 +222,7 @@ function openMission(id: string) {
     ending: (asked) => openEnding(asked, id),
   });
   current = screen;
-  game.__game = { screen: "mission", ...screen.testHooks() };
+  game.__game = { screen: "mission", open: (mid: string) => openMission(mid), ...screen.testHooks() };
   fadeIn();
 }
 
