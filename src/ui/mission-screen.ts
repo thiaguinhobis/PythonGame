@@ -23,6 +23,7 @@ import { newProgress, storeSave, type MissionProgress, type SaveData } from "../
 import { clear, h } from "./dom";
 import { renderMapForm } from "./map-form";
 import { renderPuzzle } from "./logic";
+import { meetError } from "./bestiary";
 
 export type { Mission } from "../game/mission";
 
@@ -869,7 +870,7 @@ export class MissionScreen {
   private trackStats(res: RunResult) {
     const st = this.save.stats;
     st.runs++;
-    if (res.error) this.pendingError = res.error.type || "Erro";
+    if (res.error) { this.pendingError = res.error.type || "Erro"; meetError(this.save, this.pendingError); }
     else if (this.pendingError && res.status !== "need_input") {
       st.defeated[this.pendingError] = (st.defeated[this.pendingError] ?? 0) + 1;
       this.pendingError = null;
@@ -900,6 +901,8 @@ export class MissionScreen {
       } catch (err) {
         if (err instanceof TimeoutError) {
           this.showError(TIMEOUT_ERROR);
+          this.pendingError = "Timeout";
+          meetError(this.save, "Timeout");
           this.focusTab("console");
           return null;
         }

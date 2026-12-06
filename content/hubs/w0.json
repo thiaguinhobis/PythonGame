@@ -1,0 +1,60 @@
+{
+  "_sobre": "🎮 Hub andável do Mundo 0 (modo jogo). O entregador anda livre; as estações abrem missões, loja, Manual etc. Quem entrega cada missão: givers (lógica → Seu Bento, cena com movimento → Doca de carga, boss → Carga travada, o resto → Chefe Marga).",
+  "world": 0,
+  "title": "Agência Central",
+  "scene": {
+    "id": "hub_w0",
+    "name_pt": "Agência Central",
+    "map": [
+      "~.........~",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      ".....===...",
+      "~.........~"
+    ],
+    "start": { "at": [5, 5], "facing": "south" },
+    "objects": [
+      { "id": "marga", "type": "counter", "at": [5, 1], "label": "Balcão da Marga" }
+    ],
+    "decor": [
+      { "type": "npc", "kind": "bento", "at": [1, 2] },
+      { "type": "bench", "at": [1, 3] },
+      { "type": "npc", "kind": "nanda", "at": [9, 2] },
+      { "type": "stall", "at": [9, 3] },
+      { "type": "board", "at": [3, 1] },
+      { "type": "shelf", "at": [7, 1] },
+      { "type": "terminal", "at": [8, 7], "rot": -1.2 },
+      { "type": "crate-locked", "at": [2, 7] },
+      { "type": "portal", "at": [10, 5] },
+      { "type": "crates", "at": [0, 8] },
+      { "type": "tree", "at": [10, 0] },
+      { "type": "ship", "at": [-2, 5] }
+    ],
+    "variants": []
+  },
+  "givers": { "logic": "bento", "scene": "doca", "boss": "carga", "default": "marga" },
+  "stations": [
+    { "id": "marga", "name": "Chefe Marga", "icon": "👩‍💼", "at": [5, 1], "action": "missions",
+      "hello": "Entregador! Tem pacote esperando. Leia o endereço inteiro, hein?", "idle": "Por hoje é só. Volte quando quiser repetir uma entrega." },
+    { "id": "bento", "name": "Seu Bento", "icon": "👴🏾", "at": [1, 3], "action": "missions",
+      "hello": "Antes de sair, leia o endereço inteiro. Duas vezes. Vamos treinar a cabeça?", "idle": "Lembre das 5 perguntas: entrada, o que fazer, restrições, resultado e passos." },
+    { "id": "doca", "name": "Doca de carga", "icon": "🖥️", "at": [8, 7], "action": "missions",
+      "hello": "TERMINAL DA DOCA: as esteiras e os portões só obedecem à API da Trama.", "idle": "TERMINAL DA DOCA: nenhuma carga nova." },
+    { "id": "carga", "name": "Carga travada", "icon": "📦", "at": [2, 7], "action": "missions",
+      "hello": "Uma caixa rosna lá dentro... ela diz que é número, mas parece texto.", "idle": "A carga está quieta." },
+    { "id": "nanda", "name": "Tia Nanda", "icon": "🛍️", "at": [9, 3], "action": "shop",
+      "hello": "Selos fresquinhos! Cada um libera um recurso do Python." },
+    { "id": "quadro", "name": "Quadro de avisos", "icon": "📌", "at": [3, 1], "action": "board",
+      "hello": "Recados pregados: o Desafio do Dia e os Contratos." },
+    { "id": "estante", "name": "Estante do Pip", "icon": "📖", "at": [7, 1], "action": "library",
+      "hello": "Aqui ficam o Manual do Entregador e o Bestiário dos erros que você já venceu." },
+    { "id": "pardal", "name": "Pardal (Oficina)", "icon": "🛠️", "at": [0, 5], "ship": true, "action": "workshop",
+      "hello": "Bip-bip! A Oficina do Pardal: teste qualquer comando à vontade." },
+    { "id": "portal", "name": "Portal da Trama", "icon": "🌀", "at": [10, 5], "action": "trama",
+      "hello": "O portal zumbe: dali se viaja para os outros planetas." }
+  ]
+}

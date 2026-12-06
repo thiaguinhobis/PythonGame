@@ -30,6 +30,10 @@ import { openBoard, openContracts, contractLock, type Contract } from "./ui/cont
 import contractsData from "../content/contracts.json";
 import { StarMap, travelFlash, type World } from "./ui/star-map";
 import { WorldScreen } from "./ui/world-screen";
+import { HubScreen, type HubData } from "./ui/hub-screen";
+import { openBestiary } from "./ui/bestiary";
+import { GAME_UI } from "./state/uimode";
+import hubW0 from "../content/hubs/w0.json";
 import { EndingScreen } from "./ui/ending-screen";
 import { computeEnding, type EndingId } from "./game/project";
 import worldsData from "../content/worlds/worlds.json";
@@ -119,12 +123,36 @@ function openMap(route?: number[], back?: () => void) {
   game.__game = { screen: "map", select: (id: number) => map.select(id) };
 }
 
-function openWorld(id: number, arriving = false) {
+/** 🎮 Hubs andáveis (modo jogo): por enquanto só a Agência Central (Mundo 0). */
+const HUBS: Record<number, HubData> = { 0: hubW0 as unknown as HubData };
+
+function openWorld(id: number, arriving = false, asList = false) {
   current?.dispose();
-  app.className = "app-world";
   const world = WORLDS[id];
   const list = worldMissions(id);
   playMusic(worldTrack(id));
+  if (GAME_UI && HUBS[id] && !asList) {
+    app.className = "app-hub";
+    const hub: HubScreen = new HubScreen(app, HUBS[id], list, save, {
+      back: () => openMap(),
+      play: (m) => openMission(m.id),
+      shop: () => openShop(save, SHOP, MISSIONS, () => hub.refresh()),
+      manual: () => { sfx("page"); openManual(save, MANUAL, bridge); },
+      daily: () => openDaily("daily", () => openWorld(id), "🗺️ Mundo"),
+      panel,
+      contracts: () => board(id),
+      contractsDue: () => openContracts(save, realMissions),
+      workshop: () => openWorkshop(id),
+      list: () => openWorld(id, false, true),
+      bestiary: () => { sfx("page"); openBestiary(save); },
+    });
+    current = hub;
+    game.__game = { screen: "hub", play: (mid: string) => openMission(mid), ...hub.testHooks() };
+    fadeIn();
+    if (arriving) hub.arrive();
+    return;
+  }
+  app.className = "app-world";
   const screen: WorldScreen = new WorldScreen(app, world, list, SCENES[world.scene ?? "agency_lobby"] ?? null, save, {
     back: () => openMap(),
     play: (m) => openMission(m.id),
@@ -135,6 +163,8 @@ function openWorld(id: number, arriving = false) {
     contracts: () => board(id),
     contractsDue: () => openContracts(save, realMissions),
     workshop: () => openWorkshop(id),
+    explore: GAME_UI && HUBS[id] ? () => openWorld(id) : undefined,
+    bestiary: () => { sfx("page"); openBestiary(save); },
   });
   current = screen;
   game.__game = { screen: "world", play: (mid: string) => openMission(mid) };

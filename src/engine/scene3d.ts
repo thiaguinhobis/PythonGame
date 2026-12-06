@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import type { Action, Scene } from "../python/types";
 import {
   CourierModel, makeBelt, makeCactus, makeCistern, makeCounter, makeCrop, makeCrystal, makeCrystalRock, makeDome, makeGrass,
-  makeMill, makeRobot, makeCoral, makeKelp, makeBubble, makeStormPole, makeTorch, makeDoor, makeTelescope, makeScrollShelf, makeDeskLamp, makeFruit, makeTree, makeMark, makeVault, makePackage, makePip, makePlant, makePortal, makePump, makeShip, paintShip, makeSprinkler,
+  makeMill, makeNpc, NPC_LOOKS, makeBench, makeStall, makeBoard, makeTerminal, makeLockedCrate, makeMonster, makeRobot, makeCoral, makeKelp, makeBubble, makeStormPole, makeTorch, makeDoor, makeTelescope, makeScrollShelf, makeDeskLamp, makeFruit, makeTree, makeMark, makeVault, makePackage, makePip, makePlant, makePortal, makePump, makeShip, paintShip, makeSprinkler,
   PALETTE, rng, rockGeometry, THEMES, type Appearance,
 } from "./models";
 import { addSpaceBackdrop, Stage } from "./space";
@@ -25,6 +25,7 @@ export class GameScene {
   private pip = makePip();
   private ship: THREE.Group | null = null;
   private sun: THREE.DirectionalLight;
+  private hemi = new THREE.HemisphereLight(0xb9c6ff, 0x4a2a3a, 1.1);
   private packages = new Map<string, THREE.Group>();
   private counters = new Map<string, THREE.Group>();
   private machines = new Map<string, THREE.Object3D[]>();  // world.activate("id") → objetos que reagem
@@ -58,7 +59,7 @@ export class GameScene {
     this.controls.maxDistance = 30;
 
     // luz: céu frio + chão quente, sol com sombra e um contorno roxo por trás
-    scene.add(new THREE.HemisphereLight(0xb9c6ff, 0x4a2a3a, 1.1));
+    scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xfff1dc, 2.0);
     this.sun.position.set(6, 12, 7);
     this.sun.castShadow = !opts.lowPower;
@@ -82,7 +83,10 @@ export class GameScene {
 
     this.stage.onResize = () => {
       // a aba da cena estava escondida (tamanho 0) quando a cena carregou: enquadra agora
-      if (!this.framedVisible && this.container.clientWidth > 0 && this.gridSize) this.frameCamera(...this.gridSize);
+      if (!this.framedVisible && this.container.clientWidth > 0 && this.gridSize) {
+        this.frameCamera(...this.gridSize);
+        if (this.explore) this.frameExplore();
+      }
       this.applyInset();
     };
     this.stage.onUpdate((dt, time) => {
@@ -243,6 +247,12 @@ export class GameScene {
       else if (d.type === "telescope") obj = makeTelescope();
       else if (d.type === "shelf") obj = makeScrollShelf(i);
       else if (d.type === "lamp") obj = makeDeskLamp();
+      else if (d.type === "npc") obj = makeNpc(NPC_LOOKS[d.kind ?? "bento"] ?? NPC_LOOKS.bento);
+      else if (d.type === "bench") obj = makeBench();
+      else if (d.type === "stall") obj = makeStall();
+      else if (d.type === "board") obj = makeBoard();
+      else if (d.type === "terminal") obj = makeTerminal();
+      else if (d.type === "crate-locked") obj = makeLockedCrate();
       else if (d.type === "ship") { obj = this.ship = makeShip(); obj.scale.setScalar(1.3); obj.rotation.y = -0.5; paintShip(obj, this.shipColor); }
       if (obj) {
         obj.position.set(this.wx(d.at[0]), d.type === "ship" ? 0.4 : 0, this.wz(d.at[1]));
@@ -347,6 +357,7 @@ export class GameScene {
     this.controls.target.set(cx, -0.5, cz);
     this.controls.update();
     this.framedVisible = this.container.clientWidth > 0;
+    this.wide = { pos: cam.position.clone(), target: this.controls.target.clone() };
   }
 
   // ---------- animação das ações ----------
@@ -616,11 +627,22 @@ export class GameScene {
       else if (o.name === "telescope-head") o.rotation.y = Math.sin(time * 0.25 + o.id) * 0.9;
       else if (o.name === "lamp-bulb") o.scale.setScalar(0.92 + Math.sin(time * 2 + o.id) * 0.08);
       else if (o.name === "holo") ((o as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.28 + Math.sin(time * 5) * 0.06;
+      else if (o.name === "terminal-screen" || o.name === "crate-lock") o.scale.setScalar(0.94 + Math.sin(time * 3 + o.id) * 0.06);
     });
     if (this.robot) {
       const prop = this.robot.getObjectByName("robot-prop");
       if (prop) prop.rotation.y += dt * 18;
     }
+    if (this.explore) this.stepExplore(dt);
+    this.animateMonster(dt, time);
+    this.updateLabels();
+    if (this.explore && !this.shot) {
+      // câmera em terceira pessoa: alvo e câmera andam juntos atrás do entregador (o jogador ainda pode girar e dar zoom)
+      const delta = new THREE.Vector3(cp.x, 0.3, cp.z).sub(this.controls.target).multiplyScalar(Math.min(1, dt * 6));
+      this.controls.target.add(delta);
+      cam.position.add(delta);
+    }
+    if (this.shot) this.stepShot(dt);
     if (this.follow && this.followRobot && this.robot) {
       const rp = this.robot.position;
       this.controls.target.lerp(new THREE.Vector3(rp.x, Math.max(-0.3, rp.y - 0.8), rp.z), 0.08);
@@ -689,7 +711,341 @@ export class GameScene {
     this.showBubble("Cheguei! 📦");
   }
 
+  // ---------- 🎮 exploração: andar livre pelo hub (toque no chão, WASD ou joystick) ----------
+  private explore: {
+    blocked: (x: number, z: number) => boolean;
+    path: THREE.Vector3[];
+    input: THREE.Vector2;
+    phase: number;
+    moving: boolean;
+    arrive: ((ok: boolean) => void) | null;
+    onTick?: (x: number, z: number) => void;
+  } | null = null;
+  /** Toque/clique num ladrilho (sem arrastar): quem usa decide o que fazer (andar, falar...). */
+  onTapTile: ((x: number, z: number) => void) | null = null;
+
+  /** Liga o modo exploração. blocked(x, z) diz quais casas não dá para pisar (fora da ilha, balcões, pedras). */
+  enableExplore(blocked: (x: number, z: number) => boolean, onTick?: (x: number, z: number) => void) {
+    this.explore = { blocked, path: [], input: new THREE.Vector2(), phase: 0, moving: false, arrive: null, onTick };
+    this.controls.enablePan = false;
+    this.controls.minDistance = 4;
+    this.controls.maxDistance = 16;
+    const el = this.stage.renderer.domElement;
+    let down: { x: number; y: number; t: number } | null = null;
+    el.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    el.addEventListener("pointerup", (e) => {
+      if (!down) return;
+      const tap = Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10 && performance.now() - down.t < 600;
+      down = null;
+      if (!tap) return;
+      const tile = this.tileAt(e.clientX, e.clientY);
+      if (tile) this.onTapTile?.(tile[0], tile[1]);
+    });
+    this.frameExplore();
+  }
+
+  /** Câmera de exploração: perto do entregador, um pouco de cima (em pé no celular fica mais longe). */
+  private frameExplore() {
+    const cp = this.courier.group.position;
+    const aspect = Math.max(this.container.clientWidth, 1) / Math.max(this.container.clientHeight, 1);
+    const dist = aspect < 0.8 ? 12 : 9;
+    this.controls.target.set(cp.x, 0.3, cp.z);
+    this.stage.camera.position.set(cp.x + dist * 0.2, dist * 0.68, cp.z + dist * 0.72);
+    this.controls.update();
+  }
+
+  /** Joystick/WASD: x = direita, y = para a frente (em relação à câmera), de -1 a 1. */
+  setMoveInput(x: number, y: number) {
+    if (!this.explore) return;
+    this.explore.input.set(x, y);
+    if (this.explore.input.lengthSq() > 0.01 && this.explore.path.length) this.stopPath(false);
+  }
+
+  /** Casa (x, z) da grade onde o entregador está agora (pode ser fracionária no meio do passo). */
+  courierCell(): [number, number] {
+    const p = this.courier.group.position;
+    return [p.x + this.offset.x, p.z + this.offset.y];
+  }
+
+  /** Raio do toque até o chão → casa da grade, ou null fora da ilha. */
+  tileAt(clientX: number, clientY: number): [number, number] | null {
+    const r = this.stage.renderer.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, this.stage.camera);
+    const hit = new THREE.Vector3();
+    if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return null;
+    const x = Math.round(hit.x + this.offset.x), z = Math.round(hit.z + this.offset.y);
+    const map = this.data?.map;
+    if (!map || z < 0 || z >= map.length || x < 0 || x >= (map[z]?.length ?? 0) || map[z][x] === "~") return null;
+    return [x, z];
+  }
+
+  /** Anda sozinho até a casa (x, z) pelo caminho mais curto. Resolve true ao chegar, false se foi interrompido. */
+  walkTo(x: number, z: number): Promise<boolean> {
+    const e = this.explore;
+    if (!e) return Promise.resolve(false);
+    this.stopPath(false);
+    const [cx, cz] = this.courierCell().map(Math.round) as [number, number];
+    const path = this.findPath(cx, cz, x, z);
+    if (!path) return Promise.resolve(false);
+    e.path = path.map(([px, pz]) => new THREE.Vector3(this.wx(px), 0, this.wz(pz)));
+    if (!e.path.length) return Promise.resolve(true);
+    return new Promise((res) => { e.arrive = res; });
+  }
+
+  private stopPath(ok: boolean) {
+    const e = this.explore;
+    if (!e) return;
+    e.path = [];
+    const a = e.arrive;
+    e.arrive = null;
+    a?.(ok);
+  }
+
+  /** Busca em largura na grade (as casas são poucas: rápido até no celular). */
+  findPath(sx: number, sz: number, tx: number, tz: number): [number, number][] | null {
+    const e = this.explore;
+    if (!e || e.blocked(tx, tz)) return null;
+    const key = (x: number, z: number) => `${x},${z}`;
+    const prev = new Map<string, string | null>([[key(sx, sz), null]]);
+    const queue: [number, number][] = [[sx, sz]];
+    while (queue.length) {
+      const [x, z] = queue.shift()!;
+      if (x === tx && z === tz) {
+        const out: [number, number][] = [];
+        let k: string | null = key(x, z);
+        while (k && k !== key(sx, sz)) { const [a, b] = k.split(",").map(Number); out.unshift([a, b]); k = prev.get(k) ?? null; }
+        return out;
+      }
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, nz = z + dz;
+        if (prev.has(key(nx, nz)) || e.blocked(nx, nz)) continue;
+        prev.set(key(nx, nz), key(x, z));
+        queue.push([nx, nz]);
+      }
+    }
+    return null;
+  }
+
+  /** Vira o entregador para olhar a casa (x, z) (ao falar com alguém). */
+  faceCell(x: number, z: number) {
+    const g = this.courier.group;
+    g.rotation.y = Math.atan2(this.wx(x) - g.position.x, this.wz(z) - g.position.z);
+  }
+
+  private lastExplore = 0;
+  private stepExplore(frameDt: number) {
+    const e = this.explore!;
+    // tempo real (não o do quadro, que é limitado): em aparelho lento o passo continua na mesma velocidade
+    const now = performance.now();
+    const dt = this.lastExplore ? Math.min(0.25, (now - this.lastExplore) / 1000) : frameDt;
+    this.lastExplore = now;
+    const g = this.courier.group;
+    const cam = this.stage.camera;
+    const SPEED = 3.4;
+    const dir = new THREE.Vector3();
+    let free = false;
+    if (e.input.lengthSq() > 0.01) {
+      const fwd = new THREE.Vector3().subVectors(this.controls.target, cam.position).setY(0).normalize();
+      const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+      dir.addScaledVector(fwd, e.input.y).addScaledVector(right, e.input.x);
+      free = true;
+    } else if (e.path.length) {
+      const next = e.path[0];
+      dir.subVectors(next, g.position).setY(0);
+      if (dir.length() < SPEED * dt + 0.02) {
+        g.position.set(next.x, 0, next.z);
+        e.path.shift();
+        if (!e.path.length) this.stopPath(true);
+        dir.set(0, 0, 0);
+        if (e.path.length) dir.subVectors(e.path[0], g.position).setY(0);
+      }
+    }
+    if (dir.lengthSq() > 1e-6) {
+      const mag = free ? Math.min(1, e.input.length()) : 1;
+      const step = dir.normalize().multiplyScalar(SPEED * dt * mag);
+      const blockedAt = (wx: number, wz: number) => e.blocked(Math.round(wx + this.offset.x), Math.round(wz + this.offset.y));
+      // anda eixo por eixo: encostar numa parede escorrega em vez de travar
+      const pad = 0.28;
+      if (!free || !blockedAt(g.position.x + step.x + Math.sign(step.x) * pad, g.position.z)) g.position.x += step.x;
+      if (!free || !blockedAt(g.position.x, g.position.z + step.z + Math.sign(step.z) * pad)) g.position.z += step.z;
+      let a = Math.atan2(step.x, step.z) - g.rotation.y;
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      g.rotation.y += a * Math.min(1, dt * 12);
+      e.phase += dt * 2.4 * mag;
+      this.courier.stride(e.phase % 1);
+      e.moving = true;
+    } else if (e.moving) {
+      e.moving = false;
+      this.courier.rest();
+    }
+    e.onTick?.(g.position.x + this.offset.x, g.position.z + this.offset.y);
+  }
+
+  // ---------- etiquetas HTML presas a pontos do mundo (❗ dos moradores, nomes, scanner do Pip) ----------
+  private labels: { el: HTMLElement; at: () => THREE.Vector3 }[] = [];
+
+  /** Prende um elemento HTML acima da casa (x, z) na altura y. */
+  addLabel(el: HTMLElement, x: number, z: number, y = 1.6) {
+    const p = new THREE.Vector3(this.wx(x), y, this.wz(z));
+    return this.attachLabel(el, () => p);
+  }
+
+  /** Prende um elemento HTML acima do entregador (acompanha quando ele anda). */
+  addCourierLabel(el: HTMLElement, y = 2.4) {
+    return this.attachLabel(el, () => this.courier.group.getWorldPosition(new THREE.Vector3()).setY(y * this.courier.heightScale));
+  }
+
+  /** Prende um elemento HTML acima da nave Pardal (se a cena tiver uma). */
+  addShipLabel(el: HTMLElement, y = 1.9) {
+    return this.attachLabel(el, () => (this.ship ? this.ship.getWorldPosition(new THREE.Vector3()).setY(y) : new THREE.Vector3(0, -99, 0)));
+  }
+
+  private attachLabel(el: HTMLElement, at: () => THREE.Vector3) {
+    el.classList.add("scene-label");
+    this.container.append(el);
+    this.labels.push({ el, at });
+    return el;
+  }
+
+  removeLabel(el: HTMLElement) {
+    this.labels = this.labels.filter((l) => l.el !== el);
+    el.remove();
+  }
+
+  /** Posição (x, z) da nave na grade, ou null. */
+  shipCell(): [number, number] | null {
+    if (!this.ship) return null;
+    return [this.ship.position.x + this.offset.x, this.ship.position.z + this.offset.y];
+  }
+
+  private updateLabels() {
+    if (!this.labels.length) return;
+    const cam = this.stage.camera;
+    const w = this.container.clientWidth, hgt = this.container.clientHeight;
+    for (const l of this.labels) {
+      const v = l.at().clone().project(cam); // clone: project() muda o próprio vetor
+      const off = v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2;
+      l.el.style.visibility = off ? "hidden" : "visible";
+      l.el.style.left = `${(v.x * 0.5 + 0.5) * w}px`;
+      l.el.style.top = `${(-v.y * 0.5 + 0.5) * hgt}px`;
+    }
+  }
+
+  // ---------- 🎬 câmera cinematográfica (modo jogo): planos que deslizam com interpolação ----------
+  private shot: { kind: "wide" | "shoulder" | "action"; pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
+  private wide: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
+
+  /** wide = a ilha inteira; shoulder = atrás do entregador olhando o objetivo; action = perto, seguindo a ação. */
+  setShot(kind: "wide" | "shoulder" | "action") {
+    if (this.opts.reducedMotion || !this.data) return;
+    const cp = this.courier.group.position.clone();
+    if (kind === "wide") {
+      if (!this.wide) return;
+      this.shot = { kind, pos: this.wide.pos.clone(), target: this.wide.target.clone() };
+    } else if (kind === "shoulder") {
+      const goal = this.goalPoint();
+      const dir = goal.clone().sub(cp).setY(0);
+      if (dir.lengthSq() < 0.5) dir.set(0, 0, -1);
+      dir.normalize();
+      const side = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
+      const pos = cp.clone().addScaledVector(dir, -3.4).addScaledVector(side, 1.1).setY(3.6);
+      this.shot = { kind, pos, target: cp.clone().lerp(goal, 0.55).setY(0.2) };
+    } else {
+      const w = this.wide ?? { pos: this.stage.camera.position.clone(), target: this.controls.target.clone() };
+      const off = w.pos.clone().sub(w.target).multiplyScalar(0.55);
+      this.shot = { kind, pos: cp.clone().add(off), target: cp.clone().setY(0.3) };
+    }
+  }
+
+  /** Para onde o entregador deveria olhar: o primeiro balcão, pacote ou portal da cena (ou o centro da ilha). */
+  private goalPoint() {
+    const first = [...this.counters.values()][0] ?? [...this.packages.values()][0];
+    if (first) return first.position.clone();
+    return new THREE.Vector3(0, 0, 0);
+  }
+
+  private stepShot(dt: number) {
+    const s = this.shot!;
+    const cam = this.stage.camera;
+    if (s.kind === "action") {
+      // segue o entregador durante a animação
+      const cp = this.courier.group.position;
+      const w = this.wide ?? { pos: cam.position, target: this.controls.target };
+      s.target.set(cp.x, 0.3, cp.z);
+      s.pos.copy(s.target).add(w.pos.clone().sub(w.target).multiplyScalar(0.55));
+    }
+    const k = Math.min(1, dt * 3);
+    cam.position.lerp(s.pos, k);
+    this.controls.target.lerp(s.target, k);
+    if (s.kind !== "action" && cam.position.distanceTo(s.pos) < 0.03 && this.controls.target.distanceTo(s.target) < 0.03) this.shot = null;
+  }
+
+  // ---------- 🚨 alerta e 👾 monstros dos erros ----------
+  private alertOn = false;
+  private monster: THREE.Group | null = null;
+  private monsterBorn = 0;
+
+  /** Luz vermelha de alerta (erro no código). */
+  alert(on: boolean) {
+    if (this.alertOn === on) return;
+    this.alertOn = on;
+    this.hemi.color.set(on ? 0xff6a6a : 0xb9c6ff);
+    this.hemi.groundColor.set(on ? 0x5a1010 : 0x4a2a3a);
+    this.sun.color.set(on ? 0xff9a8a : 0xfff1dc);
+    this.container.classList.toggle("scene-alert", on);
+  }
+
+  /** O monstro do erro aparece ao lado do entregador. */
+  showMonster(kind: string) {
+    this.removeMonster();
+    const m = makeMonster(kind);
+    const cp = this.courier.group.position;
+    const cam = this.stage.camera;
+    const fwd = new THREE.Vector3().subVectors(this.controls.target, cam.position).setY(0).normalize();
+    const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+    m.position.copy(cp).addScaledVector(right, 0.95).addScaledVector(fwd, -0.2);
+    m.userData.baseY = 0;
+    m.userData.kind = kind;
+    m.scale.setScalar(0.01);
+    this.stage.scene.add(m);
+    this.monster = m;
+    this.monsterBorn = performance.now();
+  }
+
+  /** Some com o monstro. defeated = o jogador consertou o código: poeirinha de vitória. */
+  hideMonster(defeated = false) {
+    if (!this.monster) return;
+    if (defeated) this.confetti(this.monster.position.clone().setY(0.5));
+    this.removeMonster();
+  }
+
+  get monsterKind(): string | null { return (this.monster?.userData.kind as string | undefined) ?? null; }
+
+  private removeMonster() {
+    if (this.monster) this.stage.scene.remove(this.monster);
+    this.monster = null;
+  }
+
+  private animateMonster(dt: number, time: number) {
+    const m = this.monster;
+    if (!m) return;
+    const age = (performance.now() - this.monsterBorn) / 1000;
+    const pop = this.opts.reducedMotion ? 1 : Math.min(1, age * 3);
+    m.scale.setScalar(pop < 1 ? pop * (1 + Math.sin(pop * Math.PI) * 0.3) : 1);
+    m.position.y = Math.abs(Math.sin(time * 3)) * 0.08;
+    m.lookAt(this.stage.camera.position.x, m.position.y, this.stage.camera.position.z);
+    m.traverse((o) => {
+      if (o.name === "monster-spin") o.rotation.y += dt * 2.5;
+      else if (o.name === "monster-jaw") o.rotation.x = -0.3 - Math.abs(Math.sin(time * 6)) * 0.5;
+    });
+  }
+
   dispose() {
+    for (const l of this.labels) l.el.remove();
+    this.labels = [];
     this.stage.dispose();
   }
 }

@@ -58,6 +58,7 @@ export interface Stats {
   seconds: number;                    // tempo jogado
   runs: number;                       // vezes que clicou em Rodar/Testar
   defeated: Record<string, number>;   // erros derrotados por tipo (deu erro e depois rodou sem erro)
+  met?: Record<string, number>;       // 👾 Bestiário: erros encontrados por tipo
 }
 
 export interface MissionProgress {

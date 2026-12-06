@@ -785,3 +785,173 @@ export function makeDoor(): THREE.Group {
   }
   return g;
 }
+
+// ---------- 🎮 hub andável: moradores e estações ----------
+
+export interface NpcLook { skin: number; hair: number; shirt: number; beard?: boolean; apron?: number; hat?: number; bun?: boolean; glasses?: boolean }
+
+/** Morador chibi (Seu Bento, Tia Nanda...): mesmo estilo da Marga, olhando para +z. */
+export function makeNpc(look: NpcLook): THREE.Group {
+  const g = new THREE.Group();
+  const skin = std(look.skin), hair = std(look.hair);
+  g.add(mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.28, 10), std(0x2d3550), -0.08, 0.14, 0));
+  g.add(mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.28, 10), std(0x2d3550), 0.08, 0.14, 0));
+  g.add(mesh(new THREE.CapsuleGeometry(0.19, 0.22, 8, 14), std(look.shirt), 0, 0.5, 0));
+  if (look.apron) g.add(mesh(rbox(0.3, 0.32, 0.04, 0.02), std(look.apron), 0, 0.45, 0.19));
+  for (const side of [-1, 1]) g.add(mesh(new THREE.CapsuleGeometry(0.055, 0.2, 6, 10), std(look.shirt), side * 0.24, 0.5, 0)).children.at(-1)!.rotation.z = side * 0.25;
+  g.add(mesh(new THREE.SphereGeometry(0.22, 24, 18), skin, 0, 0.93, 0));
+  g.add(mesh(new THREE.SphereGeometry(0.235, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.5), hair, 0, 0.96, -0.01));
+  if (look.bun) g.add(mesh(new THREE.SphereGeometry(0.1, 14, 10), hair, 0, 1.17, -0.1));
+  if (look.beard) g.add(mesh(new THREE.SphereGeometry(0.15, 16, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), hair, 0, 0.87, 0.07));
+  if (look.hat) {
+    g.add(mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.03, 20), std(look.hat), 0, 1.1, 0));
+    g.add(mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.14, 18), std(look.hat), 0, 1.18, 0));
+  }
+  for (const x of [-0.075, 0.075]) {
+    g.add(mesh(new THREE.SphereGeometry(0.03, 10, 8), std(0x15151f), x, 0.94, 0.2));
+    g.add(mesh(new THREE.SphereGeometry(0.009, 6, 6), glow(0xffffff, 1), x + 0.01, 0.955, 0.226));
+    if (look.glasses) g.add(mesh(new THREE.TorusGeometry(0.045, 0.01, 6, 14), std(0x222222), x, 0.94, 0.215));
+  }
+  g.name = "npc";
+  return g;
+}
+
+export const NPC_LOOKS: Record<string, NpcLook> = {
+  bento: { skin: 0x8d5a3b, hair: 0xd9d9d9, shirt: 0x4f7a4a, beard: true, hat: 0x8a6a3c, glasses: true },
+  nanda: { skin: 0xe0ac85, hair: 0x7a2f1d, shirt: 0xe0567a, apron: 0xfff1d6, bun: true },
+  zeno: { skin: 0xf0c8a0, hair: 0x1d1d2b, shirt: 0xd23c3c },
+};
+
+/** Bancada do Seu Bento: mesa de madeira com o Mapa 5Qs aberto e uma lupa. */
+export function makeBench(): THREE.Group {
+  const g = new THREE.Group();
+  const wood = std(0x8a5a32, { roughness: 0.8 });
+  g.add(mesh(rbox(1.0, 0.06, 0.6, 0.02), wood, 0, 0.62, 0));
+  for (const [x, z] of [[-0.44, -0.24], [0.44, -0.24], [-0.44, 0.24], [0.44, 0.24]]) g.add(mesh(rbox(0.06, 0.6, 0.06, 0.01), wood, x, 0.3, z));
+  const paper = mesh(new THREE.PlaneGeometry(0.5, 0.36), std(0xf6ecd2, { roughness: 0.9, side: THREE.DoubleSide }), -0.1, 0.656, 0.02);
+  paper.rotation.x = -Math.PI / 2;
+  paper.rotation.z = 0.12;
+  g.add(paper);
+  for (let i = 0; i < 5; i++) g.add(mesh(rbox(0.3 - i * 0.03, 0.004, 0.025, 0.002), std([0xff8a2a, 0x20b8c8, 0x7b68d9, 0x6fdc6f, 0xffd23f][i]), -0.12, 0.66, -0.1 + i * 0.055));
+  const lens = mesh(new THREE.TorusGeometry(0.06, 0.012, 8, 18), std(0xc9a227, { metalness: 0.7, roughness: 0.3 }), 0.28, 0.68, 0.05);
+  lens.rotation.x = -Math.PI / 2;
+  g.add(lens);
+  return g;
+}
+
+/** Lojinha da Tia Nanda: balcão com toldo listrado e selos brilhando. */
+export function makeStall(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(rbox(1.0, 0.6, 0.55, 0.06), std(0xc0563a, { roughness: 0.6 }), 0, 0.3, 0.1));
+  g.add(mesh(rbox(1.06, 0.05, 0.62, 0.02), std(0xf5e6c8), 0, 0.62, 0.1));
+  for (const x of [-0.48, 0.48]) g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 8), std(0xd8deea, { metalness: 0.5 }), x, 0.65, 0.34));
+  for (let i = 0; i < 6; i++) {
+    const s = mesh(rbox(0.18, 0.04, 0.5, 0.01), std(i % 2 ? 0xfff1d6 : 0xe0567a), -0.45 + i * 0.18, 1.32, 0.15);
+    s.rotation.x = -0.35;
+    g.add(s);
+  }
+  [PALETTE.cyan, PALETTE.yellow, PALETTE.magenta].forEach((c, i) => {
+    const seal = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 16), glow(c, 2), -0.25 + i * 0.25, 0.67, 0.25);
+    g.add(seal);
+  });
+  return g;
+}
+
+/** Quadro de avisos: Desafio do Dia e Contratos pregados. */
+export function makeBoard(): THREE.Group {
+  const g = new THREE.Group();
+  const wood = std(0x6e4a2c, { roughness: 0.85 });
+  for (const x of [-0.42, 0.42]) g.add(mesh(rbox(0.06, 1.2, 0.06, 0.01), wood, x, 0.6, 0));
+  g.add(mesh(rbox(0.95, 0.65, 0.05, 0.02), std(0x3b5b3f, { roughness: 0.9 }), 0, 0.95, 0.02));
+  [[0xfff1a8, -0.25, 1.05], [0xa8e8ff, 0.05, 0.98], [0xffc8d8, 0.27, 1.08], [0xffffff, -0.1, 0.8]].forEach(([c, x, y], i) => {
+    const note = mesh(new THREE.PlaneGeometry(0.2, 0.18), std(c, { side: THREE.DoubleSide }), x, y, 0.05 + i * 0.001);
+    note.rotation.z = (i - 1.5) * 0.08;
+    g.add(note);
+  });
+  return g;
+}
+
+/** Terminal de controle (painel com tela que pulsa): obstáculos que só respondem à API da Trama. */
+export function makeTerminal(color = PALETTE.cyan): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(rbox(0.36, 0.9, 0.3, 0.05), std(0x3a4366, { metalness: 0.4, roughness: 0.4 }), 0, 0.45, 0));
+  const screen = mesh(rbox(0.3, 0.22, 0.02, 0.01), glow(color, 1.8), 0, 0.72, 0.16);
+  screen.rotation.x = -0.25;
+  screen.name = "terminal-screen";
+  g.add(screen);
+  g.add(mesh(rbox(0.28, 0.04, 0.12, 0.01), std(0x252b44), 0, 0.5, 0.17));
+  return g;
+}
+
+/** Carga travada (o boss do mundo): caixa grande com correntes e um olho que brilha. */
+export function makeLockedCrate(): THREE.Group {
+  const g = new THREE.Group();
+  g.add(mesh(rbox(0.75, 0.6, 0.75, 0.06), std(0x9a6a3a, { roughness: 0.7 }), 0, 0.3, 0));
+  for (const y of [0.15, 0.45]) g.add(mesh(rbox(0.78, 0.05, 0.78, 0.02), std(0x5d6478, { metalness: 0.7, roughness: 0.3 }), 0, y, 0));
+  const lock = mesh(rbox(0.18, 0.18, 0.06, 0.03), glow(0xff3b5c, 1.6), 0, 0.32, 0.39);
+  lock.name = "crate-lock";
+  g.add(lock);
+  return g;
+}
+
+// ---------- 👾 monstros dos erros (aparecem ao lado do entregador quando o código quebra) ----------
+
+/** kind: o tipo do erro do Python. Cada um tem uma forma que lembra o problema. */
+export function makeMonster(kind: string): THREE.Group {
+  const g = new THREE.Group();
+  g.name = "monster";
+  const eyes = (y: number, z: number, spread = 0.09, size = 0.05) => {
+    for (const x of [-spread, spread]) {
+      g.add(mesh(new THREE.SphereGeometry(size, 12, 10), std(0xffffff), x, y, z));
+      g.add(mesh(new THREE.SphereGeometry(size * 0.5, 10, 8), std(0x111111), x, y, z + size * 0.7));
+    }
+  };
+  if (kind === "TypeError" || kind === "ValueError") {
+    // 📦 Pacote-Mímico: uma caixa com dentes (diz que é número, mas é texto)
+    g.add(mesh(rbox(0.5, 0.3, 0.5, 0.05), std(0xc08a4a), 0, 0.15, 0));
+    const lid = mesh(rbox(0.52, 0.12, 0.52, 0.04), std(0xd59a55), 0, 0.36, -0.05);
+    lid.rotation.x = -0.5;
+    lid.name = "monster-jaw";
+    g.add(lid);
+    for (let i = 0; i < 5; i++) g.add(mesh(new THREE.ConeGeometry(0.03, 0.08, 4), std(0xffffff), -0.18 + i * 0.09, 0.33, 0.24)).children.at(-1)!.rotation.x = Math.PI;
+    eyes(0.48, 0.05, 0.1, 0.06);
+  } else if (kind === "Timeout" || kind === "StepLimit" || kind === "RecursionError") {
+    // 🎠 Carrossel Infinito: um cavalinho girando num poste
+    g.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 8), std(0xffd23f, { metalness: 0.6 }), 0, 0.5, 0));
+    g.add(mesh(new THREE.ConeGeometry(0.4, 0.2, 16), std(0xff5fd2), 0, 1.05, 0));
+    const ring = new THREE.Group();
+    ring.name = "monster-spin";
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      ring.add(mesh(new THREE.CapsuleGeometry(0.07, 0.14, 6, 10), std([0xff8a2a, 0x5ff3ff, 0x6fdc6f][i]), Math.cos(a) * 0.3, 0.55, Math.sin(a) * 0.3));
+    }
+    g.add(ring);
+  } else if (kind === "IndexError" || kind === "KeyError") {
+    // 🌀 Portal Um-a-Mais: um anel que leva para uma posição que não existe
+    const ring = mesh(new THREE.TorusGeometry(0.32, 0.06, 10, 28), glow(kind === "KeyError" ? 0xffd23f : PALETTE.purple, 2), 0, 0.45, 0);
+    ring.name = "monster-spin";
+    g.add(ring);
+    eyes(0.45, 0.02, 0.1, 0.06);
+  } else if (kind === "NameError" || kind === "AttributeError" || kind === "LockedError") {
+    // 👻 Fantasma do Nome: procura algo que não existe
+    g.add(mesh(new THREE.SphereGeometry(0.28, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), std(0xe8ecff, { transparent: true, opacity: 0.85 }), 0, 0.5, 0));
+    g.add(mesh(new THREE.CylinderGeometry(0.28, 0.33, 0.35, 20, 1, true), std(0xe8ecff, { transparent: true, opacity: 0.85, side: THREE.DoubleSide }), 0, 0.3, 0));
+    eyes(0.58, 0.22, 0.09, 0.05);
+  } else if (kind === "SyntaxError" || kind === "IndentationError") {
+    // 🧾 Fiscal da Alfândega: cacos de símbolos flutuando em volta de um carimbo
+    g.add(mesh(rbox(0.3, 0.4, 0.3, 0.05), std(0x7b68d9), 0, 0.35, 0));
+    const shards = new THREE.Group();
+    shards.name = "monster-spin";
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      shards.add(mesh(new THREE.TetrahedronGeometry(0.07), glow([PALETTE.magenta, PALETTE.cyan, PALETTE.yellow][i % 3], 2), Math.cos(a) * 0.38, 0.4 + (i % 2) * 0.15, Math.sin(a) * 0.38));
+    }
+    g.add(shards);
+    eyes(0.42, 0.16, 0.07, 0.045);
+  } else {
+    // 🐛 bichinho genérico (os outros erros)
+    for (let i = 0; i < 4; i++) g.add(mesh(new THREE.SphereGeometry(0.13 - i * 0.015, 14, 10), std(i % 2 ? 0x6fdc6f : 0x4fb84f), 0, 0.14, -i * 0.17));
+    eyes(0.24, 0.1, 0.06, 0.04);
+  }
+  return g;
+}

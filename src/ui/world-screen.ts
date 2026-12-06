@@ -19,6 +19,8 @@ export interface WorldNav {
   contracts: () => void;
   contractsDue: () => number;
   workshop: () => void;            // 🛠️ Oficina do Pardal (modo livre)
+  explore?: () => void;            // 🎮 voltar a andar pelo hub (modo jogo)
+  bestiary?: () => void;           // 👾 Bestiário dos erros
 }
 
 export class WorldScreen {
@@ -47,7 +49,9 @@ export class WorldScreen {
         workshopOpen(save)
           ? h("button", { class: "btn workshop-btn", onclick: () => nav.workshop() }, "🛠️ Oficina do Pardal")
           : h("button", { class: "btn workshop-btn", disabled: true, title: `Abre depois da missão ${WORKSHOP.unlocked_by}` }, `🔒 Oficina (após ${WORKSHOP.unlocked_by})`),
-        this.boardBtn),
+        this.boardBtn,
+        nav.bestiary ? h("button", { class: "btn bestiary-btn", onclick: () => nav.bestiary?.() }, "👾 Bestiário") : null,
+        nav.explore ? h("button", { class: "btn primary explore-btn", onclick: () => nav.explore?.() }, "🚶 Andar pela Agência") : null),
       this.list);
     root.append(top, h("main", { class: "world" }, h("section", { class: "world-scene" }, sceneHost), panel));
 
