@@ -951,7 +951,7 @@ export class GameScene {
       if (dir.lengthSq() < 0.5) dir.set(0, 0, -1);
       dir.normalize();
       const side = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
-      const pos = cp.clone().addScaledVector(dir, -3.4).addScaledVector(side, 1.1).setY(3.6);
+      const pos = cp.clone().addScaledVector(dir, -4.3).addScaledVector(side, 1.2).setY(4.3);
       this.shot = { kind, pos, target: cp.clone().lerp(goal, 0.55).setY(0.2) };
     } else {
       const w = this.wide ?? { pos: this.stage.camera.position.clone(), target: this.controls.target.clone() };
@@ -1006,7 +1006,8 @@ export class GameScene {
     const cam = this.stage.camera;
     const fwd = new THREE.Vector3().subVectors(this.controls.target, cam.position).setY(0).normalize();
     const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
-    m.position.copy(cp).addScaledVector(right, 0.95).addScaledVector(fwd, -0.2);
+    // na frente do entregador (um pouco à esquerda): fica no meio da tela, longe das janelas do canto
+    m.position.copy(cp).addScaledVector(fwd, 1.3).addScaledVector(right, -0.55);
     m.userData.baseY = 0;
     m.userData.kind = kind;
     m.scale.setScalar(0.01);

@@ -268,6 +268,8 @@ export class MissionScreen {
   /** Janelas certas para a etapa: a missão sempre; o código só quando a etapa tem código para escrever ou ler. */
   private layoutStep() {
     const codeful = !!this.stage || this.step === "investigate";
+    // 🎬 programando = câmera por cima do ombro do entregador; lendo a lição = a ilha inteira
+    this.scene3d.setShot(codeful ? "shoulder" : "wide");
     if (this.mobile.matches) { this.showTab(codeful ? "code" : "lesson"); return; }
     this.setWin("lesson", true);
     this.setWin("code", codeful);
@@ -808,6 +810,13 @@ export class MissionScreen {
     typeInto(line, text, who, p);
   }
 
+  /** O código rodou sem erro depois de um erro: o monstro some com poeirinha de vitória. */
+  private beatMonster() {
+    if (!this.game || !this.scene3d.monsterKind) return;
+    this.scene3d.hideMonster(true);
+    sfx("stamp");
+  }
+
   /** Pedido de "olhe para cá": no celular troca a aba; no modo jogo abre a janelinha (no computador também). */
   private focusTab(tab: Tab) {
     if (this.game || this.mobile.matches) this.showTab(tab);
@@ -851,6 +860,7 @@ export class MissionScreen {
     this.editor.markError(null);
     this.editor.highlightLine(null);
     this.scene3d.reset();
+    if (this.game) this.scene3d.alert(false);
     clear(this.els.console);
     this.els.pip.hidden = true;
     sfx("run");
@@ -996,7 +1006,9 @@ export class MissionScreen {
     const hasActions = res.actions.length > 0;
     if (hasActions) {
       this.focusTab("scene");
+      if (this.game) this.scene3d.setShot("action");
       await this.scene3d.play(res.actions, (_i, a) => this.onAction(a), this.playSignal);
+      if (this.game) this.scene3d.setShot("shoulder");
       this.editor.highlightLine(null);
       if (this.game && this.mobile.matches && !res.error && !isTest) this.showTab("code");
     }
@@ -1006,11 +1018,13 @@ export class MissionScreen {
       this.showError(res.error);
       this.focusTab("console");
     } else if (isTest) {
+      this.beatMonster();
       this.renderTests(res);
       this.showOut("tests");
       this.focusTab("console");
       this.sameErrorCount = 0;
     } else {
+      this.beatMonster();
       if (res.world?.all_delivered) this.pipSays("Entrega feita! 🎉 Agora clique em 🧪 Testar para ganhar as estrelas.");
       else if (res.probes?.length) this.pipSays(this.mission.silent
         ? "🤫 Rodou em silêncio! No console estão os valores que suas funções DEVOLVERAM (return). Quando estiver certo, 🧪 Testar."
@@ -1046,6 +1060,11 @@ export class MissionScreen {
 
   private showError(err: PyError) {
     sfx("error");
+    if (this.game) {
+      // 🚨 modo jogo: a cena fica vermelha e o monstro do erro aparece ao lado do entregador
+      this.scene3d.alert(true);
+      this.scene3d.showMonster(err.type || "Erro");
+    }
     if (err.line) this.editor.markError(err.line);
     // Mundo 7+: a mensagem original em inglês vem primeiro (como no trabalho de verdade); o Pip traduz a um toque
     const englishFirst = this.mission.world >= 7;
@@ -1245,6 +1264,7 @@ export class MissionScreen {
     return {
       setCode: (c: string) => this.editor.setCode(c),
       getCode: () => this.editor.code,
+      monster: () => this.scene3d.monsterKind,
       setSpeed: (n: number) => { this.scene3d.speed = n; },
       step: () => this.step,
       steps: () => [...this.steps],

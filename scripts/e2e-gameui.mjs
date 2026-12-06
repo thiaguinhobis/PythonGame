@@ -1,5 +1,5 @@
 // 🎮 Modo jogo (protótipo, ?ui=jogo) no navegador, no desktop e no Android emulado.
-// Confere: a cena ocupa a tela inteira; a missão, o código e o console são janelinhas que abrem quando a etapa pede;
+// Confere: a cena ocupa a tela inteira; erro acende o alerta e chama o monstro; a missão, o código e o console são janelinhas que abrem quando a etapa pede;
 // a doca abre e fecha as janelas; dá para arrastar no computador; o botão 🗂️/🎮 troca de modo sem perder o progresso.
 // Uso: npm run build && npx vite preview --port 4173 &   e depois:  node scripts/e2e-gameui.mjs [url] [pasta-de-screenshots]
 import { createRequire } from "node:module";
@@ -56,7 +56,17 @@ async function journey(label, opts, mobile) {
   await page.waitForFunction(() => document.querySelector(".py-status")?.classList.contains("ok"), null, { timeout: 60000 });
   await shot("2-codigo");
 
-  // 3) rodar: a cena anda; a saída aparece no console
+  // 2b) erro: luz vermelha de alerta e o monstro do erro (Nome Fantasma) aparece ao lado do entregador
+  await page.evaluate(() => window.__game.setCode('print(nome_errado)\n'));
+  await page.click('.tools-main .btn:has-text("Rodar")');
+  await idle();
+  await page.waitForTimeout(700);
+  ok(`[${label}] erro acende a luz vermelha de alerta`, (await page.locator(".scene-alert").count()) === 1);
+  ok(`[${label}] o monstro do erro aparece na cena (NameError)`, (await page.evaluate(() => window.__game.monster())) === "NameError");
+  await shot("2b-monstro");
+  if (mobile) { ok(`[${label}] (celular) o erro abre a gaveta do console`, await open("console")); await page.click('.game-dock [data-win="code"]'); }
+
+  // 3) rodar: a cena anda; a saída aparece no console (e o monstro é vencido)
   await page.evaluate(() => window.__game.setCode('thiago.uniform_color = "orange"\npardal.color = "gold"\npardal.name = "Bem-te-vi"\nthiago.walk(2)\nprint(pardal.name)\n'));
   await page.click('.tools-main .btn:has-text("Rodar")');
   if (mobile) {
@@ -68,6 +78,7 @@ async function journey(label, opts, mobile) {
   await page.waitForTimeout(400);
   if (mobile) ok(`[${label}] depois da animação a gaveta do código volta`, await open("code"));
   else ok(`[${label}] com print, o console abre sozinho`, (await open("console")) && (await page.textContent(".console")).includes("Bem-te-vi"));
+  ok(`[${label}] consertou: o monstro some e o alerta apaga`, (await page.evaluate(() => window.__game.monster())) === null && (await page.locator(".scene-alert").count()) === 0);
   ok(`[${label}] o Pip fala por cima da cena`, await page.isVisible(".pip-float"));
   await shot("4-rodou");
 
