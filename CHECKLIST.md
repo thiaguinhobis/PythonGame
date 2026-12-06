@@ -175,7 +175,16 @@ Legenda: ☑ feito e validado · ☐ a fazer · 🔶 parcial (ver nota)
 - ☑ Computador: janelas arrastáveis pelo título e redimensionáveis, doca no canto, Pip fala por cima da cena
 - ☑ Celular: uma gaveta por vez, a câmera mira no pedaço livre da tela, a gaveta some durante a animação e volta depois
 - ☑ Botão 🗂️/🎮 na missão troca de modo sem perder progresso; modo clássico intacto; `npm run test:gameui` (desktop + Pixel 7)
-- ☐ Decidir com o Thiago se vira o padrão (e levar para a Oficina do Pardal e o Desafio do Dia)
+- ☑ Virou o padrão em 06/12/2026 (ciclo A–E das ideias das 3 IAs); `?ui=classico` ou 🗂️ voltam ao clássico
+
+## Extra: 🎮 Ciclo A–E (ideias consolidadas das 3 IAs, pedido do Thiago em 06/12/2026) ☑ concluído 06/12/2026
+- ☑ A: Agência Central andável (hub do Mundo 0): tocar no chão / WASD / joystick; moradores dão as missões (❗ na próxima); Tia Nanda, Quadro, Estante, nave = Oficina, portal = Mapa da Trama; 📋 Lista clássica continua; `npm run test:hub`
+- ☑ A2: câmera cinematográfica nas missões (ombro ao programar, segue a ação ao rodar) e 🚨 alerta vermelho no erro
+- ☑ B: 🔍 Scanner do Pip (atributos com tipo; perto da nave lê `pardal`; cadeado no que ainda não foi ensinado)
+- ☑ C: 👾 monstros de erro na cena (somem com poeirinha quando o código roda) + Bestiário com encontrado/vencido
+- ☑ D: ⚡ Ronda Turbo (Caça ao Bug, Duelo do Zeno 30 s, Monta-blocos); 29 itens conferidos pelo validador; vale o Desafio do Dia; `npm run test:turbo`
+- ☑ E: modo jogo padrão; testes clássicos fixam `classico`; `npm run test:gamesmoke` abre todas as missões no modo jogo; seguro da sequência (🛡️ folga semanal) mostrado no resultado
+- ☐ Hubs andáveis dos outros mundos (Tarsis, Vela...) e portas/pontes que só a API abre
 
 ---
 

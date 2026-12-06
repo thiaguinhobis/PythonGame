@@ -66,9 +66,12 @@ Abra **https://thiaguinhobis.github.io/PythonGame/?dev=1**
 - Continua ligado enquanto a aba estiver aberta; para sair, toque em **Sair** no selo roxo (ou abra o link com `?dev=0`).
 - Atalhos: `?dev=1&w=3` abre o Mundo 3; `?dev=1&m=W5-02` abre uma missão; `?dev=1&o=0` abre a Oficina; `?dev=1&d=1` o Desafio do Dia.
 
-## 🎮 Modo jogo (protótipo)
+## 🎮 Modo jogo (padrão) e 🗂️ modo clássico
 
-Abra **https://thiaguinhobis.github.io/PythonGame/?ui=jogo**: a cena 3D ocupa a tela inteira e a missão, o código e o console abrem em janelinhas quando a etapa pede. Fica lembrado no aparelho; o botão 🗂️ dentro da missão volta ao modo clássico (e o 🎮 liga de novo). O progresso é o mesmo nos dois modos.
+- **Modo jogo (padrão):** a Agência Central do Mundo 0 é uma praça 3D andável (toque no chão, WASD/setas ou joystick no celular). Os moradores dão as missões (❗ marca quem tem a próxima), a Tia Nanda vende Selos, o Quadro tem o Desafio do Dia e os Contratos, a Estante tem o Manual e o 👾 Bestiário, e a nave Pardal abre a Oficina. O 🔍 Scanner do Pip mostra os atributos com o tipo do Python (`thiago.uniform_color: str = "orange"`).
+- **Nas missões:** a cena ocupa a tela inteira e a missão, o código e o console abrem em janelinhas. A câmera vai para trás do ombro quando você programa, segue a ação ao rodar e, se der erro, a cena fica vermelha e o monstro do erro aparece ao lado do entregador (some quando você conserta).
+- **⚡ Ronda Turbo** (Desafio do Dia em 1 a 3 min, só toques): 🐞 Caça ao Bug, 🛸 Duelo de Previsão contra o Zeno e 🧱 Monta-blocos. Só cobra o que você já praticou e vale a sequência do dia.
+- **Modo clássico:** o botão 🗂️ dentro da missão (ou o link `?ui=classico`) volta às listas e painéis de antes; o 🎮 (ou `?ui=jogo`) liga o modo jogo de novo. Fica lembrado no aparelho e o progresso é o mesmo nos dois modos.
 
 ## Jogar pelo link (GitHub Pages) e instalar no celular
 

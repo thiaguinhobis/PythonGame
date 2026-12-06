@@ -103,7 +103,10 @@
   - sincronização opcional na nuvem (via GitHub Gist);
   - exportar e importar o save.
 - **Modo Avaliador (`?dev=1`):** libera tudo para um amigo dev testar, com um save separado.
-- **🎮 Modo jogo (protótipo, `?ui=jogo`):**
+- **🎮 Modo jogo (padrão desde 06/12/2026; `?ui=classico` volta ao clássico):**
+  - A Agência Central do Mundo 0 é andável: os moradores dão as missões, Scanner do Pip, Bestiário dos erros.
+  - Nas missões: câmera cinematográfica, alerta vermelho e o monstro do erro aparece na cena.
+  - ⚡ Ronda Turbo no Desafio do Dia (Caça ao Bug, Duelo do Zeno, Monta-blocos), 1 a 3 min no celular.
   - A cena 3D ocupa a tela inteira.
   - Missão, código e console viram janelinhas que abrem quando a etapa pede.
   - No PC dá para arrastar as janelas; no celular elas são gavetas que sobem de baixo.
@@ -121,7 +124,7 @@
 - Aba de dúvidas com IA: **adiada**.
 - Livro de Habilidades (Mundo 4: funções que o jogador escreve viram poderes no jogo).
 - Eventos (Mundo 5: `on_...`, callbacks).
-- Decidir se o "modo jogo" vira o padrão.
+- Hubs andáveis dos outros mundos e portas/pontes que só a API do jogo abre.
 - Esperando o feedback do amigo dev.
 
 ## 9. Restrições para qualquer ideia nova
