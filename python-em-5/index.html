@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python em 5</title>
+<meta name="claude:search" content="Curso de Python em degraus de 5 minutos para estudar nos intervalos do trabalho. Cada degrau tem um cartão curto, uma pergunta de prever a saída, um exercício com Python rodando no navegador, dicas e um tutor. Visual sóbrio de chat, em tons claros, com trilha de blocos, revisão espaçada, testes e projetos para fazer no VS Code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo e discreto, como uma conversa de trabalho; nada de jogo.
+   IDEA: a coluna de chat do Claude: cada degrau chega como uma sequência de mensagens.
+   PICTURE: o próprio degrau (cartão, pergunta, editor) é a peça principal da tela.
+   COLOUR and TYPE: papel quente, tinta quase preta, um acento argila; serifa nos títulos, Inter no texto, JetBrains Mono no código.
+   LAYOUT: uma coluna de até 720px; o tutor abre ao lado no desktop e por baixo no celular. */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf9f5,#262624);--surface:light-dark(#ffffff,#30302e);--ink:light-dark(#1a1915,#f3f2ec);
+--muted:light-dark(#6b6a63,#a8a69d);--line:light-dark(#e7e4da,#41403c);--soft:light-dark(#f2f0e8,#2b2b29);
+--accent:light-dark(#c15f3c,#dd7a57);--accent-soft:light-dark(#f6e7df,#45332b);
+--ok:light-dark(#2d7a4b,#74c493);--ok-soft:light-dark(#e3f1e8,#253a2d);--bad:light-dark(#b0402c,#f08e78);--bad-soft:light-dark(#f8e4df,#43291f);
+--code:light-dark(#f4f2eb,#1e1e1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+button,textarea,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:500;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,40px)}h2{font-size:24px}h3{font-size:19px}
+code{font:500 .9em "JetBrains Mono",monospace;background:var(--code);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto;font:14px/1.55 "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.marca{display:flex;align-items:center;gap:9px;font-weight:600;background:none;border:0;padding:6px 0;cursor:pointer}
+.marca i{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--accent);color:#fff;font:600 14px "JetBrains Mono",monospace;font-style:normal}
+.sync{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.sync.ok::before{background:var(--ok)}
+main{max-width:720px;margin:0 auto;padding:28px max(4vw,16px) 120px}
+.sub{color:var(--muted);margin:6px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.card.destaque{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 1px 0 var(--line),0 8px 24px -18px var(--accent)}
+.rotulo{font-size:13px;color:var(--muted);margin:0 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.06);background:var(--accent)}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.opc:focus-visible,textarea:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:14px;margin-top:14px}
+.stats b{color:var(--ink);font-weight:600}
+.bloco{margin-top:26px}
+.bloco h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.bloco h3 small{font:13px Inter,sans-serif;color:var(--muted)}
+.lista{list-style:none;margin:10px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.lista li+li{border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px;border:0;background:none;text-align:left;cursor:pointer}
+.item:hover:not(:disabled){background:var(--soft)}
+.item:disabled{cursor:default;color:var(--muted)}
+.item .n{font:500 13px "JetBrains Mono",monospace;color:var(--muted);width:30px;flex:none}
+.item .t{flex:1}
+.st{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1.5px solid var(--line)}
+.st.ok{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.st.agora{border-color:var(--accent);box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 11px var(--accent)}
+.voltar{margin:-6px 0 14px -10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font:500 12.5px "JetBrains Mono",monospace;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.passo{margin-top:16px;animation:entra .35s ease both}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.passo{animation:none}}
+.passo .card p{margin:0 0 10px}
+.opcs{display:grid;gap:8px;margin-top:12px}
+.opc{display:block;width:100%;text-align:left;min-height:46px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font:14px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap}
+.opc.txt{font:15px/1.5 Inter,sans-serif}
+.opc:hover:not(:disabled){border-color:var(--muted)}
+.opc:disabled{cursor:default}
+.opc.certa{background:var(--ok-soft);border-color:var(--ok)}
+.opc.errada{background:var(--bad-soft);border-color:var(--bad)}
+.feedback{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}
+.feedback.ok{background:var(--ok-soft)}.feedback.bad{background:var(--bad-soft)}
+.feedback b{display:block;margin-bottom:2px}
+.editor{display:block;width:100%;min-height:150px;margin-top:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--code);font:15px/1.6 "JetBrains Mono",monospace;resize:vertical;tab-size:4;white-space:pre;overflow-x:auto}
+.term{margin-top:10px}
+.term .in{color:var(--accent)}
+.term .err{color:var(--bad)}
+.casos{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.casos li{padding:4px 0}
+.ok-t{color:var(--ok);font-weight:600}.bad-t{color:var(--bad);font-weight:600}
+.dica{margin-top:10px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;font-size:15px}
+.video{display:inline-flex;gap:6px;font-size:14px;margin-top:10px;margin-right:14px;color:var(--muted);text-decoration:none}
+.video:hover{color:var(--accent)}
+.status-py{font-size:13px;color:var(--muted);margin-top:8px}
+.tutor{position:fixed;z-index:10;background:var(--surface);border:1px solid var(--line);display:none;flex-direction:column}
+.tutor.aberto{display:flex}
+@media(min-width:1000px){.tutor{top:58px;right:16px;bottom:16px;width:380px;border-radius:16px;box-shadow:0 20px 50px -30px #000}}
+@media(max-width:999px){.tutor{left:0;right:0;bottom:0;height:72vh;border-radius:18px 18px 0 0;box-shadow:0 -20px 50px -30px #000}}
+.tutor header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.tutor header b{flex:1}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;font-size:15px}
+.msg p{margin:0 0 8px}.msg p:last-child{margin:0}
+.msg pre{margin:8px 0;font-size:13px}
+.msg.eu{align-self:flex-end;background:var(--soft);padding:9px 13px;border-radius:14px 14px 4px 14px}
+.msg.ia{align-self:flex-start}
+.msg.sis{align-self:center;color:var(--muted);font-size:13px;text-align:center}
+.atalhos{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.atalhos .pill{min-height:34px;font-size:13px}
+.envio{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
+.envio textarea{flex:1;min-height:44px;max-height:120px;resize:none;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.arquivos details{margin-top:10px}
+.arquivos summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+.vazio{color:var(--muted);font-size:14px}
+@media(max-width:600px){main{padding-top:20px}.card{padding:15px}.editor{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="marca" id="marca" aria-label="Voltar para a trilha"><i>5</i>Python em 5</button>
+  <span class="sync" id="sync">Salvo neste aparelho</span>
+</header>
+<main id="app"><p class="vazio">Carregando os degraus…</p></main>
+<aside class="tutor" id="tutor" aria-label="Tutor">
+  <header><b>Tutor</b><span class="vazio" id="tutorCtx"></span><button class="btn ghost" id="fecharTutor" aria-label="Fechar o tutor">Fechar</button></header>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="atalhos" id="atalhos">
+    <button class="pill">Explique de outro jeito</button>
+    <button class="pill">Por que deu erro?</button>
+    <button class="pill">Me dê um exemplo parecido</button>
+  </div>
+  <form class="envio" id="envio"><textarea id="pergunta" rows="1" placeholder="Pergunte sobre este degrau…" aria-label="Sua pergunta"></textarea><button class="btn pri" id="enviar">Enviar</button></form>
+</aside>
+<script>
+{
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const fmt = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const hoje = () => iso(new Date());
+const somaDias = (dia, n) => { const [y, m, d] = dia.split("-").map(Number); return iso(new Date(y, m - 1, d + n)); };
+const norm = t => t.replace(/^\n+|\n+$/g, "").split("\n").map(l => l.trimEnd()).join("\n");
+const INTERVALOS = [1, 3, 7, 14, 30];
+const VIDEOS = {1: ["https://www.youtube.com/watch?v=_uQrJ0TkZlc", "Mosh · Python Full Course"], 2: ["https://www.youtube.com/watch?v=f79MRyMsjrQ", "Mosh · Learn Python"]};
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+const CHAVE = "pe5-progresso-v1";
+const app = $("#app");
+let D = null;
+let V = {tela: "inicio"};
+
+/* ---------- progresso ---------- */
+const padrao = () => ({v: 1, modo: 5, feitos: {}, rev: {}, testes: {}, proj: {}, dias: {}, upd: 0});
+let S = padrao();
+try { const t = localStorage.getItem(CHAVE); if (t) S = {...padrao(), ...JSON.parse(t)}; } catch (e) {}
+let ref = null, dbPronto = false, salvando = false, pendente = false, tSalvar = null;
+const sync = (txt, ok) => { const el = $("#sync"); el.textContent = txt; el.classList.toggle("ok", !!ok); };
+function salvar() {
+  S.upd = Date.now();
+  try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {}
+  if (ref && dbPronto) { clearTimeout(tSalvar); tSalvar = setTimeout(enviarDb, 700); }
+}
+async function enviarDb() {
+  if (salvando) { pendente = true; return; }
+  salvando = true;
+  try { await ref.set(JSON.parse(JSON.stringify(S))); sync("Salvo na sua conta", true); }
+  catch (e) { sync("Salvo neste aparelho"); }
+  salvando = false;
+  if (pendente) { pendente = false; enviarDb(); }
+}
+function adotar(r) {
+  S = {...padrao(), ...JSON.parse(JSON.stringify(r))};
+  try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {}
+  if (V.tela === "inicio") render();
+}
+async function iniciarDb() {
+  if (!window.claude || !window.claude.use) return;
+  try {
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    ref = db.collection("data/users/" + id).doc("progresso");
+    const timer = setTimeout(() => { if (!dbPronto) sync("Salvo neste aparelho"); }, 10000);
+    ref.onSnapshot(snap => {
+      if (snap.metadata && snap.metadata.fromCache) return;
+      clearTimeout(timer);
+      const r = snap.exists ? snap.data() : null;
+      if (!dbPronto) {
+        dbPronto = true;
+        sync("Salvo na sua conta", true);
+        if (r && (r.upd || 0) > (S.upd || 0)) adotar(r);
+        else if (S.upd && (!r || S.upd > (r.upd || 0))) enviarDb();
+      } else if (r && (r.upd || 0) > (S.upd || 0) && !salvando) adotar(r);
+    }, () => sync("Salvo neste aparelho"));
+  } catch (e) { sync("Salvo neste aparelho"); }
+}
+
+/* ---------- Python no navegador (Pyodide num Web Worker) ---------- */
+let worker = null, pyPronto = null, seq = 0;
+const pedidos = new Map();
+function criarWorker() {
+  // O Pyodide 314 só roda em "module worker" (worker com import).
+  const src = `import {loadPyodide} from "${PYODIDE}pyodide.mjs";
+let py = null;
+self.onmessage = async (e) => {
+  const m = e.data;
+  if (m.t === "init") {
+    try { py = await loadPyodide({indexURL: "${PYODIDE}"}); py.runPython(m.harness); self.postMessage({t: "ready"}); }
+    catch (err) { self.postMessage({t: "falhou", msg: String(err)}); }
+  } else if (m.t === "run") {
+    let r;
+    try { const f = py.globals.get("_run"); r = f(m.codigo, py.toPy(m.entradas)); f.destroy(); }
+    catch (err) { r = JSON.stringify({partes: [], erro: {tipo: "ErroInterno", msg: String(err), linha: null, texto: String(err)}}); }
+    self.postMessage({t: "res", id: m.id, r});
+  }
+};`;
+  worker = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"})), {type: "module"});
+  pyPronto = new Promise((ok, falha) => {
+    worker.onmessage = e => {
+      const m = e.data;
+      if (m.t === "ready") ok();
+      else if (m.t === "falhou") falha(new Error(m.msg));
+      else if (m.t === "res") { const p = pedidos.get(m.id); if (p) { pedidos.delete(m.id); p(JSON.parse(m.r)); } }
+    };
+    worker.onerror = ev => falha(new Error(ev.message || "worker"));
+  });
+  pyPronto.catch(e => console.warn("Python não carregou:", e.message));
+  worker.postMessage({t: "init", harness: D.harness});
+}
+const aquecer = () => { if (!worker) criarWorker(); };
+async function rodar(codigo, entradas = []) {
+  aquecer();
+  await pyPronto;
+  const id = ++seq;
+  return new Promise(ok => {
+    const t = setTimeout(() => {
+      pedidos.delete(id); worker.terminate(); worker = null;
+      ok({partes: [], erro: {tipo: "Tempo", msg: "", linha: null, texto: "O programa passou de 5 segundos e foi parado."}});
+    }, 5000);
+    pedidos.set(id, r => { clearTimeout(t); ok(r); });
+    worker.postMessage({t: "run", id, codigo, entradas});
+  });
+}
+const saidaDe = r => r.partes.filter(p => p[0] === "o").map(p => p[1]).join("");
+function terminal(r) {
+  let h = r.partes.map(([k, t]) => k === "i" ? `<span class="in">${esc(t)}</span>` : esc(t)).join("");
+  if (r.erro) h += `<span class="err">${esc(r.erro.texto.split("\n").pop())}</span>`;
+  return `<pre class="term">${h || '<span class="vazio">(nada foi mostrado)</span>'}</pre>`;
+}
+
+/* ---------- tradutor de erros ---------- */
+function traduzir(e) {
+  const m = e.msg || "", t = e.tipo;
+  let pt = "O Python encontrou um problema nesta linha.";
+  if (t === "SyntaxError") {
+    if (/unterminated string|EOL/.test(m)) pt = "Uma aspa foi aberta e não foi fechada. Todo texto começa e termina com aspas iguais.";
+    else if (/Missing parentheses/.test(m)) pt = "No Python 3, o print sempre usa parênteses: print(\"...\").";
+    else if (/never closed|unexpected EOF/.test(m)) pt = "Um parêntese foi aberto e não foi fechado.";
+    else if (/invalid decimal literal/.test(m)) pt = "Um nome de variável não pode começar com número (ex.: 1leitura).";
+    else pt = "Algo está fora das regras do Python aqui. Confira aspas, parênteses e se há espaço dentro de um nome.";
+  } else if (t === "NameError") {
+    const n = (m.match(/name '(.+?)'/) || [])[1] || "esse nome";
+    pt = `Você usou ${n}, mas esse nome não existe. Digitou igual (maiúsculas importam)? Criou a variável antes? Se era um texto, faltaram as aspas.`;
+  } else if (t === "TypeError") {
+    pt = /concatenate/.test(m) ? "Você tentou juntar texto com número usando +. Use vírgula no print, str() ou uma f-string." : "Você usou um valor de um tipo que não combina com essa operação.";
+  } else if (t === "ValueError") pt = "A conversão recebeu um texto que não é número (ex.: int(\"abc\")).";
+  else if (t === "IndexError") pt = "Você pediu uma posição que não existe. O índice começa em 0 e vai até o tamanho menos 1.";
+  else if (t === "IndentationError") pt = "Tem espaço sobrando no começo da linha. Por enquanto, todo código começa encostado na margem.";
+  else if (t === "EOFError") pt = "O programa pediu mais input() do que o exercício fornece. Confira quantos input() o enunciado pede.";
+  else if (t === "Tempo") pt = "O programa demorou demais e foi parado.";
+  return `<div class="feedback bad"><b>${esc(t)}${e.linha ? ` na linha ${e.linha}` : ""}</b>${esc(pt)}<div class="vazio" style="margin-top:6px">Original: ${esc(e.texto.split("\n").pop())}</div></div>`;
+}
+
+/* ---------- regras de avanço ---------- */
+const degrausDo = b => D.degraus.filter(d => d.bloco === b);
+const feito = id => !!S.feitos[id];
+function liberado(d) {
+  const lista = degrausDo(d.bloco), i = lista.indexOf(d);
+  if (i > 0) return feito(lista[i - 1].id);
+  return d.bloco === 0 || !!(S.testes[d.bloco - 1] && S.testes[d.bloco - 1].ok);
+}
+const testeLiberado = b => degrausDo(b).every(d => feito(d.id));
+const projetoDo = b => D.projetos.find(p => p.bloco === b);
+const atual = () => D.degraus.find(d => !feito(d.id) && liberado(d));
+const pendentesRevisao = () => D.degraus.filter(d => S.rev[d.id] && S.rev[d.id].p <= hoje());
+function sequencia() {
+  let n = 0, dia = hoje();
+  if (!S.dias[dia]) dia = somaDias(dia, -1);
+  while (S.dias[dia]) { n++; dia = somaDias(dia, -1); }
+  return n;
+}
+const marcarDia = () => { S.dias[hoje()] = (S.dias[hoje()] || 0) + 1; };
+
+/* ---------- tela inicial ---------- */
+const saudacao = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };
+const MODOS = {3: "cartão, prever e exercício", 5: "+ uma pergunta para investigar", 10: "+ um desafio extra"};
+function telaInicio() {
+  const d = atual(), rev = pendentesRevisao(), total = D.degraus.length, feitos = D.degraus.filter(x => feito(x.id)).length;
+  const blocoTeste = D.blocos.find(b => testeLiberado(b.id) && !(S.testes[b.id] && S.testes[b.id].ok));
+  const projeto = D.projetos.find(p => S.testes[p.bloco] && S.testes[p.bloco].ok && !(S.proj[p.id] && S.proj[p.id].ok));
+  let principal;
+  if (blocoTeste) principal = `<div class="card destaque"><p class="rotulo">Teste do bloco ${blocoTeste.id}</p><h2>${esc(blocoTeste.titulo)}</h2><p class="sub">5 perguntas · acerte 4 para abrir o próximo bloco</p><div class="acoes"><button class="btn pri" data-teste="${blocoTeste.id}">Fazer o teste</button></div></div>`;
+  else if (d) principal = `<div class="card destaque"><p class="rotulo">Bloco ${d.bloco} · degrau ${d.id}</p><h2>${esc(d.titulo)}</h2><p class="sub">${fmt(d.cartao.split(". ")[0])}.</p><div class="acoes"><button class="btn pri" data-degrau="${d.id}">${feitos ? "Continuar" : "Começar"} · ${S.modo} min</button></div></div>`;
+  else principal = `<div class="card destaque"><p class="rotulo">Tudo em dia</p><h2>Você terminou os blocos disponíveis</h2><p class="sub">Revise, faça os projetos no VS Code e aguarde os próximos blocos.</p></div>`;
+  const revisao = rev.length ? `<div class="card"><p class="rotulo">Revisão espaçada</p><h3>${rev.length} ${rev.length > 1 ? "cartões para revisar" : "cartão para revisar"}</h3><p class="sub">Relembrar no tempo certo é o que fixa o conteúdo. Cerca de 1 min.</p><div class="acoes"><button class="btn" data-revisao>Revisar agora</button></div></div>` : "";
+  const proj = projeto ? `<div class="card"><p class="rotulo">Projeto no VS Code</p><h3>${esc(projeto.titulo)}</h3><p class="sub">${esc(projeto.resumo)}</p><div class="acoes"><button class="btn" data-projeto="${projeto.id}">Abrir o projeto</button></div></div>` : "";
+  const modos = [3, 5, 10].map(m => `<button class="pill" data-modo="${m}" aria-pressed="${S.modo === m}">${m} min</button>`).join("");
+  const blocos = D.blocos.map(b => {
+    const ds = degrausDo(b.id), ok = ds.filter(x => feito(x.id)).length, p = projetoDo(b.id);
+    const linhas = ds.map(x => {
+      const lib = liberado(x), st = feito(x.id) ? '<span class="st ok">✓</span>' : x === d ? '<span class="st agora"></span>' : '<span class="st"></span>';
+      return `<li><button class="item" data-degrau="${x.id}" ${lib || feito(x.id) ? "" : "disabled"}><span class="n">${x.id}</span><span class="t">${esc(x.titulo)}</span>${st}</button></li>`;
+    }).join("");
+    const tOk = S.testes[b.id] && S.testes[b.id].ok;
+    const teste = `<li><button class="item" data-teste="${b.id}" ${testeLiberado(b.id) ? "" : "disabled"}><span class="n">T</span><span class="t">Teste do bloco</span><span class="st ${tOk ? "ok" : ""}">${tOk ? "✓" : ""}</span></button></li>`;
+    const pOk = p && S.proj[p.id] && S.proj[p.id].ok;
+    const projLi = p ? `<li><button class="item" data-projeto="${p.id}" ${tOk ? "" : "disabled"}><span class="n">VS</span><span class="t">Projeto: ${esc(p.titulo)}</span><span class="st ${pOk ? "ok" : ""}">${pOk ? "✓" : ""}</span></button></li>` : "";
+    return `<section class="bloco"><h3>${b.id}. ${esc(b.titulo)}<small>${ok} de ${ds.length}</small></h3><p class="sub" style="font-size:14px">${esc(b.resumo)}</p><ul class="lista">${linhas}${teste}${projLi}</ul></section>`;
+  }).join("");
+  app.innerHTML = `<h1>${saudacao()}.</h1><p class="sub">Um degrau de cada vez, nos intervalos do trabalho.</p>
+${principal}${revisao}${proj}
+<div class="card"><p class="rotulo">Tempo de cada degrau</p><div class="pills">${modos}</div><p class="sub" style="font-size:14px">${S.modo} min: ${MODOS[S.modo]}.</p></div>
+<div class="stats"><span>Sequência: <b>${sequencia()} ${sequencia() === 1 ? "dia" : "dias"}</b></span><span>Degraus: <b>${feitos} de ${total}</b></span><span>Hoje: <b>${S.dias[hoje()] || 0}</b></span></div>
+${blocos}`;
+}
+
+/* ---------- degrau ---------- */
+function passosDo() { return ["cartao", "prever", ...(S.modo >= 5 ? ["investigar"] : []), "exercicio", ...(S.modo >= 10 ? ["desafio"] : []), "fim"]; }
+function abrirDegrau(id) {
+  V = {tela: "degrau", id, passo: 0, passos: passosDo(), ajuda: false, ultimo: null};
+  aquecer();
+  render();
+}
+function videos(d) {
+  return d.video.map(([v, s, nome]) => `<a class="video" href="${VIDEOS[v][0]}&t=${s}s" target="_blank" rel="noopener">▶ ${esc(nome)} <span>(${VIDEOS[v][1]}, ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")})</span></a>`).join("");
+}
+function pergunta(q, chave, titulo) {
+  const usaCodigo = !!q.codigo;
+  const entradas = q.entradas ? `<p class="vazio">Digitado: ${q.entradas.map(esc).join(" · ")}</p>` : "";
+  const opcs = q.opcoes.map((o, i) => `<button class="opc ${usaCodigo && !/^(Dá|Mostra|Não|Depende)/.test(o) ? "" : "txt"}" data-q="${chave}" data-i="${i}">${esc(o)}</button>`).join("");
+  return `<div class="card"><p class="rotulo">${titulo}</p><p>${fmt(q.pergunta || "O que aparece na tela?")}</p>${usaCodigo ? `<pre>${esc(q.codigo)}</pre>` : ""}${entradas}<div class="opcs">${opcs}</div><div data-fb="${chave}"></div></div>`;
+}
+function editor(ex, chave) {
+  let rascunho = null;
+  try { rascunho = localStorage.getItem(`pe5-rascunho-${V.id}-${chave}`); } catch (e) {}
+  const entradas = ex.casos.some(c => c.entradas.length) ? `<p class="vazio">Entradas de teste: ${ex.casos.map(c => c.entradas.map(esc).join(" / ")).join(" · ")}</p>` : "";
+  return `<div class="card"><p class="rotulo">${chave === "exercicio" ? "Exercício" : "Desafio extra"}</p><p>${fmt(ex.enunciado)}</p>${entradas}
+<textarea class="editor" id="ed-${chave}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Seu código">${esc(rascunho ?? ex.inicial)}</textarea>
+<div class="acoes"><button class="btn pri" data-rodar="${chave}">Rodar e conferir</button><button class="btn" data-dica="${chave}">Dica</button><button class="btn" data-tutor="${chave}">Perguntar ao tutor</button><button class="btn ghost" data-recomecar="${chave}">Recomeçar</button>${chave === "desafio" ? '<button class="btn ghost" data-pular>Pular desafio</button>' : ""}</div>
+<p class="status-py" id="py-${chave}"></p><div id="res-${chave}"></div><div id="dicas-${chave}"></div></div>`;
+}
+function passoHtml(d, p) {
+  const lista = degrausDo(d.bloco);
+  if (p === "cartao") return `<div class="card"><p class="rotulo">Conceito</p><p>${fmt(d.cartao)}</p><pre>${esc(d.exemplo)}</pre>${d.exemplo_entradas ? `<p class="vazio">Digitado: ${d.exemplo_entradas.map(esc).join(" · ")}</p>` : ""}<div class="acoes"><button class="btn" data-exemplo>▶ Rodar exemplo</button><button class="btn pri" data-avancar>Entendi, continuar</button></div><div id="res-exemplo"></div><div>${videos(d)}</div></div>`;
+  if (p === "prever") return pergunta(d.prever, "prever", "Prever");
+  if (p === "investigar") return pergunta(d.investigar, "investigar", "Investigar");
+  if (p === "exercicio" || p === "desafio") return editor(d[p], p);
+  const prox = D.degraus[D.degraus.indexOf(d) + 1];
+  const botao = lista[lista.length - 1] === d ? `<button class="btn pri" data-teste="${d.bloco}">Fazer o teste do bloco</button>` : prox ? `<button class="btn pri" data-degrau="${prox.id}">Próximo: ${esc(prox.titulo)}</button>` : "";
+  return `<div class="card destaque"><p class="rotulo">Degrau concluído</p><h3>${V.ajuda ? "Feito com ajuda. Ele volta na revisão amanhã." : "Muito bem. Ele volta na revisão amanhã."}</h3><div class="acoes">${botao}<button class="btn" data-inicio>Voltar à trilha</button></div></div>`;
+}
+function telaDegrau() {
+  const d = D.degraus.find(x => x.id === V.id), lista = degrausDo(d.bloco);
+  app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button>
+<p class="rotulo">Bloco ${d.bloco} · degrau ${lista.indexOf(d) + 1} de ${lista.length} · ${S.modo} min</p><h1>${esc(d.titulo)}</h1>
+<div class="chips">${d.termos.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+<div class="passo" id="passo-0">${passoHtml(d, V.passos[0])}</div>`;
+}
+function avancar(botao) {
+  if (botao) botao.remove();
+  if (V.passo >= V.passos.length - 1) return;
+  V.passo++;
+  const d = D.degraus.find(x => x.id === V.id);
+  app.insertAdjacentHTML("beforeend", `<div class="passo" id="passo-${V.passo}">${passoHtml(d, V.passos[V.passo])}</div>`);
+  $(`#passo-${V.passo}`).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+}
+function responder(chave, i, q, depois) {
+  const certa = i === q.certa;
+  document.querySelectorAll(`[data-q="${chave}"]`).forEach(b => {
+    b.disabled = true;
+    const j = +b.dataset.i;
+    if (j === q.certa) b.classList.add("certa"); else if (j === i) b.classList.add("errada");
+  });
+  $(`[data-fb="${chave}"]`).innerHTML = `<div class="feedback ${certa ? "ok" : "bad"}"><b>${certa ? "Isso." : "Quase."}</b>${esc(q.explicacao)}</div>${depois ? `<div class="acoes">${depois}</div>` : ""}`;
+  return certa;
+}
+const rotuloPadrao = p => p.includes("[^") ? "fatiamento [a:b]" : p.replace(/\\s[*+]/g, "").replace(/\[\\s\\S\]\*/g, " … ").replace(/\[\\"'\]|\[\"'\]/g, '"').replace(/\^/g, "").replace(/\\(.)/g, "$1");
+async function conferir(chave) {
+  const d = D.degraus.find(x => x.id === V.id), ex = d[chave], codigo = $(`#ed-${chave}`).value;
+  const st = $(`#py-${chave}`), res = $(`#res-${chave}`);
+  try { localStorage.setItem(`pe5-rascunho-${V.id}-${chave}`, codigo); } catch (e) {}
+  st.textContent = worker && pyPronto ? "Rodando…" : "Carregando o Python (só demora na primeira vez)…";
+  let resultados = [];
+  try {
+    for (const c of ex.casos) {
+      const r = await rodar(codigo, c.entradas);
+      resultados.push({c, r, ok: !r.erro && norm(saidaDe(r)) === norm(c.esperado)});
+      if (r.erro) break;
+    }
+  } catch (e) {
+    st.textContent = "Não consegui carregar o Python. A rede pode estar bloqueando cdn.jsdelivr.net. As dicas e o tutor continuam funcionando.";
+    return;
+  }
+  st.textContent = "";
+  const faltas = ex.deve.filter(p => !new RegExp(p, "m").test(codigo));
+  const proibidos = ex.nao.filter(p => new RegExp(p, "m").test(codigo));
+  const ok = resultados.length === ex.casos.length && resultados.every(x => x.ok) && !faltas.length && !proibidos.length;
+  const primeiro = resultados[0].r;
+  V.ultimo = {codigo, saida: saidaDe(primeiro), erro: primeiro.erro ? primeiro.erro.texto : null};
+  let h = terminal(primeiro);
+  if (primeiro.erro) h += traduzir(primeiro.erro);
+  else {
+    h += `<ul class="casos">${resultados.map((x, i) => `<li>${x.ok ? '<span class="ok-t">✓</span>' : '<span class="bad-t">✗</span>'} Teste ${i + 1}${x.c.entradas.length ? ` (digitado: ${x.c.entradas.map(esc).join(" / ")})` : ""}${x.ok ? "" : x.r.erro ? `: ${esc(x.r.erro.tipo)}` : `<br>Esperado:<pre>${esc(x.c.esperado)}</pre>Saiu:<pre>${esc(saidaDe(x.r)) || "(nada)"}</pre>`}</li>`).join("")}</ul>`;
+    if (faltas.length) h += `<div class="feedback bad"><b>A saída pode até estar certa, mas falta usar o que o exercício pede:</b>${faltas.map(p => `<code>${esc(rotuloPadrao(p))}</code>`).join(" ")}</div>`;
+    if (proibidos.length) h += `<div class="feedback bad"><b>O exercício pede outro caminho.</b>Releia o enunciado (ex.: usar um único print).</div>`;
+  }
+  if (ok) {
+    h += `<div class="feedback ok"><b>Passou em todos os testes.</b>${chave === "exercicio" ? "Degrau garantido." : "Desafio vencido."}</div><div class="acoes"><button class="btn pri" data-avancar>Continuar</button></div>`;
+    if (chave === "exercicio" && !feito(V.id)) {
+      S.feitos[V.id] = {d: hoje(), ajuda: V.ajuda};
+      S.rev[V.id] = {c: 0, p: somaDias(hoje(), 1)};
+      marcarDia();
+      salvar();
+    }
+    $(`[data-rodar="${chave}"]`).disabled = true;
+  }
+  res.innerHTML = h;
+}
+function darDica(chave) {
+  const ex = D.degraus.find(x => x.id === V.id)[chave], box = $(`#dicas-${chave}`), n = box.children.length;
+  if (n < 2) box.insertAdjacentHTML("beforeend", `<div class="dica"><b>Dica ${n + 1}.</b> ${fmt(ex.dicas[n])}</div>`);
+  else if (n === 2) {
+    V.ajuda = true;
+    box.insertAdjacentHTML("beforeend", `<div class="dica"><b>Solução comentada.</b> Digite você mesmo no editor: escrever fixa muito mais do que copiar.<pre style="margin-top:8px">${esc(ex.solucao)}</pre></div>`);
+  }
+  const b = $(`[data-dica="${chave}"]`);
+  if (box.children.length === 2) b.textContent = "Ver a solução";
+  if (box.children.length >= 3) b.disabled = true;
+}
+
+/* ---------- revisão e teste ---------- */
+const LIMITE_REV = {3: 3, 5: 5, 10: 8};
+function embaralhar(q) {
+  const ordem = q.opcoes.map((_, i) => i).sort(() => Math.random() - .5);
+  return {...q, opcoes: ordem.map(i => q.opcoes[i]), certa: ordem.indexOf(q.certa)};
+}
+function abrirRevisao() {
+  const fila = pendentesRevisao().slice(0, LIMITE_REV[S.modo]).map(d => ({d, q: embaralhar(S.rev[d.id].c % 2 ? d.investigar : d.prever)}));
+  V = {tela: "revisao", fila, i: 0, acertos: 0};
+  render();
+}
+function telaRevisao() {
+  const {fila, i} = V;
+  if (i >= fila.length) {
+    app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><h1>Revisão feita</h1><p class="sub">${V.acertos} de ${fila.length} certas. As erradas voltam amanhã; as certas, mais para frente.</p><div class="acoes"><button class="btn pri" data-inicio>Voltar à trilha</button></div>`;
+    return;
+  }
+  const {d, q} = fila[i];
+  app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><p class="rotulo">Revisão ${i + 1} de ${fila.length} · degrau ${d.id}</p><h1>${esc(d.titulo)}</h1><div class="passo">${pergunta(q, "rev", "Relembre")}</div>`;
+}
+function abrirTeste(b) { V = {tela: "teste", b: +b, qs: D.testes[b].map(embaralhar), i: 0, acertos: 0}; render(); }
+function telaTeste() {
+  const bloco = D.blocos.find(x => x.id === V.b);
+  if (V.i >= V.qs.length) {
+    const ok = V.acertos >= 4;
+    if (ok) { S.testes[V.b] = {ok: true, nota: V.acertos, d: hoje()}; marcarDia(); salvar(); }
+    const p = projetoDo(V.b), prox = D.degraus.find(d => d.bloco === V.b + 1);
+    app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><h1>${ok ? "Bloco concluído" : "Quase lá"}</h1><p class="sub">${V.acertos} de 5 certas. ${ok ? "Próximo bloco aberto." : "Precisa de 4. Revise os degraus do bloco e tente de novo."}</p>
+<div class="acoes">${ok && p ? `<button class="btn pri" data-projeto="${p.id}">Abrir o projeto no VS Code</button>` : ""}${ok && prox ? `<button class="btn ${p ? "" : "pri"}" data-degrau="${prox.id}">Começar o bloco ${V.b + 1}</button>` : ""}${ok ? "" : `<button class="btn pri" data-teste="${V.b}">Tentar de novo</button>`}<button class="btn" data-inicio>Voltar à trilha</button></div>`;
+    return;
+  }
+  app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><p class="rotulo">Teste do bloco ${V.b} · pergunta ${V.i + 1} de 5</p><h1>${esc(bloco.titulo)}</h1><div class="passo">${pergunta(V.qs[V.i], "teste", "Teste")}</div>`;
+}
+
+/* ---------- projeto (VS Code) ---------- */
+function arquivosDo(p) {
+  const casos = p.casos.map(c => `    (${JSON.stringify(c.entradas)}, ${JSON.stringify(c.esperado)}),`).join("\n");
+  const testar = `# Testes automáticos do projeto "${p.titulo}".
+# Rode no terminal do VS Code:  python testar.py
+import os
+import subprocess
+import sys
+
+ARQUIVO = "${p.arquivo}"
+CASOS = [
+${casos}
+]
+
+aqui = os.path.dirname(os.path.abspath(__file__))
+ambiente = dict(os.environ, PYTHONIOENCODING="utf-8")
+aprovados = 0
+for n, (entradas, esperado) in enumerate(CASOS, 1):
+    r = subprocess.run([sys.executable, os.path.join(aqui, ARQUIVO)], input="\\n".join(entradas) + "\\n",
+                       capture_output=True, text=True, encoding="utf-8", env=ambiente, timeout=10)
+    linhas = [l.rstrip() for l in r.stdout.splitlines()]
+    faltam = [e for e in esperado if not any(l.endswith(e) for l in linhas)]
+    if r.returncode != 0:
+        print(f"[ERRO]   Teste {n}: o programa quebrou.")
+        print("         " + (r.stderr.strip().splitlines() or ["?"])[-1])
+    elif faltam:
+        print(f"[FALHOU] Teste {n} (digitado: {' / '.join(entradas)})")
+        for e in faltam:
+            print(f"         faltou a linha: {e}")
+    else:
+        aprovados += 1
+        print(f"[OK]     Teste {n}")
+print()
+print(f"{aprovados} de {len(CASOS)} testes passaram.")
+if aprovados == len(CASOS):
+    print("Tudo certo! Cole o código no app e peça a revisão do tutor.")
+`;
+  const leia = `# ${p.titulo}
+
+${p.resumo}
+
+## O pedido
+${p.pedido.map(x => `- ${x}`).join("\n")}
+
+## Saída esperada (exemplo)
+\`\`\`
+${p.modelo_saida}
+\`\`\`
+
+## Como fazer (PowerShell, Windows)
+1. Descompacte este zip em \`Documentos\\python-em-5\`.
+2. Abra a pasta no VS Code:
+\`\`\`
+cd "$HOME\\Documents\\python-em-5\\${p.pasta}"
+code .
+\`\`\`
+3. Escreva o código em \`${p.arquivo}\` (o Mapa 5Qs já está lá) e rode:
+\`\`\`
+python ${p.arquivo}
+\`\`\`
+4. Rode os testes automáticos:
+\`\`\`
+python testar.py
+\`\`\`
+5. Quando passar, cole o código no app (tela do projeto) e peça a revisão do tutor.
+`;
+  return [[p.arquivo, p.inicial + "\n"], ["testar.py", testar], ["LEIAME.md", leia]];
+}
+function telaProjeto() {
+  const p = D.projetos.find(x => x.id === V.id);
+  let rascunho = null;
+  try { rascunho = localStorage.getItem(`pe5-projeto-${p.id}`); } catch (e) {}
+  const pOk = S.proj[p.id] && S.proj[p.id].ok;
+  app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><p class="rotulo">Projeto do bloco ${p.bloco} · no VS Code</p><h1>${esc(p.titulo)}</h1><p class="sub">${esc(p.resumo)}</p>
+<div class="chips">${p.conceitos.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>
+<div class="card"><p class="rotulo">1. O pedido</p><ul style="margin:0;padding-left:20px">${p.pedido.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="rotulo" style="margin-top:12px">Saída esperada (exemplo)</p><pre>${esc(p.modelo_saida)}</pre></div>
+<div class="card"><p class="rotulo">2. Baixe o kit e abra no VS Code</p><p>O kit tem <code>${esc(p.arquivo)}</code> com o Mapa 5Qs, <code>testar.py</code> com os testes automáticos e um <code>LEIAME.md</code> com os comandos.</p>
+<pre>cd "$HOME\\Documents\\python-em-5\\${esc(p.pasta)}"
+code .
+python ${esc(p.arquivo)}
+python testar.py</pre>
+<div class="acoes"><button class="btn pri" data-kit>Baixar o kit (.zip)</button><button class="btn" data-copiar-cmd>Copiar comandos</button></div><p class="status-py" id="kit-st"></p><div class="arquivos" id="arquivos"></div></div>
+<div class="card"><p class="rotulo">3. Cole aqui o seu código para testar e pedir revisão</p><textarea class="editor" id="ed-projeto" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Código do projeto" placeholder="Cole aqui o conteúdo de ${esc(p.arquivo)}">${esc(rascunho || "")}</textarea>
+<div class="acoes"><button class="btn pri" data-testar-proj>Rodar os testes</button><button class="btn" data-revisar-proj>Pedir revisão ao tutor</button></div><p class="status-py" id="py-projeto"></p><div id="res-projeto">${pOk ? '<div class="feedback ok"><b>Projeto concluído.</b>Pode refazer quando quiser.</div>' : ""}</div><div id="rev-projeto"></div></div>`;
+}
+async function carregarJSZip() {
+  if (window.JSZip) return window.JSZip;
+  await new Promise((ok, falha) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = ok; s.onerror = falha; document.head.appendChild(s); });
+  return window.JSZip;
+}
+function mostrarArquivos(p) {
+  $("#arquivos").innerHTML = arquivosDo(p).map(([n, c], i) => `<details><summary>${esc(n)}</summary><pre>${esc(c)}</pre><div class="acoes"><button class="btn" data-copiar-arq="${i}">Copiar ${esc(n)}</button></div></details>`).join("");
+}
+async function baixarKit() {
+  const p = D.projetos.find(x => x.id === V.id), st = $("#kit-st");
+  st.textContent = "Preparando o kit…";
+  try {
+    const downloads = window.claude && await claude.use("downloads");
+    if (!downloads) throw {code: "unavailable"};
+    const JSZip = await carregarJSZip();
+    const zip = new JSZip();
+    arquivosDo(p).forEach(([n, c]) => zip.file(`${p.pasta}/${n}`, c));
+    const blob = await zip.generateAsync({type: "blob"});
+    await downloads.save({filename: `${p.pasta}.zip`, data: blob});
+    st.textContent = "Kit baixado. Descompacte em Documentos\\python-em-5.";
+  } catch (e) {
+    st.textContent = e && e.code === "declined" ? "Download cancelado." : "Não deu para baixar aqui. Copie cada arquivo abaixo e salve com o mesmo nome numa pasta.";
+    if (!e || e.code !== "declined") mostrarArquivos(p);
+  }
+}
+async function copiar(texto, botao) {
+  try { await navigator.clipboard.writeText(texto); const t = botao.textContent; botao.textContent = "Copiado"; setTimeout(() => botao.textContent = t, 1500); }
+  catch (e) { botao.textContent = "Selecione e copie manualmente"; }
+}
+async function testarProjeto() {
+  const p = D.projetos.find(x => x.id === V.id), codigo = $("#ed-projeto").value, st = $("#py-projeto");
+  try { localStorage.setItem(`pe5-projeto-${p.id}`, codigo); } catch (e) {}
+  if (!codigo.trim()) { st.textContent = "Cole o código primeiro."; return; }
+  st.textContent = worker ? "Rodando…" : "Carregando o Python…";
+  const linhas = [];
+  let todos = true, primeiro = null;
+  try {
+    for (const [n, c] of p.casos.entries()) {
+      const r = await rodar(codigo, c.entradas);
+      primeiro = primeiro || r;
+      const saida = saidaDe(r).split("\n").map(l => l.trimEnd());
+      const faltam = r.erro ? [] : c.esperado.filter(e => !saida.some(l => l.endsWith(e)));
+      const ok = !r.erro && !faltam.length;
+      todos = todos && ok;
+      linhas.push(`<li>${ok ? '<span class="ok-t">✓</span>' : '<span class="bad-t">✗</span>'} Teste ${n + 1} (digitado: ${c.entradas.map(esc).join(" / ")})${r.erro ? `: ${esc(r.erro.tipo)}` : faltam.map(e => `<br>faltou: <code>${esc(e)}</code>`).join("")}</li>`);
+    }
+  } catch (e) { st.textContent = "Não consegui carregar o Python aqui. Rode python testar.py no VS Code."; return; }
+  st.textContent = "";
+  V.ultimo = {codigo, saida: saidaDe(primeiro), erro: primeiro.erro ? primeiro.erro.texto : null, testes: todos ? "todos passaram" : "algum falhou"};
+  let h = terminal(primeiro) + (primeiro.erro ? traduzir(primeiro.erro) : "") + `<ul class="casos">${linhas.join("")}</ul>`;
+  if (todos) {
+    h += '<div class="feedback ok"><b>Todos os testes passaram.</b>Projeto concluído. Peça a revisão do tutor para ver o que melhorar.</div>';
+    if (!(S.proj[p.id] && S.proj[p.id].ok)) { S.proj[p.id] = {ok: true, d: hoje()}; marcarDia(); salvar(); }
+  }
+  $("#res-projeto").innerHTML = h;
+}
+
+/* ---------- tutor (Claude) ---------- */
+const T = {msgs: [], chave: null, ocupado: false};
+function md(t) {
+  return t.split(/```[a-z]*\n?/).map((parte, i) => i % 2 ? `<pre>${esc(parte.replace(/\n$/, ""))}</pre>` :
+    parte.split(/\n{2,}/).filter(x => x.trim()).map(x => `<p>${esc(x).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</p>`).join("")).join("");
+}
+function addMsg(tipo, texto) {
+  const el = document.createElement("div");
+  el.className = `msg ${tipo}`;
+  if (tipo === "ia") el.innerHTML = md(texto); else el.textContent = texto;
+  $("#msgs").appendChild(el);
+  $("#msgs").scrollTop = 1e9;
+  return el;
+}
+function vistos(ate) {
+  const i = D.degraus.findIndex(d => d.id === ate);
+  return D.degraus.slice(0, i + 1).map(d => `${d.id} ${d.titulo}`).join("; ");
+}
+function contexto() {
+  if (V.tela === "projeto") {
+    const p = D.projetos.find(x => x.id === V.id), codigo = ($("#ed-projeto") || {}).value || "";
+    return {chave: "proj-" + p.id, rotulo: p.titulo, texto: `Projeto "${p.titulo}" (bloco ${p.bloco}). Pedido: ${p.pedido.join(" ")} Saída esperada:\n${p.modelo_saida}\nConceitos vistos até aqui: ${vistos(degrausDo(p.bloco).slice(-1)[0].id)}.\nCódigo atual do aluno:\n${codigo || "(vazio)"}`};
+  }
+  const d = D.degraus.find(x => x.id === V.id), passo = V.passos ? V.passos[V.passo] : "cartao";
+  const ex = d[passo === "desafio" ? "desafio" : "exercicio"], ed = $(`#ed-${passo}`);
+  const u = V.ultimo;
+  return {chave: d.id, rotulo: `degrau ${d.id}`, texto: `Degrau ${d.id} "${d.titulo}". Conceito ensinado: ${d.cartao}\nExemplo:\n${d.exemplo}\nConceitos que o aluno já viu: ${vistos(d.id)}.\nExercício atual: ${ex.enunciado}\nSaída esperada no teste 1:\n${ex.casos[0].esperado}\nCódigo atual do aluno:\n${ed ? ed.value : "(ainda não começou)"}\n${u ? `Última execução: saída ${JSON.stringify(u.saida)}${u.erro ? `, erro: ${u.erro}` : ""}` : ""}`};
+}
+const REGRAS = `Você é o tutor do app "Python em 5". O aluno é um iniciante absoluto em Python, brasileiro, estudando em intervalos de 5 minutos no trabalho (Customer Success de uma empresa de monitoramento de água).
+Regras:
+- Responda em português do Brasil, com calma e frases curtas. No máximo 120 palavras.
+- NÃO entregue a solução completa do exercício. Dê uma pista, faça uma pergunta que o faça pensar ou mostre um exemplo parecido com outros valores.
+- Use só conceitos que ele já viu (lista abaixo). Nada de recursos que ainda não apareceram.
+- Se houver erro, explique o que a mensagem significa e em que linha olhar.
+- Código sempre em blocos com três crases.`;
+function abrirTutor() {
+  const ctx = contexto();
+  if (T.chave !== ctx.chave) { T.chave = ctx.chave; T.msgs = []; $("#msgs").innerHTML = ""; addMsg("sis", `O tutor vê o ${ctx.rotulo} e o seu código. Ele dá pistas, não a resposta pronta.`); }
+  $("#tutorCtx").textContent = ctx.rotulo;
+  $("#tutor").classList.add("aberto");
+  $("#pergunta").focus();
+}
+async function perguntar(texto, regrasExtras = "") {
+  if (!texto.trim() || T.ocupado) return;
+  const ctx = contexto();
+  addMsg("eu", texto);
+  const resp = addMsg("ia", "Pensando…");
+  T.ocupado = true;
+  $("#enviar").disabled = true;
+  try {
+    const sample = window.claude && await claude.use("sample");
+    if (!sample) throw {code: "indisponivel"};
+    const conteudo = `${REGRAS}${regrasExtras}\n\n[Contexto agora]\n${ctx.texto}\n\n[Pergunta do aluno]\n${texto}`;
+    const mensagens = [...T.msgs, {role: "user", content: conteudo}];
+    const r = await sample(mensagens, {cache: false, onText: ({text}) => { resp.innerHTML = md(text); $("#msgs").scrollTop = 1e9; }});
+    resp.innerHTML = md(r.text);
+    T.msgs.push({role: "user", content: conteudo}, {role: "assistant", content: r.text});
+  } catch (e) {
+    const c = e && e.code;
+    resp.className = "msg sis";
+    resp.textContent = c === "indisponivel" || c === "not_granted" ? "O tutor só funciona dentro do claude.ai, com permissão. Use as dicas do exercício." : c === "rate_limited" ? "Muitas perguntas seguidas. Espere um minuto e tente de novo." : "Não consegui falar com o tutor agora. Tente de novo em instantes.";
+  }
+  T.ocupado = false;
+  $("#enviar").disabled = false;
+}
+async function revisarProjeto() {
+  const p = D.projetos.find(x => x.id === V.id), codigo = $("#ed-projeto").value, alvo = $("#rev-projeto");
+  if (!codigo.trim()) { $("#py-projeto").textContent = "Cole o código primeiro."; return; }
+  alvo.innerHTML = '<div class="feedback">O tutor está lendo o seu código…</div>';
+  try {
+    const sample = window.claude && await claude.use("sample");
+    if (!sample) throw {code: "indisponivel"};
+    const pedido = `Você revisa o projeto de um iniciante absoluto em Python (app "Python em 5").
+Projeto: ${p.titulo}. Pedido: ${p.pedido.join(" ")}
+Conceitos que ele já viu: ${vistos(degrausDo(p.bloco).slice(-1)[0].id)}.
+Resultado dos testes automáticos: ${V.ultimo && V.ultimo.testes ? V.ultimo.testes : "não rodados"}.
+Código:
+\`\`\`
+${codigo}
+\`\`\`
+Responda em português do Brasil, no máximo 200 palavras, nesta ordem:
+1. O que está bom (2 itens).
+2. O que melhorar (até 3 itens, do mais importante ao menos), com a linha.
+3. Uma boa prática de código profissional para guardar (nomes, comentários, organização).
+Não reescreva o programa inteiro e use só conceitos que ele já viu.`;
+    const r = await sample(pedido, {cache: false, onText: ({text}) => { alvo.innerHTML = `<div class="feedback">${md(text)}</div>`; }});
+    alvo.innerHTML = `<div class="feedback"><b>Revisão do tutor</b>${md(r.text)}</div>`;
+  } catch (e) {
+    alvo.innerHTML = `<div class="feedback bad">${e && (e.code === "indisponivel" || e.code === "not_granted") ? "A revisão só funciona dentro do claude.ai, com permissão." : "Não consegui pedir a revisão agora. Tente de novo em instantes."}</div>`;
+  }
+}
+
+/* ---------- navegação e eventos ---------- */
+function render() {
+  if (V.tela === "degrau") telaDegrau();
+  else if (V.tela === "revisao") telaRevisao();
+  else if (V.tela === "teste") telaTeste();
+  else if (V.tela === "projeto") telaProjeto();
+  else telaInicio();
+}
+function irPara(v) { V = v; render(); scrollTo(0, 0); }
+app.addEventListener("click", async ev => {
+  const b = ev.target.closest("button");
+  if (!b || b.disabled) return;
+  const ds = b.dataset;
+  if ("inicio" in ds) irPara({tela: "inicio"});
+  else if (ds.degrau) { abrirDegrau(ds.degrau); scrollTo(0, 0); }
+  else if (ds.teste) { abrirTeste(ds.teste); scrollTo(0, 0); }
+  else if (ds.projeto) irPara({tela: "projeto", id: ds.projeto});
+  else if ("revisao" in ds) { abrirRevisao(); scrollTo(0, 0); }
+  else if (ds.modo) { S.modo = +ds.modo; salvar(); render(); }
+  else if ("avancar" in ds || "pular" in ds) avancar(b);
+  else if ("exemplo" in ds) {
+    const d = D.degraus.find(x => x.id === V.id), alvo = $("#res-exemplo");
+    alvo.innerHTML = `<p class="status-py">${worker ? "Rodando…" : "Carregando o Python (só demora na primeira vez)…"}</p>`;
+    try { alvo.innerHTML = terminal(await rodar(d.exemplo, d.exemplo_entradas || [])); }
+    catch (e) { alvo.innerHTML = '<p class="status-py">Não consegui carregar o Python. A rede pode estar bloqueando cdn.jsdelivr.net.</p>'; }
+  }
+  else if (ds.q) {
+    const i = +ds.i;
+    if (ds.q === "rev") {
+      const it = V.fila[V.i], certa = responder("rev", i, it.q, '<button class="btn pri" data-prox-rev>Próximo</button>');
+      const r = S.rev[it.d.id];
+      if (certa) { V.acertos++; r.c = Math.min(r.c + 1, INTERVALOS.length - 1); r.p = somaDias(hoje(), INTERVALOS[r.c]); }
+      else { r.c = 0; r.p = somaDias(hoje(), 1); }
+      marcarDia(); salvar();
+    } else if (ds.q === "teste") {
+      if (responder("teste", i, V.qs[V.i], `<button class="btn pri" data-prox-teste>${V.i < 4 ? "Próxima" : "Ver resultado"}</button>`)) V.acertos++;
+    } else {
+      const d = D.degraus.find(x => x.id === V.id);
+      responder(ds.q, i, d[ds.q], V.passos[V.passo] === ds.q ? '<button class="btn pri" data-avancar>Continuar</button>' : "");
+    }
+  }
+  else if ("proxRev" in ds) { V.i++; render(); }
+  else if ("proxTeste" in ds) { V.i++; render(); }
+  else if (ds.rodar) conferir(ds.rodar);
+  else if (ds.dica) darDica(ds.dica);
+  else if (ds.tutor) abrirTutor();
+  else if (ds.recomecar) { const d = D.degraus.find(x => x.id === V.id); $(`#ed-${ds.recomecar}`).value = d[ds.recomecar].inicial; }
+  else if ("kit" in ds) baixarKit();
+  else if ("copiarCmd" in ds) { const p = D.projetos.find(x => x.id === V.id); copiar(`cd "$HOME\\Documents\\python-em-5\\${p.pasta}"\ncode .\npython ${p.arquivo}\npython testar.py`, b); }
+  else if (ds.copiarArq) { const p = D.projetos.find(x => x.id === V.id); copiar(arquivosDo(p)[+ds.copiarArq][1], b); }
+  else if ("testarProj" in ds) testarProjeto();
+  else if ("revisarProj" in ds) revisarProjeto();
+});
+app.addEventListener("keydown", ev => {
+  const ta = ev.target;
+  if (!ta.classList || !ta.classList.contains("editor")) return;
+  if (ev.key === "Tab" && !ev.shiftKey) {
+    ev.preventDefault();
+    const s = ta.selectionStart;
+    ta.setRangeText("    ", s, ta.selectionEnd, "end");
+  } else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+    ev.preventDefault();
+    const chave = ta.id.replace("ed-", "");
+    if (chave === "projeto") testarProjeto(); else { const b = $(`[data-rodar="${chave}"]`); if (b && !b.disabled) conferir(chave); }
+  }
+});
+$("#marca").addEventListener("click", () => irPara({tela: "inicio"}));
+$("#fecharTutor").addEventListener("click", () => $("#tutor").classList.remove("aberto"));
+$("#atalhos").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) perguntar(b.textContent); });
+$("#envio").addEventListener("submit", ev => { ev.preventDefault(); const t = $("#pergunta"); perguntar(t.value); t.value = ""; });
+$("#pergunta").addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("#envio").requestSubmit(); } });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") $("#tutor").classList.remove("aberto"); });
+
+(async () => {
+  try {
+    const r = await fetch("degraus.json");
+    D = await r.json();
+  } catch (e) {
+    app.innerHTML = '<p class="vazio">Não consegui carregar os degraus. Recarregue a página.</p>';
+    return;
+  }
+  render();
+  iniciarDb();
+})();
+}
+</script>
+</body>
+</html>

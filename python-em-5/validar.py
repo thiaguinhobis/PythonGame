@@ -1,0 +1,141 @@
+# Confere todo o conteúdo do app e gera o degraus.json.
+# Uso: python validar.py   (sai com código 1 se algo estiver errado)
+import json
+import re
+import sys
+import warnings
+from pathlib import Path
+
+warnings.simplefilter("ignore", SyntaxWarning)  # o aluno pode escrever "C:\dados"
+
+AQUI = Path(__file__).parent
+sys.path.insert(0, str(AQUI))
+import conteudo  # noqa: E402
+from harness import _run  # noqa: E402
+
+erros = []
+
+
+def falha(onde, msg):
+    erros.append(f"{onde}: {msg}")
+
+
+def rodar(codigo, entradas=()):
+    r = json.loads(_run(codigo, list(entradas)))
+    saida = "".join(t for k, t in r["partes"] if k == "o")
+    return saida, r["erro"]
+
+
+def norm(texto):
+    return "\n".join(l.rstrip() for l in texto.strip("\n").split("\n"))
+
+
+def conferir_pergunta(onde, q):
+    if not (0 <= q["certa"] < len(q["opcoes"])):
+        falha(onde, "índice da opção certa fora da lista")
+    if len(set(q["opcoes"])) != len(q["opcoes"]):
+        falha(onde, "opções repetidas")
+    if not q["confere"]:
+        return
+    saida, erro = rodar(q["codigo"], q.get("entradas", []))
+    if q.get("erro"):
+        if not erro or erro["tipo"] != q["erro"]:
+            falha(onde, f"esperava {q['erro']}, veio {erro and erro['tipo']}")
+        return
+    if erro:
+        falha(onde, f"código deu erro inesperado: {erro['texto']}")
+        return
+    certas = [i for i, o in enumerate(q["opcoes"]) if norm(o) == norm(saida)]
+    if certas != [q["certa"]]:
+        falha(onde, f"saída real {saida!r} não bate só com a opção certa (bate com {certas})")
+
+
+def passa(ex, codigo):
+    """Devolve a lista de problemas do código num exercício (vazia = passou)."""
+    probs = []
+    for i, caso in enumerate(ex["casos"], 1):
+        saida, erro = rodar(codigo, caso["entradas"])
+        if erro:
+            probs.append(f"caso {i}: {erro['tipo']}")
+        elif norm(saida) != norm(caso["esperado"]):
+            probs.append(f"caso {i}: saída {saida!r}")
+    for padrao in ex["deve"]:
+        if not re.search(padrao, codigo, re.M):
+            probs.append(f"falta o padrão {padrao}")
+    for padrao in ex["nao"]:
+        if re.search(padrao, codigo, re.M):
+            probs.append(f"tem o padrão proibido {padrao}")
+    return probs
+
+
+def conferir_exercicio(onde, ex):
+    if len(ex["dicas"]) != 2:
+        falha(onde, "precisa de exatamente 2 dicas")
+    probs = passa(ex, ex["solucao"])
+    if probs:
+        falha(onde, "a solução não passa: " + "; ".join(probs))
+    if not passa(ex, ex["inicial"]):
+        falha(onde, "o código inicial já passa sozinho")
+
+
+def main():
+    ids = [d["id"] for d in conteudo.DEGRAUS]
+    if len(ids) != len(set(ids)):
+        falha("geral", "ids repetidos")
+    blocos = {b["id"] for b in conteudo.BLOCOS}
+    for d in conteudo.DEGRAUS:
+        onde = f"degrau {d['id']}"
+        if d["bloco"] not in blocos:
+            falha(onde, "bloco inexistente")
+        palavras = len(re.sub(r"`[^`]*`", "x", d["cartao"]).split())
+        if palavras > 60:
+            falha(onde, f"cartão com {palavras} palavras (máx. 60)")
+        saida, erro = rodar(d["exemplo"], d.get("exemplo_entradas", []))
+        if erro and d["id"] != "0.5":
+            falha(onde, f"exemplo deu erro: {erro['texto']}")
+        for v, seg, _ in d["video"]:
+            if v not in (1, 2) or not isinstance(seg, int):
+                falha(onde, "vídeo inválido")
+        conferir_pergunta(onde + " prever", d["prever"])
+        conferir_pergunta(onde + " investigar", d["investigar"])
+        conferir_exercicio(onde + " exercício", d["exercicio"])
+        conferir_exercicio(onde + " desafio", d["desafio"])
+    for b, qs in conteudo.TESTES.items():
+        if len(qs) != 5:
+            falha(f"teste {b}", "precisa de 5 perguntas")
+        for i, q in enumerate(qs, 1):
+            conferir_pergunta(f"teste {b} q{i}", q)
+    for p in conteudo.PROJETOS:
+        for i, caso in enumerate(p["casos"], 1):
+            saida, erro = rodar(p["solucao"], caso["entradas"])
+            linhas = [l.rstrip() for l in saida.split("\n")]
+            if erro:
+                falha(f"projeto {p['id']}", f"solução deu {erro['texto']}")
+            for e in caso["esperado"]:
+                if e not in linhas:
+                    falha(f"projeto {p['id']} caso {i}", f"falta a linha {e!r}")
+        modelo = p["modelo_saida"].split("\n")
+        if modelo != p["casos"][0]["esperado"]:
+            falha(f"projeto {p['id']}", "modelo_saida diferente do caso 1")
+
+    if erros:
+        print(f"[FALHOU] {len(erros)} problema(s):")
+        for e in erros:
+            print(" -", e)
+        sys.exit(1)
+
+    dados = {
+        "versao": 1,
+        "harness": (AQUI / "harness.py").read_text(encoding="utf-8"),
+        "blocos": conteudo.BLOCOS,
+        "degraus": [{**d, "video": [list(v) for v in d["video"]]} for d in conteudo.DEGRAUS],
+        "testes": {str(k): v for k, v in conteudo.TESTES.items()},
+        "projetos": conteudo.PROJETOS,
+    }
+    (AQUI / "degraus.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
+    n = len(conteudo.DEGRAUS)
+    print(f"[OK] {n} degraus, {sum(len(q) for q in conteudo.TESTES.values())} perguntas de teste, "
+          f"{len(conteudo.PROJETOS)} projetos. degraus.json gerado.")
+
+
+main()
