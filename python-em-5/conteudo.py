@@ -49,9 +49,7 @@ DEGRAUS = [
         "id": "0.1", "bloco": 0, "titulo": "O que é um programa",
         "termos": ["program", "print", "string"],
         "video": [(1, 370, "Your First Python Program"), (2, 0, "What is Python?")],
-        "cartao": "Um programa é uma lista de instruções que o computador segue, uma de cada vez. "
-                  "A instrução `print()` mostra na tela o que estiver dentro dos parênteses. "
-                  "Texto vai sempre entre aspas: `print(\"Bom dia!\")`.",
+        "cartao": "Um ==programa é uma lista de instruções== que o computador segue, **uma de cada vez**. A instrução `print()` **mostra na tela** o que estiver dentro dos parênteses. !!Texto vai sempre entre aspas!!: `print(\"Bom dia!\")`.",
         "exemplo": C('''
 print("Bom dia!")
 print("Sensor 12 online")
@@ -60,13 +58,13 @@ print("Sensor 12 online")
 print("Olá")
 print("Thiago")
 ''', ["Olá Thiago", "Olá\nThiago", "Thiago\nOlá", "Dá erro"], 1,
-            "Cada print() mostra uma linha. Dois prints, duas linhas, na ordem em que aparecem."),
+            "**Cada print() mostra uma linha.** Dois prints, duas linhas, na ordem em que aparecem."),
         "investigar": P(None, [
             "Para o Python saber que é um texto, e não um nome ou comando",
             "Porque toda palavra em Python precisa de aspas",
             "Só para ficar bonito",
             "Para mostrar em negrito"], 0,
-            "Sem aspas, o Python acha que Olá é um nome que ele deveria conhecer. Com aspas, é só um texto para mostrar.",
+            "Sem aspas, o Python acha que Olá é um nome que ele deveria conhecer. ==Com aspas, é só um texto para mostrar.==",
             confere=False, pergunta="Por que \"Olá\" precisa de aspas dentro do print?"),
         "exercicio": E("Escreva um programa que mostre exatamente: `Olá, mundo!`",
                        [([], "Olá, mundo!")],
@@ -86,8 +84,7 @@ print("Status: ativo")
         "id": "0.2", "bloco": 0, "titulo": "De cima para baixo",
         "termos": ["line", "order", "run"],
         "video": [(1, 491, "How Python Code Gets Executed"), (2, 1546, "How Python Code is Executed")],
-        "cartao": "O Python lê o programa de cima para baixo, linha por linha. "
-                  "A ordem das linhas é a ordem do que acontece. Trocar duas linhas de lugar muda o resultado.",
+        "cartao": "O Python lê o programa ==de cima para baixo, linha por linha==. A ordem das linhas **é a ordem do que acontece**. !!Trocar duas linhas de lugar muda o resultado.!!",
         "exemplo": C('''
 print("1. Ligar a bomba")
 print("2. Abrir a válvula")
@@ -98,13 +95,13 @@ print("C")
 print("A")
 print("B")
 ''', ["A\nB\nC", "C\nA\nB", "C A B", "B\nA\nC"], 1,
-            "O Python não organiza nada sozinho: ele segue a ordem exata das linhas."),
+            "O Python não organiza nada sozinho: ele segue ==a ordem exata das linhas==."),
         "investigar": P(None, [
             "Aparecem só 2 linhas, na mesma ordem de antes",
             "Dá erro: o programa precisa ter 3 linhas",
             "As linhas trocam de ordem",
             "Aparece uma linha vazia no lugar"], 0,
-            "Cada linha é uma instrução independente. Sem a do meio, as outras duas rodam normalmente.",
+            "**Cada linha é uma instrução independente.** Sem a do meio, as outras duas rodam normalmente.",
             confere=False, pergunta="Num programa com 3 prints, o que acontece se você apagar o do meio?"),
         "exercicio": E("O roteiro de atendimento está fora de ordem. Reordene as linhas para mostrar `Primeiro`, `Segundo` e `Terceiro`.",
                        [([], "Primeiro\nSegundo\nTerceiro")],
@@ -133,8 +130,7 @@ print("Lançar!")
         "id": "0.3", "bloco": 0, "titulo": "Texto × número",
         "termos": ["number", "text", "quotes"],
         "video": [(1, 370, "Your First Python Program")],
-        "cartao": "Números ficam sem aspas e o Python faz a conta: `print(2 + 3)` mostra 5. "
-                  "Com aspas é texto, mostrado do jeito que está: `print(\"2 + 3\")` mostra 2 + 3.",
+        "cartao": "**Números ficam sem aspas** e o Python faz a conta: `print(2 + 3)` mostra 5. **Com aspas é texto**, mostrado do jeito que está: `print(\"2 + 3\")` mostra 2 + 3. ==As aspas decidem: texto ou conta.==",
         "exemplo": C('''
 print(10 + 5)
 print("10 + 5")
@@ -143,11 +139,11 @@ print("10 + 5")
 print("7 + 1")
 print(7 + 1)
 ''', ["8\n8", "7 + 1\n8", "8\n7 + 1", "7 + 1\n7 + 1"], 1,
-            "O primeiro está entre aspas: é texto, aparece igualzinho. O segundo é conta: aparece o resultado."),
+            "O primeiro está entre aspas: é texto, aparece igualzinho. O segundo é conta: **aparece o resultado**."),
         "investigar": P('''
 print("5" + "5")
 ''', ["10", "55", "5 + 5", "Dá erro"], 1,
-            "Com aspas, \"5\" é texto. O + entre dois textos cola um no outro: 55.",
+            "Com aspas, \"5\" é texto. ==O + entre dois textos cola um no outro==: 55.",
             pergunta="E este? Repare nas aspas."),
         "exercicio": E("Um cliente tem 12 sensores e vai instalar mais 8. Mostre o total usando uma conta (deixe o Python somar).",
                        [([], "20")],
@@ -165,8 +161,7 @@ print(150 + 275)
         "id": "0.4", "bloco": 0, "titulo": "Comentários",
         "termos": ["comment", "#"],
         "video": [(1, 10754, "Comments")],
-        "cartao": "Tudo que vem depois de `#` na linha é um comentário: o Python ignora. "
-                  "Serve para explicar o código para pessoas, ou para 'desligar' uma linha sem apagá-la.",
+        "cartao": "Tudo que vem depois de `#` na linha é um ==comentário: o Python ignora==. Serve para **explicar o código para pessoas**, ou para **desligar uma linha** sem apagá-la.",
         "exemplo": C('''
 # mostra o status do sensor
 print("Sensor ativo")  # comentário no fim da linha também vale
@@ -176,13 +171,13 @@ print("Sensor ativo")  # comentário no fim da linha também vale
 print("B")
 # print("C")
 ''', ["A\nB\nC", "B", "A\nC", "Não aparece nada"], 1,
-            "As linhas que começam com # são ignoradas. Só o print(\"B\") roda."),
+            "**As linhas que começam com # são ignoradas.** Só o print(\"B\") roda."),
         "investigar": P(None, [
             "Explicar o porquê do código para quem ler depois (inclusive você)",
             "Deixar o programa mais rápido",
             "Mostrar mensagens na tela",
             "Guardar senhas"], 0,
-            "Comentário é para gente, não para o computador. Em equipe, bons comentários economizam horas.",
+            "==Comentário é para gente, não para o computador.== Em equipe, bons comentários economizam horas.",
             confere=False, pergunta="Num código de trabalho, para que servem os comentários?"),
         "exercicio": E("Use `#` para desligar a linha errada, sem apagá-la, de modo que apareça só `Bomba ligada`.",
                        [([], "Bomba ligada")],
@@ -207,9 +202,7 @@ print("Relatório diário")
         "id": "0.5", "bloco": 0, "titulo": "Erros fazem parte",
         "termos": ["error", "SyntaxError", "NameError"],
         "video": [(2, 1215, "Running Python Code")],
-        "cartao": "Quando algo está errado, o Python para e mostra um erro com a linha e o tipo. "
-                  "`SyntaxError`: escreveu fora das regras (ex.: aspas sem fechar). "
-                  "`NameError`: usou um nome que não existe (ex.: `prnt`). Ler o erro é metade da solução.",
+        "cartao": "Quando algo está errado, o Python **para e mostra um erro** com ==a linha e o tipo==. `SyntaxError`: escreveu fora das regras (ex.: aspas sem fechar). `NameError`: usou um nome que não existe (ex.: `prnt`). **Ler o erro é metade da solução.**",
         "exemplo": C('''
 print("Tudo certo")
 prnt("Isso vai quebrar")
@@ -219,14 +212,14 @@ print("Início")
 prnt("Meio")
 print("Fim")
 ''', ["Início\nMeio\nFim", "Mostra Início e depois para com NameError", "Não mostra nada", "Início\nFim"], 1,
-            "O Python roda a linha 1, chega em prnt (que não existe) e para ali. A linha 3 nunca roda.",
+            "O Python roda a linha 1, chega em prnt (que não existe) e **para ali**. !!A linha 3 nunca roda.!!",
             erro="NameError"),
         "investigar": P('''
 print("Início")
 print("Fim)
 ''', ["Mostra Início e depois dá erro", "Não mostra nada: dá SyntaxError antes de rodar qualquer linha",
       "Mostra Início e Fim", "Mostra só Fim"], 1,
-            "Erro de sintaxe é diferente: o Python confere a escrita do arquivo inteiro antes de começar. Achou aspas sem fechar, nem começa.",
+            "Erro de sintaxe é diferente: ==o Python confere a escrita do arquivo inteiro antes de começar.== Achou aspas sem fechar, nem começa.",
             erro="SyntaxError", pergunta="E se o erro for de escrita (aspas sem fechar)?"),
         "exercicio": E("Corrija os dois erros para o programa mostrar `Sensor ativo` e `Leitura ok`.",
                        [([], "Sensor ativo\nLeitura ok")],
@@ -256,9 +249,7 @@ print "Tchau"
         "id": "1.1", "bloco": 1, "titulo": "Variáveis",
         "termos": ["variable", "assignment", "value"],
         "video": [(1, 783, "Variables"), (2, 1783, "Variables")],
-        "cartao": "Uma variável é um nome que guarda um valor, como uma etiqueta numa caixa. "
-                  "`cliente = \"AgroVale\"` guarda o texto na variável `cliente`. "
-                  "Depois é só usar o nome, sem aspas: `print(cliente)`.",
+        "cartao": "Uma ==variável é um nome que guarda um valor==, como uma etiqueta numa caixa. `cliente = \"AgroVale\"` guarda o texto na variável `cliente`. Depois é só usar o nome, !!sem aspas!!: `print(cliente)`.",
         "exemplo": C('''
 cliente = "AgroVale"
 sensores = 12
@@ -270,13 +261,13 @@ cidade = "Sorocaba"
 print("cidade")
 print(cidade)
 ''', ["Sorocaba\nSorocaba", "cidade\nSorocaba", "cidade\ncidade", "Sorocaba\ncidade"], 1,
-            "Com aspas é o texto \"cidade\". Sem aspas é a variável, que guarda Sorocaba."),
+            "Com aspas é o texto \"cidade\". **Sem aspas é a variável**, que guarda Sorocaba."),
         "investigar": P(None, [
             "Guarda o valor 35 na variável vazao",
             "Pergunta se vazao é igual a 35",
             "Mostra 35 na tela",
             "Soma 35 à vazão"], 0,
-            "Em Python, = significa 'guarde isto aqui'. Comparar é outra coisa, que vem mais adiante.",
+            "Em Python, ==o sinal de igual significa 'guarde isto aqui'==. Comparar é outra coisa, que vem mais adiante.",
             confere=False, pergunta="Em `vazao = 35`, o que o sinal = faz?"),
         "exercicio": E("Crie uma variável chamada `responsavel` com o texto `Thiago` e mostre-a com print (sem aspas dentro do print).",
                        [([], "Thiago")],
@@ -300,8 +291,7 @@ print(sensores)
         "id": "1.2", "bloco": 1, "titulo": "Mudar o valor",
         "termos": ["reassign", "update"],
         "video": [(1, 783, "Variables")],
-        "cartao": "Uma variável pode receber outro valor a qualquer momento, e o antigo é substituído. "
-                  "Como o Python lê de cima para baixo, cada print usa o valor que a variável tinha naquele momento.",
+        "cartao": "Uma variável pode receber outro valor a qualquer momento, e ==o antigo é substituído==. Como o Python lê de cima para baixo, **cada print usa o valor que a variável tinha naquele momento**.",
         "exemplo": C('''
 status = "offline"
 print(status)
@@ -313,13 +303,13 @@ leitura = 100
 leitura = 140
 print(leitura)
 ''', ["100", "140", "100\n140", "240"], 1,
-            "O 140 substituiu o 100 antes do print. Só o último valor fica guardado."),
+            "O 140 substituiu o 100 antes do print. **Só o último valor fica guardado.**"),
         "investigar": P('''
 x = 5
 print(x)
 x = 9
 ''', ["5", "9", "5\n9", "Dá erro"], 0,
-            "O print veio antes da troca. Naquele momento, x ainda valia 5.",
+            "!!O print veio antes da troca.!! Naquele momento, x ainda valia 5.",
             pergunta="E se a troca vier depois do print?"),
         "exercicio": E("A leitura do hidrômetro começou em 120. Atualize a mesma variável para 135 e mostre o novo valor.",
                        [([], "135")],
@@ -349,9 +339,7 @@ print(status)
         "id": "1.3", "bloco": 1, "titulo": "Nomes que o Python aceita",
         "termos": ["snake_case", "case-sensitive"],
         "video": [(2, 1783, "Variables")],
-        "cartao": "Nomes podem ter letras, números e `_`, mas não podem começar com número nem ter espaço. "
-                  "Maiúscula importa: `Nome` e `nome` são diferentes. "
-                  "O padrão do Python é `snake_case`: tudo minúsculo, com `_` entre as palavras (`consumo_mensal`).",
+        "cartao": "Nomes podem ter letras, números e `_`, mas !!não podem começar com número nem ter espaço!!. ==Maiúscula importa==: `Nome` e `nome` são diferentes. O padrão do Python é `snake_case`: **tudo minúsculo, com sublinhado entre as palavras** (`consumo_mensal`).",
         "exemplo": C('''
 consumo_mensal = 3500
 Consumo_mensal = 10
@@ -361,10 +349,10 @@ print(consumo_mensal)
 nome = "Ana"
 print(Nome)
 ''', ["Ana", "nome", "Dá NameError: Nome (com N maiúsculo) não existe", "Dá SyntaxError"], 2,
-            "Para o Python, Nome e nome são nomes diferentes. Só nome foi criado.", erro="NameError"),
+            "==Para o Python, Nome e nome são nomes diferentes.== Só nome foi criado.", erro="NameError"),
         "investigar": P(None, ["leitura_diaria", "2leitura", "leitura diaria", "LeituraDiaria"], 0,
                         "2leitura começa com número e 'leitura diaria' tem espaço: dão erro. "
-                        "LeituraDiaria funciona, mas o padrão para variáveis é snake_case.",
+                        "LeituraDiaria funciona, mas **o padrão para variáveis é snake_case**.",
                         confere=False, pergunta="Qual nome é válido E segue o padrão do Python?"),
         "exercicio": E("Os nomes estão inválidos. Troque por `leitura_1` e `nome_cliente` (em todas as linhas onde aparecem).",
                        [([], "50\nAna")],
@@ -395,9 +383,7 @@ print(cidade_cliente)
         "id": "1.4", "bloco": 1, "titulo": "Tipos de dados",
         "termos": ["int", "float", "str", "bool", "type()"],
         "video": [(2, 1910, "Dynamic Typing")],
-        "cartao": "Todo valor tem um tipo. `int`: número inteiro (12). `float`: número com ponto (12.5). "
-                  "`str`: texto (\"12\"). `bool`: verdadeiro ou falso (`True`, `False`). "
-                  "A função `type()` diz o tipo de um valor.",
+        "cartao": "Todo valor tem um ==tipo==. `int`: **número inteiro** (12). `float`: **número com ponto** (12.5). `str`: **texto** (\"12\"). `bool`: **verdadeiro ou falso** (`True`, `False`). A função `type()` diz o tipo de um valor.",
         "exemplo": C('''
 print(type(12))
 print(type(12.5))
@@ -407,11 +393,11 @@ print(type(True))
         "prever": P('''
 print(type("3.5"))
 ''', ["<class 'float'>", "<class 'str'>", "<class 'int'>", "3.5"], 1,
-            "Está entre aspas, então é texto (str), mesmo parecendo número."),
+            "Está entre aspas, então **é texto (str)**, mesmo parecendo número."),
         "investigar": P('''
 print(type(False))
 ''', ["<class 'str'>", "<class 'bool'>", "<class 'int'>", "Dá erro"], 1,
-            "True e False (com maiúscula, sem aspas) são do tipo bool.",
+            "True e False (com maiúscula, sem aspas) **são do tipo bool**.",
             pergunta="E o False, sem aspas?"),
         "exercicio": E("Crie `vazao = 12.5` e `ativo = True` e mostre o tipo de cada uma, nessa ordem.",
                        [([], "<class 'float'>\n<class 'bool'>")],
@@ -435,8 +421,7 @@ print(type("2026"))
         "id": "1.5", "bloco": 1, "titulo": "Juntar textos",
         "termos": ["concatenate", "+", "comma"],
         "video": [(1, 1771, "Strings")],
-        "cartao": "Duas formas de juntar. Com vírgula no print, `print(\"Cliente:\", nome)`, o Python põe um espaço entre as partes. "
-                  "Com `+`, `\"Olá, \" + nome`, os textos colam sem espaço, e você controla tudo.",
+        "cartao": "Duas formas de juntar. ==Com vírgula no print==, `print(\"Cliente:\", nome)`, o Python **põe um espaço** entre as partes. ==Com o sinal +==, `\"Olá, \" + nome`, os textos **colam sem espaço**, e você controla tudo.",
         "exemplo": C('''
 nome = "Ana"
 print("Cliente:", nome)
@@ -447,12 +432,12 @@ nome = "Leo"
 print("Oi" + nome)
 print("Oi", nome)
 ''', ["Oi Leo\nOi Leo", "OiLeo\nOi Leo", "OiLeo\nOiLeo", "Oi Leo\nOiLeo"], 1,
-            "O + cola sem espaço (OiLeo). A vírgula separa com um espaço (Oi Leo)."),
+            "**O + cola sem espaço** (OiLeo). **A vírgula separa com um espaço** (Oi Leo)."),
         "investigar": P('''
 sensores = 12
 print("Sensores: " + sensores)
 ''', ["Sensores: 12", "Dá TypeError: não dá para juntar texto com número usando +", "Sensores:12", "Dá NameError"], 1,
-            "O + não junta texto com número. Use vírgula: print(\"Sensores:\", sensores). Mais adiante você aprende a converter.",
+            "!!O + não junta texto com número.!! Use vírgula: print(\"Sensores:\", sensores). Mais adiante você aprende a converter.",
             erro="TypeError", pergunta="E com um número?"),
         "exercicio": E("Com a variável `nome` já criada, mostre exatamente `Olá, Ana!` usando +.",
                        [([], "Olá, Ana!")],
@@ -478,9 +463,7 @@ sensores = 12
         "id": "1.6", "bloco": 1, "titulo": "Receber dados: input()",
         "termos": ["input", "prompt", "user"],
         "video": [(1, 1101, "Receiving Input")],
-        "cartao": "`input()` para o programa e espera a pessoa digitar. O que ela digita vira um texto, "
-                  "que você guarda numa variável: `cidade = input(\"Cidade? \")`. "
-                  "Aqui no app, o que seria digitado já vem pronto em cada exercício.",
+        "cartao": "`input()` **para o programa e espera a pessoa digitar**. ==O que ela digita vira um texto==, que você guarda numa variável: `cidade = input(\"Cidade? \")`. Aqui no app, o que seria digitado já vem pronto em cada exercício.",
         "exemplo": C('''
 nome = input("Seu nome? ")
 print("Bem-vindo,", nome)
@@ -490,13 +473,13 @@ print("Bem-vindo,", nome)
 cidade = input()
 print("Cidade:", cidade)
 ''', ["Cidade: cidade", "Cidade: Itu", "Itu", "Dá erro"], 1,
-            "A pessoa digitou Itu. O input() devolveu esse texto e ele foi guardado em cidade.",
+            "A pessoa digitou Itu. O input() **devolveu esse texto** e ele foi guardado em cidade.",
             entradas=["Itu"], pergunta="O que aparece se a pessoa digitar Itu?"),
         "investigar": P('''
 idade = input()
 print(type(idade))
 ''', ["<class 'int'>", "<class 'str'>", "<class 'float'>", "Depende do número"], 1,
-            "input() SEMPRE devolve texto, mesmo que a pessoa digite números. Isso causa muito bug de iniciante.",
+            "==input() SEMPRE devolve texto==, mesmo que a pessoa digite números. Isso causa muito bug de iniciante.",
             entradas=["25"], pergunta="A pessoa digitou 25. Qual o tipo?"),
         "exercicio": E("Pergunte a cidade com input() e mostre `Cidade:` seguido do que foi digitado. (Testes: Sorocaba e Itu.)",
                        [(["Sorocaba"], "Cidade: Sorocaba"), (["Itu"], "Cidade: Itu")],
@@ -520,9 +503,7 @@ print("Chamado", numero, "aberto para", nome)
         "id": "1.7", "bloco": 1, "titulo": "Converter tipos",
         "termos": ["int()", "float()", "str()", "ValueError"],
         "video": [(1, 1366, "Type Conversion"), (2, 3545, "Type Conversions")],
-        "cartao": "`input()` sempre devolve texto. Para fazer conta, converta: `int(\"20\")` vira 20, "
-                  "`float(\"3.5\")` vira 3.5 e `str(20)` vira \"20\". "
-                  "Converter um texto que não é número dá `ValueError`: `int(\"abc\")`.",
+        "cartao": "`input()` !!sempre devolve texto!!. Para fazer conta, ==converta==: `int(\"20\")` vira 20, `float(\"3.5\")` vira 3.5 e `str(20)` vira \"20\". Converter um texto que não é número dá `ValueError`: `int(\"abc\")`.",
         "exemplo": C('''
 a = "20"
 b = "5"
@@ -534,13 +515,13 @@ x = input()
 y = input()
 print(x + y)
 ''', ["7", "34", "3 + 4", "Dá erro"], 1,
-            "Sem converter, x e y são textos. O + cola: 34.",
+            "!!Sem converter, x e y são textos.!! O + cola: 34.",
             entradas=["3", "4"], pergunta="A pessoa digitou 3 e depois 4. O que aparece?"),
         "investigar": P('''
 sensores = 12
 print("Sensores: " + str(sensores))
 ''', ["Sensores: 12", "Dá TypeError", "Sensores: str(12)", "Sensores:12"], 0,
-            "str() transforma o número em texto. Agora o + junta texto com texto e funciona.",
+            "**str() transforma o número em texto.** Agora o + junta texto com texto e funciona.",
             pergunta="Lembra do TypeError do degrau 1.5? E agora?"),
         "exercicio": E("Leia duas leituras do hidrômetro (dois input) e mostre a soma como número inteiro.",
                        [(["120", "135"], "255"), (["10", "5"], "15")],
@@ -566,8 +547,7 @@ print("Total:", ontem + hoje)
         "id": "2.1", "bloco": 2, "titulo": "Aspas dentro de textos",
         "termos": ["string", "quotes", "apostrophe"],
         "video": [(2, 2359, "Strings")],
-        "cartao": "Texto pode usar aspas duplas ou simples: \"oi\" ou 'oi'. "
-                  "Para ter aspas dentro do texto, use o outro tipo por fora: `'Ele disse \"ok\"'` ou `\"It's ok\"`.",
+        "cartao": "Texto pode usar **aspas duplas ou simples**: \"oi\" ou 'oi'. Para ter aspas dentro do texto, ==use o outro tipo por fora==: `'Ele disse \"ok\"'` ou `\"It's ok\"`.",
         "exemplo": C('''
 print("Sensor 'S-12' ativo")
 print('Cliente disse "obrigado"')
@@ -575,11 +555,11 @@ print('Cliente disse "obrigado"')
         "prever": P('''
 print('Status: "online"')
 ''', ['Status: "online"', "Status: online", "'Status: \"online\"'", "Dá erro"], 0,
-            "As aspas simples de fora só marcam onde o texto começa e termina. As duplas de dentro fazem parte do texto."),
+            "As aspas simples de fora só marcam onde o texto começa e termina. **As duplas de dentro fazem parte do texto.**"),
         "investigar": P('''
 print("Ele disse "oi"")
 ''', ['Ele disse "oi"', "Dá SyntaxError: a segunda aspa dupla fecha o texto antes da hora", "Ele disse oi", "Não mostra nada e continua"], 1,
-            "O Python acha que o texto terminou em \"Ele disse \" e não entende o resto. Use aspas simples por fora.",
+            "O Python acha que o texto terminou em \"Ele disse \" e não entende o resto. ==Use aspas simples por fora.==",
             erro="SyntaxError", pergunta="E com aspas duplas dentro de aspas duplas?"),
         "exercicio": E("Mostre exatamente: `O sensor \"S-12\" está ativo`",
                        [([], 'O sensor "S-12" está ativo')],
@@ -599,8 +579,7 @@ print("It's working")
         "id": "2.2", "bloco": 2, "titulo": "Caracteres especiais",
         "termos": ["escape sequence", "\\n", "\\t"],
         "video": [(2, 2612, "Escape Sequences")],
-        "cartao": "Dentro de um texto, a barra invertida começa um código especial: `\\n` pula linha, "
-                  "`\\t` dá um espaço de tabulação e `\\\\` mostra a própria barra.",
+        "cartao": "Dentro de um texto, a **barra invertida começa um código especial**: `\\n` ==pula linha==, `\\t` dá um espaço de tabulação e `\\\\` mostra a própria barra.",
         "exemplo": C(r'''
 print("Linha 1\nLinha 2")
 print("Nome:\tAna")
@@ -609,11 +588,11 @@ print("C:\\dados")
         "prever": P(r'''
 print("A\nB")
 ''', ["A\\nB", "A\nB", "AB", "A B"], 1,
-            "O \\n não aparece: ele vira uma quebra de linha."),
+            "O \\n não aparece: ele **vira uma quebra de linha**."),
         "investigar": P(r'''
 print("Cliente\nCidade\nStatus")
 ''', ["1", "2", "3", "Dá erro"], 2,
-            "Dois \\n quebram o texto em três linhas.",
+            "**Dois \\n quebram o texto em três linhas.**",
             confere=False, pergunta="Quantas linhas aparecem?"),
         "exercicio": E("Com UM único print, mostre duas linhas: `Cliente: Ana` e `Status: ativo`.",
                        [([], "Cliente: Ana\nStatus: ativo")],
@@ -633,8 +612,7 @@ print("Caminho: C:\\dados")
         "id": "2.3", "bloco": 2, "titulo": "f-strings",
         "termos": ["f-string", "formatted string", "{ }"],
         "video": [(1, 2256, "Formatted Strings"), (2, 2814, "Formatted Strings")],
-        "cartao": "Uma f-string é um texto com `f` antes das aspas. Dentro dela, `{variavel}` é trocado pelo valor: "
-                  "`f\"Olá, {nome}!\"`. É o jeito mais usado para montar mensagens, e funciona com números sem precisar de str().",
+        "cartao": "Uma ==f-string é um texto com f antes das aspas==. Dentro dela, `{variavel}` **é trocado pelo valor**: `f\"Olá, {nome}!\"`. É o jeito mais usado para montar mensagens, e funciona com números **sem precisar de str()**.",
         "exemplo": C('''
 nome = "Ana"
 litros = 350
@@ -645,13 +623,13 @@ cidade = "Itu"
 print(f"Cidade: {cidade}")
 print("Cidade: {cidade}")
 ''', ["Cidade: Itu\nCidade: Itu", "Cidade: Itu\nCidade: {cidade}", "Cidade: {cidade}\nCidade: Itu", "Dá erro"], 1,
-            "Sem o f na frente, as chaves são só texto comum."),
+            "!!Sem o f na frente!!, as chaves são só texto comum."),
         "investigar": P('''
 a = 2
 b = 3
 print(f"{a} + {b} = {a + b}")
 ''', ["2 + 3 = 5", "a + b = a + b", "2 + 3 = 2 + 3", "5 = 5"], 0,
-            "Dentro das chaves pode ir uma conta. O que está fora delas é texto normal.",
+            "**Dentro das chaves pode ir uma conta.** O que está fora delas é texto normal.",
             pergunta="E com uma conta dentro das chaves?"),
         "exercicio": E("Use uma f-string com as duas variáveis para mostrar: `Fazenda Sol consumiu 350 litros`.",
                        [([], "Fazenda Sol consumiu 350 litros")],
@@ -678,8 +656,7 @@ print(f"Olá, {nome}! Seu chamado foi aberto.")
         "id": "2.4", "bloco": 2, "titulo": "Casas decimais",
         "termos": [":.2f", "decimal places", "round"],
         "video": [(2, 2814, "Formatted Strings")],
-        "cartao": "Na f-string, `{valor:.2f}` mostra o número com 2 casas decimais, arredondando. "
-                  "`.1f` mostra 1 casa e `.0f` nenhuma. Ótimo para dinheiro e medidas: `f\"R$ {preco:.2f}\"`.",
+        "cartao": "Na f-string, `{valor:.2f}` mostra o número com ==2 casas decimais, arredondando==. `.1f` mostra 1 casa e `.0f` nenhuma. **Ótimo para dinheiro e medidas**: `f\"R$ {preco:.2f}\"`.",
         "exemplo": C('''
 preco = 7.5
 print(f"R$ {preco:.2f}")
@@ -689,12 +666,12 @@ print(f"{3.14159:.1f}")
 v = 2.678
 print(f"{v:.2f}")
 ''', ["2.67", "2.68", "2.678", "2.7"], 1,
-            "Duas casas, arredondando: 2.678 vira 2.68."),
+            "Duas casas, **arredondando**: 2.678 vira 2.68."),
         "investigar": P('''
 litros = 1500
 print(f"{litros:.2f}")
 ''', ["1500", "1500.00", "15.00", "Dá erro (é int)"], 1,
-            "Funciona com int também: o número ganha as casas decimais na hora de mostrar.",
+            "**Funciona com int também**: o número ganha as casas decimais na hora de mostrar.",
             pergunta="E com um número inteiro?"),
         "exercicio": E("Mostre o valor da conta com 2 casas: `Total: R$ 7.50`",
                        [([], "Total: R$ 7.50")],
@@ -717,9 +694,7 @@ print(f"Consumo: {c:.1f} m³")
         "id": "2.5", "bloco": 2, "titulo": "Métodos de texto",
         "termos": ["method", "upper", "strip", "len"],
         "video": [(1, 2450, "String Methods"), (2, 2944, "Useful String Methods")],
-        "cartao": "Textos têm métodos, ações chamadas com ponto: `.upper()` maiúsculo, `.lower()` minúsculo, "
-                  "`.title()` iniciais maiúsculas, `.strip()` tira espaços das pontas. `len(texto)` conta os caracteres. "
-                  "O texto original não muda: o método devolve um novo.",
+        "cartao": "Textos têm ==métodos, ações chamadas com ponto==: `.upper()` maiúsculo, `.lower()` minúsculo, `.title()` iniciais maiúsculas, `.strip()` tira espaços das pontas. `len(texto)` conta os caracteres. !!O texto original não muda!!: o método devolve um novo.",
         "exemplo": C('''
 cidade = "  sorocaba  "
 print(cidade.strip())
@@ -730,13 +705,13 @@ print(len("Itu"))
 nome = "ana souza"
 print(nome.title())
 ''', ["ANA SOUZA", "Ana souza", "Ana Souza", "ana souza"], 2,
-            "title() deixa maiúscula a primeira letra de CADA palavra."),
+            "title() deixa maiúscula ==a primeira letra de CADA palavra==."),
         "investigar": P('''
 s = "Itu"
 s.upper()
 print(s)
 ''', ["ITU", "Itu", "itu", "Dá erro"], 1,
-            "upper() devolve um texto novo, mas ele não foi guardado. Para mudar s: s = s.upper().",
+            "upper() devolve um texto novo, !!mas ele não foi guardado!!. Para mudar s: s = s.upper().",
             pergunta="Pegadinha clássica: e aqui?"),
         "exercicio": E("O nome da cidade veio bagunçado. Mostre-o sem espaços nas pontas e com iniciais maiúsculas e, embaixo, quantos caracteres tem o nome limpo.",
                        [([], "São Roque\n9")],
@@ -760,9 +735,7 @@ print(email.strip().lower())
         "id": "2.6", "bloco": 2, "titulo": "Trocar e procurar",
         "termos": ["replace", "count", "find", "startswith"],
         "video": [(1, 2450, "String Methods")],
-        "cartao": "`.replace(\"a\", \"b\")` troca pedaços do texto. `.count(\"x\")` conta quantas vezes aparece. "
-                  "`.find(\"x\")` diz a posição (contando a partir de 0; -1 se não achar). "
-                  "`.startswith(\"BR\")` responde True ou False.",
+        "cartao": "`.replace(\"a\", \"b\")` **troca pedaços** do texto. `.count(\"x\")` **conta** quantas vezes aparece. `.find(\"x\")` **diz a posição** (==contando a partir de 0==; -1 se não achar). `.startswith(\"BR\")` responde **True ou False**.",
         "exemplo": C('''
 codigo = "BR-2026-XYZ"
 print(codigo.replace("-", ""))
@@ -773,12 +746,12 @@ print(codigo.startswith("BR"))
 t = "banana"
 print(t.count("a"))
 ''', ["2", "3", "1", "6"], 1,
-            "b-a-n-a-n-a: a letra a aparece 3 vezes."),
+            "b-a-n-a-n-a: a letra a aparece **3 vezes**."),
         "investigar": P('''
 s = "SP-0451"
 print(s.find("-"))
 ''', ["2", "3", "-1", "1"], 0,
-            "As posições começam em 0: S é 0, P é 1 e o hífen é 2.",
+            "==As posições começam em 0==: S é 0, P é 1 e o hífen é 2.",
             pergunta="Em que posição está o hífen?"),
         "exercicio": E("O código do sensor veio em minúsculas e com hifens. Mostre-o em maiúsculas e sem hifens.",
                        [([], "BR2026XYZ")],
@@ -801,9 +774,7 @@ print(msg.startswith("URGENTE"))
         "id": "2.7", "bloco": 2, "titulo": "Índice: um caractere por vez",
         "termos": ["index", "[0]", "[-1]", "IndexError"],
         "video": [(1, 1771, "Strings")],
-        "cartao": "Cada caractere do texto tem uma posição, o índice, que começa em 0: `texto[0]` é o primeiro. "
-                  "Índice negativo conta do fim: `texto[-1]` é o último. "
-                  "Pedir uma posição que não existe dá `IndexError`.",
+        "cartao": "Cada caractere do texto tem uma posição, o índice, que ==começa em 0==: `texto[0]` é o primeiro. **Índice negativo conta do fim**: `texto[-1]` é o último. !!Pedir uma posição que não existe dá IndexError.!!",
         "exemplo": C('''
 codigo = "SP-0451"
 print(codigo[0])
@@ -813,12 +784,12 @@ print(codigo[-1])
 s = "AGUA"
 print(s[1])
 ''', ["A", "G", "U", "Dá erro"], 1,
-            "A=0, G=1, U=2, A=3. O índice 1 é o segundo caractere."),
+            "A=0, G=1, U=2, A=3. **O índice 1 é o segundo caractere.**"),
         "investigar": P('''
 s = "Itu"
 print(s[3])
 ''', ["u", "Dá IndexError: as posições vão de 0 a 2", "I", "Mostra vazio"], 1,
-            "\"Itu\" tem 3 caracteres: posições 0, 1 e 2. A posição 3 não existe.",
+            "\"Itu\" tem 3 caracteres: posições 0, 1 e 2. !!A posição 3 não existe.!!",
             erro="IndexError", pergunta="E a posição 3 de \"Itu\"?"),
         "exercicio": E("Mostre o primeiro e o último caractere do código do sensor, cada um numa linha.",
                        [([], "S\n1")],
@@ -842,9 +813,7 @@ print(uf[1])
         "id": "2.8", "bloco": 2, "titulo": "Fatiamento",
         "termos": ["slicing", "[a:b]", "[::-1]"],
         "video": [(1, 1771, "Strings")],
-        "cartao": "Fatiar é pegar um pedaço: `texto[a:b]` vai do índice a até ANTES de b. "
-                  "`texto[:3]` pega os 3 primeiros e `texto[3:]` vai do 3 até o fim. "
-                  "`texto[::-1]` inverte o texto.",
+        "cartao": "Fatiar é pegar um pedaço: `texto[a:b]` vai do índice a ==até ANTES de b==. `texto[:3]` pega **os 3 primeiros** e `texto[3:]` vai **do 3 até o fim**. `texto[::-1]` inverte o texto.",
         "exemplo": C('''
 codigo = "BR-2026-XYZ"
 print(codigo[:2])
@@ -856,12 +825,12 @@ print("abc"[::-1])
 s = "Sorocaba"
 print(s[:4])
 ''', ["Soro", "Sor", "Sorocaba", "roca"], 0,
-            "[:4] pega as posições 0, 1, 2 e 3: Soro."),
+            "[:4] pega **as posições 0, 1, 2 e 3**: Soro."),
         "investigar": P('''
 s = "BR-2026-XYZ"
 print(s[3:7])
 ''', ["2026", "-202", "2026-", "BR-2"], 0,
-            "Do índice 3 até o 6 (o 7 fica de fora): 2026.",
+            "Do índice 3 até o 6 (!!o 7 fica de fora!!): 2026.",
             pergunta="E um pedaço do meio?"),
         "exercicio": E("O código tem o formato UF-NÚMERO-LETRA. Usando fatiamento, mostre a UF (`SP`) numa linha e o número (`0451`) na outra.",
                        [([], "SP\n0451")],

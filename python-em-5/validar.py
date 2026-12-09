@@ -30,7 +30,19 @@ def norm(texto):
     return "\n".join(l.rstrip() for l in texto.strip("\n").split("\n"))
 
 
+def conferir_marcas(onde, texto):
+    """**negrito**, ==destaque== e !!atenção!! precisam abrir e fechar fora do `código`."""
+    for i, parte in enumerate(texto.split("`")):
+        if i % 2 == 0:
+            for m in ("**", "==", "!!"):
+                if parte.count(m) % 2:
+                    falha(onde, f"marca {m} sem par em: {parte[:50]!r}")
+    if texto.count("`") % 2:
+        falha(onde, "crase sem par")
+
+
 def conferir_pergunta(onde, q):
+    conferir_marcas(onde, q["explicacao"] + " " + q.get("pergunta", ""))
     if not (0 <= q["certa"] < len(q["opcoes"])):
         falha(onde, "índice da opção certa fora da lista")
     if len(set(q["opcoes"])) != len(q["opcoes"]):
@@ -69,6 +81,9 @@ def passa(ex, codigo):
 
 
 def conferir_exercicio(onde, ex):
+    conferir_marcas(onde, ex["enunciado"])
+    for dica in ex["dicas"]:
+        conferir_marcas(onde, dica)
     if len(ex["dicas"]) != 2:
         falha(onde, "precisa de exatamente 2 dicas")
     probs = passa(ex, ex["solucao"])
@@ -87,7 +102,8 @@ def main():
         onde = f"degrau {d['id']}"
         if d["bloco"] not in blocos:
             falha(onde, "bloco inexistente")
-        palavras = len(re.sub(r"`[^`]*`", "x", d["cartao"]).split())
+        conferir_marcas(onde, d["cartao"])
+        palavras = len(re.sub(r"`[^`]*`", "x", d["cartao"]).replace("**", "").replace("==", "").replace("!!", "").split())
         if palavras > 60:
             falha(onde, f"cartão com {palavras} palavras (máx. 60)")
         saida, erro = rodar(d["exemplo"], d.get("exemplo_entradas", []))

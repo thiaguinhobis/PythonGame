@@ -40,7 +40,7 @@
      "What is Python?"
     ]
    ],
-   "cartao": "Um programa é uma lista de instruções que o computador segue, uma de cada vez. A instrução `print()` mostra na tela o que estiver dentro dos parênteses. Texto vai sempre entre aspas: `print(\"Bom dia!\")`.",
+   "cartao": "Um ==programa é uma lista de instruções== que o computador segue, **uma de cada vez**. A instrução `print()` **mostra na tela** o que estiver dentro dos parênteses. !!Texto vai sempre entre aspas!!: `print(\"Bom dia!\")`.",
    "exemplo": "print(\"Bom dia!\")\nprint(\"Sensor 12 online\")",
    "prever": {
     "codigo": "print(\"Olá\")\nprint(\"Thiago\")",
@@ -51,7 +51,7 @@
      "Dá erro"
     ],
     "certa": 1,
-    "explicacao": "Cada print() mostra uma linha. Dois prints, duas linhas, na ordem em que aparecem.",
+    "explicacao": "**Cada print() mostra uma linha.** Dois prints, duas linhas, na ordem em que aparecem.",
     "confere": true
    },
    "investigar": {
@@ -63,7 +63,7 @@
      "Para mostrar em negrito"
     ],
     "certa": 0,
-    "explicacao": "Sem aspas, o Python acha que Olá é um nome que ele deveria conhecer. Com aspas, é só um texto para mostrar.",
+    "explicacao": "Sem aspas, o Python acha que Olá é um nome que ele deveria conhecer. ==Com aspas, é só um texto para mostrar.==",
     "confere": false,
     "pergunta": "Por que \"Olá\" precisa de aspas dentro do print?"
    },
@@ -123,7 +123,7 @@
      "How Python Code is Executed"
     ]
    ],
-   "cartao": "O Python lê o programa de cima para baixo, linha por linha. A ordem das linhas é a ordem do que acontece. Trocar duas linhas de lugar muda o resultado.",
+   "cartao": "O Python lê o programa ==de cima para baixo, linha por linha==. A ordem das linhas **é a ordem do que acontece**. !!Trocar duas linhas de lugar muda o resultado.!!",
    "exemplo": "print(\"1. Ligar a bomba\")\nprint(\"2. Abrir a válvula\")\nprint(\"3. Medir a vazão\")",
    "prever": {
     "codigo": "print(\"C\")\nprint(\"A\")\nprint(\"B\")",
@@ -134,7 +134,7 @@
      "B\nA\nC"
     ],
     "certa": 1,
-    "explicacao": "O Python não organiza nada sozinho: ele segue a ordem exata das linhas.",
+    "explicacao": "O Python não organiza nada sozinho: ele segue ==a ordem exata das linhas==.",
     "confere": true
    },
    "investigar": {
@@ -146,7 +146,7 @@
      "Aparece uma linha vazia no lugar"
     ],
     "certa": 0,
-    "explicacao": "Cada linha é uma instrução independente. Sem a do meio, as outras duas rodam normalmente.",
+    "explicacao": "**Cada linha é uma instrução independente.** Sem a do meio, as outras duas rodam normalmente.",
     "confere": false,
     "pergunta": "Num programa com 3 prints, o que acontece se você apagar o do meio?"
    },
@@ -201,7 +201,7 @@
      "Your First Python Program"
     ]
    ],
-   "cartao": "Números ficam sem aspas e o Python faz a conta: `print(2 + 3)` mostra 5. Com aspas é texto, mostrado do jeito que está: `print(\"2 + 3\")` mostra 2 + 3.",
+   "cartao": "**Números ficam sem aspas** e o Python faz a conta: `print(2 + 3)` mostra 5. **Com aspas é texto**, mostrado do jeito que está: `print(\"2 + 3\")` mostra 2 + 3. ==As aspas decidem: texto ou conta.==",
    "exemplo": "print(10 + 5)\nprint(\"10 + 5\")",
    "prever": {
     "codigo": "print(\"7 + 1\")\nprint(7 + 1)",
@@ -212,7 +212,7 @@
      "7 + 1\n7 + 1"
     ],
     "certa": 1,
-    "explicacao": "O primeiro está entre aspas: é texto, aparece igualzinho. O segundo é conta: aparece o resultado.",
+    "explicacao": "O primeiro está entre aspas: é texto, aparece igualzinho. O segundo é conta: **aparece o resultado**.",
     "confere": true
    },
    "investigar": {
@@ -224,7 +224,7 @@
      "Dá erro"
     ],
     "certa": 1,
-    "explicacao": "Com aspas, \"5\" é texto. O + entre dois textos cola um no outro: 55.",
+    "explicacao": "Com aspas, \"5\" é texto. ==O + entre dois textos cola um no outro==: 55.",
     "confere": true,
     "pergunta": "E este? Repare nas aspas."
    },
@@ -282,7 +282,7 @@
      "Comments"
     ]
    ],
-   "cartao": "Tudo que vem depois de `#` na linha é um comentário: o Python ignora. Serve para explicar o código para pessoas, ou para 'desligar' uma linha sem apagá-la.",
+   "cartao": "Tudo que vem depois de `#` na linha é um ==comentário: o Python ignora==. Serve para **explicar o código para pessoas**, ou para **desligar uma linha** sem apagá-la.",
    "exemplo": "# mostra o status do sensor\nprint(\"Sensor ativo\")  # comentário no fim da linha também vale",
    "prever": {
     "codigo": "# print(\"A\")\nprint(\"B\")\n# print(\"C\")",
@@ -293,7 +293,7 @@
      "Não aparece nada"
     ],
     "certa": 1,
-    "explicacao": "As linhas que começam com # são ignoradas. Só o print(\"B\") roda.",
+    "explicacao": "**As linhas que começam com # são ignoradas.** Só o print(\"B\") roda.",
     "confere": true
    },
    "investigar": {
@@ -305,7 +305,7 @@
      "Guardar senhas"
     ],
     "certa": 0,
-    "explicacao": "Comentário é para gente, não para o computador. Em equipe, bons comentários economizam horas.",
+    "explicacao": "==Comentário é para gente, não para o computador.== Em equipe, bons comentários economizam horas.",
     "confere": false,
     "pergunta": "Num código de trabalho, para que servem os comentários?"
    },
@@ -364,7 +364,7 @@
      "Running Python Code"
     ]
    ],
-   "cartao": "Quando algo está errado, o Python para e mostra um erro com a linha e o tipo. `SyntaxError`: escreveu fora das regras (ex.: aspas sem fechar). `NameError`: usou um nome que não existe (ex.: `prnt`). Ler o erro é metade da solução.",
+   "cartao": "Quando algo está errado, o Python **para e mostra um erro** com ==a linha e o tipo==. `SyntaxError`: escreveu fora das regras (ex.: aspas sem fechar). `NameError`: usou um nome que não existe (ex.: `prnt`). **Ler o erro é metade da solução.**",
    "exemplo": "print(\"Tudo certo\")\nprnt(\"Isso vai quebrar\")",
    "prever": {
     "codigo": "print(\"Início\")\nprnt(\"Meio\")\nprint(\"Fim\")",
@@ -375,7 +375,7 @@
      "Início\nFim"
     ],
     "certa": 1,
-    "explicacao": "O Python roda a linha 1, chega em prnt (que não existe) e para ali. A linha 3 nunca roda.",
+    "explicacao": "O Python roda a linha 1, chega em prnt (que não existe) e **para ali**. !!A linha 3 nunca roda.!!",
     "confere": true,
     "erro": "NameError"
    },
@@ -388,7 +388,7 @@
      "Mostra só Fim"
     ],
     "certa": 1,
-    "explicacao": "Erro de sintaxe é diferente: o Python confere a escrita do arquivo inteiro antes de começar. Achou aspas sem fechar, nem começa.",
+    "explicacao": "Erro de sintaxe é diferente: ==o Python confere a escrita do arquivo inteiro antes de começar.== Achou aspas sem fechar, nem começa.",
     "confere": true,
     "erro": "SyntaxError",
     "pergunta": "E se o erro for de escrita (aspas sem fechar)?"
@@ -449,7 +449,7 @@
      "Variables"
     ]
    ],
-   "cartao": "Uma variável é um nome que guarda um valor, como uma etiqueta numa caixa. `cliente = \"AgroVale\"` guarda o texto na variável `cliente`. Depois é só usar o nome, sem aspas: `print(cliente)`.",
+   "cartao": "Uma ==variável é um nome que guarda um valor==, como uma etiqueta numa caixa. `cliente = \"AgroVale\"` guarda o texto na variável `cliente`. Depois é só usar o nome, !!sem aspas!!: `print(cliente)`.",
    "exemplo": "cliente = \"AgroVale\"\nsensores = 12\nprint(cliente)\nprint(sensores)",
    "prever": {
     "codigo": "cidade = \"Sorocaba\"\nprint(\"cidade\")\nprint(cidade)",
@@ -460,7 +460,7 @@
      "Sorocaba\ncidade"
     ],
     "certa": 1,
-    "explicacao": "Com aspas é o texto \"cidade\". Sem aspas é a variável, que guarda Sorocaba.",
+    "explicacao": "Com aspas é o texto \"cidade\". **Sem aspas é a variável**, que guarda Sorocaba.",
     "confere": true
    },
    "investigar": {
@@ -472,7 +472,7 @@
      "Soma 35 à vazão"
     ],
     "certa": 0,
-    "explicacao": "Em Python, = significa 'guarde isto aqui'. Comparar é outra coisa, que vem mais adiante.",
+    "explicacao": "Em Python, ==o sinal de igual significa 'guarde isto aqui'==. Comparar é outra coisa, que vem mais adiante.",
     "confere": false,
     "pergunta": "Em `vazao = 35`, o que o sinal = faz?"
    },
@@ -534,7 +534,7 @@
      "Variables"
     ]
    ],
-   "cartao": "Uma variável pode receber outro valor a qualquer momento, e o antigo é substituído. Como o Python lê de cima para baixo, cada print usa o valor que a variável tinha naquele momento.",
+   "cartao": "Uma variável pode receber outro valor a qualquer momento, e ==o antigo é substituído==. Como o Python lê de cima para baixo, **cada print usa o valor que a variável tinha naquele momento**.",
    "exemplo": "status = \"offline\"\nprint(status)\nstatus = \"online\"\nprint(status)",
    "prever": {
     "codigo": "leitura = 100\nleitura = 140\nprint(leitura)",
@@ -545,7 +545,7 @@
      "240"
     ],
     "certa": 1,
-    "explicacao": "O 140 substituiu o 100 antes do print. Só o último valor fica guardado.",
+    "explicacao": "O 140 substituiu o 100 antes do print. **Só o último valor fica guardado.**",
     "confere": true
    },
    "investigar": {
@@ -557,7 +557,7 @@
      "Dá erro"
     ],
     "certa": 0,
-    "explicacao": "O print veio antes da troca. Naquele momento, x ainda valia 5.",
+    "explicacao": "!!O print veio antes da troca.!! Naquele momento, x ainda valia 5.",
     "confere": true,
     "pergunta": "E se a troca vier depois do print?"
    },
@@ -618,7 +618,7 @@
      "Variables"
     ]
    ],
-   "cartao": "Nomes podem ter letras, números e `_`, mas não podem começar com número nem ter espaço. Maiúscula importa: `Nome` e `nome` são diferentes. O padrão do Python é `snake_case`: tudo minúsculo, com `_` entre as palavras (`consumo_mensal`).",
+   "cartao": "Nomes podem ter letras, números e `_`, mas !!não podem começar com número nem ter espaço!!. ==Maiúscula importa==: `Nome` e `nome` são diferentes. O padrão do Python é `snake_case`: **tudo minúsculo, com sublinhado entre as palavras** (`consumo_mensal`).",
    "exemplo": "consumo_mensal = 3500\nConsumo_mensal = 10\nprint(consumo_mensal)",
    "prever": {
     "codigo": "nome = \"Ana\"\nprint(Nome)",
@@ -629,7 +629,7 @@
      "Dá SyntaxError"
     ],
     "certa": 2,
-    "explicacao": "Para o Python, Nome e nome são nomes diferentes. Só nome foi criado.",
+    "explicacao": "==Para o Python, Nome e nome são nomes diferentes.== Só nome foi criado.",
     "confere": true,
     "erro": "NameError"
    },
@@ -642,7 +642,7 @@
      "LeituraDiaria"
     ],
     "certa": 0,
-    "explicacao": "2leitura começa com número e 'leitura diaria' tem espaço: dão erro. LeituraDiaria funciona, mas o padrão para variáveis é snake_case.",
+    "explicacao": "2leitura começa com número e 'leitura diaria' tem espaço: dão erro. LeituraDiaria funciona, mas **o padrão para variáveis é snake_case**.",
     "confere": false,
     "pergunta": "Qual nome é válido E segue o padrão do Python?"
    },
@@ -705,7 +705,7 @@
      "Dynamic Typing"
     ]
    ],
-   "cartao": "Todo valor tem um tipo. `int`: número inteiro (12). `float`: número com ponto (12.5). `str`: texto (\"12\"). `bool`: verdadeiro ou falso (`True`, `False`). A função `type()` diz o tipo de um valor.",
+   "cartao": "Todo valor tem um ==tipo==. `int`: **número inteiro** (12). `float`: **número com ponto** (12.5). `str`: **texto** (\"12\"). `bool`: **verdadeiro ou falso** (`True`, `False`). A função `type()` diz o tipo de um valor.",
    "exemplo": "print(type(12))\nprint(type(12.5))\nprint(type(\"12\"))\nprint(type(True))",
    "prever": {
     "codigo": "print(type(\"3.5\"))",
@@ -716,7 +716,7 @@
      "3.5"
     ],
     "certa": 1,
-    "explicacao": "Está entre aspas, então é texto (str), mesmo parecendo número.",
+    "explicacao": "Está entre aspas, então **é texto (str)**, mesmo parecendo número.",
     "confere": true
    },
    "investigar": {
@@ -728,7 +728,7 @@
      "Dá erro"
     ],
     "certa": 1,
-    "explicacao": "True e False (com maiúscula, sem aspas) são do tipo bool.",
+    "explicacao": "True e False (com maiúscula, sem aspas) **são do tipo bool**.",
     "confere": true,
     "pergunta": "E o False, sem aspas?"
    },
@@ -786,7 +786,7 @@
      "Strings"
     ]
    ],
-   "cartao": "Duas formas de juntar. Com vírgula no print, `print(\"Cliente:\", nome)`, o Python põe um espaço entre as partes. Com `+`, `\"Olá, \" + nome`, os textos colam sem espaço, e você controla tudo.",
+   "cartao": "Duas formas de juntar. ==Com vírgula no print==, `print(\"Cliente:\", nome)`, o Python **põe um espaço** entre as partes. ==Com o sinal +==, `\"Olá, \" + nome`, os textos **colam sem espaço**, e você controla tudo.",
    "exemplo": "nome = \"Ana\"\nprint(\"Cliente:\", nome)\nprint(\"Olá, \" + nome + \"!\")",
    "prever": {
     "codigo": "nome = \"Leo\"\nprint(\"Oi\" + nome)\nprint(\"Oi\", nome)",
@@ -797,7 +797,7 @@
      "Oi Leo\nOiLeo"
     ],
     "certa": 1,
-    "explicacao": "O + cola sem espaço (OiLeo). A vírgula separa com um espaço (Oi Leo).",
+    "explicacao": "**O + cola sem espaço** (OiLeo). **A vírgula separa com um espaço** (Oi Leo).",
     "confere": true
    },
    "investigar": {
@@ -809,7 +809,7 @@
      "Dá NameError"
     ],
     "certa": 1,
-    "explicacao": "O + não junta texto com número. Use vírgula: print(\"Sensores:\", sensores). Mais adiante você aprende a converter.",
+    "explicacao": "!!O + não junta texto com número.!! Use vírgula: print(\"Sensores:\", sensores). Mais adiante você aprende a converter.",
     "confere": true,
     "erro": "TypeError",
     "pergunta": "E com um número?"
@@ -869,7 +869,7 @@
      "Receiving Input"
     ]
    ],
-   "cartao": "`input()` para o programa e espera a pessoa digitar. O que ela digita vira um texto, que você guarda numa variável: `cidade = input(\"Cidade? \")`. Aqui no app, o que seria digitado já vem pronto em cada exercício.",
+   "cartao": "`input()` **para o programa e espera a pessoa digitar**. ==O que ela digita vira um texto==, que você guarda numa variável: `cidade = input(\"Cidade? \")`. Aqui no app, o que seria digitado já vem pronto em cada exercício.",
    "exemplo": "nome = input(\"Seu nome? \")\nprint(\"Bem-vindo,\", nome)",
    "exemplo_entradas": [
     "Thiago"
@@ -883,7 +883,7 @@
      "Dá erro"
     ],
     "certa": 1,
-    "explicacao": "A pessoa digitou Itu. O input() devolveu esse texto e ele foi guardado em cidade.",
+    "explicacao": "A pessoa digitou Itu. O input() **devolveu esse texto** e ele foi guardado em cidade.",
     "confere": true,
     "entradas": [
      "Itu"
@@ -899,7 +899,7 @@
      "Depende do número"
     ],
     "certa": 1,
-    "explicacao": "input() SEMPRE devolve texto, mesmo que a pessoa digite números. Isso causa muito bug de iniciante.",
+    "explicacao": "==input() SEMPRE devolve texto==, mesmo que a pessoa digite números. Isso causa muito bug de iniciante.",
     "confere": true,
     "entradas": [
      "25"
@@ -985,7 +985,7 @@
      "Type Conversions"
     ]
    ],
-   "cartao": "`input()` sempre devolve texto. Para fazer conta, converta: `int(\"20\")` vira 20, `float(\"3.5\")` vira 3.5 e `str(20)` vira \"20\". Converter um texto que não é número dá `ValueError`: `int(\"abc\")`.",
+   "cartao": "`input()` !!sempre devolve texto!!. Para fazer conta, ==converta==: `int(\"20\")` vira 20, `float(\"3.5\")` vira 3.5 e `str(20)` vira \"20\". Converter um texto que não é número dá `ValueError`: `int(\"abc\")`.",
    "exemplo": "a = \"20\"\nb = \"5\"\nprint(a + b)\nprint(int(a) + int(b))",
    "prever": {
     "codigo": "x = input()\ny = input()\nprint(x + y)",
@@ -996,7 +996,7 @@
      "Dá erro"
     ],
     "certa": 1,
-    "explicacao": "Sem converter, x e y são textos. O + cola: 34.",
+    "explicacao": "!!Sem converter, x e y são textos.!! O + cola: 34.",
     "confere": true,
     "entradas": [
      "3",
@@ -1013,7 +1013,7 @@
      "Sensores:12"
     ],
     "certa": 0,
-    "explicacao": "str() transforma o número em texto. Agora o + junta texto com texto e funciona.",
+    "explicacao": "**str() transforma o número em texto.** Agora o + junta texto com texto e funciona.",
     "confere": true,
     "pergunta": "Lembra do TypeError do degrau 1.5? E agora?"
    },
@@ -1092,7 +1092,7 @@
      "Strings"
     ]
    ],
-   "cartao": "Texto pode usar aspas duplas ou simples: \"oi\" ou 'oi'. Para ter aspas dentro do texto, use o outro tipo por fora: `'Ele disse \"ok\"'` ou `\"It's ok\"`.",
+   "cartao": "Texto pode usar **aspas duplas ou simples**: \"oi\" ou 'oi'. Para ter aspas dentro do texto, ==use o outro tipo por fora==: `'Ele disse \"ok\"'` ou `\"It's ok\"`.",
    "exemplo": "print(\"Sensor 'S-12' ativo\")\nprint('Cliente disse \"obrigado\"')",
    "prever": {
     "codigo": "print('Status: \"online\"')",
@@ -1103,7 +1103,7 @@
      "Dá erro"
     ],
     "certa": 0,
-    "explicacao": "As aspas simples de fora só marcam onde o texto começa e termina. As duplas de dentro fazem parte do texto.",
+    "explicacao": "As aspas simples de fora só marcam onde o texto começa e termina. **As duplas de dentro fazem parte do texto.**",
     "confere": true
    },
    "investigar": {
@@ -1115,7 +1115,7 @@
      "Não mostra nada e continua"
     ],
     "certa": 1,
-    "explicacao": "O Python acha que o texto terminou em \"Ele disse \" e não entende o resto. Use aspas simples por fora.",
+    "explicacao": "O Python acha que o texto terminou em \"Ele disse \" e não entende o resto. ==Use aspas simples por fora.==",
     "confere": true,
     "erro": "SyntaxError",
     "pergunta": "E com aspas duplas dentro de aspas duplas?"
@@ -1171,7 +1171,7 @@
      "Escape Sequences"
     ]
    ],
-   "cartao": "Dentro de um texto, a barra invertida começa um código especial: `\\n` pula linha, `\\t` dá um espaço de tabulação e `\\\\` mostra a própria barra.",
+   "cartao": "Dentro de um texto, a **barra invertida começa um código especial**: `\\n` ==pula linha==, `\\t` dá um espaço de tabulação e `\\\\` mostra a própria barra.",
    "exemplo": "print(\"Linha 1\\nLinha 2\")\nprint(\"Nome:\\tAna\")\nprint(\"C:\\\\dados\")",
    "prever": {
     "codigo": "print(\"A\\nB\")",
@@ -1182,7 +1182,7 @@
      "A B"
     ],
     "certa": 1,
-    "explicacao": "O \\n não aparece: ele vira uma quebra de linha.",
+    "explicacao": "O \\n não aparece: ele **vira uma quebra de linha**.",
     "confere": true
    },
    "investigar": {
@@ -1194,7 +1194,7 @@
      "Dá erro"
     ],
     "certa": 2,
-    "explicacao": "Dois \\n quebram o texto em três linhas.",
+    "explicacao": "**Dois \\n quebram o texto em três linhas.**",
     "confere": false,
     "pergunta": "Quantas linhas aparecem?"
    },
@@ -1258,7 +1258,7 @@
      "Formatted Strings"
     ]
    ],
-   "cartao": "Uma f-string é um texto com `f` antes das aspas. Dentro dela, `{variavel}` é trocado pelo valor: `f\"Olá, {nome}!\"`. É o jeito mais usado para montar mensagens, e funciona com números sem precisar de str().",
+   "cartao": "Uma ==f-string é um texto com f antes das aspas==. Dentro dela, `{variavel}` **é trocado pelo valor**: `f\"Olá, {nome}!\"`. É o jeito mais usado para montar mensagens, e funciona com números **sem precisar de str()**.",
    "exemplo": "nome = \"Ana\"\nlitros = 350\nprint(f\"{nome} consumiu {litros} litros\")",
    "prever": {
     "codigo": "cidade = \"Itu\"\nprint(f\"Cidade: {cidade}\")\nprint(\"Cidade: {cidade}\")",
@@ -1269,7 +1269,7 @@
      "Dá erro"
     ],
     "certa": 1,
-    "explicacao": "Sem o f na frente, as chaves são só texto comum.",
+    "explicacao": "!!Sem o f na frente!!, as chaves são só texto comum.",
     "confere": true
    },
    "investigar": {
@@ -1281,7 +1281,7 @@
      "5 = 5"
     ],
     "certa": 0,
-    "explicacao": "Dentro das chaves pode ir uma conta. O que está fora delas é texto normal.",
+    "explicacao": "**Dentro das chaves pode ir uma conta.** O que está fora delas é texto normal.",
     "confere": true,
     "pergunta": "E com uma conta dentro das chaves?"
    },
@@ -1351,7 +1351,7 @@
      "Formatted Strings"
     ]
    ],
-   "cartao": "Na f-string, `{valor:.2f}` mostra o número com 2 casas decimais, arredondando. `.1f` mostra 1 casa e `.0f` nenhuma. Ótimo para dinheiro e medidas: `f\"R$ {preco:.2f}\"`.",
+   "cartao": "Na f-string, `{valor:.2f}` mostra o número com ==2 casas decimais, arredondando==. `.1f` mostra 1 casa e `.0f` nenhuma. **Ótimo para dinheiro e medidas**: `f\"R$ {preco:.2f}\"`.",
    "exemplo": "preco = 7.5\nprint(f\"R$ {preco:.2f}\")\nprint(f\"{3.14159:.1f}\")",
    "prever": {
     "codigo": "v = 2.678\nprint(f\"{v:.2f}\")",
@@ -1362,7 +1362,7 @@
      "2.7"
     ],
     "certa": 1,
-    "explicacao": "Duas casas, arredondando: 2.678 vira 2.68.",
+    "explicacao": "Duas casas, **arredondando**: 2.678 vira 2.68.",
     "confere": true
    },
    "investigar": {
@@ -1374,7 +1374,7 @@
      "Dá erro (é int)"
     ],
     "certa": 1,
-    "explicacao": "Funciona com int também: o número ganha as casas decimais na hora de mostrar.",
+    "explicacao": "**Funciona com int também**: o número ganha as casas decimais na hora de mostrar.",
     "confere": true,
     "pergunta": "E com um número inteiro?"
    },
@@ -1448,7 +1448,7 @@
      "Useful String Methods"
     ]
    ],
-   "cartao": "Textos têm métodos, ações chamadas com ponto: `.upper()` maiúsculo, `.lower()` minúsculo, `.title()` iniciais maiúsculas, `.strip()` tira espaços das pontas. `len(texto)` conta os caracteres. O texto original não muda: o método devolve um novo.",
+   "cartao": "Textos têm ==métodos, ações chamadas com ponto==: `.upper()` maiúsculo, `.lower()` minúsculo, `.title()` iniciais maiúsculas, `.strip()` tira espaços das pontas. `len(texto)` conta os caracteres. !!O texto original não muda!!: o método devolve um novo.",
    "exemplo": "cidade = \"  sorocaba  \"\nprint(cidade.strip())\nprint(cidade.strip().title())\nprint(len(\"Itu\"))",
    "prever": {
     "codigo": "nome = \"ana souza\"\nprint(nome.title())",
@@ -1459,7 +1459,7 @@
      "ana souza"
     ],
     "certa": 2,
-    "explicacao": "title() deixa maiúscula a primeira letra de CADA palavra.",
+    "explicacao": "title() deixa maiúscula ==a primeira letra de CADA palavra==.",
     "confere": true
    },
    "investigar": {
@@ -1471,7 +1471,7 @@
      "Dá erro"
     ],
     "certa": 1,
-    "explicacao": "upper() devolve um texto novo, mas ele não foi guardado. Para mudar s: s = s.upper().",
+    "explicacao": "upper() devolve um texto novo, !!mas ele não foi guardado!!. Para mudar s: s = s.upper().",
     "confere": true,
     "pergunta": "Pegadinha clássica: e aqui?"
    },
@@ -1542,7 +1542,7 @@
      "String Methods"
     ]
    ],
-   "cartao": "`.replace(\"a\", \"b\")` troca pedaços do texto. `.count(\"x\")` conta quantas vezes aparece. `.find(\"x\")` diz a posição (contando a partir de 0; -1 se não achar). `.startswith(\"BR\")` responde True ou False.",
+   "cartao": "`.replace(\"a\", \"b\")` **troca pedaços** do texto. `.count(\"x\")` **conta** quantas vezes aparece. `.find(\"x\")` **diz a posição** (==contando a partir de 0==; -1 se não achar). `.startswith(\"BR\")` responde **True ou False**.",
    "exemplo": "codigo = \"BR-2026-XYZ\"\nprint(codigo.replace(\"-\", \"\"))\nprint(codigo.count(\"2\"))\nprint(codigo.startswith(\"BR\"))",
    "prever": {
     "codigo": "t = \"banana\"\nprint(t.count(\"a\"))",
@@ -1553,7 +1553,7 @@
      "6"
     ],
     "certa": 1,
-    "explicacao": "b-a-n-a-n-a: a letra a aparece 3 vezes.",
+    "explicacao": "b-a-n-a-n-a: a letra a aparece **3 vezes**.",
     "confere": true
    },
    "investigar": {
@@ -1565,7 +1565,7 @@
      "1"
     ],
     "certa": 0,
-    "explicacao": "As posições começam em 0: S é 0, P é 1 e o hífen é 2.",
+    "explicacao": "==As posições começam em 0==: S é 0, P é 1 e o hífen é 2.",
     "confere": true,
     "pergunta": "Em que posição está o hífen?"
    },
@@ -1634,7 +1634,7 @@
      "Strings"
     ]
    ],
-   "cartao": "Cada caractere do texto tem uma posição, o índice, que começa em 0: `texto[0]` é o primeiro. Índice negativo conta do fim: `texto[-1]` é o último. Pedir uma posição que não existe dá `IndexError`.",
+   "cartao": "Cada caractere do texto tem uma posição, o índice, que ==começa em 0==: `texto[0]` é o primeiro. **Índice negativo conta do fim**: `texto[-1]` é o último. !!Pedir uma posição que não existe dá IndexError.!!",
    "exemplo": "codigo = \"SP-0451\"\nprint(codigo[0])\nprint(codigo[-1])",
    "prever": {
     "codigo": "s = \"AGUA\"\nprint(s[1])",
@@ -1645,7 +1645,7 @@
      "Dá erro"
     ],
     "certa": 1,
-    "explicacao": "A=0, G=1, U=2, A=3. O índice 1 é o segundo caractere.",
+    "explicacao": "A=0, G=1, U=2, A=3. **O índice 1 é o segundo caractere.**",
     "confere": true
    },
    "investigar": {
@@ -1657,7 +1657,7 @@
      "Mostra vazio"
     ],
     "certa": 1,
-    "explicacao": "\"Itu\" tem 3 caracteres: posições 0, 1 e 2. A posição 3 não existe.",
+    "explicacao": "\"Itu\" tem 3 caracteres: posições 0, 1 e 2. !!A posição 3 não existe.!!",
     "confere": true,
     "erro": "IndexError",
     "pergunta": "E a posição 3 de \"Itu\"?"
@@ -1724,7 +1724,7 @@
      "Strings"
     ]
    ],
-   "cartao": "Fatiar é pegar um pedaço: `texto[a:b]` vai do índice a até ANTES de b. `texto[:3]` pega os 3 primeiros e `texto[3:]` vai do 3 até o fim. `texto[::-1]` inverte o texto.",
+   "cartao": "Fatiar é pegar um pedaço: `texto[a:b]` vai do índice a ==até ANTES de b==. `texto[:3]` pega **os 3 primeiros** e `texto[3:]` vai **do 3 até o fim**. `texto[::-1]` inverte o texto.",
    "exemplo": "codigo = \"BR-2026-XYZ\"\nprint(codigo[:2])\nprint(codigo[3:7])\nprint(codigo[8:])\nprint(\"abc\"[::-1])",
    "prever": {
     "codigo": "s = \"Sorocaba\"\nprint(s[:4])",
@@ -1735,7 +1735,7 @@
      "roca"
     ],
     "certa": 0,
-    "explicacao": "[:4] pega as posições 0, 1, 2 e 3: Soro.",
+    "explicacao": "[:4] pega **as posições 0, 1, 2 e 3**: Soro.",
     "confere": true
    },
    "investigar": {
@@ -1747,7 +1747,7 @@
      "BR-2"
     ],
     "certa": 0,
-    "explicacao": "Do índice 3 até o 6 (o 7 fica de fora): 2026.",
+    "explicacao": "Do índice 3 até o 6 (!!o 7 fica de fora!!): 2026.",
     "confere": true,
     "pergunta": "E um pedaço do meio?"
    },

@@ -90,6 +90,10 @@ main{max-width:720px;margin:0 auto;padding:28px max(4vw,16px) 120px}
 .casos{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
 .casos li{padding:4px 0}
 .ok-t{color:var(--ok);font-weight:600}.bad-t{color:var(--bad);font-weight:600}
+strong{font-weight:650}
+mark{background:var(--accent-soft);color:inherit;padding:1px 4px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.alerta{color:var(--bad);font-weight:600}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:10px}
 .dica{margin-top:10px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;font-size:15px}
 .video{display:inline-flex;gap:6px;font-size:14px;margin-top:10px;margin-right:14px;color:var(--muted);text-decoration:none}
 .video:hover{color:var(--accent)}
@@ -137,14 +141,17 @@ main{max-width:720px;margin:0 auto;padding:28px max(4vw,16px) 120px}
 {
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const fmt = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+// `código`, **negrito** (importante), ==destaque== (regra para guardar), !!atenção!! (pegadinha ou erro comum)
+const marcas = t => t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/!!(.+?)!!/g, '<span class="alerta">$1</span>');
+const fmt = s => esc(s).split("`").map((parte, i) => i % 2 ? `<code>${parte}</code>` : marcas(parte)).join("");
+const semMarcas = s => String(s).replace(/\*\*|==|!!/g, "");
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const hoje = () => iso(new Date());
 const somaDias = (dia, n) => { const [y, m, d] = dia.split("-").map(Number); return iso(new Date(y, m - 1, d + n)); };
 const norm = t => t.replace(/^\n+|\n+$/g, "").split("\n").map(l => l.trimEnd()).join("\n");
 const INTERVALOS = [1, 3, 7, 14, 30];
 const VIDEOS = {1: ["https://www.youtube.com/watch?v=_uQrJ0TkZlc", "Mosh · Python Full Course"], 2: ["https://www.youtube.com/watch?v=f79MRyMsjrQ", "Mosh · Learn Python"]};
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+const BRYTHON = "https://cdnjs.cloudflare.com/ajax/libs/brython/3.14.3/";
 const CHAVE = "pe5-progresso-v1";
 const app = $("#app");
 let D = null;
@@ -197,26 +204,26 @@ async function iniciarDb() {
   } catch (e) { sync("Salvo neste aparelho"); }
 }
 
-/* ---------- Python no navegador (Pyodide num Web Worker) ---------- */
+/* ---------- Python no navegador (Brython num Web Worker) ----------
+   O claude.ai só deixa a página carregar scripts de alguns endereços (cdnjs é um deles)
+   e não deixa baixar outros arquivos de fora. O Brython roda inteiro a partir de scripts. */
 let worker = null, pyPronto = null, seq = 0;
 const pedidos = new Map();
 function criarWorker() {
-  // O Pyodide 314 só roda em "module worker" (worker com import).
-  const src = `import {loadPyodide} from "${PYODIDE}pyodide.mjs";
-let py = null;
-self.onmessage = async (e) => {
+  const src = `importScripts("${BRYTHON}brython.min.js", "${BRYTHON}brython_stdlib.min.js");
+self.onmessage = (e) => {
   const m = e.data;
   if (m.t === "init") {
-    try { py = await loadPyodide({indexURL: "${PYODIDE}"}); py.runPython(m.harness); self.postMessage({t: "ready"}); }
-    catch (err) { self.postMessage({t: "falhou", msg: String(err)}); }
+    try { __BRYTHON__.runPythonSource(m.harness + "\\nfrom browser import self as _w\\n_w.pyRun = _run\\n", {name: "harness"}); self.postMessage({t: "ready"}); }
+    catch (err) { self.postMessage({t: "falhou", msg: String(err && err.message || err)}); }
   } else if (m.t === "run") {
     let r;
-    try { const f = py.globals.get("_run"); r = f(m.codigo, py.toPy(m.entradas)); f.destroy(); }
-    catch (err) { r = JSON.stringify({partes: [], erro: {tipo: "ErroInterno", msg: String(err), linha: null, texto: String(err)}}); }
+    try { r = self.pyRun(m.codigo, m.entradas); }
+    catch (err) { r = JSON.stringify({partes: [], erro: {tipo: "ErroInterno", msg: String(err), linha: null, texto: String(err && err.message || err)}}); }
     self.postMessage({t: "res", id: m.id, r});
   }
 };`;
-  worker = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"})), {type: "module"});
+  worker = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"})));
   pyPronto = new Promise((ok, falha) => {
     worker.onmessage = e => {
       const m = e.data;
@@ -255,7 +262,9 @@ function traduzir(e) {
   const m = e.msg || "", t = e.tipo;
   let pt = "O Python encontrou um problema nesta linha.";
   if (t === "SyntaxError") {
-    if (/unterminated string|EOL/.test(m)) pt = "Uma aspa foi aberta e não foi fechada. Todo texto começa e termina com aspas iguais.";
+    const linhaErro = (e.texto.split("\n")[1] || "");
+    const aspasAbertas = (linhaErro.split('"').length - 1) % 2 === 1 || (linhaErro.split("'").length - 1) % 2 === 1;
+    if (/unterminated string|EOL/.test(m) || (/never closed/.test(m) && aspasAbertas)) pt = "Uma aspa foi aberta e não foi fechada. Todo texto começa e termina com aspas iguais.";
     else if (/Missing parentheses/.test(m)) pt = "No Python 3, o print sempre usa parênteses: print(\"...\").";
     else if (/never closed|unexpected EOF/.test(m)) pt = "Um parêntese foi aberto e não foi fechado.";
     else if (/invalid decimal literal/.test(m)) pt = "Um nome de variável não pode começar com número (ex.: 1leitura).";
@@ -264,7 +273,7 @@ function traduzir(e) {
     const n = (m.match(/name '(.+?)'/) || [])[1] || "esse nome";
     pt = `Você usou ${n}, mas esse nome não existe. Digitou igual (maiúsculas importam)? Criou a variável antes? Se era um texto, faltaram as aspas.`;
   } else if (t === "TypeError") {
-    pt = /concatenate/.test(m) ? "Você tentou juntar texto com número usando +. Use vírgula no print, str() ou uma f-string." : "Você usou um valor de um tipo que não combina com essa operação.";
+    pt = /concatenate|'str' and 'int'|'int' and 'str'/.test(m) ? "Você tentou juntar texto com número usando +. Use vírgula no print, str() ou uma f-string." : "Você usou um valor de um tipo que não combina com essa operação.";
   } else if (t === "ValueError") pt = "A conversão recebeu um texto que não é número (ex.: int(\"abc\")).";
   else if (t === "IndexError") pt = "Você pediu uma posição que não existe. O índice começa em 0 e vai até o tamanho menos 1.";
   else if (t === "IndentationError") pt = "Tem espaço sobrando no começo da linha. Por enquanto, todo código começa encostado na margem.";
@@ -302,7 +311,7 @@ function telaInicio() {
   const projeto = D.projetos.find(p => S.testes[p.bloco] && S.testes[p.bloco].ok && !(S.proj[p.id] && S.proj[p.id].ok));
   let principal;
   if (blocoTeste) principal = `<div class="card destaque"><p class="rotulo">Teste do bloco ${blocoTeste.id}</p><h2>${esc(blocoTeste.titulo)}</h2><p class="sub">5 perguntas · acerte 4 para abrir o próximo bloco</p><div class="acoes"><button class="btn pri" data-teste="${blocoTeste.id}">Fazer o teste</button></div></div>`;
-  else if (d) principal = `<div class="card destaque"><p class="rotulo">Bloco ${d.bloco} · degrau ${d.id}</p><h2>${esc(d.titulo)}</h2><p class="sub">${fmt(d.cartao.split(". ")[0])}.</p><div class="acoes"><button class="btn pri" data-degrau="${d.id}">${feitos ? "Continuar" : "Começar"} · ${S.modo} min</button></div></div>`;
+  else if (d) principal = `<div class="card destaque"><p class="rotulo">Bloco ${d.bloco} · degrau ${d.id}</p><h2>${esc(d.titulo)}</h2><p class="sub">${fmt(semMarcas(d.cartao).split(". ")[0])}.</p><div class="acoes"><button class="btn pri" data-degrau="${d.id}">${feitos ? "Continuar" : "Começar"} · ${S.modo} min</button></div></div>`;
   else principal = `<div class="card destaque"><p class="rotulo">Tudo em dia</p><h2>Você terminou os blocos disponíveis</h2><p class="sub">Revise, faça os projetos no VS Code e aguarde os próximos blocos.</p></div>`;
   const revisao = rev.length ? `<div class="card"><p class="rotulo">Revisão espaçada</p><h3>${rev.length} ${rev.length > 1 ? "cartões para revisar" : "cartão para revisar"}</h3><p class="sub">Relembrar no tempo certo é o que fixa o conteúdo. Cerca de 1 min.</p><div class="acoes"><button class="btn" data-revisao>Revisar agora</button></div></div>` : "";
   const proj = projeto ? `<div class="card"><p class="rotulo">Projeto no VS Code</p><h3>${esc(projeto.titulo)}</h3><p class="sub">${esc(projeto.resumo)}</p><div class="acoes"><button class="btn" data-projeto="${projeto.id}">Abrir o projeto</button></div></div>` : "";
@@ -353,7 +362,7 @@ function editor(ex, chave) {
 }
 function passoHtml(d, p) {
   const lista = degrausDo(d.bloco);
-  if (p === "cartao") return `<div class="card"><p class="rotulo">Conceito</p><p>${fmt(d.cartao)}</p><pre>${esc(d.exemplo)}</pre>${d.exemplo_entradas ? `<p class="vazio">Digitado: ${d.exemplo_entradas.map(esc).join(" · ")}</p>` : ""}<div class="acoes"><button class="btn" data-exemplo>▶ Rodar exemplo</button><button class="btn pri" data-avancar>Entendi, continuar</button></div><div id="res-exemplo"></div><div>${videos(d)}</div></div>`;
+  if (p === "cartao") return `<div class="card"><p class="rotulo">Conceito</p><p>${fmt(d.cartao)}</p><pre>${esc(d.exemplo)}</pre>${d.exemplo_entradas ? `<p class="vazio">Digitado: ${d.exemplo_entradas.map(esc).join(" · ")}</p>` : ""}<div class="acoes"><button class="btn" data-exemplo>▶ Rodar exemplo</button><button class="btn pri" data-avancar>Entendi, continuar</button></div><div id="res-exemplo"></div><div>${videos(d)}</div><div class="legenda"><span><strong>negrito</strong>: importante</span><span><mark>destaque</mark>: regra para guardar</span><span><span class="alerta">vermelho</span>: cuidado</span></div></div>`;
   if (p === "prever") return pergunta(d.prever, "prever", "Prever");
   if (p === "investigar") return pergunta(d.investigar, "investigar", "Investigar");
   if (p === "exercicio" || p === "desafio") return editor(d[p], p);
@@ -383,7 +392,7 @@ function responder(chave, i, q, depois) {
     const j = +b.dataset.i;
     if (j === q.certa) b.classList.add("certa"); else if (j === i) b.classList.add("errada");
   });
-  $(`[data-fb="${chave}"]`).innerHTML = `<div class="feedback ${certa ? "ok" : "bad"}"><b>${certa ? "Isso." : "Quase."}</b>${esc(q.explicacao)}</div>${depois ? `<div class="acoes">${depois}</div>` : ""}`;
+  $(`[data-fb="${chave}"]`).innerHTML = `<div class="feedback ${certa ? "ok" : "bad"}"><b>${certa ? "Isso." : "Quase."}</b>${fmt(q.explicacao)}</div>${depois ? `<div class="acoes">${depois}</div>` : ""}`;
   return certa;
 }
 const rotuloPadrao = p => p.includes("[^") ? "fatiamento [a:b]" : p.replace(/\\s[*+]/g, "").replace(/\[\\s\\S\]\*/g, " … ").replace(/\[\\"'\]|\[\"'\]/g, '"').replace(/\^/g, "").replace(/\\(.)/g, "$1");
@@ -391,7 +400,7 @@ async function conferir(chave) {
   const d = D.degraus.find(x => x.id === V.id), ex = d[chave], codigo = $(`#ed-${chave}`).value;
   const st = $(`#py-${chave}`), res = $(`#res-${chave}`);
   try { localStorage.setItem(`pe5-rascunho-${V.id}-${chave}`, codigo); } catch (e) {}
-  st.textContent = worker && pyPronto ? "Rodando…" : "Carregando o Python (só demora na primeira vez)…";
+  st.textContent = worker && pyPronto ? "Rodando…" : "Carregando o Python…";
   let resultados = [];
   try {
     for (const c of ex.casos) {
@@ -400,7 +409,7 @@ async function conferir(chave) {
       if (r.erro) break;
     }
   } catch (e) {
-    st.textContent = "Não consegui carregar o Python. A rede pode estar bloqueando cdn.jsdelivr.net. As dicas e o tutor continuam funcionando.";
+    st.textContent = "Não consegui carregar o Python. A rede pode estar bloqueando cdnjs.cloudflare.com. As dicas e o tutor continuam funcionando.";
     return;
   }
   st.textContent = "";
@@ -642,7 +651,7 @@ function contexto() {
   const d = D.degraus.find(x => x.id === V.id), passo = V.passos ? V.passos[V.passo] : "cartao";
   const ex = d[passo === "desafio" ? "desafio" : "exercicio"], ed = $(`#ed-${passo}`);
   const u = V.ultimo;
-  return {chave: d.id, rotulo: `degrau ${d.id}`, texto: `Degrau ${d.id} "${d.titulo}". Conceito ensinado: ${d.cartao}\nExemplo:\n${d.exemplo}\nConceitos que o aluno já viu: ${vistos(d.id)}.\nExercício atual: ${ex.enunciado}\nSaída esperada no teste 1:\n${ex.casos[0].esperado}\nCódigo atual do aluno:\n${ed ? ed.value : "(ainda não começou)"}\n${u ? `Última execução: saída ${JSON.stringify(u.saida)}${u.erro ? `, erro: ${u.erro}` : ""}` : ""}`};
+  return {chave: d.id, rotulo: `degrau ${d.id}`, texto: `Degrau ${d.id} "${d.titulo}". Conceito ensinado: ${semMarcas(d.cartao)}\nExemplo:\n${d.exemplo}\nConceitos que o aluno já viu: ${vistos(d.id)}.\nExercício atual: ${ex.enunciado}\nSaída esperada no teste 1:\n${ex.casos[0].esperado}\nCódigo atual do aluno:\n${ed ? ed.value : "(ainda não começou)"}\n${u ? `Última execução: saída ${JSON.stringify(u.saida)}${u.erro ? `, erro: ${u.erro}` : ""}` : ""}`};
 }
 const REGRAS = `Você é o tutor do app "Python em 5". O aluno é um iniciante absoluto em Python, brasileiro, estudando em intervalos de 5 minutos no trabalho (Customer Success de uma empresa de monitoramento de água).
 Regras:
@@ -730,9 +739,9 @@ app.addEventListener("click", async ev => {
   else if ("avancar" in ds || "pular" in ds) avancar(b);
   else if ("exemplo" in ds) {
     const d = D.degraus.find(x => x.id === V.id), alvo = $("#res-exemplo");
-    alvo.innerHTML = `<p class="status-py">${worker ? "Rodando…" : "Carregando o Python (só demora na primeira vez)…"}</p>`;
+    alvo.innerHTML = `<p class="status-py">${worker ? "Rodando…" : "Carregando o Python…"}</p>`;
     try { alvo.innerHTML = terminal(await rodar(d.exemplo, d.exemplo_entradas || [])); }
-    catch (e) { alvo.innerHTML = '<p class="status-py">Não consegui carregar o Python. A rede pode estar bloqueando cdn.jsdelivr.net.</p>'; }
+    catch (e) { alvo.innerHTML = '<p class="status-py">Não consegui carregar o Python. A rede pode estar bloqueando cdnjs.cloudflare.com.</p>'; }
   }
   else if (ds.q) {
     const i = +ds.i;
