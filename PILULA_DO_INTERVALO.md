@@ -6,6 +6,23 @@
 
 ---
 
+## 0. Decisões da v2 (09/12/2026). Estas mandam sobre o resto do arquivo
+| Tema | Decisão |
+|---|---|
+| Nome | **Python em 5** |
+| Papel | **O app ENSINA do zero** em degraus progressivos, na ordem do `CURRICULUM.md`. O jogo vira a prática maior do fim de semana. (Substitui a "regra de ouro" da seção 3.) |
+| Onde roda | **Artifact no claude.ai**, com visual discreto parecido com o do Claude. Abre no navegador do PC do trabalho e no celular |
+| Claude | Capacidade `sample` (pede ao Claude sem chave de API) para o tutor; `db` para salvar e sincronizar o progresso entre PC e celular; `downloads` para os kits de projeto |
+| Duração do degrau | **5 min por padrão**, com ajuste para 3 ou 10 min conforme a ocasião. Meta: absorção e complexidade no máximo |
+| Ajuda | **Escada de dicas** (dica 1 → dica 2 → resposta comentada) + **Claude tutor** (vê o degrau e o código, explica de outro jeito, não entrega a resposta de cara) |
+| Progresso | **Acertar para avançar.** A cada bloco (~8 degraus), um teste do bloco e um projeto |
+| Código | **Editor + Python de verdade no app** (Pyodide pelo cdn.jsdelivr.net/pyodide, ~10 MB na primeira vez) |
+| Projetos | Aprender no app; **projetos só no VS Code**: o app gera um kit (`.py` inicial + testes), ele faz no VS Code, roda os testes e cola o código de volta para o Claude revisar. Pode usar tudo no PC do trabalho |
+| Idioma | **Começa em PT com termos em EN e migra para EN** a partir da metade, com botão "traduzir" |
+| Vídeos-base | 2 cursos do **Programming with Mosh** (em inglês): *Python Full Course for Beginners* (youtube.com/watch?v=_uQrJ0TkZlc) e *Learn Python Programming - Python Course* (youtube.com/watch?v=f79MRyMsjrQ, playlist "Python Tutorials"). Cada degrau tem um link opcional para o minuto certo do vídeo. **Pendente:** Thiago vai colar a lista de capítulos com minutos das duas descrições |
+
+---
+
 ## 1. Quem é o usuário
 - **Thiago**, último ano de Engenharia Agronômica (UNISO, Sorocaba/SP).
 - Estagiário de **Customer Success** numa empresa de monitoramento inteligente de água (IoT). Atende mais de 100 clientes, inclusive da América Latina.
