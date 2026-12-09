@@ -219,3 +219,26 @@ Cobrir no mínimo: `SyntaxError` (aspas, parêntese, `:` faltando, `=` no lugar 
 - **Dados de clientes:** jamais usar dados reais nos exercícios.
 - **Não duplicar o jogo:** o app é complemento (revisão e aplicação). Matéria nova continua no Correio da Trama no fim de semana.
 - **Inglês como bônus:** questões do PCEP, glossário e "explique para um cliente" treinam o inglês técnico para as vagas remotas.
+
+---
+
+## 11. Mapa de degraus × vídeos do Mosh (v2)
+- **V1** = *Python Full Course for Beginners* → `https://www.youtube.com/watch?v=_uQrJ0TkZlc&t=<seg>s`
+- **V2** = *Learn Python Programming* → `https://www.youtube.com/watch?v=f79MRyMsjrQ&t=<seg>s`
+- Números = segundo de início do capítulo (copiados das descrições oficiais que o Thiago colou).
+- A ordem segue o `CURRICULUM.md`; o vídeo é reforço opcional em inglês.
+
+| Bloco | Degraus (conceitos) | V1 (seg) | V2 (seg) | Projeto do bloco (VS Code) |
+|---|---|---|---|---|
+| 0. Primeiros passos | o que é programa, como o Python executa, `print`, comentários | 370, 491, 10754 | 0, 402, 1546 | — |
+| 1. Variáveis e tipos | variáveis, tipos, tipagem dinâmica, `input`, conversão | 783, 1101, 1366 | 1783, 1910, 3545 | Ficha de cliente |
+| 2. Textos | strings, escape, f-strings, métodos, índice e fatiamento | 1771, 2256, 2450 | 2359, 2612, 2814, 2944 | Gerador de mensagens PT/EN/ES |
+| 3. Números | aritmética, precedência, `round`/`abs`/`math` | 2913, 3093, 3304 | 3146, 3277, 3386 | Calculadora de consumo de água |
+| 4. Decisões | `if`/`elif`/`else`, comparação, `and`/`or`/`not`, ternário | 3497, 3992, 4285 | 3809, 4015, 4203 | Conversor de unidades (V1 4577) |
+| 5. Repetição | `while`, `for`, `range`, `for…else`, laços aninhados | 4843, 6108, 6466 | 4282, 4532, 4692 | Jogo de adivinhar (V1 5047) / FizzBuzz (V2 6045) |
+| 6. Coleções | listas, 2D, métodos, tuplas, desempacotar, dicionários, mutável × imutável | 6950, 7305, 7560, 8005, 8134, 8301 | 2180 | Conversor de emoji (V1 8781) → relatório de chamados |
+| 7. Funções | `def`, parâmetros, nomeados, `return`, reuso, `*args`, `**kwargs`, escopo, type hints | 9031, 9321, 9564, 9885, 10135 | 2068, 4800, 5083, 5232, 5358 | Biblioteca de funções de leitura de sensores |
+| 8. Erros e debug | exceções, debugging | 10422 | 5577 | Validador de entradas |
+| 9. Classes | classes, construtores, herança | 10906, 11266, 11681 | — | Classe `Sensor` |
+| 10. Módulos e ferramentas | módulos, pacotes, `random`, pastas, `pip`; VS Code: extensões, lint, formatação, rodar, atalhos | 11973, 12612, 12982, 13477, 13847 | 549, 723, 979, 1215, 5791 | Pacote próprio com testes |
+| 11. Projetos finais | automação (planilhas); extras: ML e Django | 14134 (extras: 15022, 17917) | — | Automação de planilha de leituras (portfólio) |
