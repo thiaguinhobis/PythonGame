@@ -882,6 +882,17 @@ TESTES = {
     ],
 }
 
+# Qual degrau cada pergunta de teste mede (o modelo do aluno usa isso para
+# atualizar o domínio do conceito certo).
+CONCEITO_TESTE = {
+    0: ["0.3", "0.4", "0.2", "0.5", "0.3"],
+    1: ["1.5", "1.4", "1.7", "1.7", "1.5"],
+    2: ["2.5", "2.8", "2.4", "2.6", "2.7"],
+}
+for _b, _ids in CONCEITO_TESTE.items():
+    for _q, _c in zip(TESTES[_b], _ids):
+        _q["conceito"] = _c
+
 # Projetos (feitos no VS Code). Os testes conferem se cada linha esperada
 # aparece na saída do programa.
 PROJETOS = [

@@ -1811,7 +1811,8 @@
     ],
     "certa": 1,
     "explicacao": "Com aspas é texto; sem aspas, o Python calcula.",
-    "confere": true
+    "confere": true,
+    "conceito": "0.3"
    },
    {
     "codigo": "# print(\"X\")\nprint(\"Y\")",
@@ -1823,7 +1824,8 @@
     ],
     "certa": 1,
     "explicacao": "A linha com # é ignorada.",
-    "confere": true
+    "confere": true,
+    "conceito": "0.4"
    },
    {
     "codigo": "print(\"B\")\nprint(\"A\")",
@@ -1835,7 +1837,8 @@
     ],
     "certa": 2,
     "explicacao": "A ordem das linhas é a ordem do resultado.",
-    "confere": true
+    "confere": true,
+    "conceito": "0.2"
    },
    {
     "codigo": "prnt(\"Oi\")",
@@ -1848,7 +1851,8 @@
     "certa": 1,
     "explicacao": "prnt não existe: NameError.",
     "confere": true,
-    "erro": "NameError"
+    "erro": "NameError",
+    "conceito": "0.5"
    },
    {
     "codigo": "print(\"10\" + \"1\")",
@@ -1860,7 +1864,8 @@
     ],
     "certa": 1,
     "explicacao": "Dois textos colados: 101.",
-    "confere": true
+    "confere": true,
+    "conceito": "0.3"
    }
   ],
   "1": [
@@ -1874,7 +1879,8 @@
     ],
     "certa": 1,
     "explicacao": "x guarda o texto \"5\"; texto + texto cola.",
-    "confere": true
+    "confere": true,
+    "conceito": "1.5"
    },
    {
     "codigo": "print(type(7.0))",
@@ -1886,7 +1892,8 @@
     ],
     "certa": 1,
     "explicacao": "Tem ponto: float, mesmo terminando em .0.",
-    "confere": true
+    "confere": true,
+    "conceito": "1.4"
    },
    {
     "codigo": "n = input()\nprint(int(n) + 1)",
@@ -1901,7 +1908,8 @@
     "confere": true,
     "entradas": [
      "9"
-    ]
+    ],
+    "conceito": "1.7"
    },
    {
     "codigo": "valor = \"abc\"\nprint(int(valor))",
@@ -1914,7 +1922,8 @@
     "certa": 2,
     "explicacao": "\"abc\" não é número: ValueError.",
     "confere": true,
-    "erro": "ValueError"
+    "erro": "ValueError",
+    "conceito": "1.7"
    },
    {
     "codigo": "nome = \"Ana\"\nprint(\"Oi\", nome + \"!\")",
@@ -1926,7 +1935,8 @@
     ],
     "certa": 0,
     "explicacao": "nome + \"!\" vira Ana!; a vírgula põe um espaço antes.",
-    "confere": true
+    "confere": true,
+    "conceito": "1.5"
    }
   ],
   "2": [
@@ -1940,7 +1950,8 @@
     ],
     "certa": 1,
     "explicacao": "Sem os espaços sobra Oi: 2 caracteres.",
-    "confere": true
+    "confere": true,
+    "conceito": "2.5"
    },
    {
     "codigo": "print(\"Python\"[1:4])",
@@ -1952,7 +1963,8 @@
     ],
     "certa": 1,
     "explicacao": "Posições 1, 2 e 3: y, t, h.",
-    "confere": true
+    "confere": true,
+    "conceito": "2.8"
    },
    {
     "codigo": "v = 9.876\nprint(f\"{v:.1f}\")",
@@ -1964,7 +1976,8 @@
     ],
     "certa": 1,
     "explicacao": "Uma casa, arredondando: 9.9.",
-    "confere": true
+    "confere": true,
+    "conceito": "2.4"
    },
    {
     "codigo": "print(\"a-b-c\".replace(\"-\", \"\"))",
@@ -1976,7 +1989,8 @@
     ],
     "certa": 1,
     "explicacao": "Troca cada hífen por nada.",
-    "confere": true
+    "confere": true,
+    "conceito": "2.6"
    },
    {
     "codigo": "print(\"Itu\".upper()[0])",
@@ -1988,7 +2002,8 @@
     ],
     "certa": 1,
     "explicacao": "Primeiro ITU, depois a posição 0: I.",
-    "confere": true
+    "confere": true,
+    "conceito": "2.7"
    }
   ]
  },

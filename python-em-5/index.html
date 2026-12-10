@@ -118,6 +118,9 @@ mark{background:var(--accent-soft);color:inherit;padding:1px 4px;border-radius:4
 .arquivos details{margin-top:10px}
 .arquivos summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
 .vazio{color:var(--muted);font-size:14px}
+.dom{flex:none;font-size:12.5px;color:var(--muted)}
+.dom.fraco{color:var(--bad)}.dom.firme{color:var(--ok)}
+.atencao{margin:8px 0 0;padding-left:20px}.atencao li{margin-top:6px}
 @media(max-width:600px){main{padding-top:20px}.card{padding:15px}.editor{font-size:16px}}
 </style>
 </head>
@@ -158,7 +161,7 @@ let D = null;
 let V = {tela: "inicio"};
 
 /* ---------- progresso ---------- */
-const padrao = () => ({v: 1, modo: 5, feitos: {}, rev: {}, testes: {}, proj: {}, dias: {}, upd: 0});
+const padrao = () => ({v: 1, modo: 5, feitos: {}, rev: {}, testes: {}, proj: {}, dias: {}, bkt: {}, erros: {}, dur: [], upd: 0});
 let S = padrao();
 try { const t = localStorage.getItem(CHAVE); if (t) S = {...padrao(), ...JSON.parse(t)}; } catch (e) {}
 let ref = null, dbPronto = false, salvando = false, pendente = false, tSalvar = null;
@@ -189,6 +192,7 @@ async function iniciarDb() {
     const id = await user.id();
     if (!id) return;
     ref = db.collection("data/users/" + id).doc("progresso");
+    logCol = db.collection("data/users/" + id + "/lists/log");
     const timer = setTimeout(() => { if (!dbPronto) sync("Salvo neste aparelho"); }, 10000);
     ref.onSnapshot(snap => {
       if (snap.metadata && snap.metadata.fromCache) return;
@@ -302,25 +306,122 @@ function sequencia() {
 }
 const marcarDia = () => { S.dias[hoje()] = (S.dias[hoje()] || 0) + 1; };
 
+/* ---------- modelo do aluno ----------
+   Cada tentativa vira um evento no registro (LOG). O domínio de cada degrau é estimado com
+   Knowledge Tracing Bayesiano (BKT): a chance de você já saber o conceito sobe a cada acerto
+   e desce a cada erro, pesando quanto um acerto poderia ser chute. */
+const BKT = {L0: .1, T: .15, S: .1, firme: .95, fraco: .6};
+const CHUTE = {opcao: .25, codigo: .05, ajudado: .5}; // chute + deslize < 1, senão o modelo perde o sentido
+const dominio = id => S.bkt[id] ?? BKT.L0;
+const fraco = id => S.bkt[id] != null && S.bkt[id] < BKT.fraco; // degraus feitos antes do modelo existir ficam neutros
+const pct = p => Math.round(p * 100) + "%";
+const nivel = p => p >= BKT.firme ? "firme" : p >= BKT.fraco ? "em construção" : "fraco";
+function observar(id, ok, chute) {
+  const p = dominio(id), s = BKT.S;
+  const post = ok ? p * (1 - s) / (p * (1 - s) + (1 - p) * chute) : p * s / (p * s + (1 - p) * (1 - chute));
+  S.bkt[id] = Math.round((post + (1 - post) * BKT.T) * 1000) / 1000;
+}
+const CHAVE_LOG = "pe5-log-v1", MAX_LOG = 3000;
+let LOG = [], logCol = null, tLog = null, logSalvando = false;
+const diasPendentes = new Set();
+try { LOG = JSON.parse(localStorage.getItem(CHAVE_LOG) || "[]"); } catch (e) {}
+function registrar(ev) {
+  const e = {t: Date.now(), ...ev};
+  LOG.push(e);
+  // shortcut: o aparelho guarda só os últimos 3000 eventos; a conta guarda um documento por dia
+  if (LOG.length > MAX_LOG) LOG = LOG.slice(-MAX_LOG);
+  try { localStorage.setItem(CHAVE_LOG, JSON.stringify(LOG)); } catch (er) {}
+  diasPendentes.add(iso(new Date(e.t)));
+  if (logCol) { clearTimeout(tLog); tLog = setTimeout(enviarLog, 1500); }
+}
+const idEv = e => `${e.t}|${e.k}|${e.d}`;
+function juntarLogs(...listas) {
+  const m = new Map();
+  listas.flat().forEach(e => m.set(idEv(e), e));
+  return [...m.values()].sort((a, b) => a.t - b.t);
+}
+async function enviarLog() {
+  if (logSalvando) { tLog = setTimeout(enviarLog, 1500); return; }
+  logSalvando = true;
+  for (const dia of [...diasPendentes]) {
+    diasPendentes.delete(dia);
+    try {
+      const doc = logCol.doc(dia), snap = await doc.get();
+      const deles = snap.exists ? (snap.data().eventos || []) : [];
+      await doc.set({eventos: juntarLogs(deles, LOG.filter(e => iso(new Date(e.t)) === dia))});
+    } catch (e) { diasPendentes.add(dia); break; }
+  }
+  logSalvando = false;
+}
+async function logCompleto() {
+  if (!logCol) return LOG;
+  try { const snap = await logCol.get(); return juntarLogs(LOG, ...snap.docs.map(d => d.data().eventos || [])); }
+  catch (e) { return LOG; }
+}
+function contarErro(id, tipo) {
+  const e = S.erros[id] = S.erros[id] || {};
+  e[tipo] = (e[tipo] || 0) + 1;
+}
+const NOME_ERRO = {Saida: "saída diferente", Caminho: "caminho diferente do pedido"};
+const DICA_ERRO = {
+  SyntaxError: "cada aspa e cada parêntese que abre precisa fechar.",
+  NameError: "confira se digitou o nome igual e se não faltaram aspas num texto.",
+  TypeError: "texto + número não junta: use vírgula no print, str() ou f-string.",
+  ValueError: "int() e float() só convertem textos que são números.",
+  IndexError: "o índice começa em 0 e vai até o tamanho menos 1.",
+  IndentationError: "por enquanto, toda linha começa encostada na margem.",
+  EOFError: "use exatamente os input() que o enunciado pede.",
+  Saida: "compare a saída letra por letra: espaços, pontuação e maiúsculas contam.",
+  Caminho: "releia o enunciado: ele pede um jeito específico de fazer.",
+  Tempo: "o programa não terminou; confira se ele espera algo que nunca chega."
+};
+function errosComuns(ids) {
+  const soma = {};
+  Object.entries(S.erros).filter(([id]) => !ids || ids.includes(id)).forEach(([, e]) => Object.entries(e).forEach(([t, n]) => soma[t] = (soma[t] || 0) + n));
+  return Object.entries(soma).sort((a, b) => b[1] - a[1]);
+}
+const pontosFracos = () => D.degraus.filter(d => feito(d.id) && fraco(d.id)).sort((a, b) => dominio(a.id) - dominio(b.id));
+function filaRevisao() {
+  const vencidos = pendentesRevisao(), fracos = pontosFracos().filter(d => !vencidos.includes(d));
+  return [...vencidos, ...fracos].sort((a, b) => dominio(a.id) - dominio(b.id));
+}
+function perfil() {
+  const fr = pontosFracos().slice(0, 4).map(d => `${d.id} ${d.titulo}`).join("; ") || "nenhum";
+  const er = errosComuns().slice(0, 3).map(([t, n]) => `${NOME_ERRO[t] || t} (${n}x)`).join(", ") || "nenhum";
+  const ex = LOG.filter(e => (e.k === "exercicio" || e.k === "desafio") && e.ok);
+  return `Perfil do aluno, estimado pelo app: conceitos fracos: ${fr}. Erros mais frequentes: ${er}. Exercícios resolvidos com dica ou mais de uma tentativa: ${ex.filter(e => e.dicas || e.tent > 1).length} de ${ex.length}.`;
+}
+const mediana = l => { const o = [...l].sort((a, b) => a - b); return o.length ? o[Math.floor(o.length / 2)] : 0; };
+const segDesde = t => Math.round((Date.now() - t) / 1000);
+
 /* ---------- tela inicial ---------- */
 const saudacao = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };
 const MODOS = {3: "cartão, prever e exercício", 5: "+ uma pergunta para investigar", 10: "+ um desafio extra"};
 function telaInicio() {
-  const d = atual(), rev = pendentesRevisao(), total = D.degraus.length, feitos = D.degraus.filter(x => feito(x.id)).length;
+  const d = atual(), rev = filaRevisao(), extras = rev.filter(x => !pendentesRevisao().includes(x)).length, total = D.degraus.length, feitos = D.degraus.filter(x => feito(x.id)).length;
   const blocoTeste = D.blocos.find(b => testeLiberado(b.id) && !(S.testes[b.id] && S.testes[b.id].ok));
   const projeto = D.projetos.find(p => S.testes[p.bloco] && S.testes[p.bloco].ok && !(S.proj[p.id] && S.proj[p.id].ok));
   let principal;
   if (blocoTeste) principal = `<div class="card destaque"><p class="rotulo">Teste do bloco ${blocoTeste.id}</p><h2>${esc(blocoTeste.titulo)}</h2><p class="sub">5 perguntas · acerte 4 para abrir o próximo bloco</p><div class="acoes"><button class="btn pri" data-teste="${blocoTeste.id}">Fazer o teste</button></div></div>`;
   else if (d) principal = `<div class="card destaque"><p class="rotulo">Bloco ${d.bloco} · degrau ${d.id}</p><h2>${esc(d.titulo)}</h2><p class="sub">${fmt(semMarcas(d.cartao).split(". ")[0])}.</p><div class="acoes"><button class="btn pri" data-degrau="${d.id}">${feitos ? "Continuar" : "Começar"} · ${S.modo} min</button></div></div>`;
   else principal = `<div class="card destaque"><p class="rotulo">Tudo em dia</p><h2>Você terminou os blocos disponíveis</h2><p class="sub">Revise, faça os projetos no VS Code e aguarde os próximos blocos.</p></div>`;
-  const revisao = rev.length ? `<div class="card"><p class="rotulo">Revisão espaçada</p><h3>${rev.length} ${rev.length > 1 ? "cartões para revisar" : "cartão para revisar"}</h3><p class="sub">Relembrar no tempo certo é o que fixa o conteúdo. Cerca de 1 min.</p><div class="acoes"><button class="btn" data-revisao>Revisar agora</button></div></div>` : "";
+  const revisao = rev.length ? `<div class="card"><p class="rotulo">Revisão espaçada</p><h3>${rev.length} ${rev.length > 1 ? "cartões para revisar" : "cartão para revisar"}</h3><p class="sub">${extras ? `${extras} ${extras > 1 ? "escolhidos" : "escolhido"} pelos seus pontos fracos. ` : ""}Relembrar no tempo certo é o que fixa o conteúdo. Cerca de 1 min.</p><div class="acoes"><button class="btn" data-revisao>Revisar agora</button></div></div>` : "";
   const proj = projeto ? `<div class="card"><p class="rotulo">Projeto no VS Code</p><h3>${esc(projeto.titulo)}</h3><p class="sub">${esc(projeto.resumo)}</p><div class="acoes"><button class="btn" data-projeto="${projeto.id}">Abrir o projeto</button></div></div>` : "";
+  const fracos = pontosFracos().slice(0, 3);
+  const atencao = fracos.map(x => {
+    const e = errosComuns([x.id])[0];
+    return `<li><b>${x.id} ${esc(x.titulo)}</b> · ${nivel(dominio(x.id))} (${pct(dominio(x.id))})${e ? `<br><span class="vazio">Erro mais comum: ${esc(NOME_ERRO[e[0]] || e[0])}. Dica: ${esc(DICA_ERRO[e[0]] || "peça ajuda ao tutor.")}</span>` : ""}</li>`;
+  }).join("");
+  const aprendizado = Object.keys(S.bkt).length ? `<div class="card"><p class="rotulo">Seu aprendizado</p>${fracos.length ? `<h3>Pontos de atenção</h3><ul class="atencao">${atencao}</ul>` : `<h3>Nenhum ponto fraco agora</h3><p class="sub" style="font-size:14px">O app acompanha cada resposta. Quando um conceito ficar fraco, ele aparece aqui e entra na revisão.</p>`}
+<div class="acoes">${fracos.length ? '<button class="btn" data-revisao>Reforçar agora</button>' : ""}<button class="btn" data-analise>Analisar meu aprendizado</button><button class="btn ghost" data-exportar>Exportar dados (CSV)</button></div><div id="analise"></div></div>` : "";
+  const med = mediana(S.dur);
+  const dicaModo = S.dur.length >= 4 && S.modo > 3 && med > S.modo * 1.6 ? `<p class="sub" style="font-size:14px">Seus últimos degraus levaram cerca de ${Math.round(med)} min. Se o intervalo for curto, o modo 3 min cabe melhor.</p>` : "";
   const modos = [3, 5, 10].map(m => `<button class="pill" data-modo="${m}" aria-pressed="${S.modo === m}">${m} min</button>`).join("");
   const blocos = D.blocos.map(b => {
     const ds = degrausDo(b.id), ok = ds.filter(x => feito(x.id)).length, p = projetoDo(b.id);
     const linhas = ds.map(x => {
       const lib = liberado(x), st = feito(x.id) ? '<span class="st ok">✓</span>' : x === d ? '<span class="st agora"></span>' : '<span class="st"></span>';
-      return `<li><button class="item" data-degrau="${x.id}" ${lib || feito(x.id) ? "" : "disabled"}><span class="n">${x.id}</span><span class="t">${esc(x.titulo)}</span>${st}</button></li>`;
+      return `<li><button class="item" data-degrau="${x.id}" ${lib || feito(x.id) ? "" : "disabled"}><span class="n">${x.id}</span><span class="t">${esc(x.titulo)}</span>${S.bkt[x.id] != null ? `<span class="dom ${nivel(dominio(x.id)) === "fraco" ? "fraco" : nivel(dominio(x.id)) === "firme" ? "firme" : ""}" title="Domínio estimado: ${nivel(dominio(x.id))}">${nivel(dominio(x.id)) === "fraco" ? "fraco · " : ""}${pct(dominio(x.id))}</span>` : ""}${st}</button></li>`;
     }).join("");
     const tOk = S.testes[b.id] && S.testes[b.id].ok;
     const teste = `<li><button class="item" data-teste="${b.id}" ${testeLiberado(b.id) ? "" : "disabled"}><span class="n">T</span><span class="t">Teste do bloco</span><span class="st ${tOk ? "ok" : ""}">${tOk ? "✓" : ""}</span></button></li>`;
@@ -329,8 +430,8 @@ function telaInicio() {
     return `<section class="bloco"><h3>${b.id}. ${esc(b.titulo)}<small>${ok} de ${ds.length}</small></h3><p class="sub" style="font-size:14px">${esc(b.resumo)}</p><ul class="lista">${linhas}${teste}${projLi}</ul></section>`;
   }).join("");
   app.innerHTML = `<h1>${saudacao()}.</h1><p class="sub">Um degrau de cada vez, nos intervalos do trabalho.</p>
-${principal}${revisao}${proj}
-<div class="card"><p class="rotulo">Tempo de cada degrau</p><div class="pills">${modos}</div><p class="sub" style="font-size:14px">${S.modo} min: ${MODOS[S.modo]}.</p></div>
+${principal}${revisao}${proj}${aprendizado}
+<div class="card"><p class="rotulo">Tempo de cada degrau</p><div class="pills">${modos}</div><p class="sub" style="font-size:14px">${S.modo} min: ${MODOS[S.modo]}.</p>${dicaModo}</div>
 <div class="stats"><span>Sequência: <b>${sequencia()} ${sequencia() === 1 ? "dia" : "dias"}</b></span><span>Degraus: <b>${feitos} de ${total}</b></span><span>Hoje: <b>${S.dias[hoje()] || 0}</b></span></div>
 ${blocos}`;
 }
@@ -338,7 +439,11 @@ ${blocos}`;
 /* ---------- degrau ---------- */
 function passosDo() { return ["cartao", "prever", ...(S.modo >= 5 ? ["investigar"] : []), "exercicio", ...(S.modo >= 10 ? ["desafio"] : []), "fim"]; }
 function abrirDegrau(id) {
-  V = {tela: "degrau", id, passo: 0, passos: passosDo(), ajuda: false, ultimo: null};
+  // aquecimento: se o degrau anterior está fraco, começa relembrando ele
+  const ant = D.degraus[D.degraus.findIndex(x => x.id === id) - 1];
+  const aq = ant && feito(ant.id) && fraco(ant.id) ? {d: ant, q: embaralhar(Math.random() < .5 ? ant.prever : ant.investigar)} : null;
+  V = {tela: "degrau", id, passo: 0, passos: [...(aq ? ["aquecer"] : []), ...passosDo()], aq, ajuda: false, ultimo: null,
+       tent: {}, falhas: {}, dicas: {}, sol: {}, obs: {}, reforco: null, t0: Date.now(), inicio: Date.now()};
   aquecer();
   render();
 }
@@ -353,16 +458,17 @@ function pergunta(q, chave, titulo) {
 }
 function editor(ex, chave) {
   let rascunho = null;
-  try { rascunho = localStorage.getItem(`pe5-rascunho-${V.id}-${chave}`); } catch (e) {}
+  if (chave !== "reforco") try { rascunho = localStorage.getItem(`pe5-rascunho-${V.id}-${chave}`); } catch (e) {}
   const entradas = ex.casos.some(c => c.entradas.length) ? `<p class="vazio">Entradas de teste: ${ex.casos.map(c => c.entradas.map(esc).join(" / ")).join(" · ")}</p>` : "";
-  return `<div class="card"><p class="rotulo">${chave === "exercicio" ? "Exercício" : "Desafio extra"}</p><p>${fmt(ex.enunciado)}</p>${entradas}
+  return `<div class="card"><p class="rotulo">${{exercicio: "Exercício", desafio: "Desafio extra", reforco: "Reforço · criado pelo tutor e testado pelo app"}[chave]}</p><p>${fmt(ex.enunciado)}</p>${entradas}
 <textarea class="editor" id="ed-${chave}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Seu código">${esc(rascunho ?? ex.inicial)}</textarea>
 <div class="acoes"><button class="btn pri" data-rodar="${chave}">Rodar e conferir</button><button class="btn" data-dica="${chave}">Dica</button><button class="btn" data-tutor="${chave}">Perguntar ao tutor</button><button class="btn ghost" data-recomecar="${chave}">Recomeçar</button>${chave === "desafio" ? '<button class="btn ghost" data-pular>Pular desafio</button>' : ""}</div>
-<p class="status-py" id="py-${chave}"></p><div id="res-${chave}"></div><div id="dicas-${chave}"></div></div>`;
+<p class="status-py" id="py-${chave}"></p><div id="res-${chave}"></div><div id="dicas-${chave}"></div>${chave === "reforco" ? "" : `<div id="reforco-${chave}"></div>`}</div>`;
 }
 function passoHtml(d, p) {
   const lista = degrausDo(d.bloco);
   if (p === "cartao") return `<div class="card"><p class="rotulo">Conceito</p><p>${fmt(d.cartao)}</p><pre>${esc(d.exemplo)}</pre>${d.exemplo_entradas ? `<p class="vazio">Digitado: ${d.exemplo_entradas.map(esc).join(" · ")}</p>` : ""}<div class="acoes"><button class="btn" data-exemplo>▶ Rodar exemplo</button><button class="btn pri" data-avancar>Entendi, continuar</button></div><div id="res-exemplo"></div><div>${videos(d)}</div><div class="legenda"><span><strong>negrito</strong>: importante</span><span><mark>destaque</mark>: regra para guardar</span><span><span class="alerta">vermelho</span>: cuidado</span></div></div>`;
+  if (p === "aquecer") return pergunta(V.aq.q, "aquecer", `Aquecimento · relembre o degrau ${V.aq.d.id} (${esc(V.aq.d.titulo)})`);
   if (p === "prever") return pergunta(d.prever, "prever", "Prever");
   if (p === "investigar") return pergunta(d.investigar, "investigar", "Investigar");
   if (p === "exercicio" || p === "desafio") return editor(d[p], p);
@@ -381,6 +487,7 @@ function avancar(botao) {
   if (botao) botao.remove();
   if (V.passo >= V.passos.length - 1) return;
   V.passo++;
+  V.t0 = Date.now();
   const d = D.degraus.find(x => x.id === V.id);
   app.insertAdjacentHTML("beforeend", `<div class="passo" id="passo-${V.passo}">${passoHtml(d, V.passos[V.passo])}</div>`);
   $(`#passo-${V.passo}`).scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
@@ -396,10 +503,11 @@ function responder(chave, i, q, depois) {
   return certa;
 }
 const rotuloPadrao = p => p.includes("[^") ? "fatiamento [a:b]" : p.replace(/\\s[*+]/g, "").replace(/\[\\s\\S\]\*/g, " … ").replace(/\[\\"'\]|\[\"'\]/g, '"').replace(/\^/g, "").replace(/\\(.)/g, "$1");
+const exDe = chave => chave === "reforco" ? V.reforco : D.degraus.find(x => x.id === V.id)[chave];
 async function conferir(chave) {
-  const d = D.degraus.find(x => x.id === V.id), ex = d[chave], codigo = $(`#ed-${chave}`).value;
+  const d = D.degraus.find(x => x.id === V.id), ex = exDe(chave), codigo = $(`#ed-${chave}`).value;
   const st = $(`#py-${chave}`), res = $(`#res-${chave}`);
-  try { localStorage.setItem(`pe5-rascunho-${V.id}-${chave}`, codigo); } catch (e) {}
+  if (chave !== "reforco") try { localStorage.setItem(`pe5-rascunho-${V.id}-${chave}`, codigo); } catch (e) {}
   st.textContent = worker && pyPronto ? "Rodando…" : "Carregando o Python…";
   let resultados = [];
   try {
@@ -417,6 +525,17 @@ async function conferir(chave) {
   const proibidos = ex.nao.filter(p => new RegExp(p, "m").test(codigo));
   const ok = resultados.length === ex.casos.length && resultados.every(x => x.ok) && !faltas.length && !proibidos.length;
   const primeiro = resultados[0].r;
+  // modelo do aluno: registra a tentativa; o domínio muda uma vez por exercício (no primeiro acerto)
+  const tent = V.tent[chave] = (V.tent[chave] || 0) + 1;
+  const falho = resultados.find(x => !x.ok), tipoErro = ok ? null : falho ? (falho.r.erro ? falho.r.erro.tipo : "Saida") : "Caminho";
+  if (tipoErro) { contarErro(d.id, tipoErro); V.falhas[chave] = (V.falhas[chave] || 0) + 1; }
+  registrar({d: d.id, k: chave, ok, tent, dicas: V.dicas[chave] || 0, sol: !!V.sol[chave], erro: tipoErro, seg: segDesde(V.t0)});
+  if (ok && !V.obs[chave]) {
+    V.obs[chave] = true;
+    if (V.sol[chave]) observar(d.id, false, CHUTE.codigo);
+    else observar(d.id, true, chave === "reforco" || tent > 1 || V.dicas[chave] ? CHUTE.ajudado : CHUTE.codigo); // o reforço é mais fácil: vale menos
+  }
+  salvar();
   V.ultimo = {codigo, saida: saidaDe(primeiro), erro: primeiro.erro ? primeiro.erro.texto : null};
   let h = terminal(primeiro);
   if (primeiro.erro) h += traduzir(primeiro.erro);
@@ -426,27 +545,124 @@ async function conferir(chave) {
     if (proibidos.length) h += `<div class="feedback bad"><b>O exercício pede outro caminho.</b>Releia o enunciado (ex.: usar um único print).</div>`;
   }
   if (ok) {
-    h += `<div class="feedback ok"><b>Passou em todos os testes.</b>${chave === "exercicio" ? "Degrau garantido." : "Desafio vencido."}</div><div class="acoes"><button class="btn pri" data-avancar>Continuar</button></div>`;
+    h += chave === "reforco" ? '<div class="feedback ok"><b>Reforço feito.</b>Agora volte ao exercício acima e tente de novo.</div>'
+      : `<div class="feedback ok"><b>Passou em todos os testes.</b>${chave === "exercicio" ? "Degrau garantido." : "Desafio vencido."}</div><div class="acoes"><button class="btn pri" data-avancar>Continuar</button></div>`;
     if (chave === "exercicio" && !feito(V.id)) {
+      const min = (Date.now() - V.inicio) / 60000;
+      if (min < 60) S.dur = [...S.dur, Math.round(min * 10) / 10].slice(-10);
       S.feitos[V.id] = {d: hoje(), ajuda: V.ajuda};
       S.rev[V.id] = {c: 0, p: somaDias(hoje(), 1)};
       marcarDia();
       salvar();
     }
     $(`[data-rodar="${chave}"]`).disabled = true;
+  } else if (chave !== "reforco" && V.falhas[chave] >= 2 && !V.reforco && !$(`#reforco-${chave}`).innerHTML) {
+    h += `<div class="feedback"><b>Travou aqui?</b>O tutor pode criar um exercício parecido, um pouco mais fácil, focado no seu erro. O app testa o exercício antes de mostrar.<div class="acoes"><button class="btn" data-reforco="${chave}">Criar exercício de reforço</button></div></div>`;
   }
   res.innerHTML = h;
 }
 function darDica(chave) {
-  const ex = D.degraus.find(x => x.id === V.id)[chave], box = $(`#dicas-${chave}`), n = box.children.length;
+  const ex = exDe(chave), box = $(`#dicas-${chave}`), n = box.children.length;
   if (n < 2) box.insertAdjacentHTML("beforeend", `<div class="dica"><b>Dica ${n + 1}.</b> ${fmt(ex.dicas[n])}</div>`);
   else if (n === 2) {
     V.ajuda = true;
+    V.sol[chave] = true;
     box.insertAdjacentHTML("beforeend", `<div class="dica"><b>Solução comentada.</b> Digite você mesmo no editor: escrever fixa muito mais do que copiar.<pre style="margin-top:8px">${esc(ex.solucao)}</pre></div>`);
   }
+  V.dicas[chave] = box.children.length;
   const b = $(`[data-dica="${chave}"]`);
   if (box.children.length === 2) b.textContent = "Ver a solução";
   if (box.children.length >= 3) b.disabled = true;
+}
+
+/* ---------- reforço sob medida (Claude cria, o app testa antes de mostrar) ---------- */
+async function reforcoValido(rf) {
+  if (!rf.enunciado || !rf.solucao || !rf.casos.length || rf.dicas.length < 2) return false;
+  for (const c of rf.casos) {
+    const r = await rodar(rf.solucao, c.entradas);
+    if (r.erro || norm(saidaDe(r)) !== norm(c.esperado)) return false;
+  }
+  const r0 = await rodar(rf.inicial, rf.casos[0].entradas);
+  return !!r0.erro || norm(saidaDe(r0)) !== norm(rf.casos[0].esperado);
+}
+async function gerarReforco(chave) {
+  const d = D.degraus.find(x => x.id === V.id), ex = d[chave], alvo = $(`#reforco-${chave}`);
+  const erros = errosComuns([d.id]).slice(0, 2).map(([t]) => NOME_ERRO[t] || t).join(", ") || "nenhum registrado";
+  alvo.innerHTML = '<p class="status-py">O tutor está montando um exercício de reforço…</p>';
+  const pedido = `Crie UM exercício de reforço de Python para um iniciante absoluto (app "Python em 5").
+Degrau ${d.id} "${d.titulo}". Conceito: ${semMarcas(d.cartao)}
+Conceitos que ele já viu (use SÓ estes): ${vistos(d.id)}.
+Exercício em que ele travou: ${semMarcas(ex.enunciado)}
+Código dele na última tentativa:
+${V.ultimo ? V.ultimo.codigo : "(vazio)"}
+Erros mais comuns dele neste degrau: ${erros}.
+${perfil()}
+Regras: mais fácil e mais curto que o original, mesmo conceito, mirando o erro dele; tema do dia a dia (água, sensores, clientes fictícios); enunciado em português com até 40 palavras; a saída esperada deve ser exatamente o que a solução imprime; se usar input(), cada caso traz os valores digitados em "entradas".
+Responda SÓ com JSON, sem texto fora dele:
+{"enunciado": "...", "inicial": "código inicial incompleto (pode ser vazio)", "solucao": "código que resolve", "dicas": ["dica 1 sem entregar a resposta", "dica 2 mais direta"], "casos": [{"entradas": [], "esperado": "saída exata"}]}`;
+  let sample = null;
+  try { sample = window.claude && await claude.use("sample"); } catch (e) {}
+  if (!sample) { alvo.innerHTML = '<div class="feedback">O reforço só funciona dentro do claude.ai. Use as dicas do exercício.</div>'; return; }
+  for (let t = 0; t < 2; t++) {
+    try {
+      const r = await sample(pedido, {cache: false});
+      const j = JSON.parse(r.text.slice(r.text.indexOf("{"), r.text.lastIndexOf("}") + 1));
+      const rf = {enunciado: String(j.enunciado || ""), inicial: String(j.inicial || ""), solucao: String(j.solucao || ""),
+        dicas: (j.dicas || []).slice(0, 2).map(String), deve: [], nao: [],
+        casos: (j.casos || []).slice(0, 3).map(c => ({entradas: (c.entradas || []).map(String), esperado: String(c.esperado ?? "")}))};
+      if (await reforcoValido(rf)) {
+        V.reforco = rf;
+        alvo.innerHTML = editor(rf, "reforco");
+        registrar({d: d.id, k: "reforco_criado", ok: true});
+        return;
+      }
+    } catch (e) {
+      if (e && (e.code === "not_granted" || e.code === "rate_limited")) break;
+    }
+  }
+  alvo.innerHTML = '<div class="feedback">Não consegui criar um reforço confiável agora. Use as dicas ou pergunte ao tutor.</div>';
+}
+async function analisar() {
+  const alvo = $("#analise"), semana = LOG.filter(e => e.t > Date.now() - 7 * 864e5);
+  const porTipo = {};
+  semana.forEach(e => { const p = porTipo[e.k] = porTipo[e.k] || [0, 0]; p[0]++; if (e.ok) p[1]++; });
+  const dom = D.degraus.filter(d => S.bkt[d.id] != null).map(d => `${d.id} ${d.titulo}: ${pct(dominio(d.id))}`).join("; ");
+  alvo.innerHTML = '<div class="feedback">Analisando os seus dados…</div>';
+  try {
+    const sample = window.claude && await claude.use("sample");
+    if (!sample) throw {code: "indisponivel"};
+    const pedido = `Você é o tutor do app "Python em 5" (iniciante absoluto em Python, estuda em intervalos curtos no trabalho).
+Dados dos últimos 7 dias, por tipo de atividade (tentativas, acertos): ${JSON.stringify(porTipo)}.
+Dias com estudo: ${Object.keys(S.dias).filter(x => x > somaDias(hoje(), -7)).length} de 7. Tempo típico por degrau: ${Math.round(mediana(S.dur)) || "?"} min (modo escolhido: ${S.modo} min).
+Domínio estimado por degrau (Knowledge Tracing Bayesiano): ${dom || "ainda sem dados"}.
+${perfil()}
+Escreva em português do Brasil, no máximo 170 palavras, nesta ordem:
+1. O que está indo bem (2 itens, com números).
+2. O que está mais difícil e uma hipótese do porquê.
+3. Plano para os próximos 7 dias: 3 ações concretas dentro do app.
+Sem porcentagens inventadas: use só os dados acima.`;
+    const r = await sample(pedido, {cache: false, onText: ({text}) => { alvo.innerHTML = `<div class="feedback">${md(text)}</div>`; }});
+    alvo.innerHTML = `<div class="feedback"><b>Análise da semana</b>${md(r.text)}</div>`;
+    registrar({d: "-", k: "analise", ok: true});
+  } catch (e) {
+    alvo.innerHTML = `<div class="feedback bad">${e && (e.code === "indisponivel" || e.code === "not_granted") ? "A análise só funciona dentro do claude.ai, com permissão." : "Não consegui analisar agora. Tente de novo em instantes."}</div>`;
+  }
+}
+const blocoDe = id => { const x = D.degraus.find(d => d.id === id) || D.projetos.find(p => p.id === id); return x ? x.bloco : ""; };
+async function exportar() {
+  const alvo = $("#analise"), evs = await logCompleto();
+  const cab = "data_hora,degrau,bloco,tipo,acertou,tentativas,dicas,viu_solucao,erro,segundos";
+  const csv = [cab, ...evs.map(e => [new Date(e.t).toISOString(), e.d, blocoDe(e.d), e.k, e.ok ? 1 : 0, e.tent ?? "", e.dicas ?? "", e.sol ? 1 : 0, e.erro || "", e.seg ?? ""].join(","))].join("\n") + "\n";
+  try {
+    const downloads = window.claude && await claude.use("downloads");
+    if (!downloads) throw {code: "unavailable"};
+    await downloads.save({filename: `python-em-5-dados-${hoje()}.csv`, data: new Blob([csv], {type: "text/csv"})});
+    alvo.innerHTML = `<div class="feedback ok"><b>${evs.length} eventos exportados.</b>Este arquivo é a base do projeto de Machine Learning (PROJETO_ML.md).</div>`;
+  } catch (e) {
+    if (e && e.code === "declined") { alvo.innerHTML = '<div class="feedback">Download cancelado.</div>'; return; }
+    alvo.innerHTML = `<div class="feedback"><b>${evs.length} eventos.</b>Não deu para baixar aqui: copie o texto e salve como dados.csv.<pre style="margin-top:8px;max-height:220px">${esc(csv)}</pre><div class="acoes"><button class="btn" data-copiar-csv>Copiar CSV</button></div></div>`;
+    V.csv = csv;
+  }
 }
 
 /* ---------- revisão e teste ---------- */
@@ -456,7 +672,7 @@ function embaralhar(q) {
   return {...q, opcoes: ordem.map(i => q.opcoes[i]), certa: ordem.indexOf(q.certa)};
 }
 function abrirRevisao() {
-  const fila = pendentesRevisao().slice(0, LIMITE_REV[S.modo]).map(d => ({d, q: embaralhar(S.rev[d.id].c % 2 ? d.investigar : d.prever)}));
+  const fila = filaRevisao().slice(0, LIMITE_REV[S.modo]).map(d => ({d, q: embaralhar(S.rev[d.id].c % 2 ? d.investigar : d.prever)}));
   V = {tela: "revisao", fila, i: 0, acertos: 0};
   render();
 }
@@ -467,7 +683,8 @@ function telaRevisao() {
     return;
   }
   const {d, q} = fila[i];
-  app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><p class="rotulo">Revisão ${i + 1} de ${fila.length} · degrau ${d.id}</p><h1>${esc(d.titulo)}</h1><div class="passo">${pergunta(q, "rev", "Relembre")}</div>`;
+  V.t0 = Date.now();
+  app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><p class="rotulo">Revisão ${i + 1} de ${fila.length} · degrau ${d.id}${S.rev[d.id] && S.rev[d.id].p > hoje() ? " · ponto fraco" : ""}</p><h1>${esc(d.titulo)}</h1><div class="passo">${pergunta(q, "rev", "Relembre")}</div>`;
 }
 function abrirTeste(b) { V = {tela: "teste", b: +b, qs: D.testes[b].map(embaralhar), i: 0, acertos: 0}; render(); }
 function telaTeste() {
@@ -480,6 +697,7 @@ function telaTeste() {
 <div class="acoes">${ok && p ? `<button class="btn pri" data-projeto="${p.id}">Abrir o projeto no VS Code</button>` : ""}${ok && prox ? `<button class="btn ${p ? "" : "pri"}" data-degrau="${prox.id}">Começar o bloco ${V.b + 1}</button>` : ""}${ok ? "" : `<button class="btn pri" data-teste="${V.b}">Tentar de novo</button>`}<button class="btn" data-inicio>Voltar à trilha</button></div>`;
     return;
   }
+  V.t0 = Date.now();
   app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><p class="rotulo">Teste do bloco ${V.b} · pergunta ${V.i + 1} de 5</p><h1>${esc(bloco.titulo)}</h1><div class="passo">${pergunta(V.qs[V.i], "teste", "Teste")}</div>`;
 }
 
@@ -616,6 +834,7 @@ async function testarProjeto() {
     }
   } catch (e) { st.textContent = "Não consegui carregar o Python aqui. Rode python testar.py no VS Code."; return; }
   st.textContent = "";
+  registrar({d: p.id, k: "projeto", ok: todos, erro: primeiro.erro ? primeiro.erro.tipo : todos ? null : "Saida"});
   V.ultimo = {codigo, saida: saidaDe(primeiro), erro: primeiro.erro ? primeiro.erro.texto : null, testes: todos ? "todos passaram" : "algum falhou"};
   let h = terminal(primeiro) + (primeiro.erro ? traduzir(primeiro.erro) : "") + `<ul class="casos">${linhas.join("")}</ul>`;
   if (todos) {
@@ -677,7 +896,7 @@ async function perguntar(texto, regrasExtras = "") {
   try {
     const sample = window.claude && await claude.use("sample");
     if (!sample) throw {code: "indisponivel"};
-    const conteudo = `${REGRAS}${regrasExtras}\n\n[Contexto agora]\n${ctx.texto}\n\n[Pergunta do aluno]\n${texto}`;
+    const conteudo = `${REGRAS}${regrasExtras}\n- ${perfil()} Use isso para escolher exemplos e reforçar os pontos fracos, sem citar números.\n\n[Contexto agora]\n${ctx.texto}\n\n[Pergunta do aluno]\n${texto}`;
     const mensagens = [...T.msgs, {role: "user", content: conteudo}];
     const r = await sample(mensagens, {cache: false, onText: ({text}) => { resp.innerHTML = md(text); $("#msgs").scrollTop = 1e9; }});
     resp.innerHTML = md(r.text);
@@ -747,15 +966,32 @@ app.addEventListener("click", async ev => {
     const i = +ds.i;
     if (ds.q === "rev") {
       const it = V.fila[V.i], certa = responder("rev", i, it.q, '<button class="btn pri" data-prox-rev>Próximo</button>');
+      observar(it.d.id, certa, CHUTE.opcao);
+      registrar({d: it.d.id, k: "revisao", ok: certa, seg: segDesde(V.t0)});
       const r = S.rev[it.d.id];
       if (certa) { V.acertos++; r.c = Math.min(r.c + 1, INTERVALOS.length - 1); r.p = somaDias(hoje(), INTERVALOS[r.c]); }
       else { r.c = 0; r.p = somaDias(hoje(), 1); }
       marcarDia(); salvar();
     } else if (ds.q === "teste") {
-      if (responder("teste", i, V.qs[V.i], `<button class="btn pri" data-prox-teste>${V.i < 4 ? "Próxima" : "Ver resultado"}</button>`)) V.acertos++;
+      const q = V.qs[V.i], certa = responder("teste", i, q, `<button class="btn pri" data-prox-teste>${V.i < 4 ? "Próxima" : "Ver resultado"}</button>`);
+      if (certa) V.acertos++;
+      observar(q.conceito, certa, CHUTE.opcao);
+      registrar({d: q.conceito, k: "teste", ok: certa, seg: segDesde(V.t0)});
+      salvar();
+    } else if (ds.q === "aquecer") {
+      const certa = responder("aquecer", i, V.aq.q, '<button class="btn pri" data-avancar>Continuar</button>');
+      observar(V.aq.d.id, certa, CHUTE.opcao);
+      registrar({d: V.aq.d.id, k: "aquecimento", ok: certa, seg: segDesde(V.t0)});
+      salvar();
     } else {
-      const d = D.degraus.find(x => x.id === V.id);
-      responder(ds.q, i, d[ds.q], V.passos[V.passo] === ds.q ? '<button class="btn pri" data-avancar>Continuar</button>' : "");
+      const d = D.degraus.find(x => x.id === V.id), agora = V.passos[V.passo] === ds.q;
+      // errou o prever no modo curto: entra uma pergunta de investigar para fixar
+      const extra = ds.q === "prever" && i !== d.prever.certa && !V.passos.includes("investigar");
+      if (extra) V.passos.splice(V.passos.indexOf("prever") + 1, 0, "investigar");
+      const certa = responder(ds.q, i, d[ds.q], agora ? `${extra ? '<span class="vazio">Vem uma pergunta extra para fixar.</span>' : ""}<button class="btn pri" data-avancar>Continuar</button>` : "");
+      observar(d.id, certa, CHUTE.opcao);
+      registrar({d: d.id, k: ds.q, ok: certa, seg: segDesde(V.t0)});
+      salvar();
     }
   }
   else if ("proxRev" in ds) { V.i++; render(); }
@@ -763,7 +999,11 @@ app.addEventListener("click", async ev => {
   else if (ds.rodar) conferir(ds.rodar);
   else if (ds.dica) darDica(ds.dica);
   else if (ds.tutor) abrirTutor();
-  else if (ds.recomecar) { const d = D.degraus.find(x => x.id === V.id); $(`#ed-${ds.recomecar}`).value = d[ds.recomecar].inicial; }
+  else if (ds.recomecar) $(`#ed-${ds.recomecar}`).value = exDe(ds.recomecar).inicial;
+  else if (ds.reforco) { b.disabled = true; gerarReforco(ds.reforco); }
+  else if ("analise" in ds) analisar();
+  else if ("exportar" in ds) exportar();
+  else if ("copiarCsv" in ds) copiar(V.csv || "", b);
   else if ("kit" in ds) baixarKit();
   else if ("copiarCmd" in ds) { const p = D.projetos.find(x => x.id === V.id); copiar(`cd "$HOME\\Documents\\python-em-5\\${p.pasta}"\ncode .\npython ${p.arquivo}\npython testar.py`, b); }
   else if (ds.copiarArq) { const p = D.projetos.find(x => x.id === V.id); copiar(arquivosDo(p)[+ds.copiarArq][1], b); }

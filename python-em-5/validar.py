@@ -121,6 +121,8 @@ def main():
             falha(f"teste {b}", "precisa de 5 perguntas")
         for i, q in enumerate(qs, 1):
             conferir_pergunta(f"teste {b} q{i}", q)
+            if q.get("conceito") not in {d["id"] for d in conteudo.DEGRAUS if d["bloco"] == b}:
+                falha(f"teste {b} q{i}", f"conceito {q.get('conceito')!r} não é um degrau do bloco {b}")
     for p in conteudo.PROJETOS:
         for i, caso in enumerate(p["casos"], 1):
             saida, erro = rodar(p["solucao"], caso["entradas"])
