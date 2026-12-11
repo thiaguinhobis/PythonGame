@@ -51,6 +51,11 @@ ENSINA = {
     "Counter": "12.4", "most_common": "12.4", "defaultdict": "12.5", "deque": "12.5", "re": "12.6",
     "findall": "12.6", "search": "12.6", "fullmatch": "12.6", "sub": "12.7", "group": "12.7",
     "deepcopy": "12.8", "__name__": "12.9",
+    # bloco 13
+    "open": "13.1", "read": "13.1", "close": "13.1", "readline": "13.2", "readlines": "13.2", "with": "13.3",
+    "write": "13.3", "file": "13.4", "FileNotFoundError": "13.5", "csv": "13.6", "reader": "13.6", "writer": "13.6",
+    "writerow": "13.6", "DictReader": "13.7", "DictWriter": "13.7", "writeheader": "13.7", "json": "13.8",
+    "load": "13.8", "loads": "13.8", "dump": "13.8", "dumps": "13.8",
 }
 
 

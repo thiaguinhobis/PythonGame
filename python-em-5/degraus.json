@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "harness": "# Roda o código do aluno e devolve a saída separada da entrada digitada.\n# O mesmo arquivo roda no app (Brython) e no validar.py (CPython), para os\n# dois conferirem do mesmo jeito.\n#\n# Arquivos: o navegador não tem disco, então open() usa arquivos de mentira\n# guardados na memória. O exercício diz quais arquivos já existem.\nimport io\nimport json\nimport sys\nimport traceback\n\n\n# Consertos do Brython 3.14.3 (só valem lá; no CPython nada muda):\n# - re.fullmatch acha o texto, mas perde os grupos: vira re.match com \\Z no fim.\n# - deque(maxlen=...) dá TypeError: troca por uma deque simples, em Python puro.\nclass _Deque:\n    def __init__(self, iterable=(), maxlen=None):\n        self.maxlen = maxlen\n        self._itens = []\n        self.extend(iterable)\n\n    def _cortar(self, do_comeco):\n        while self.maxlen is not None and len(self._itens) > self.maxlen:\n            self._itens.pop(0 if do_comeco else -1)\n\n    def append(self, x):\n        self._itens.append(x)\n        self._cortar(True)\n\n    def appendleft(self, x):\n        self._itens.insert(0, x)\n        self._cortar(False)\n\n    def extend(self, iterable):\n        for x in iterable:\n            self.append(x)\n\n    def extendleft(self, iterable):\n        for x in iterable:\n            self.appendleft(x)\n\n    def pop(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop()\n\n    def popleft(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop(0)\n\n    def clear(self):\n        self._itens.clear()\n\n    def rotate(self, n=1):\n        if self._itens:\n            n %= len(self._itens)\n            self._itens[:] = self._itens[-n:] + self._itens[:-n]\n\n    def count(self, x):\n        return self._itens.count(x)\n\n    def index(self, x):\n        return self._itens.index(x)\n\n    def remove(self, x):\n        self._itens.remove(x)\n\n    def reverse(self):\n        self._itens.reverse()\n\n    def __len__(self):\n        return len(self._itens)\n\n    def __iter__(self):\n        return iter(self._itens)\n\n    def __reversed__(self):\n        return reversed(self._itens)\n\n    def __getitem__(self, i):\n        return self._itens[i]\n\n    def __setitem__(self, i, x):\n        self._itens[i] = x\n\n    def __contains__(self, x):\n        return x in self._itens\n\n    def __eq__(self, outro):\n        return isinstance(outro, _Deque) and self._itens == outro._itens\n\n    def __repr__(self):\n        if self.maxlen is None:\n            return f\"deque({self._itens!r})\"\n        return f\"deque({self._itens!r}, maxlen={self.maxlen})\"\n\n\ndef _consertar_brython(codigo):\n    \"\"\"Só importa re e collections quando o código usa, para o app abrir rápido.\"\"\"\n    if sys.implementation.name.lower() != \"brython\":\n        return\n    if \"fullmatch\" in codigo:\n        import re\n        if not getattr(re.fullmatch, \"_consertado\", False):\n            original = re.fullmatch\n\n            def _fullmatch(pattern, string, flags=0):\n                if isinstance(pattern, str):\n                    return re.match(\"(?:\" + pattern + r\")\\Z\", string, flags)\n                return original(pattern, string, flags)\n\n            _fullmatch._consertado = True\n            re.fullmatch = _fullmatch\n    if \"deque\" in codigo:\n        import collections\n        collections.deque = _Deque\n\nclass _Saida:\n    def __init__(self, partes):\n        self.partes = partes\n\n    def write(self, texto):\n        if texto:\n            self.partes.append([\"o\", texto])\n        return len(texto)\n\n    def flush(self):\n        pass\n\n\nclass _Arquivo:\n    \"\"\"Um arquivo de texto que vive na memória; ao fechar, grava no disco de mentira.\n    (Não herda de io.StringIO porque, no Brython, a herança quebra.)\"\"\"\n\n    def __init__(self, disco, nome, modo, texto):\n        self._disco, self._nome, self._modo = disco, nome, modo\n        self._texto, self._pos, self.closed = texto, 0, False\n        self.name, self.mode = nome, modo\n        if \"a\" in modo:\n            self._pos = len(texto)\n\n    def _aberto(self):\n        if self.closed:\n            raise ValueError(\"I/O operation on closed file.\")\n\n    def read(self, n=-1):\n        self._aberto()\n        fim = len(self._texto) if n is None or n < 0 else self._pos + n\n        pedaco = self._texto[self._pos:fim]\n        self._pos += len(pedaco)\n        return pedaco\n\n    def readline(self):\n        self._aberto()\n        i = self._texto.find(\"\\n\", self._pos)\n        fim = len(self._texto) if i < 0 else i + 1\n        linha = self._texto[self._pos:fim]\n        self._pos = fim\n        return linha\n\n    def readlines(self):\n        return list(self)\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        linha = self.readline()\n        if not linha:\n            raise StopIteration\n        return linha\n\n    def write(self, texto):\n        self._aberto()\n        if \"r\" in self._modo and \"+\" not in self._modo:\n            raise io.UnsupportedOperation(\"not writable\")\n        texto = str(texto)\n        self._texto = self._texto[:self._pos] + texto + self._texto[self._pos + len(texto):]\n        self._pos += len(texto)\n        return len(texto)\n\n    def writelines(self, linhas):\n        for linha in linhas:\n            self.write(linha)\n\n    def seek(self, pos, de=0):\n        self._pos = pos if de == 0 else len(self._texto) + pos if de == 2 else self._pos + pos\n        return self._pos\n\n    def flush(self):\n        pass\n\n    def close(self):\n        if not self.closed and (\"w\" in self._modo or \"a\" in self._modo):\n            self._disco[self._nome] = self._texto\n        self.closed = True\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *erro):\n        self.close()\n        return False\n\n\ndef _abridor(disco):\n    def _open(nome, modo=\"r\", encoding=None, newline=None):\n        nome = str(nome)\n        if \"b\" in modo:\n            raise ValueError(\"aqui no app só há arquivos de texto (sem 'b' no modo)\")\n        if \"r\" in modo:\n            if nome not in disco:\n                raise FileNotFoundError(f\"[Errno 2] No such file or directory: '{nome}'\")\n            return _Arquivo(disco, nome, modo, disco[nome])\n        if \"a\" in modo:\n            return _Arquivo(disco, nome, modo, disco.get(nome, \"\"))\n        if \"w\" in modo or \"x\" in modo:\n            return _Arquivo(disco, nome, \"w\", \"\")\n        raise ValueError(f\"invalid mode: '{modo}'\")\n    return _open\n\n\ndef _run(codigo, entradas, arquivos=\"{}\"):\n    partes = []\n    fila = list(entradas)\n    disco = dict(json.loads(arquivos) if isinstance(arquivos, str) else (arquivos or {}))\n\n    def _input(pergunta=\"\"):\n        if not fila:\n            raise EOFError(\"o programa pediu mais input() do que o exercício fornece\")\n        valor = fila.pop(0)\n        partes.append([\"i\", str(pergunta) + valor + \"\\n\"])\n        return valor\n\n    _consertar_brython(codigo)\n    ambiente = {\"__name__\": \"__main__\", \"input\": _input, \"open\": _abridor(disco)}\n    antigo = sys.stdout\n    sys.stdout = _Saida(partes)\n    erro = None\n    try:\n        # exec direto do texto: no Brython, compile() quebra funções com anotação de tipo\n        exec(codigo, ambiente)\n    except BaseException as e:  # o aluno pode errar de qualquer jeito\n        linha = None\n        for quadro in traceback.extract_tb(e.__traceback__):\n            if quadro.filename in (\"<string>\", \"<seu código>\"):\n                linha = quadro.lineno\n        if linha is None:\n            linha = getattr(e, \"lineno\", None)\n        texto = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        tipo, msg = type(e).__name__, str(e)\n        if tipo == \"JavascriptError\" and \"XMLHttpRequest\" in msg:\n            # no Brython, importar um módulo que não existe vira um erro de rede\n            tipo = \"ModuleNotFoundError\"\n            msg = texto = \"ModuleNotFoundError: esse módulo não existe (confira o nome no import)\"\n        erro = {\"tipo\": tipo, \"msg\": msg, \"linha\": linha, \"texto\": texto}\n    finally:\n        sys.stdout = antigo\n    return json.dumps({\"partes\": partes, \"erro\": erro})\n",
+ "harness": "# Roda o código do aluno e devolve a saída separada da entrada digitada.\n# O mesmo arquivo roda no app (Brython) e no validar.py (CPython), para os\n# dois conferirem do mesmo jeito.\n#\n# Arquivos: o navegador não tem disco, então open() usa arquivos de mentira\n# guardados na memória. O exercício diz quais arquivos já existem.\nimport io\nimport json\nimport sys\nimport traceback\n\n\n# Consertos do Brython 3.14.3 (só valem lá; no CPython nada muda):\n# - re.fullmatch acha o texto, mas perde os grupos: vira re.match com \\Z no fim.\n# - deque(maxlen=...) dá TypeError: troca por uma deque simples, em Python puro.\nclass _Deque:\n    def __init__(self, iterable=(), maxlen=None):\n        self.maxlen = maxlen\n        self._itens = []\n        self.extend(iterable)\n\n    def _cortar(self, do_comeco):\n        while self.maxlen is not None and len(self._itens) > self.maxlen:\n            self._itens.pop(0 if do_comeco else -1)\n\n    def append(self, x):\n        self._itens.append(x)\n        self._cortar(True)\n\n    def appendleft(self, x):\n        self._itens.insert(0, x)\n        self._cortar(False)\n\n    def extend(self, iterable):\n        for x in iterable:\n            self.append(x)\n\n    def extendleft(self, iterable):\n        for x in iterable:\n            self.appendleft(x)\n\n    def pop(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop()\n\n    def popleft(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop(0)\n\n    def clear(self):\n        self._itens.clear()\n\n    def rotate(self, n=1):\n        if self._itens:\n            n %= len(self._itens)\n            self._itens[:] = self._itens[-n:] + self._itens[:-n]\n\n    def count(self, x):\n        return self._itens.count(x)\n\n    def index(self, x):\n        return self._itens.index(x)\n\n    def remove(self, x):\n        self._itens.remove(x)\n\n    def reverse(self):\n        self._itens.reverse()\n\n    def __len__(self):\n        return len(self._itens)\n\n    def __iter__(self):\n        return iter(self._itens)\n\n    def __reversed__(self):\n        return reversed(self._itens)\n\n    def __getitem__(self, i):\n        return self._itens[i]\n\n    def __setitem__(self, i, x):\n        self._itens[i] = x\n\n    def __contains__(self, x):\n        return x in self._itens\n\n    def __eq__(self, outro):\n        return isinstance(outro, _Deque) and self._itens == outro._itens\n\n    def __repr__(self):\n        if self.maxlen is None:\n            return f\"deque({self._itens!r})\"\n        return f\"deque({self._itens!r}, maxlen={self.maxlen})\"\n\n\ndef _consertar_brython(codigo):\n    \"\"\"Só importa re e collections quando o código usa, para o app abrir rápido.\"\"\"\n    if sys.implementation.name.lower() != \"brython\":\n        return\n    if \"fullmatch\" in codigo:\n        import re\n        if not getattr(re.fullmatch, \"_consertado\", False):\n            original = re.fullmatch\n\n            def _fullmatch(pattern, string, flags=0):\n                if isinstance(pattern, str):\n                    return re.match(\"(?:\" + pattern + r\")\\Z\", string, flags)\n                return original(pattern, string, flags)\n\n            _fullmatch._consertado = True\n            re.fullmatch = _fullmatch\n    if \"deque\" in codigo:\n        import collections\n        collections.deque = _Deque\n    if \"DictWriter\" in codigo:\n        # o writer do Brython não aceita a linha como gerador: vira lista.\n        import csv\n        if not getattr(csv.DictWriter._dict_to_list, \"_consertado\", False):\n            original_csv = csv.DictWriter._dict_to_list\n\n            def _dict_to_list(self, rowdict):\n                return list(original_csv(self, rowdict))\n\n            _dict_to_list._consertado = True\n            csv.DictWriter._dict_to_list = _dict_to_list\n    if \"sort_keys\" in codigo:\n        # o json do Brython ignora sort_keys: ordenamos antes.\n        import json as _json\n        if not getattr(_json.dumps, \"_consertado\", False):\n            dumps_original = _json.dumps\n\n            def _ordenar(o):\n                if isinstance(o, dict):\n                    return {k: _ordenar(o[k]) for k in sorted(o)}\n                if isinstance(o, (list, tuple)):\n                    return [_ordenar(x) for x in o]\n                return o\n\n            def _dumps(obj, *args, sort_keys=False, **kwargs):\n                return dumps_original(_ordenar(obj) if sort_keys else obj, *args, **kwargs)\n\n            def _dump(obj, fp, *args, **kwargs):\n                fp.write(_dumps(obj, *args, **kwargs))\n\n            _dumps._consertado = True\n            _json.dumps, _json.dump = _dumps, _dump\n\nclass _Saida:\n    def __init__(self, partes):\n        self.partes = partes\n\n    def write(self, texto):\n        if texto:\n            self.partes.append([\"o\", texto])\n        return len(texto)\n\n    def flush(self):\n        pass\n\n\nclass _Arquivo:\n    \"\"\"Um arquivo de texto que vive na memória; ao fechar, grava no disco de mentira.\n    (Não herda de io.StringIO porque, no Brython, a herança quebra.)\"\"\"\n\n    def __init__(self, disco, nome, modo, texto):\n        self._disco, self._nome, self._modo = disco, nome, modo\n        self._texto, self._pos, self.closed = texto, 0, False\n        self.name, self.mode = nome, modo\n        if \"a\" in modo:\n            self._pos = len(texto)\n\n    def _aberto(self):\n        if self.closed:\n            raise ValueError(\"I/O operation on closed file.\")\n\n    def read(self, n=-1):\n        self._aberto()\n        fim = len(self._texto) if n is None or n < 0 else self._pos + n\n        pedaco = self._texto[self._pos:fim]\n        self._pos += len(pedaco)\n        return pedaco\n\n    def readline(self):\n        self._aberto()\n        i = self._texto.find(\"\\n\", self._pos)\n        fim = len(self._texto) if i < 0 else i + 1\n        linha = self._texto[self._pos:fim]\n        self._pos = fim\n        return linha\n\n    def readlines(self):\n        return list(self)\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        linha = self.readline()\n        if not linha:\n            raise StopIteration\n        return linha\n\n    def write(self, texto):\n        self._aberto()\n        if \"r\" in self._modo and \"+\" not in self._modo:\n            raise io.UnsupportedOperation(\"not writable\")\n        texto = str(texto)\n        self._texto = self._texto[:self._pos] + texto + self._texto[self._pos + len(texto):]\n        self._pos += len(texto)\n        return len(texto)\n\n    def writelines(self, linhas):\n        for linha in linhas:\n            self.write(linha)\n\n    def seek(self, pos, de=0):\n        self._pos = pos if de == 0 else len(self._texto) + pos if de == 2 else self._pos + pos\n        return self._pos\n\n    def flush(self):\n        pass\n\n    def close(self):\n        if not self.closed and (\"w\" in self._modo or \"a\" in self._modo):\n            self._disco[self._nome] = self._texto\n        self.closed = True\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *erro):\n        self.close()\n        return False\n\n\ndef _abridor(disco):\n    def _open(nome, modo=\"r\", encoding=None, newline=None):\n        nome = str(nome)\n        if \"b\" in modo:\n            raise ValueError(\"aqui no app só há arquivos de texto (sem 'b' no modo)\")\n        if \"r\" in modo:\n            if nome not in disco:\n                raise FileNotFoundError(f\"[Errno 2] No such file or directory: '{nome}'\")\n            texto = disco[nome] if newline is not None else disco[nome].replace(\"\\r\\n\", \"\\n\")\n            return _Arquivo(disco, nome, modo, texto)\n        if \"a\" in modo:\n            return _Arquivo(disco, nome, modo, disco.get(nome, \"\"))\n        if \"w\" in modo or \"x\" in modo:\n            return _Arquivo(disco, nome, \"w\", \"\")\n        raise ValueError(f\"invalid mode: '{modo}'\")\n    return _open\n\n\ndef _run(codigo, entradas, arquivos=\"{}\"):\n    partes = []\n    fila = list(entradas)\n    disco = dict(json.loads(arquivos) if isinstance(arquivos, str) else (arquivos or {}))\n\n    def _input(pergunta=\"\"):\n        if not fila:\n            raise EOFError(\"o programa pediu mais input() do que o exercício fornece\")\n        valor = fila.pop(0)\n        partes.append([\"i\", str(pergunta) + valor + \"\\n\"])\n        return valor\n\n    _consertar_brython(codigo)\n    ambiente = {\"__name__\": \"__main__\", \"input\": _input, \"open\": _abridor(disco)}\n    antigo = sys.stdout\n    sys.stdout = _Saida(partes)\n    erro = None\n    try:\n        # exec direto do texto: no Brython, compile() quebra funções com anotação de tipo\n        exec(codigo, ambiente)\n    except BaseException as e:  # o aluno pode errar de qualquer jeito\n        linha = None\n        for quadro in traceback.extract_tb(e.__traceback__):\n            if quadro.filename in (\"<string>\", \"<seu código>\"):\n                linha = quadro.lineno\n        if linha is None:\n            linha = getattr(e, \"lineno\", None)\n        texto = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        tipo, msg = type(e).__name__, str(e)\n        if tipo == \"JavascriptError\" and \"XMLHttpRequest\" in msg:\n            # no Brython, importar um módulo que não existe vira um erro de rede\n            tipo = \"ModuleNotFoundError\"\n            msg = texto = \"ModuleNotFoundError: esse módulo não existe (confira o nome no import)\"\n        erro = {\"tipo\": tipo, \"msg\": msg, \"linha\": linha, \"texto\": texto}\n    finally:\n        sys.stdout = antigo\n    return json.dumps({\"partes\": partes, \"erro\": erro})\n",
  "blocos": [
   {
    "id": 0,
@@ -66,6 +66,11 @@
    "id": 12,
    "titulo": "Módulos e biblioteca padrão",
    "resumo": "As pilhas incluídas: sorteios, datas, contagens, filas, busca de padrões em texto e como organizar o seu próprio módulo."
+  },
+  {
+   "id": 13,
+   "titulo": "Arquivos e dados",
+   "resumo": "Ler e gravar arquivos de texto, planilhas CSV e JSON: a base de toda automação de escritório e de análise de dados."
   }
  ],
  "degraus": [
@@ -10374,6 +10379,826 @@
     ],
     "solucao": "def c_para_f(c):\n    return c * 9 / 5 + 32\n\ndef testar():\n    assert c_para_f(0) == 32\n    assert c_para_f(100) == 212\n    print(\"Testes ok\")\n\ndef main():\n    c = float(input(\"°C? \"))\n    print(c_para_f(c), \"°F\")\n\nif __name__ == \"__main__\":\n    testar()\n    main()"
    }
+  },
+  {
+   "id": "13.1",
+   "bloco": 13,
+   "titulo": "Abrir e ler um arquivo",
+   "termos": [
+    "file",
+    "open",
+    "read"
+   ],
+   "video": [
+    [
+     1,
+     13477,
+     "Directories"
+    ]
+   ],
+   "cartao": "`f = open(\"leituras.txt\")` abre o arquivo para **ler** (o modo padrão, \"r\"). `f.read()` ==devolve o arquivo inteiro como um texto só==, e `f.close()` fecha. O nome é procurado na pasta onde o programa roda. No PC, use `encoding=\"utf-8\"` por causa dos acentos. Aqui no app, os arquivos são de mentira e aparecem embaixo do código, mas o código é o mesmo.",
+   "exemplo": "f = open(\"leituras.txt\", encoding=\"utf-8\")\ntexto = f.read()\nf.close()\nprint(texto)\nprint(\"Caracteres:\", len(texto))\nprint(\"Linhas:\", texto.count(\"\\n\"))",
+   "exemplo_arquivos": {
+    "leituras.txt": "120\n95\n130\n"
+   },
+   "prever": {
+    "codigo": "f = open(\"oi.txt\")\nt = f.read()\nf.close()\nprint(t.split())",
+    "opcoes": [
+     "['Olá', 'mundo']",
+     "Olá mundo",
+     "['Olá\\nmundo']",
+     "Dá FileNotFoundError"
+    ],
+    "certa": 0,
+    "explicacao": "O read traz tudo num texto só, com os \\n. O split() ==quebra nos espaços e nas quebras de linha==.",
+    "confere": true,
+    "arquivos": {
+     "oi.txt": "Olá\nmundo\n"
+    }
+   },
+   "investigar": {
+    "codigo": "f = open(\"nao_existe.txt\")\nprint(f.read())",
+    "opcoes": [
+     "Dá FileNotFoundError",
+     "Mostra um texto vazio",
+     "Cria o arquivo",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "Ler um arquivo que não existe ==é erro==: FileNotFoundError. O modo de leitura nunca cria arquivo.",
+    "confere": true,
+    "erro": "FileNotFoundError"
+   },
+   "exercicio": {
+    "enunciado": "O arquivo `cliente.txt` tem o nome de um cliente. Leia e mostre `Cliente: AgroVale` (sem a quebra de linha do fim).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Cliente: AgroVale"
+     }
+    ],
+    "deve": [
+     "open\\(",
+     "\\.read\\("
+    ],
+    "nao": [
+     "AgroVale"
+    ],
+    "dicas": [
+     "f = open(\"cliente.txt\"), nome = f.read() e f.close().",
+     "O strip() tira o \\n do fim."
+    ],
+    "solucao": "f = open(\"cliente.txt\", encoding=\"utf-8\")\nnome = f.read().strip()\nf.close()\nprint(\"Cliente:\", nome)",
+    "arquivos": {
+     "cliente.txt": "AgroVale\n"
+    }
+   },
+   "desafio": {
+    "enunciado": "O arquivo `leituras.txt` tem uma leitura por linha. Leia tudo e mostre `Total: 345` e `Média: 115.0`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Total: 345\nMédia: 115.0"
+     }
+    ],
+    "deve": [
+     "open\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "texto.split() quebra nas linhas e dá uma lista de textos.",
+     "nums = [int(t) for t in texto.split()]"
+    ],
+    "solucao": "f = open(\"leituras.txt\", encoding=\"utf-8\")\nnums = [int(t) for t in f.read().split()]\nf.close()\nprint(\"Total:\", sum(nums))\nprint(\"Média:\", sum(nums) / len(nums))",
+    "arquivos": {
+     "leituras.txt": "120\n95\n130\n"
+    }
+   }
+  },
+  {
+   "id": "13.2",
+   "bloco": 13,
+   "titulo": "Linha por linha",
+   "termos": [
+    "line",
+    "iterate",
+    "readlines"
+   ],
+   "video": [],
+   "cartao": "`for linha in f:` percorre o arquivo ==uma linha por vez==, sem carregar tudo na memória. Cada linha vem com o `\\n` do fim: **use sempre** `linha.strip()`. `f.readlines()` devolve a lista de linhas, e `f.readline()` lê só a próxima (bom para pular o cabeçalho).",
+   "exemplo": "f = open(\"leituras.txt\")\nfor linha in f:\n    sensor, valor = linha.strip().split(\";\")\n    print(f\"{sensor} → {valor} L/h\")\nf.close()",
+   "exemplo_arquivos": {
+    "leituras.txt": "S1;120\nS2;95\nS3;130\n"
+   },
+   "prever": {
+    "codigo": "f = open(\"a.txt\")\nprint(f.readlines())\nf.close()",
+    "opcoes": [
+     "['x\\n', 'y\\n']",
+     "['x', 'y']",
+     "x\ny",
+     "['xy']"
+    ],
+    "certa": 0,
+    "explicacao": "readlines devolve a lista de linhas, ==cada uma com o seu \\n==.",
+    "confere": true,
+    "arquivos": {
+     "a.txt": "x\ny\n"
+    }
+   },
+   "investigar": {
+    "codigo": "f = open(\"a.txt\")\nfor linha in f:\n    print(linha)\nf.close()",
+    "opcoes": [
+     "x\n\ny",
+     "x\ny",
+     "xy",
+     "['x', 'y']"
+    ],
+    "certa": 0,
+    "explicacao": "A linha já traz um \\n, e o print ==põe outro==: aparece uma linha em branco entre elas. Por isso o strip().",
+    "confere": true,
+    "arquivos": {
+     "a.txt": "x\ny\n"
+    }
+   },
+   "exercicio": {
+    "enunciado": "O arquivo `clientes.txt` tem um cliente por linha, com algumas linhas em branco. Mostre os clientes numerados, pulando as linhas vazias: `1. AgroVale`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "1. AgroVale\n2. Rio Azul\n3. Sítio Sol"
+     }
+    ],
+    "deve": [
+     "for \\w+ in f\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Percorra com for linha in f: e use nome = linha.strip().",
+     "Só conte e mostre se nome não for vazio (if nome:)."
+    ],
+    "solucao": "f = open(\"clientes.txt\", encoding=\"utf-8\")\nn = 0\nfor linha in f:\n    nome = linha.strip()\n    if nome:\n        n += 1\n        print(f\"{n}. {nome}\")\nf.close()",
+    "arquivos": {
+     "clientes.txt": "AgroVale\n\nRio Azul\nSítio Sol\n\n"
+    }
+   },
+   "desafio": {
+    "enunciado": "O arquivo `leituras.txt` começa com um cabeçalho (`sensor;valor`). Pule-o com `readline()` e mostre os sensores acima de 100 (`S1: 120`) e, no fim, `Acima de 100: 2`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S1: 120\nS3: 130\nAcima de 100: 2"
+     }
+    ],
+    "deve": [
+     "readline\\(\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "f.readline() logo depois de abrir consome a primeira linha.",
+     "No for, sensor, valor = linha.strip().split(\";\")."
+    ],
+    "solucao": "f = open(\"leituras.txt\", encoding=\"utf-8\")\nf.readline()\nn = 0\nfor linha in f:\n    sensor, valor = linha.strip().split(\";\")\n    if int(valor) > 100:\n        print(f\"{sensor}: {valor}\")\n        n += 1\nf.close()\nprint(\"Acima de 100:\", n)",
+    "arquivos": {
+     "leituras.txt": "sensor;valor\nS1;120\nS2;95\nS3;130\n"
+    }
+   }
+  },
+  {
+   "id": "13.3",
+   "bloco": 13,
+   "titulo": "Escrever e o with",
+   "termos": [
+    "write",
+    "with",
+    "context manager"
+   ],
+   "video": [],
+   "cartao": "`open(\"relatorio.txt\", \"w\")` abre para **escrever**. !!Se o arquivo já existe, ele é apagado!!. `f.write(texto)` grava, **sem pôr \\n sozinho**. O jeito certo de abrir é `with open(...) as f:`: ==o arquivo fecha sozinho no fim do bloco==, mesmo se der erro. Daqui para a frente, sempre with.",
+   "exemplo": "with open(\"relatorio.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"Relatório do dia\\n\")\n    f.write(\"Total: 345 L\\n\")\n\nwith open(\"relatorio.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+   "prever": {
+    "codigo": "with open(\"t.txt\", \"w\") as f:\n    f.write(\"a\")\n    f.write(\"b\")\nwith open(\"t.txt\") as f:\n    print(f.read())",
+    "opcoes": [
+     "ab",
+     "a\nb",
+     "b",
+     "a b"
+    ],
+    "certa": 0,
+    "explicacao": "write ==não pula linha sozinho==: as duas letras ficam grudadas.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "with open(\"log.txt\", \"w\") as f:\n    f.write(\"novo\\n\")\nwith open(\"log.txt\") as f:\n    print(f.read())",
+    "opcoes": [
+     "novo",
+     "antigo\nnovo",
+     "antigo",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O modo \"w\" ==começa o arquivo do zero==: o que havia antes some.",
+    "confere": true,
+    "arquivos": {
+     "log.txt": "antigo\n"
+    }
+   },
+   "exercicio": {
+    "enunciado": "Pergunte 3 tarefas e grave cada uma numa linha do arquivo `tarefas.txt`. Depois, abra de novo, mostre o conteúdo e `3 tarefas salvas`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "ligar para AgroVale",
+       "trocar sensor S7",
+       "enviar relatório"
+      ],
+      "esperado": "ligar para AgroVale\ntrocar sensor S7\nenviar relatório\n3 tarefas salvas"
+     }
+    ],
+    "deve": [
+     "with open\\(",
+     "[\\\"']w[\\\"']",
+     "\\.write\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "with open(\"tarefas.txt\", \"w\") as f: e, dentro de um for de 3 voltas, f.write(tarefa + \"\\n\").",
+     "Num segundo with, leia com f.read() e mostre."
+    ],
+    "solucao": "with open(\"tarefas.txt\", \"w\", encoding=\"utf-8\") as f:\n    for i in range(3):\n        f.write(input(\"Tarefa? \") + \"\\n\")\nwith open(\"tarefas.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())\nprint(\"3 tarefas salvas\")"
+   },
+   "desafio": {
+    "enunciado": "Leia `leituras.txt` (uma leitura por linha) e grave em `alertas.txt` só as acima de 100, no formato `ALERTA: 130`. Depois mostre o conteúdo de `alertas.txt`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "ALERTA: 120\nALERTA: 130"
+     }
+    ],
+    "deve": [
+     "with open\\(\\s*[\\\"']alertas\\.txt[\\\"']\\s*,\\s*[\\\"']w[\\\"']"
+    ],
+    "nao": [],
+    "dicas": [
+     "Leia a lista primeiro; depois abra alertas.txt com \"w\" e grave uma linha por alerta.",
+     "f.write(f\"ALERTA: {v}\\n\")"
+    ],
+    "solucao": "with open(\"leituras.txt\", encoding=\"utf-8\") as f:\n    valores = [int(l) for l in f.read().split()]\nwith open(\"alertas.txt\", \"w\", encoding=\"utf-8\") as f:\n    for v in valores:\n        if v > 100:\n            f.write(f\"ALERTA: {v}\\n\")\nwith open(\"alertas.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+    "arquivos": {
+     "leituras.txt": "120\n95\n130\n"
+    }
+   }
+  },
+  {
+   "id": "13.4",
+   "bloco": 13,
+   "titulo": "Acrescentar e print para arquivo",
+   "termos": [
+    "append mode",
+    "log",
+    "print file"
+   ],
+   "video": [],
+   "cartao": "O modo `\"a\"` (append) ==acrescenta no fim, sem apagar==: ideal para logs e históricos. `print(..., file=f)` escreve no arquivo **do mesmo jeito que o print** (com espaços e \\n automáticos). Resumo dos modos: `\"r\"` ler, `\"w\"` escrever do zero, `\"a\"` acrescentar.",
+   "exemplo": "with open(\"log.txt\", \"a\", encoding=\"utf-8\") as f:\n    print(\"09:15\", \"S12\", \"vazão alta\", file=f)\n    print(\"09:20\", \"S12\", \"normalizou\", file=f)\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    print(f.read())",
+   "exemplo_arquivos": {
+    "log.txt": "08:00 sistema ligado\n"
+   },
+   "prever": {
+    "codigo": "with open(\"n.txt\", \"a\") as f:\n    f.write(\"2\\n\")\nwith open(\"n.txt\") as f:\n    print(f.read())",
+    "opcoes": [
+     "1\n2",
+     "2",
+     "21",
+     "1"
+    ],
+    "certa": 0,
+    "explicacao": "O \"a\" ==mantém o que havia== e escreve depois.",
+    "confere": true,
+    "arquivos": {
+     "n.txt": "1\n"
+    }
+   },
+   "investigar": {
+    "codigo": "with open(\"x.txt\", \"w\") as f:\n    print(\"a\", \"b\", sep=\";\", file=f)\nwith open(\"x.txt\") as f:\n    print(f.read())",
+    "opcoes": [
+     "a;b",
+     "a b",
+     "ab",
+     "a\nb"
+    ],
+    "certa": 0,
+    "explicacao": "Com file=, o print ==funciona igual, até o sep==. Só o destino muda.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "O arquivo `log.txt` já tem um evento. Pergunte eventos até `fim` e acrescente cada um com `print(\"-\", evento, file=f)`. Depois mostre o log inteiro e `Linhas no log: 3`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "S7 sem sinal",
+       "S7 voltou",
+       "fim"
+      ],
+      "esperado": "- sistema ligado\n- S7 sem sinal\n- S7 voltou\nLinhas no log: 3"
+     }
+    ],
+    "deve": [
+     "[\\\"']a[\\\"']",
+     "file\\s*=\\s*f"
+    ],
+    "nao": [],
+    "dicas": [
+     "Abra com \"a\" antes do laço e use print(\"-\", evento, file=f) dentro dele.",
+     "Para contar: len(f.readlines()) num with de leitura."
+    ],
+    "solucao": "with open(\"log.txt\", \"a\", encoding=\"utf-8\") as f:\n    while True:\n        evento = input(\"Evento (ou fim)? \")\n        if evento == \"fim\":\n            break\n        print(\"-\", evento, file=f)\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    linhas = f.readlines()\nprint(\"\".join(linhas).strip())\nprint(\"Linhas no log:\", len(linhas))",
+    "arquivos": {
+     "log.txt": "- sistema ligado\n"
+    }
+   },
+   "desafio": {
+    "enunciado": "O arquivo `execucoes.txt` guarda quantas vezes o programa já rodou. Leia o número, some 1, grave de volta e mostre `Esta é a execução 4`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Esta é a execução 4"
+     }
+    ],
+    "deve": [
+     "[\\\"']w[\\\"']"
+    ],
+    "nao": [],
+    "dicas": [
+     "Leia com int(f.read()).",
+     "Grave com \"w\" e str(n) (o write só aceita texto)."
+    ],
+    "solucao": "with open(\"execucoes.txt\", encoding=\"utf-8\") as f:\n    n = int(f.read()) + 1\nwith open(\"execucoes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(str(n))\nprint(f\"Esta é a execução {n}\")",
+    "arquivos": {
+     "execucoes.txt": "3\n"
+    }
+   }
+  },
+  {
+   "id": "13.5",
+   "bloco": 13,
+   "titulo": "Quando o arquivo falta ou vem com defeito",
+   "termos": [
+    "FileNotFoundError",
+    "fallback",
+    "robust"
+   ],
+   "video": [],
+   "cartao": "Abrir para leitura um arquivo que não existe dá ==FileNotFoundError==. Trate com try/except e um **plano B**: usar um valor padrão, criar o arquivo ou avisar com clareza. E arquivo que existe pode vir com **linhas com defeito**: um try por linha, para uma linha ruim não derrubar o resto.",
+   "exemplo": "def ler_limite(nome):\n    try:\n        with open(nome) as f:\n            return int(f.read())\n    except FileNotFoundError:\n        print(f\"Aviso: {nome} não existe, usando o padrão\")\n        return 500\n\nprint(\"Limite:\", ler_limite(\"limite.txt\"))",
+   "prever": {
+    "codigo": "try:\n    with open(\"dados.txt\") as f:\n        print(f.read())\nexcept FileNotFoundError:\n    print(\"sem arquivo\")",
+    "opcoes": [
+     "sem arquivo",
+     "Dá FileNotFoundError",
+     "Mostra vazio",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "O arquivo não está na lista: ==o except entra em cena== e o programa segue.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "total = 0\nwith open(\"v.txt\") as f:\n    for linha in f:\n        try:\n            total += int(linha)\n        except ValueError:\n            pass\nprint(total)",
+    "opcoes": [
+     "30",
+     "Dá ValueError",
+     "10",
+     "0"
+    ],
+    "certa": 0,
+    "explicacao": "A linha \"abc\" falha, ==mas só ela==: o try está dentro do for. 10 + 20 = 30.",
+    "confere": true,
+    "arquivos": {
+     "v.txt": "10\nabc\n20\n"
+    }
+   },
+   "exercicio": {
+    "enunciado": "Pergunte o nome de um arquivo. Se ele existir, mostre quantas linhas tem (`3 linhas`); senão, mostre `Arquivo não encontrado: x.txt`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "dados.txt"
+      ],
+      "esperado": "3 linhas"
+     },
+     {
+      "entradas": [
+       "outro.txt"
+      ],
+      "esperado": "Arquivo não encontrado: outro.txt"
+     }
+    ],
+    "deve": [
+     "except FileNotFoundError"
+    ],
+    "nao": [],
+    "dicas": [
+     "try: with open(nome) as f: e conte com len(f.readlines()).",
+     "except FileNotFoundError: mostre a mensagem com o nome."
+    ],
+    "solucao": "nome = input(\"Arquivo? \")\ntry:\n    with open(nome, encoding=\"utf-8\") as f:\n        print(len(f.readlines()), \"linhas\")\nexcept FileNotFoundError:\n    print(\"Arquivo não encontrado:\", nome)",
+    "arquivos": {
+     "dados.txt": "a\nb\nc\n"
+    }
+   },
+   "desafio": {
+    "enunciado": "`leituras.txt` tem linhas com defeito. Some as válidas e, para cada linha ruim, mostre `Linha 2 ignorada: abc`. No fim, `Soma: 345`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Linha 2 ignorada: abc\nLinha 4 ignorada: 12,5\nSoma: 345"
+     }
+    ],
+    "deve": [
+     "except ValueError"
+    ],
+    "nao": [],
+    "dicas": [
+     "for n, linha in enumerate(f, 1): dá o número de cada linha.",
+     "Dentro, try: soma += int(linha) e except ValueError: mostra linha.strip()."
+    ],
+    "solucao": "soma = 0\nwith open(\"leituras.txt\", encoding=\"utf-8\") as f:\n    for n, linha in enumerate(f, 1):\n        try:\n            soma += int(linha)\n        except ValueError:\n            print(f\"Linha {n} ignorada: {linha.strip()}\")\nprint(\"Soma:\", soma)",
+    "arquivos": {
+     "leituras.txt": "120\nabc\n95\n12,5\n130\n"
+    }
+   }
+  },
+  {
+   "id": "13.6",
+   "bloco": 13,
+   "titulo": "CSV: a planilha em texto",
+   "termos": [
+    "CSV",
+    "csv.reader",
+    "csv.writer"
+   ],
+   "video": [
+    [
+     1,
+     14134,
+     "Automation"
+    ]
+   ],
+   "cartao": "CSV é uma planilha em texto: uma linha por registro, colunas separadas por vírgula. Com `import csv`, `csv.reader(f)` ==entrega cada linha já como lista== e cuida até de vírgula dentro de aspas. `csv.writer(f).writerow(lista)` grava. Abra com `newline=\"\"`. Planilha brasileira costuma usar ponto e vírgula: `delimiter=\";\"`.",
+   "exemplo": "import csv\n\nwith open(\"clientes.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    leitor = csv.reader(f)\n    cabecalho = next(leitor)\n    for linha in leitor:\n        print(linha[0], \"→\", linha[2], \"m³\")\nprint(\"Colunas:\", cabecalho)",
+   "exemplo_arquivos": {
+    "clientes.csv": "nome,cidade,consumo\nAgroVale,Sorocaba,320\n\"Sítio Sol, Ltda\",Itu,150\nRio Azul,Itu,480\n"
+   },
+   "prever": {
+    "codigo": "import csv\nwith open(\"x.csv\", newline=\"\") as f:\n    for linha in csv.reader(f):\n        print(linha)",
+    "opcoes": [
+     "['a', 'b,c', 'd']",
+     "['a', '\"b', 'c\"', 'd']",
+     "a,\"b,c\",d",
+     "['a', 'b', 'c', 'd']"
+    ],
+    "certa": 0,
+    "explicacao": "As aspas protegem a vírgula: ==\"b,c\" é uma coluna só==. É por isso que se usa o csv, e não o split.",
+    "confere": true,
+    "arquivos": {
+     "x.csv": "a,\"b,c\",d\n"
+    }
+   },
+   "investigar": {
+    "codigo": "import csv\nwith open(\"s.csv\", \"w\", newline=\"\") as f:\n    w = csv.writer(f)\n    w.writerow([\"S1\", 120])\n    w.writerow([\"S2\", 95])\nwith open(\"s.csv\") as f:\n    print(f.read())",
+    "opcoes": [
+     "S1,120\nS2,95",
+     "['S1', 120]\n['S2', 95]",
+     "S1 120\nS2 95",
+     "S1,120,S2,95"
+    ],
+    "certa": 0,
+    "explicacao": "O writer ==põe as vírgulas e a quebra de linha== por você, e transforma o número em texto.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "`consumo.csv` usa `;` como separador e tem cabeçalho. Mostre `Total: 950 m³` e `Maior: Rio Azul (480 m³)`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Total: 950 m³\nMaior: Rio Azul (480 m³)"
+     }
+    ],
+    "deve": [
+     "csv\\.reader\\(",
+     "delimiter\\s*=\\s*[\\\"'];[\\\"']"
+    ],
+    "nao": [],
+    "dicas": [
+     "csv.reader(f, delimiter=\";\") e next(leitor) para pular o cabeçalho.",
+     "Guarde as linhas numa lista com o consumo em int e use max com key."
+    ],
+    "solucao": "import csv\n\nwith open(\"consumo.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    leitor = csv.reader(f, delimiter=\";\")\n    next(leitor)\n    dados = [(cliente, int(m3)) for cliente, m3 in leitor]\nprint(f\"Total: {sum(m3 for c, m3 in dados)} m³\")\nmaior = max(dados, key=lambda d: d[1])\nprint(f\"Maior: {maior[0]} ({maior[1]} m³)\")",
+    "arquivos": {
+     "consumo.csv": "cliente;consumo\nAgroVale;320\nRio Azul;480\nSítio Sol;150\n"
+    }
+   },
+   "desafio": {
+    "enunciado": "Leia `clientes.csv` e grave `alto_consumo.csv` com o mesmo cabeçalho e só os clientes acima de 300 m³, usando `csv.writer`. Depois mostre o arquivo novo.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "nome,cidade,consumo\nAgroVale,Sorocaba,320\nRio Azul,Itu,480"
+     }
+    ],
+    "deve": [
+     "csv\\.writer\\(",
+     "writerow\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Leia com reader: cabecalho = next(leitor) e o resto numa lista.",
+     "Grave com writer.writerow(cabecalho) e depois as linhas com int(linha[2]) > 300."
+    ],
+    "solucao": "import csv\n\nwith open(\"clientes.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    leitor = csv.reader(f)\n    cabecalho = next(leitor)\n    linhas = list(leitor)\nwith open(\"alto_consumo.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    w = csv.writer(f)\n    w.writerow(cabecalho)\n    for linha in linhas:\n        if int(linha[2]) > 300:\n            w.writerow(linha)\nwith open(\"alto_consumo.csv\", encoding=\"utf-8\") as f:\n    print(f.read())",
+    "arquivos": {
+     "clientes.csv": "nome,cidade,consumo\nAgroVale,Sorocaba,320\n\"Sítio Sol, Ltda\",Itu,150\nRio Azul,Itu,480\n"
+    }
+   }
+  },
+  {
+   "id": "13.7",
+   "bloco": 13,
+   "titulo": "DictReader e DictWriter",
+   "termos": [
+    "DictReader",
+    "DictWriter",
+    "header"
+   ],
+   "video": [],
+   "cartao": "`csv.DictReader(f)` usa a primeira linha como cabeçalho e ==entrega cada linha como dicionário==: `linha[\"consumo\"]`. É mais legível e não quebra se as colunas mudarem de ordem. `csv.DictWriter(f, fieldnames=[...])` grava dicionários; chame `writeheader()` antes. !!Tudo que vem do CSV é texto!!: converta com int ou float.",
+   "exemplo": "import csv\n\nwith open(\"clientes.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    clientes = list(csv.DictReader(f))\nprint(clientes[0])\ntotal = sum(int(c[\"consumo\"]) for c in clientes)\nprint(\"Total:\", total)",
+   "exemplo_arquivos": {
+    "clientes.csv": "nome,cidade,consumo\nAgroVale,Sorocaba,320\n\"Sítio Sol, Ltda\",Itu,150\nRio Azul,Itu,480\n"
+   },
+   "prever": {
+    "codigo": "import csv\nwith open(\"t.csv\", newline=\"\") as f:\n    for linha in csv.DictReader(f):\n        print(linha[\"v\"] + linha[\"v\"])",
+    "opcoes": [
+     "11",
+     "2",
+     "Dá TypeError",
+     "{'v': '1'}"
+    ],
+    "certa": 0,
+    "explicacao": "O valor veio do arquivo: ==é o texto \"1\"==. Texto mais texto gruda: \"11\".",
+    "confere": true,
+    "arquivos": {
+     "t.csv": "n,v\nx,1\n"
+    }
+   },
+   "investigar": {
+    "codigo": "import csv\nwith open(\"n.csv\", \"w\", newline=\"\") as f:\n    w = csv.DictWriter(f, fieldnames=[\"nome\", \"nota\"])\n    w.writeheader()\n    w.writerow({\"nome\": \"Ana\", \"nota\": 9})\nwith open(\"n.csv\") as f:\n    print(f.read())",
+    "opcoes": [
+     "nome,nota\nAna,9",
+     "Ana,9",
+     "{'nome': 'Ana', 'nota': 9}",
+     "nome,nota"
+    ],
+    "certa": 0,
+    "explicacao": "O writeheader ==grava a linha de títulos==; o writerow pega cada valor pelo nome da coluna.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "`equipe.csv` tem `atendente,chamados,nota`. Mostre a melhor nota (`Melhor nota: Bia (4.8)`) e `Total de chamados: 96`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Melhor nota: Bia (4.8)\nTotal de chamados: 96"
+     }
+    ],
+    "deve": [
+     "DictReader\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "equipe = list(csv.DictReader(f)).",
+     "max(equipe, key=lambda a: float(a[\"nota\"])) e sum(int(a[\"chamados\"]) for a in equipe)."
+    ],
+    "solucao": "import csv\n\nwith open(\"equipe.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    equipe = list(csv.DictReader(f))\nmelhor = max(equipe, key=lambda a: float(a[\"nota\"]))\nprint(f\"Melhor nota: {melhor['atendente']} ({melhor['nota']})\")\nprint(\"Total de chamados:\", sum(int(a[\"chamados\"]) for a in equipe))",
+    "arquivos": {
+     "equipe.csv": "atendente,chamados,nota\nAna,25,4.6\nBia,30,4.8\nCaio,41,4.6\n"
+    }
+   },
+   "desafio": {
+    "enunciado": "Leia `clientes.csv` e grave `por_cidade.csv` com as colunas `cidade,total`, uma linha por cidade em ordem alfabética, usando `DictWriter`. Depois mostre o arquivo novo.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "cidade,total\nItu,630\nSorocaba,320"
+     }
+    ],
+    "deve": [
+     "DictWriter\\(",
+     "writeheader\\(\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Some o consumo por cidade num dicionário (com get).",
+     "w = csv.DictWriter(f, fieldnames=[\"cidade\", \"total\"]); w.writeheader(); um writerow por cidade."
+    ],
+    "solucao": "import csv\n\nwith open(\"clientes.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    totais = {}\n    for c in csv.DictReader(f):\n        totais[c[\"cidade\"]] = totais.get(c[\"cidade\"], 0) + int(c[\"consumo\"])\nwith open(\"por_cidade.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    w = csv.DictWriter(f, fieldnames=[\"cidade\", \"total\"])\n    w.writeheader()\n    for cidade in sorted(totais):\n        w.writerow({\"cidade\": cidade, \"total\": totais[cidade]})\nwith open(\"por_cidade.csv\", encoding=\"utf-8\") as f:\n    print(f.read())",
+    "arquivos": {
+     "clientes.csv": "nome,cidade,consumo\nAgroVale,Sorocaba,320\n\"Sítio Sol, Ltda\",Itu,150\nRio Azul,Itu,480\n"
+    }
+   }
+  },
+  {
+   "id": "13.8",
+   "bloco": 13,
+   "titulo": "JSON: o formato das APIs",
+   "termos": [
+    "JSON",
+    "json.load",
+    "json.dump"
+   ],
+   "video": [],
+   "cartao": "JSON é o formato das APIs e das configurações. Com `import json`, `json.load(f)` ==lê o arquivo e devolve dicionários e listas de Python==. `json.dump(dados, f, indent=2, ensure_ascii=False)` grava bonito e com acentos. Para textos, sem arquivo: `json.loads(texto)` e `json.dumps(dados)`. `true`, `false` e `null` do JSON viram True, False e None.",
+   "exemplo": "import json\n\nwith open(\"config.json\", encoding=\"utf-8\") as f:\n    config = json.load(f)\nprint(config[\"limite\"], config[\"alertas\"], config[\"sensores\"])\nconfig[\"sensores\"].append(\"S3\")\nwith open(\"config.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(config, f, indent=2, ensure_ascii=False)\nwith open(\"config.json\", encoding=\"utf-8\") as f:\n    print(f.read())",
+   "exemplo_arquivos": {
+    "config.json": "{\"empresa\": \"Demo\", \"limite\": 500, \"alertas\": true, \"sensores\": [\"S1\", \"S2\"]}"
+   },
+   "prever": {
+    "codigo": "import json\nprint(json.loads('{\"ok\": true, \"x\": null}'))",
+    "opcoes": [
+     "{'ok': True, 'x': None}",
+     "{\"ok\": true, \"x\": null}",
+     "{'ok': 'true', 'x': 'null'}",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O loads ==traduz para Python==: true vira True e null vira None. O print mostra o dicionário de Python.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import json\nprint(json.dumps({\"nome\": \"Água\"}))",
+    "opcoes": [
+     "{\"nome\": \"\\u00c1gua\"}",
+     "{\"nome\": \"Água\"}",
+     "{'nome': 'Água'}",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Por padrão, ==o acento vira um código \\u==. Com ensure_ascii=False, o Á aparece normal.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "`resposta.json` é a resposta de uma API de teste. Mostre `AgroVale: 2 leituras, total 215`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "AgroVale: 2 leituras, total 215"
+     }
+    ],
+    "deve": [
+     "json\\.load\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "dados = json.load(f); a lista está em dados[\"leituras\"].",
+     "sum(l[\"valor\"] for l in dados[\"leituras\"])"
+    ],
+    "solucao": "import json\n\nwith open(\"resposta.json\", encoding=\"utf-8\") as f:\n    dados = json.load(f)\nleituras = dados[\"leituras\"]\nprint(f\"{dados['cliente']}: {len(leituras)} leituras, total {sum(l['valor'] for l in leituras)}\")",
+    "arquivos": {
+     "resposta.json": "{\"cliente\": \"AgroVale\", \"leituras\": [{\"sensor\": \"S1\", \"valor\": 120}, {\"sensor\": \"S2\", \"valor\": 95}]}"
+    }
+   },
+   "desafio": {
+    "enunciado": "Leia `config.json`, pergunte o novo limite (inteiro), troque e salve com `json.dump`. Depois leia o arquivo de novo com `json.load` e mostre `Limite salvo: 400` e o dicionário inteiro.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "400"
+      ],
+      "esperado": "Limite salvo: 400\n{'empresa': 'Demo', 'limite': 400, 'alertas': True, 'sensores': ['S1', 'S2']}"
+     }
+    ],
+    "deve": [
+     "json\\.dump\\(",
+     "json\\.load\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Três with: ler, gravar (\"w\") e ler de novo.",
+     "config[\"limite\"] = int(input(...))"
+    ],
+    "solucao": "import json\n\nwith open(\"config.json\", encoding=\"utf-8\") as f:\n    config = json.load(f)\nconfig[\"limite\"] = int(input(\"Novo limite? \"))\nwith open(\"config.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(config, f, indent=2, ensure_ascii=False)\nwith open(\"config.json\", encoding=\"utf-8\") as f:\n    salvo = json.load(f)\nprint(\"Limite salvo:\", salvo[\"limite\"])\nprint(salvo)",
+    "arquivos": {
+     "config.json": "{\"empresa\": \"Demo\", \"limite\": 500, \"alertas\": true, \"sensores\": [\"S1\", \"S2\"]}"
+    }
+   }
+  },
+  {
+   "id": "13.9",
+   "bloco": 13,
+   "titulo": "Automação: da planilha ao relatório",
+   "termos": [
+    "pipeline",
+    "ETL",
+    "automation"
+   ],
+   "video": [
+    [
+     1,
+     14134,
+     "Automation"
+    ]
+   ],
+   "cartao": "Juntando tudo: ==ler, limpar, calcular e gravar==. Separe em funções pequenas, `ler()`, `processar()` e `gravar()`. Assim dá para testar cada parte e trocar a origem dos dados (planilha hoje, API amanhã) sem reescrever o resto. **É o trabalho do dia a dia de um analista de dados júnior.**",
+   "exemplo": "import csv\n\ndef ler(nome):\n    with open(nome, newline=\"\", encoding=\"utf-8\") as f:\n        return list(csv.DictReader(f))\n\ndef processar(linhas):\n    medias = {}\n    for sensor in sorted({l[\"sensor\"] for l in linhas}):\n        valores = [float(l[\"valor\"]) for l in linhas if l[\"sensor\"] == sensor]\n        medias[sensor] = sum(valores) / len(valores)\n    return medias\n\ndef gravar(nome, medias):\n    with open(nome, \"w\", newline=\"\", encoding=\"utf-8\") as f:\n        w = csv.writer(f)\n        w.writerow([\"sensor\", \"media\"])\n        for sensor, media in medias.items():\n            w.writerow([sensor, f\"{media:.1f}\"])\n\ngravar(\"resumo.csv\", processar(ler(\"leituras.csv\")))\nwith open(\"resumo.csv\", encoding=\"utf-8\") as f:\n    print(f.read())",
+   "exemplo_arquivos": {
+    "leituras.csv": "sensor,valor\nS1,120\nS2,95\nS1,100\n"
+   },
+   "prever": {
+    "codigo": "def processar(nums):\n    return [n * 2 for n in nums if n > 0]\n\nprint(processar([3, -1, 5]))",
+    "opcoes": [
+     "[6, 10]",
+     "[6, -2, 10]",
+     "[3, 5]",
+     "16"
+    ],
+    "certa": 0,
+    "explicacao": "Testar o processar ==sem arquivo nenhum== é uma vantagem de separar as partes.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Cada parte pode ser testada e trocada sem mexer nas outras",
+     "O programa fica mais rápido",
+     "O Python exige três funções",
+     "Para usar menos variáveis"
+    ],
+    "certa": 0,
+    "explicacao": "Se amanhã os dados vierem de uma API, ==só o ler() muda==. O processar continua igual e com os mesmos testes.",
+    "confere": false,
+    "pergunta": "Por que separar a automação em `ler()`, `processar()` e `gravar()`?"
+   },
+   "exercicio": {
+    "enunciado": "As funções `ler()` e `gravar()` estão prontas no editor. Escreva `processar(linhas)`, que devolve um dicionário `{cliente: total}` somando o `valor` (decimal) de cada cliente.",
+    "inicial": "import csv\n\ndef ler(nome):\n    with open(nome, newline=\"\", encoding=\"utf-8\") as f:\n        return list(csv.DictReader(f))\n\n# escreva processar(linhas) aqui\n\ndef gravar(nome, totais):\n    with open(nome, \"w\", newline=\"\", encoding=\"utf-8\") as f:\n        w = csv.writer(f)\n        w.writerow([\"cliente\", \"total\"])\n        for cliente in sorted(totais):\n            w.writerow([cliente, totais[cliente]])\n\ngravar(\"totais.csv\", processar(ler(\"faturas.csv\")))\nwith open(\"totais.csv\", encoding=\"utf-8\") as f:\n    print(f.read())\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "cliente,total\nAgroVale,350.5\nRio Azul,480.0"
+     }
+    ],
+    "deve": [
+     "def processar\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "totais = {}; para cada linha, totais[l[\"cliente\"]] = totais.get(l[\"cliente\"], 0) + float(l[\"valor\"]).",
+     "No fim, return totais."
+    ],
+    "solucao": "import csv\n\ndef ler(nome):\n    with open(nome, newline=\"\", encoding=\"utf-8\") as f:\n        return list(csv.DictReader(f))\n\ndef processar(linhas):\n    totais = {}\n    for l in linhas:\n        totais[l[\"cliente\"]] = totais.get(l[\"cliente\"], 0) + float(l[\"valor\"])\n    return totais\n\ndef gravar(nome, totais):\n    with open(nome, \"w\", newline=\"\", encoding=\"utf-8\") as f:\n        w = csv.writer(f)\n        w.writerow([\"cliente\", \"total\"])\n        for cliente in sorted(totais):\n            w.writerow([cliente, totais[cliente]])\n\ngravar(\"totais.csv\", processar(ler(\"faturas.csv\")))\nwith open(\"totais.csv\", encoding=\"utf-8\") as f:\n    print(f.read())",
+    "arquivos": {
+     "faturas.csv": "cliente,valor\nAgroVale,320.5\nRio Azul,480\nAgroVale,30\n"
+    }
+   },
+   "desafio": {
+    "enunciado": "Leia `vendas.csv` (`cliente;valor`), ignore as linhas com valor inválido e grave `resumo.json` com a lista de clientes do maior total para o menor: `[{\"cliente\": ..., \"total\": ...}]`. Depois mostre o arquivo e `Clientes: 2`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "[{\"cliente\": \"Rio Azul\", \"total\": 480}, {\"cliente\": \"AgroVale\", \"total\": 350}]\nClientes: 2"
+     }
+    ],
+    "deve": [
+     "json\\.dump\\(",
+     "csv\\.reader\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "csv.reader(f, delimiter=\";\"), next() no cabeçalho e um try por linha.",
+     "resumo = [{\"cliente\": c, \"total\": t} for c, t in sorted(totais.items(), key=lambda p: p[1], reverse=True)]"
+    ],
+    "solucao": "import csv\nimport json\n\ntotais = {}\nwith open(\"vendas.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    leitor = csv.reader(f, delimiter=\";\")\n    next(leitor)\n    for cliente, valor in leitor:\n        try:\n            totais[cliente] = totais.get(cliente, 0) + int(valor)\n        except ValueError:\n            continue\nresumo = [{\"cliente\": c, \"total\": t} for c, t in sorted(totais.items(), key=lambda p: p[1], reverse=True)]\nwith open(\"resumo.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(resumo, f, ensure_ascii=False)\nwith open(\"resumo.json\", encoding=\"utf-8\") as f:\n    print(f.read())\nprint(\"Clientes:\", len(resumo))",
+    "arquivos": {
+     "vendas.csv": "cliente;valor\nAgroVale;320\nRio Azul;480\nAgroVale;30\nRio Azul;erro\n"
+    }
+   }
   }
  ],
  "testes": {
@@ -11252,6 +12077,79 @@
     "confere": true,
     "conceito": "12.8"
    }
+  ],
+  "13": [
+   {
+    "codigo": "with open(\"a.txt\") as f:\n    print(len(f.readlines()))",
+    "opcoes": [
+     "2",
+     "1",
+     "3",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Duas linhas no arquivo.",
+    "confere": true,
+    "conceito": "13.2",
+    "arquivos": {
+     "a.txt": "x\ny\n"
+    }
+   },
+   {
+    "codigo": "with open(\"a.txt\", \"w\") as f:\n    f.write(\"1\")\nwith open(\"a.txt\", \"a\") as f:\n    f.write(\"2\")\nwith open(\"a.txt\") as f:\n    print(f.read())",
+    "opcoes": [
+     "12",
+     "2",
+     "1",
+     "1\n2"
+    ],
+    "certa": 0,
+    "explicacao": "w começa do zero; a acrescenta.",
+    "confere": true,
+    "conceito": "13.4"
+   },
+   {
+    "codigo": "try:\n    open(\"x.txt\")\nexcept FileNotFoundError:\n    print(\"faltou\")",
+    "opcoes": [
+     "faltou",
+     "Dá FileNotFoundError",
+     "x.txt",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "O arquivo não existe.",
+    "confere": true,
+    "conceito": "13.5"
+   },
+   {
+    "codigo": "import csv\nwith open(\"c.csv\", newline=\"\") as f:\n    print(next(csv.DictReader(f))[\"b\"])",
+    "opcoes": [
+     "2",
+     "b",
+     "{'b': '2'}",
+     "Dá KeyError"
+    ],
+    "certa": 0,
+    "explicacao": "A coluna b da primeira linha de dados.",
+    "confere": true,
+    "conceito": "13.7",
+    "arquivos": {
+     "c.csv": "a,b\n1,2\n"
+    }
+   },
+   {
+    "codigo": "import json\nprint(json.loads(\"[1, true, null]\"))",
+    "opcoes": [
+     "[1, True, None]",
+     "[1, true, null]",
+     "['1', 'true', 'null']",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O JSON vira Python.",
+    "confere": true,
+    "conceito": "13.8"
+   }
   ]
  },
  "projetos": [
@@ -11985,6 +12883,55 @@
      ],
      "esperado": [
       "Nenhuma linha válida"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p13",
+   "bloco": 13,
+   "pasta": "projeto-13-automacao",
+   "arquivo": "automacao.py",
+   "titulo": "Automação de planilha (projeto de portfólio)",
+   "resumo": "Lê a planilha de leituras, descarta linhas com defeito, gera um relatório CSV por cliente e um JSON de alertas: o tipo de automação que economiza horas por semana.",
+   "conceitos": [
+    "csv.DictReader/DictWriter",
+    "json.dump",
+    "funções ler/processar/gravar",
+    "tratamento de erros"
+   ],
+   "arquivos": {
+    "leituras.csv": "data,sensor,cliente,valor\n2026-03-10,S1,AgroVale,120\n2026-03-10,S2,Rio Azul,480\n2026-03-11,S1,AgroVale,abc\n2026-03-11,S3,Rio Azul,620\n2026-03-12,S1,AgroVale,95.5\n2026-03-12,S2,Rio Azul,-10\n"
+   },
+   "pedido": [
+    "Leia `leituras.csv` (`data,sensor,cliente,valor`). Pergunte o limite de alerta (decimal). Ignore linhas com valor inválido ou negativo, mostrando `Linha 4 ignorada: abc` (contando o cabeçalho como linha 1).",
+    "Grave `relatorio.csv` com `cliente,leituras,media,maximo` (média e máximo com 1 casa), em ordem alfabética, e `alertas.json` com a lista das leituras acima do limite: `[{\"data\": ..., \"sensor\": ..., \"valor\": ...}]`.",
+    "No fim, mostre o conteúdo de `relatorio.csv` e `Alertas gravados: 1`."
+   ],
+   "modelo_saida": "Linha 4 ignorada: abc\nLinha 7 ignorada: -10\ncliente,leituras,media,maximo\nAgroVale,2,107.8,120.0\nRio Azul,2,550.0,620.0\nAlertas gravados: 1",
+   "inicial": "# Projeto 13: Automação de planilha\n# Mapa 5Qs\n# ENTRADA: leituras.csv (data,sensor,cliente,valor) e o limite de alerta\n# FAZER: limpar, resumir por cliente e separar os alertas\n# RESTRIÇÕES: linha com valor inválido ou negativo é ignorada (e avisada)\n# RESULTADO: relatorio.csv, alertas.json e as mensagens do LEIAME.md\n# PASSOS:\n# 1. def ler(nome): devolve as linhas válidas (com valor em float)\n# 2. def resumir(linhas): {cliente: [valores]}\n# 3. def gravar_relatorio(nome, resumo) com DictWriter\n# 4. def gravar_alertas(nome, linhas, limite) com json.dump\n# 5. main(): junta tudo e mostra o relatório",
+   "solucao": "import csv\nimport json\n\n\ndef ler(nome):\n    validas = []\n    with open(nome, newline=\"\", encoding=\"utf-8\") as f:\n        for n, linha in enumerate(csv.DictReader(f), 2):\n            try:\n                valor = float(linha[\"valor\"])\n                if valor < 0:\n                    raise ValueError(\"negativo\")\n            except ValueError:\n                print(f\"Linha {n} ignorada: {linha['valor']}\")\n                continue\n            linha[\"valor\"] = valor\n            validas.append(linha)\n    return validas\n\n\ndef resumir(linhas):\n    resumo = {}\n    for l in linhas:\n        resumo.setdefault(l[\"cliente\"], []).append(l[\"valor\"])\n    return resumo\n\n\ndef gravar_relatorio(nome, resumo):\n    with open(nome, \"w\", newline=\"\", encoding=\"utf-8\") as f:\n        w = csv.DictWriter(f, fieldnames=[\"cliente\", \"leituras\", \"media\", \"maximo\"])\n        w.writeheader()\n        for cliente in sorted(resumo):\n            valores = resumo[cliente]\n            w.writerow({\"cliente\": cliente, \"leituras\": len(valores),\n                        \"media\": f\"{sum(valores) / len(valores):.1f}\", \"maximo\": f\"{max(valores):.1f}\"})\n\n\ndef gravar_alertas(nome, linhas, limite):\n    alertas = [{\"data\": l[\"data\"], \"sensor\": l[\"sensor\"], \"valor\": l[\"valor\"]} for l in linhas if l[\"valor\"] > limite]\n    with open(nome, \"w\", encoding=\"utf-8\") as f:\n        json.dump(alertas, f, indent=2, ensure_ascii=False)\n    return len(alertas)\n\n\ndef main():\n    limite = float(input(\"Limite de alerta? \"))\n    linhas = ler(\"leituras.csv\")\n    gravar_relatorio(\"relatorio.csv\", resumir(linhas))\n    qtd = gravar_alertas(\"alertas.json\", linhas, limite)\n    with open(\"relatorio.csv\", encoding=\"utf-8\") as f:\n        print(f.read().strip())\n    print(\"Alertas gravados:\", qtd)\n\n\nif __name__ == \"__main__\":\n    main()",
+   "casos": [
+    {
+     "entradas": [
+      "500"
+     ],
+     "esperado": [
+      "Linha 4 ignorada: abc",
+      "Linha 7 ignorada: -10",
+      "cliente,leituras,media,maximo",
+      "AgroVale,2,107.8,120.0",
+      "Rio Azul,2,550.0,620.0",
+      "Alertas gravados: 1"
+     ]
+    },
+    {
+     "entradas": [
+      "100"
+     ],
+     "esperado": [
+      "AgroVale,2,107.8,120.0",
+      "Alertas gravados: 3"
      ]
     }
    ]
@@ -13553,6 +14500,103 @@
     "Use sets para não repetir e uma função mostrar(rotulo, conjunto) para o \"nenhum\"."
    ],
    "solucao": "import re\n\nemails = set()\ntelefones = set()\nsensores = set()\nwhile True:\n    msg = input(\"Mensagem (ou fim)? \")\n    if msg == \"fim\":\n        break\n    for e in re.findall(r\"[\\w.]+@\\w+\\.\\w+\", msg):\n        emails.add(e)\n    for tel in re.findall(r\"\\(\\d{2}\\) \\d{4,5}-\\d{4}\", msg):\n        telefones.add(re.sub(r\"\\D\", \"\", tel))\n    for s in re.findall(r\"S\\d+\", msg):\n        sensores.add(s)\n\n\ndef mostrar(rotulo, conjunto):\n    if len(conjunto) == 0:\n        print(rotulo, \"nenhum\")\n    else:\n        print(rotulo, \", \".join(sorted(conjunto)))\n\n\nmostrar(\"E-mails:\", emails)\nmostrar(\"Telefones:\", telefones)\nmostrar(\"Sensores:\", sensores)"
+  },
+  {
+   "id": "m13-1",
+   "bloco": 13,
+   "nivel": 1,
+   "titulo": "Diário de atendimento",
+   "resumo": "Um arquivo que cresce a cada atendimento e mostra só o que importa: os últimos registros.",
+   "requer": "13.4",
+   "enunciado": "O arquivo `diario.txt` já tem registros. Pergunte atendimentos no formato `cliente;assunto` até `fim` e acrescente cada um como `cliente - assunto`. Depois mostre `Total de registros: 5` e os 3 últimos, do mais antigo para o mais novo.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "Lago;senha",
+      "AgroVale;vazamento",
+      "fim"
+     ],
+     "esperado": "Total de registros: 5\nRio Azul - leitura\nLago - senha\nAgroVale - vazamento"
+    },
+    {
+     "entradas": [
+      "fim"
+     ],
+     "esperado": "Total de registros: 3\nAgroVale - instalação\nSítio Sol - boleto\nRio Azul - leitura"
+    }
+   ],
+   "deve": [
+    "[\\\"']a[\\\"']"
+   ],
+   "nao": [],
+   "dicas": [
+    "Acrescente com \"a\" e print(cliente, \"-\", assunto, file=f).",
+    "Para os últimos: linhas = f.readlines() e linhas[-3:]."
+   ],
+   "solucao": "with open(\"diario.txt\", \"a\", encoding=\"utf-8\") as f:\n    while True:\n        entrada = input(\"cliente;assunto (ou fim)? \")\n        if entrada == \"fim\":\n            break\n        cliente, assunto = entrada.split(\";\")\n        print(cliente, \"-\", assunto, file=f)\nwith open(\"diario.txt\", encoding=\"utf-8\") as f:\n    linhas = [l.strip() for l in f.readlines()]\nprint(\"Total de registros:\", len(linhas))\nfor l in linhas[-3:]:\n    print(l)",
+   "arquivos": {
+    "diario.txt": "AgroVale - instalação\nSítio Sol - boleto\nRio Azul - leitura\n"
+   }
+  },
+  {
+   "id": "m13-2",
+   "bloco": 13,
+   "nivel": 2,
+   "titulo": "Conciliação de planilhas",
+   "resumo": "Cruzar duas planilhas para achar o que foi vendido e não instalado: trabalho clássico de operações.",
+   "requer": "13.7",
+   "enunciado": "`contratos.csv` tem `cliente,sensores` (quantos foram contratados) e `instalados.csv` tem `cliente,sensor` (um por linha). Para cada cliente do contrato, em ordem alfabética, mostre `AgroVale: 2 de 3 instalados (falta 1)` ou `Rio Azul: 2 de 2 instalados (ok)`. No fim, `Clientes com pendência: 2`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [],
+     "esperado": "AgroVale: 2 de 3 instalados (falta 1)\nRio Azul: 2 de 2 instalados (ok)\nSítio Sol: 0 de 1 instalados (falta 1)\nClientes com pendência: 2"
+    }
+   ],
+   "deve": [
+    "DictReader\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "Conte os instalados por cliente com get(c, 0) + 1, lendo instalados.csv com DictReader.",
+    "Percorra os contratos em ordem e compare int(c[\"sensores\"]) com a contagem."
+   ],
+   "solucao": "import csv\n\nwith open(\"instalados.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    instalados = {}\n    for linha in csv.DictReader(f):\n        instalados[linha[\"cliente\"]] = instalados.get(linha[\"cliente\"], 0) + 1\nwith open(\"contratos.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    contratos = list(csv.DictReader(f))\npendentes = 0\nfor c in sorted(contratos, key=lambda c: c[\"cliente\"]):\n    contratado = int(c[\"sensores\"])\n    feito = instalados.get(c[\"cliente\"], 0)\n    if feito >= contratado:\n        print(f\"{c['cliente']}: {feito} de {contratado} instalados (ok)\")\n    else:\n        print(f\"{c['cliente']}: {feito} de {contratado} instalados (falta {contratado - feito})\")\n        pendentes += 1\nprint(\"Clientes com pendência:\", pendentes)",
+   "arquivos": {
+    "contratos.csv": "cliente,sensores\nRio Azul,2\nAgroVale,3\nSítio Sol,1\n",
+    "instalados.csv": "cliente,sensor\nAgroVale,S1\nRio Azul,S7\nAgroVale,S2\nRio Azul,S8\n"
+   }
+  },
+  {
+   "id": "m13-3",
+   "bloco": 13,
+   "nivel": 3,
+   "titulo": "Exportador CSV para JSON",
+   "resumo": "Transformar a planilha num JSON pronto para mandar a uma API, com os tipos certos.",
+   "requer": "13.8",
+   "enunciado": "Leia `clientes.csv` e grave `clientes.json` com a lista de clientes, cada um com `nome`, `cidade` e `consumo` **como número inteiro**, com `indent=2` e acentos normais. Depois leia o JSON de volta e mostre `3 clientes exportados` e `Consumo total: 950`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [],
+     "esperado": "3 clientes exportados\nConsumo total: 950"
+    }
+   ],
+   "deve": [
+    "json\\.dump\\(",
+    "json\\.load\\(",
+    "indent\\s*=\\s*2"
+   ],
+   "nao": [],
+   "dicas": [
+    "Monte a lista com uma compreensão: {\"nome\": c[\"nome\"], \"cidade\": c[\"cidade\"], \"consumo\": int(c[\"consumo\"])}.",
+    "Grave com json.dump(lista, f, indent=2, ensure_ascii=False) e leia de volta com json.load."
+   ],
+   "solucao": "import csv\nimport json\n\nwith open(\"clientes.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    clientes = [{\"nome\": c[\"nome\"], \"cidade\": c[\"cidade\"], \"consumo\": int(c[\"consumo\"])} for c in csv.DictReader(f)]\nwith open(\"clientes.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(clientes, f, indent=2, ensure_ascii=False)\nwith open(\"clientes.json\", encoding=\"utf-8\") as f:\n    lidos = json.load(f)\nprint(len(lidos), \"clientes exportados\")\nprint(\"Consumo total:\", sum(c[\"consumo\"] for c in lidos))",
+   "arquivos": {
+    "clientes.csv": "nome,cidade,consumo\nAgroVale,Sorocaba,320\n\"Sítio Sol, Ltda\",Itu,150\nRio Azul,Itu,480\n"
+   }
   }
  ]
 }

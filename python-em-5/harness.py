@@ -115,6 +115,38 @@ def _consertar_brython(codigo):
     if "deque" in codigo:
         import collections
         collections.deque = _Deque
+    if "DictWriter" in codigo:
+        # o writer do Brython não aceita a linha como gerador: vira lista.
+        import csv
+        if not getattr(csv.DictWriter._dict_to_list, "_consertado", False):
+            original_csv = csv.DictWriter._dict_to_list
+
+            def _dict_to_list(self, rowdict):
+                return list(original_csv(self, rowdict))
+
+            _dict_to_list._consertado = True
+            csv.DictWriter._dict_to_list = _dict_to_list
+    if "sort_keys" in codigo:
+        # o json do Brython ignora sort_keys: ordenamos antes.
+        import json as _json
+        if not getattr(_json.dumps, "_consertado", False):
+            dumps_original = _json.dumps
+
+            def _ordenar(o):
+                if isinstance(o, dict):
+                    return {k: _ordenar(o[k]) for k in sorted(o)}
+                if isinstance(o, (list, tuple)):
+                    return [_ordenar(x) for x in o]
+                return o
+
+            def _dumps(obj, *args, sort_keys=False, **kwargs):
+                return dumps_original(_ordenar(obj) if sort_keys else obj, *args, **kwargs)
+
+            def _dump(obj, fp, *args, **kwargs):
+                fp.write(_dumps(obj, *args, **kwargs))
+
+            _dumps._consertado = True
+            _json.dumps, _json.dump = _dumps, _dump
 
 class _Saida:
     def __init__(self, partes):
@@ -212,7 +244,8 @@ def _abridor(disco):
         if "r" in modo:
             if nome not in disco:
                 raise FileNotFoundError(f"[Errno 2] No such file or directory: '{nome}'")
-            return _Arquivo(disco, nome, modo, disco[nome])
+            texto = disco[nome] if newline is not None else disco[nome].replace("\r\n", "\n")
+            return _Arquivo(disco, nome, modo, texto)
         if "a" in modo:
             return _Arquivo(disco, nome, modo, disco.get(nome, ""))
         if "w" in modo or "x" in modo:
