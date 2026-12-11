@@ -40,6 +40,9 @@ ENSINA = {
     "setdefault": "8.9",
     # bloco 9
     "try": "9.2", "except": "9.2", "as": "9.3", "finally": "9.4", "raise": "9.6", "assert": "9.7",
+    # bloco 10
+    "class": "10.1", "pass": "10.5", "super": "10.6", "isinstance": "10.7", "property": "10.8", "@": "10.8",
+    "dataclass": "10.9", "from": "10.9",
 }
 
 

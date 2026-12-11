@@ -51,6 +51,11 @@
    "id": 9,
    "titulo": "Erros e exceções",
    "resumo": "Programas que não quebram: entender o erro, tratar o que pode dar errado, recusar dados ruins e testar."
+  },
+  {
+   "id": 10,
+   "titulo": "Classes e objetos",
+   "resumo": "Juntar dados e ações num molde só: sensores, contas e clientes como objetos, do jeito que os sistemas de verdade são escritos."
   }
  ],
  "degraus": [
@@ -7970,6 +7975,773 @@
     ],
     "solucao": "consumo = {\"AgroVale\": 320, \"Rio Azul\": 480, \"Sítio Sol\": 150}\nmaior = 0\nnome = \"\"\nfor cliente, m3 in consumo.items():\n    if m3 > maior:\n        maior = m3\n        nome = cliente\nprint(f\"Maior: {nome} ({maior} m³)\")"
    }
+  },
+  {
+   "id": "10.1",
+   "bloco": 10,
+   "titulo": "Classe, objeto e self",
+   "termos": [
+    "class",
+    "object",
+    "self"
+   ],
+   "video": [
+    [
+     1,
+     10906,
+     "Classes"
+    ],
+    [
+     1,
+     11266,
+     "Constructors"
+    ]
+   ],
+   "cartao": "Uma ==classe é um molde==; cada **objeto** feito com ele tem os próprios dados. `class Sensor:` cria o molde. `def __init__(self, codigo):` roda ao criar o objeto e guarda os dados em `self.codigo = codigo`. **self é \"este objeto\"**. `s = Sensor(\"S1\")` cria um; `s.codigo` lê o atributo.",
+   "exemplo": "class Sensor:\n    def __init__(self, codigo, cliente):\n        self.codigo = codigo\n        self.cliente = cliente\n        self.leituras = []\n\ns1 = Sensor(\"S1\", \"AgroVale\")\ns2 = Sensor(\"S2\", \"Rio Azul\")\nprint(s1.codigo, s1.cliente)\nprint(s2.cliente)\ns1.leituras.append(120)\nprint(len(s1.leituras), len(s2.leituras))",
+   "prever": {
+    "codigo": "class Ponto:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\np = Ponto(3, 4)\np.x = 10\nprint(p.x + p.y)",
+    "opcoes": [
+     "14",
+     "7",
+     "Dá erro",
+     "34"
+    ],
+    "certa": 0,
+    "explicacao": "O atributo x foi trocado para 10 depois de criado: ==atributos mudam como variáveis==. 10 + 4 = 14.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "class Ponto:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\np = Ponto(3)",
+    "opcoes": [
+     "Dá TypeError",
+     "Cria o ponto com y = 0",
+     "Cria o ponto com y = None",
+     "Dá NameError"
+    ],
+    "certa": 0,
+    "explicacao": "O __init__ pede x e y. ==Faltou um argumento==: TypeError, igual a uma função comum.",
+    "confere": true,
+    "erro": "TypeError"
+   },
+   "exercicio": {
+    "enunciado": "Crie a classe `Cliente` com os atributos `nome`, `cidade` e `plano`. Pergunte os três, crie o objeto e mostre `Ana (Itu) - plano Pro` usando os atributos.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Ana",
+       "Itu",
+       "Pro"
+      ],
+      "esperado": "Ana (Itu) - plano Pro"
+     }
+    ],
+    "deve": [
+     "class Cliente",
+     "def __init__\\(self",
+     "\\w+\\.nome"
+    ],
+    "nao": [],
+    "dicas": [
+     "def __init__(self, nome, cidade, plano): e um self.x = x para cada um.",
+     "c = Cliente(nome, cidade, plano) e depois print(f\"{c.nome} ({c.cidade}) - plano {c.plano}\")."
+    ],
+    "solucao": "class Cliente:\n    def __init__(self, nome, cidade, plano):\n        self.nome = nome\n        self.cidade = cidade\n        self.plano = plano\n\nc = Cliente(input(\"Nome? \"), input(\"Cidade? \"), input(\"Plano? \"))\nprint(f\"{c.nome} ({c.cidade}) - plano {c.plano}\")"
+   },
+   "desafio": {
+    "enunciado": "Crie a classe `Conta` com `titular` e `saldo`, que começa em 0 se não for informado. Crie `Conta(\"Ana\")` e `Conta(\"Bia\", 50)`, some 30 ao saldo da Ana e mostre `Ana: 30` e `Bia: 50`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Ana: 30\nBia: 50"
+     }
+    ],
+    "deve": [
+     "saldo\\s*=\\s*0",
+     "Conta\\(\\s*[\\\"']Ana[\\\"']\\s*\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Valor padrão funciona no __init__ como em qualquer função: saldo=0.",
+     "c1.saldo += 30"
+    ],
+    "solucao": "class Conta:\n    def __init__(self, titular, saldo=0):\n        self.titular = titular\n        self.saldo = saldo\n\nc1 = Conta(\"Ana\")\nc2 = Conta(\"Bia\", 50)\nc1.saldo += 30\nprint(f\"{c1.titular}: {c1.saldo}\")\nprint(f\"{c2.titular}: {c2.saldo}\")"
+   }
+  },
+  {
+   "id": "10.2",
+   "bloco": 10,
+   "titulo": "Métodos: o objeto faz coisas",
+   "termos": [
+    "method",
+    "behavior",
+    "state"
+   ],
+   "video": [
+    [
+     1,
+     10906,
+     "Classes"
+    ]
+   ],
+   "cartao": "Um **método** é uma função dentro da classe, com `self` como primeiro parâmetro: `def registrar(self, valor):`. Ele ==mexe nos dados do próprio objeto==: `self.leituras.append(valor)`. Na chamada, `s.registrar(120)`, **o Python passa o s como self sozinho**. Dados e ações juntos: essa é a ideia de objeto.",
+   "exemplo": "class Sensor:\n    def __init__(self, codigo):\n        self.codigo = codigo\n        self.leituras = []\n\n    def registrar(self, valor):\n        self.leituras.append(valor)\n\n    def media(self):\n        return sum(self.leituras) / len(self.leituras)\n\ns = Sensor(\"S1\")\ns.registrar(100)\ns.registrar(140)\nprint(s.codigo, \"média:\", s.media())",
+   "prever": {
+    "codigo": "class Contador:\n    def __init__(self):\n        self.n = 0\n\n    def somar(self):\n        self.n += 1\n\nc = Contador()\nc.somar()\nc.somar()\nd = Contador()\nd.somar()\nprint(c.n, d.n)",
+    "opcoes": [
+     "2 1",
+     "3 3",
+     "1 1",
+     "2 2"
+    ],
+    "certa": 0,
+    "explicacao": "Cada objeto tem ==o seu próprio n==. c somou duas vezes; d, uma.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "class Contador:\n    def __init__(self):\n        self.n = 0\n\n    def somar():\n        self.n += 1\n\nContador().somar()",
+    "opcoes": [
+     "Dá TypeError",
+     "Soma 1",
+     "Dá NameError",
+     "Nada acontece"
+    ],
+    "certa": 0,
+    "explicacao": "O Python ==sempre passa o objeto como primeiro argumento==. Sem o parâmetro self, sobra um argumento: TypeError.",
+    "confere": true,
+    "erro": "TypeError"
+   },
+   "exercicio": {
+    "enunciado": "Complete a classe `Conta` com os métodos `depositar(valor)` e `sacar(valor)`. Se não houver saldo, `sacar` mostra `Saldo insuficiente` e não muda nada. O resto do código já está no editor.",
+    "inicial": "class Conta:\n    def __init__(self, titular):\n        self.titular = titular\n        self.saldo = 0\n\n    # escreva depositar e sacar aqui\n\nc = Conta(\"Ana\")\nc.depositar(100)\nc.sacar(30)\nc.sacar(200)\nprint(f\"{c.titular}: {c.saldo}\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Saldo insuficiente\nAna: 70"
+     }
+    ],
+    "deve": [
+     "def depositar\\(self",
+     "def sacar\\(self"
+    ],
+    "nao": [],
+    "dicas": [
+     "depositar: self.saldo += valor.",
+     "sacar: if valor > self.saldo: mostra a mensagem; else: self.saldo -= valor."
+    ],
+    "solucao": "class Conta:\n    def __init__(self, titular):\n        self.titular = titular\n        self.saldo = 0\n\n    def depositar(self, valor):\n        self.saldo += valor\n\n    def sacar(self, valor):\n        if valor > self.saldo:\n            print(\"Saldo insuficiente\")\n        else:\n            self.saldo -= valor\n\nc = Conta(\"Ana\")\nc.depositar(100)\nc.sacar(30)\nc.sacar(200)\nprint(f\"{c.titular}: {c.saldo}\")"
+   },
+   "desafio": {
+    "enunciado": "Crie a classe `Estoque` com um dicionário `itens` e os métodos `entrada(item, qtd)`, `saida(item, qtd)` (devolve `True` se deu certo, `False` se não havia o bastante) e `relatorio()` (mostra `cabo: 8` em ordem alfabética). O uso está no editor.",
+    "inicial": "# crie a classe Estoque aqui\n\ne = Estoque()\ne.entrada(\"cabo\", 10)\ne.entrada(\"sensor\", 5)\ne.entrada(\"cabo\", 2)\nprint(e.saida(\"sensor\", 7))\nprint(e.saida(\"cabo\", 4))\ne.relatorio()\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "False\nTrue\ncabo: 8\nsensor: 5"
+     }
+    ],
+    "deve": [
+     "class Estoque",
+     "def relatorio\\(self"
+    ],
+    "nao": [],
+    "dicas": [
+     "entrada: self.itens[item] = self.itens.get(item, 0) + qtd.",
+     "saida: se self.itens.get(item, 0) < qtd, return False; senão, desconte e return True."
+    ],
+    "solucao": "class Estoque:\n    def __init__(self):\n        self.itens = {}\n\n    def entrada(self, item, qtd):\n        self.itens[item] = self.itens.get(item, 0) + qtd\n\n    def saida(self, item, qtd):\n        if self.itens.get(item, 0) < qtd:\n            return False\n        self.itens[item] -= qtd\n        return True\n\n    def relatorio(self):\n        for item in sorted(self.itens):\n            print(f\"{item}: {self.itens[item]}\")\n\ne = Estoque()\ne.entrada(\"cabo\", 10)\ne.entrada(\"sensor\", 5)\ne.entrada(\"cabo\", 2)\nprint(e.saida(\"sensor\", 7))\nprint(e.saida(\"cabo\", 4))\ne.relatorio()"
+   }
+  },
+  {
+   "id": "10.3",
+   "bloco": 10,
+   "titulo": "__str__ e __repr__",
+   "termos": [
+    "__str__",
+    "__repr__",
+    "dunder"
+   ],
+   "video": [],
+   "cartao": "Sem ajuda, `print(objeto)` mostra algo feio como `<__main__.Sensor object at 0x7f...>`. Defina `__str__(self)` devolvendo um texto: ==o print passa a usar ele==. `__repr__` é a versão para programadores, usada quando o objeto aparece **dentro de uma lista**. Nomes com dois sublinhados dos dois lados são **métodos especiais**: o Python chama sozinho.",
+   "exemplo": "class Sensor:\n    def __init__(self, codigo, vazao):\n        self.codigo = codigo\n        self.vazao = vazao\n\n    def __str__(self):\n        return f\"Sensor {self.codigo}: {self.vazao} L/h\"\n\n    def __repr__(self):\n        return f\"Sensor('{self.codigo}', {self.vazao})\"\n\ns = Sensor(\"S1\", 130)\nprint(s)\nprint([s, Sensor(\"S2\", 95)])",
+   "prever": {
+    "codigo": "class Item:\n    def __init__(self, nome):\n        self.nome = nome\n\n    def __str__(self):\n        return \"Item \" + self.nome.upper()\n\nprint(Item(\"cabo\"))",
+    "opcoes": [
+     "Item CABO",
+     "Item cabo",
+     "cabo",
+     "<Item object>"
+    ],
+    "certa": 0,
+    "explicacao": "O print ==chama o __str__ sozinho== e mostra o texto que ele devolve.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "class Item:\n    def __init__(self, nome):\n        self.nome = nome\n\n    def __str__(self):\n        return \"Item \" + self.nome\n\ntexto = str(Item(\"x\"))\nprint(len(texto))",
+    "opcoes": [
+     "6",
+     "1",
+     "4",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "str(objeto) **também usa o __str__**: o texto é \"Item x\", com 6 caracteres.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A classe `Cliente` está no editor. Acrescente o `__str__` para que `print(c)` mostre `Ana (Itu) - plano Pro`.",
+    "inicial": "class Cliente:\n    def __init__(self, nome, cidade, plano):\n        self.nome = nome\n        self.cidade = cidade\n        self.plano = plano\n\nc = Cliente(input(\"Nome? \"), input(\"Cidade? \"), input(\"Plano? \"))\nprint(c)\n",
+    "casos": [
+     {
+      "entradas": [
+       "Ana",
+       "Itu",
+       "Pro"
+      ],
+      "esperado": "Ana (Itu) - plano Pro"
+     }
+    ],
+    "deve": [
+     "def __str__\\(self\\)",
+     "print\\(c\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "def __str__(self): return f\"...\" com self.nome, self.cidade e self.plano.",
+     "O __str__ devolve o texto com return; quem mostra é o print."
+    ],
+    "solucao": "class Cliente:\n    def __init__(self, nome, cidade, plano):\n        self.nome = nome\n        self.cidade = cidade\n        self.plano = plano\n\n    def __str__(self):\n        return f\"{self.nome} ({self.cidade}) - plano {self.plano}\"\n\nc = Cliente(input(\"Nome? \"), input(\"Cidade? \"), input(\"Plano? \"))\nprint(c)"
+   },
+   "desafio": {
+    "enunciado": "Crie a classe `Leitura(sensor, valor)` com `__repr__` no formato `Leitura('S1', 120)`. Transforme a lista `dados` em objetos, mostre a lista inteira e depois a lista só das leituras acima de 100.",
+    "inicial": "dados = [(\"S1\", 120), (\"S2\", 95), (\"S3\", 101)]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "[Leitura('S1', 120), Leitura('S2', 95), Leitura('S3', 101)]\n[Leitura('S1', 120), Leitura('S3', 101)]"
+     }
+    ],
+    "deve": [
+     "def __repr__\\(self\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Monte a lista com um for e append(Leitura(sensor, valor)).",
+     "Num segundo for, junte numa lista nova as que têm l.valor > 100."
+    ],
+    "solucao": "class Leitura:\n    def __init__(self, sensor, valor):\n        self.sensor = sensor\n        self.valor = valor\n\n    def __repr__(self):\n        return f\"Leitura('{self.sensor}', {self.valor})\"\n\ndados = [(\"S1\", 120), (\"S2\", 95), (\"S3\", 101)]\nleituras = []\nfor sensor, valor in dados:\n    leituras.append(Leitura(sensor, valor))\nprint(leituras)\naltas = []\nfor l in leituras:\n    if l.valor > 100:\n        altas.append(l)\nprint(altas)"
+   }
+  },
+  {
+   "id": "10.4",
+   "bloco": 10,
+   "titulo": "Atributo da classe",
+   "termos": [
+    "class attribute",
+    "instance attribute",
+    "shared"
+   ],
+   "video": [],
+   "cartao": "Um atributo criado **direto na classe**, fora do __init__, é ==compartilhado por todos os objetos==: `class Sensor:` e embaixo `limite = 500`. Serve para constantes e contadores (`Sensor.total += 1` no __init__). Já `self.codigo` é de cada objeto. Leia e mude o da classe pelo nome dela: `Sensor.limite`.",
+   "exemplo": "class Sensor:\n    limite = 500\n    total = 0\n\n    def __init__(self, codigo):\n        self.codigo = codigo\n        Sensor.total += 1\n\n    def alerta(self, vazao):\n        return vazao > Sensor.limite\n\na = Sensor(\"S1\")\nb = Sensor(\"S2\")\nprint(\"Criados:\", Sensor.total)\nprint(a.alerta(620), b.alerta(300))\nprint(a.limite)",
+   "prever": {
+    "codigo": "class C:\n    n = 0\n\n    def __init__(self):\n        C.n += 1\n\nC()\nC()\nC()\nprint(C.n)",
+    "opcoes": [
+     "3",
+     "1",
+     "0",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Cada objeto criado ==soma 1 no mesmo contador==, que é da classe.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "class C:\n    cor = \"azul\"\n\na = C()\nb = C()\na.cor = \"verde\"\nprint(a.cor, b.cor, C.cor)",
+    "opcoes": [
+     "verde azul azul",
+     "verde verde verde",
+     "azul azul azul",
+     "verde verde azul"
+    ],
+    "certa": 0,
+    "explicacao": "a.cor = ... cria um atributo **só no objeto a**, que ==esconde o da classe==. b e a classe continuam azuis.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Crie a classe `Pedido` com o atributo de classe `proximo = 1`. Cada pedido novo recebe `self.numero` com o valor de `Pedido.proximo`, que então aumenta 1. Crie um pedido para cada cliente da lista e mostre `Pedido 1: AgroVale`.",
+    "inicial": "clientes = [\"AgroVale\", \"Rio Azul\", \"Sítio Sol\"]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Pedido 1: AgroVale\nPedido 2: Rio Azul\nPedido 3: Sítio Sol"
+     }
+    ],
+    "deve": [
+     "Pedido\\.proximo\\s*\\+=\\s*1"
+    ],
+    "nao": [],
+    "dicas": [
+     "No __init__: self.numero = Pedido.proximo e depois Pedido.proximo += 1.",
+     "Guarde também self.cliente e mostre f\"Pedido {p.numero}: {p.cliente}\"."
+    ],
+    "solucao": "class Pedido:\n    proximo = 1\n\n    def __init__(self, cliente):\n        self.cliente = cliente\n        self.numero = Pedido.proximo\n        Pedido.proximo += 1\n\nclientes = [\"AgroVale\", \"Rio Azul\", \"Sítio Sol\"]\nfor nome in clientes:\n    p = Pedido(nome)\n    print(f\"Pedido {p.numero}: {p.cliente}\")"
+   },
+   "desafio": {
+    "enunciado": "Crie a classe `Sensor` com o atributo de classe `limite = 500` e o método `status(vazao)`, que devolve `ALERTA` acima do limite e `normal` no resto. Pergunte uma vazão (inteiro) e mostre `Com limite 500: normal`. Depois mude o limite **da classe** para 100 e mostre `Com limite 100: ALERTA`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "300"
+      ],
+      "esperado": "Com limite 500: normal\nCom limite 100: ALERTA"
+     },
+     {
+      "entradas": [
+       "50"
+      ],
+      "esperado": "Com limite 500: normal\nCom limite 100: normal"
+     }
+    ],
+    "deve": [
+     "Sensor\\.limite\\s*=\\s*100"
+    ],
+    "nao": [],
+    "dicas": [
+     "Dentro do método, compare com Sensor.limite.",
+     "Sensor.limite = 100 muda para todos os sensores de uma vez."
+    ],
+    "solucao": "class Sensor:\n    limite = 500\n\n    def status(self, vazao):\n        if vazao > Sensor.limite:\n            return \"ALERTA\"\n        return \"normal\"\n\ns = Sensor()\nvazao = int(input(\"Vazão? \"))\nprint(f\"Com limite {Sensor.limite}: {s.status(vazao)}\")\nSensor.limite = 100\nprint(f\"Com limite {Sensor.limite}: {s.status(vazao)}\")"
+   }
+  },
+  {
+   "id": "10.5",
+   "bloco": 10,
+   "titulo": "Herança",
+   "termos": [
+    "inheritance",
+    "subclass",
+    "override"
+   ],
+   "video": [
+    [
+     1,
+     11681,
+     "Inheritance"
+    ]
+   ],
+   "cartao": "`class SensorVazao(Sensor):` cria uma classe **filha**, que ==herda tudo da mãe== (atributos e métodos). A filha pode acrescentar métodos ou **sobrescrever** (escrever de novo) os que quiser. Use quando a frase \"é um\" faz sentido: um sensor de vazão é um sensor. Uma classe que não precisa de nada novo usa `pass`, que significa \"nada aqui\".",
+   "exemplo": "class Sensor:\n    def __init__(self, codigo):\n        self.codigo = codigo\n\n    def descrever(self):\n        return f\"{self.codigo}: sensor genérico\"\n\n    def ligar(self):\n        return f\"{self.codigo} ligado\"\n\nclass SensorVazao(Sensor):\n    def descrever(self):\n        return f\"{self.codigo}: mede vazão em L/h\"\n\nclass SensorReserva(Sensor):\n    pass\n\ns = SensorVazao(\"S7\")\nprint(s.ligar())\nprint(s.descrever())\nprint(SensorReserva(\"S9\").descrever())",
+   "prever": {
+    "codigo": "class A:\n    def oi(self):\n        return \"A\"\n\n    def tchau(self):\n        return \"tchau\"\n\nclass B(A):\n    def oi(self):\n        return \"B\"\n\nb = B()\nprint(b.oi(), b.tchau())",
+    "opcoes": [
+     "B tchau",
+     "A tchau",
+     "Dá AttributeError",
+     "B"
+    ],
+    "certa": 0,
+    "explicacao": "oi foi sobrescrito em B. tchau ==não existe em B, então vem da mãe==.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "class Animal:\n    def som(self):\n        return \"...\"\n\nclass Pato(Animal):\n    pass\n\nprint(Pato().som())",
+    "opcoes": [
+     "...",
+     "Dá AttributeError",
+     "Nada aparece",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "Pato não escreveu nada, mas **herdou som() de Animal**.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A classe `Conta` está no editor. Crie `ContaEmpresa(Conta)`, que sobrescreve `sacar`: a empresa pode ficar negativa até -500. Passando disso, mostre `Limite excedido` e não mude nada.",
+    "inicial": "class Conta:\n    def __init__(self, titular, saldo):\n        self.titular = titular\n        self.saldo = saldo\n\n    def sacar(self, valor):\n        if valor > self.saldo:\n            print(\"Saldo insuficiente\")\n        else:\n            self.saldo -= valor\n\n# crie ContaEmpresa aqui\n\nc = ContaEmpresa(\"AgroVale\", 100)\nc.sacar(400)\nprint(c.saldo)\nc.sacar(300)\nprint(c.saldo)\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "-300\nLimite excedido\n-300"
+     }
+    ],
+    "deve": [
+     "class ContaEmpresa\\(Conta\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Na filha, def sacar(self, valor): e confira self.saldo - valor < -500.",
+     "Se passar do limite, a mensagem; senão, self.saldo -= valor."
+    ],
+    "solucao": "class Conta:\n    def __init__(self, titular, saldo):\n        self.titular = titular\n        self.saldo = saldo\n\n    def sacar(self, valor):\n        if valor > self.saldo:\n            print(\"Saldo insuficiente\")\n        else:\n            self.saldo -= valor\n\nclass ContaEmpresa(Conta):\n    def sacar(self, valor):\n        if self.saldo - valor < -500:\n            print(\"Limite excedido\")\n        else:\n            self.saldo -= valor\n\nc = ContaEmpresa(\"AgroVale\", 100)\nc.sacar(400)\nprint(c.saldo)\nc.sacar(300)\nprint(c.saldo)"
+   },
+   "desafio": {
+    "enunciado": "Crie `Funcionario(nome, salario)` com o método `bonus()` (10% do salário) e `Gerente(Funcionario)`, que sobrescreve `bonus()` com 20%. Percorra a `equipe` do editor e mostre `Ana: bônus R$ 300.00`.",
+    "inicial": "# crie Funcionario e Gerente aqui\n\nequipe = [Funcionario(\"Ana\", 3000), Gerente(\"Bia\", 5000), Funcionario(\"Caio\", 2500)]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Ana: bônus R$ 300.00\nBia: bônus R$ 1000.00\nCaio: bônus R$ 250.00"
+     }
+    ],
+    "deve": [
+     "class Gerente\\(Funcionario\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "O for chama p.bonus() e cada objeto usa a sua versão: isso se chama polimorfismo.",
+     "Mostre com f\"{p.nome}: bônus R$ {p.bonus():.2f}\"."
+    ],
+    "solucao": "class Funcionario:\n    def __init__(self, nome, salario):\n        self.nome = nome\n        self.salario = salario\n\n    def bonus(self):\n        return self.salario * 0.10\n\nclass Gerente(Funcionario):\n    def bonus(self):\n        return self.salario * 0.20\n\nequipe = [Funcionario(\"Ana\", 3000), Gerente(\"Bia\", 5000), Funcionario(\"Caio\", 2500)]\nfor p in equipe:\n    print(f\"{p.nome}: bônus R$ {p.bonus():.2f}\")"
+   }
+  },
+  {
+   "id": "10.6",
+   "bloco": 10,
+   "titulo": "super(): aproveitar a mãe",
+   "termos": [
+    "super",
+    "extend",
+    "constructor"
+   ],
+   "video": [
+    [
+     1,
+     11681,
+     "Inheritance"
+    ]
+   ],
+   "cartao": "Quando a filha precisa de um __init__ com dados a mais, chame o da mãe com `super().__init__(...)` e depois acrescente: `self.bateria = bateria`. ==Sem isso, os atributos da mãe nunca são criados==. super() também serve para completar um método: `return super().descrever() + \" (bateria)\"`.",
+   "exemplo": "class Sensor:\n    def __init__(self, codigo):\n        self.codigo = codigo\n        self.leituras = []\n\nclass SensorBateria(Sensor):\n    def __init__(self, codigo, bateria):\n        super().__init__(codigo)\n        self.bateria = bateria\n\ns = SensorBateria(\"S9\", 80)\nprint(s.codigo, s.bateria, s.leituras)",
+   "prever": {
+    "codigo": "class A:\n    def nome(self):\n        return \"A\"\n\nclass B(A):\n    def nome(self):\n        return super().nome() + \"B\"\n\nprint(B().nome())",
+    "opcoes": [
+     "AB",
+     "B",
+     "BA",
+     "A"
+    ],
+    "certa": 0,
+    "explicacao": "super().nome() ==roda a versão da mãe== (\"A\"), e a filha completa com \"B\".",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "class A:\n    def __init__(self):\n        self.x = 1\n\nclass B(A):\n    def __init__(self):\n        self.y = 2\n\nb = B()\nprint(b.x)",
+    "opcoes": [
+     "Dá AttributeError",
+     "1",
+     "2",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "O __init__ de B **substituiu** o de A e ==não chamou o super()==: o x nunca foi criado.",
+    "confere": true,
+    "erro": "AttributeError"
+   },
+   "exercicio": {
+    "enunciado": "A classe `Cliente(nome, cidade)` está no editor. Crie `ClientePremium(Cliente)` com o dado extra `desconto`, usando `super().__init__`. Pergunte nome, cidade e desconto (inteiro) e mostre `Ana (Itu) - desconto 15%`.",
+    "inicial": "class Cliente:\n    def __init__(self, nome, cidade):\n        self.nome = nome\n        self.cidade = cidade\n",
+    "casos": [
+     {
+      "entradas": [
+       "Ana",
+       "Itu",
+       "15"
+      ],
+      "esperado": "Ana (Itu) - desconto 15%"
+     }
+    ],
+    "deve": [
+     "super\\(\\)\\.__init__\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "def __init__(self, nome, cidade, desconto): super().__init__(nome, cidade) e depois self.desconto = desconto.",
+     "print(f\"{c.nome} ({c.cidade}) - desconto {c.desconto}%\")"
+    ],
+    "solucao": "class Cliente:\n    def __init__(self, nome, cidade):\n        self.nome = nome\n        self.cidade = cidade\n\nclass ClientePremium(Cliente):\n    def __init__(self, nome, cidade, desconto):\n        super().__init__(nome, cidade)\n        self.desconto = desconto\n\nc = ClientePremium(input(\"Nome? \"), input(\"Cidade? \"), int(input(\"Desconto? \")))\nprint(f\"{c.nome} ({c.cidade}) - desconto {c.desconto}%\")"
+   },
+   "desafio": {
+    "enunciado": "A classe `Sensor` está no editor. Crie `SensorBateria(Sensor)` com o dado extra `bateria` e sobrescreva `descrever()` usando `super()`: `S1 (AgroVale) - bateria 80%`, e acrescente ` BAIXA` quando a bateria for menor que 20. Mostre os dois sensores do editor.",
+    "inicial": "class Sensor:\n    def __init__(self, codigo, cliente):\n        self.codigo = codigo\n        self.cliente = cliente\n\n    def descrever(self):\n        return f\"{self.codigo} ({self.cliente})\"\n\n# crie SensorBateria aqui\n\nprint(SensorBateria(\"S1\", \"AgroVale\", 80).descrever())\nprint(SensorBateria(\"S2\", \"Rio Azul\", 15).descrever())\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S1 (AgroVale) - bateria 80%\nS2 (Rio Azul) - bateria 15% BAIXA"
+     }
+    ],
+    "deve": [
+     "super\\(\\)\\.descrever\\(\\)",
+     "super\\(\\)\\.__init__\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "texto = super().descrever() + f\" - bateria {self.bateria}%\".",
+     "if self.bateria < 20: texto += \" BAIXA\""
+    ],
+    "solucao": "class Sensor:\n    def __init__(self, codigo, cliente):\n        self.codigo = codigo\n        self.cliente = cliente\n\n    def descrever(self):\n        return f\"{self.codigo} ({self.cliente})\"\n\nclass SensorBateria(Sensor):\n    def __init__(self, codigo, cliente, bateria):\n        super().__init__(codigo, cliente)\n        self.bateria = bateria\n\n    def descrever(self):\n        texto = super().descrever() + f\" - bateria {self.bateria}%\"\n        if self.bateria < 20:\n            texto += \" BAIXA\"\n        return texto\n\nprint(SensorBateria(\"S1\", \"AgroVale\", 80).descrever())\nprint(SensorBateria(\"S2\", \"Rio Azul\", 15).descrever())"
+   }
+  },
+  {
+   "id": "10.7",
+   "bloco": 10,
+   "titulo": "isinstance e composição",
+   "termos": [
+    "isinstance",
+    "composition",
+    "has-a"
+   ],
+   "video": [],
+   "cartao": "`isinstance(obj, Classe)` responde se o objeto é daquela classe **ou de uma filha**. Também aceita vários: `isinstance(x, (int, float))`. **Composição** é um objeto guardar outros: ==um Cliente tem uma lista de Sensores==. Regra prática: herança para \"é um\", composição para \"tem um\". No dia a dia, composição aparece muito mais.",
+   "exemplo": "class Sensor:\n    def __init__(self, codigo, vazao):\n        self.codigo = codigo\n        self.vazao = vazao\n\nclass Cliente:\n    def __init__(self, nome):\n        self.nome = nome\n        self.sensores = []\n\n    def adicionar(self, sensor):\n        self.sensores.append(sensor)\n\n    def vazao_total(self):\n        total = 0\n        for s in self.sensores:\n            total += s.vazao\n        return total\n\nc = Cliente(\"AgroVale\")\nc.adicionar(Sensor(\"S1\", 120))\nc.adicionar(Sensor(\"S2\", 80))\nprint(c.nome, len(c.sensores), c.vazao_total())\nprint(isinstance(c.sensores[0], Sensor), isinstance(c, Sensor))",
+   "prever": {
+    "codigo": "class A:\n    x = 1\n\nclass B(A):\n    y = 2\n\nb = B()\nprint(isinstance(b, A), isinstance(A(), B))",
+    "opcoes": [
+     "True False",
+     "False False",
+     "True True",
+     "False True"
+    ],
+    "certa": 0,
+    "explicacao": "Um B ==também é um A== (é filho). Mas um A não é um B.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "class Sensor:\n    def __init__(self, codigo):\n        self.codigo = codigo\n\nclass Cliente:\n    def __init__(self):\n        self.sensores = [Sensor(\"S1\"), Sensor(\"S2\")]\n\nc = Cliente()\nprint(c.sensores[1].codigo)",
+    "opcoes": [
+     "S2",
+     "S1",
+     "Dá erro",
+     "Sensor"
+    ],
+    "certa": 0,
+    "explicacao": "Leia da esquerda para a direita: o cliente, ==a lista dele, a posição 1, o código daquele sensor==.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Escreva `somar_numeros(itens)`, que soma só os itens que são `int` ou `float` e ignora o resto. Com a lista do editor, mostre `Soma: 15.5`.",
+    "inicial": "itens = [10, \"x\", 2.5, \"7\", 3]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Soma: 15.5"
+     }
+    ],
+    "deve": [
+     "isinstance\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Percorra a lista e use if isinstance(x, (int, float)):.",
+     "Note que \"7\" é texto: fica de fora."
+    ],
+    "solucao": "def somar_numeros(itens):\n    total = 0\n    for x in itens:\n        if isinstance(x, (int, float)):\n            total += x\n    return total\n\nitens = [10, \"x\", 2.5, \"7\", 3]\nprint(\"Soma:\", somar_numeros(itens))"
+   },
+   "desafio": {
+    "enunciado": "A classe `Item(nome, preco, qtd)` está no editor. Crie a classe `Pedido`, que **tem** uma lista de itens, com `adicionar(item)` e `total()`. Monte o pedido com os 3 itens do editor e mostre `3 itens, total R$ 173.20`.",
+    "inicial": "class Item:\n    def __init__(self, nome, preco, qtd):\n        self.nome = nome\n        self.preco = preco\n        self.qtd = qtd\n\n# crie a classe Pedido aqui\n\np = Pedido()\np.adicionar(Item(\"sensor\", 49.9, 2))\np.adicionar(Item(\"cabo\", 12.5, 4))\np.adicionar(Item(\"luva\", 7.8, 3))\nprint(f\"{len(p.itens)} itens, total R$ {p.total():.2f}\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "3 itens, total R$ 173.20"
+     }
+    ],
+    "deve": [
+     "class Pedido",
+     "def total\\(self\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "No __init__ do Pedido: self.itens = []. adicionar faz o append.",
+     "total() soma item.preco * item.qtd de cada item."
+    ],
+    "solucao": "class Item:\n    def __init__(self, nome, preco, qtd):\n        self.nome = nome\n        self.preco = preco\n        self.qtd = qtd\n\nclass Pedido:\n    def __init__(self):\n        self.itens = []\n\n    def adicionar(self, item):\n        self.itens.append(item)\n\n    def total(self):\n        soma = 0\n        for item in self.itens:\n            soma += item.preco * item.qtd\n        return soma\n\np = Pedido()\np.adicionar(Item(\"sensor\", 49.9, 2))\np.adicionar(Item(\"cabo\", 12.5, 4))\np.adicionar(Item(\"luva\", 7.8, 3))\nprint(f\"{len(p.itens)} itens, total R$ {p.total():.2f}\")"
+   }
+  },
+  {
+   "id": "10.8",
+   "bloco": 10,
+   "titulo": "@property e o _ de uso interno",
+   "termos": [
+    "property",
+    "encapsulation",
+    "decorator"
+   ],
+   "video": [],
+   "cartao": "Um atributo que começa com `_` (ex.: `self._saldo`) avisa: ==uso interno, não mexa de fora==. É só um combinado entre programadores. Com `@property` em cima de um método, ele **vira um atributo de leitura**: `c.saldo`, sem parênteses, calculado na hora. !!Sem um jeito de gravar, mudar de fora dá AttributeError!! (`c.saldo = 10`): quem muda o saldo são os métodos, que validam.",
+   "exemplo": "class Conta:\n    def __init__(self, titular):\n        self.titular = titular\n        self._saldo = 0\n\n    @property\n    def saldo(self):\n        return self._saldo\n\n    def depositar(self, valor):\n        if valor <= 0:\n            raise ValueError(\"depósito precisa ser positivo\")\n        self._saldo += valor\n\nc = Conta(\"Ana\")\nc.depositar(50)\nprint(c.saldo)",
+   "prever": {
+    "codigo": "class Retangulo:\n    def __init__(self, l, a):\n        self.l = l\n        self.a = a\n\n    @property\n    def area(self):\n        return self.l * self.a\n\nr = Retangulo(3, 4)\nr.l = 5\nprint(r.area)",
+    "opcoes": [
+     "20",
+     "12",
+     "Dá erro",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "A property ==é calculada toda vez que é lida==, então já usa o l novo: 5 × 4.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "class Conta:\n    def __init__(self):\n        self._saldo = 0\n\n    @property\n    def saldo(self):\n        return self._saldo\n\nc = Conta()\nc.saldo = 100",
+    "opcoes": [
+     "Dá AttributeError",
+     "O saldo vira 100",
+     "O _saldo vira 100",
+     "Nada acontece"
+    ],
+    "certa": 0,
+    "explicacao": "A property só sabe **ler**. Ninguém escreveu como gravar: ==o saldo fica protegido==.",
+    "confere": true,
+    "erro": "AttributeError"
+   },
+   "exercicio": {
+    "enunciado": "Crie a classe `Sensor` com a lista interna `_leituras`, o método `registrar(valor)` (lança `ValueError(\"leitura negativa\")` se o valor for menor que 0) e a property `media` (0 se não houver leituras). O uso está no editor.",
+    "inicial": "# crie a classe Sensor aqui\n\ns = Sensor()\ns.registrar(100)\ns.registrar(140)\ntry:\n    s.registrar(-5)\nexcept ValueError as e:\n    print(\"Recusado:\", e)\nprint(\"Média:\", s.media)\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Recusado: leitura negativa\nMédia: 120.0"
+     }
+    ],
+    "deve": [
+     "@property",
+     "self\\._leituras"
+    ],
+    "nao": [],
+    "dicas": [
+     "`@property` e embaixo `def media(self):`, com `if len(self._leituras) == 0: return 0`.",
+     "registrar: if valor < 0: raise ValueError(...); senão, append."
+    ],
+    "solucao": "class Sensor:\n    def __init__(self):\n        self._leituras = []\n\n    def registrar(self, valor):\n        if valor < 0:\n            raise ValueError(\"leitura negativa\")\n        self._leituras.append(valor)\n\n    @property\n    def media(self):\n        if len(self._leituras) == 0:\n            return 0\n        return sum(self._leituras) / len(self._leituras)\n\ns = Sensor()\ns.registrar(100)\ns.registrar(140)\ntry:\n    s.registrar(-5)\nexcept ValueError as e:\n    print(\"Recusado:\", e)\nprint(\"Média:\", s.media)"
+   },
+   "desafio": {
+    "enunciado": "Crie a classe `Termometro` com `_celsius` e as properties `celsius` e `fahrenheit` (`celsius * 9 / 5 + 32`), e o método `ajustar(delta)`, que soma ao `_celsius`. Pergunte a temperatura (decimal), mostre `25.0 °C = 77.0 °F`, ajuste em -5 e mostre de novo.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "25"
+      ],
+      "esperado": "25.0 °C = 77.0 °F\n20.0 °C = 68.0 °F"
+     },
+     {
+      "entradas": [
+       "0"
+      ],
+      "esperado": "0.0 °C = 32.0 °F\n-5.0 °C = 23.0 °F"
+     }
+    ],
+    "deve": [
+     "@property[\\s\\S]*@property"
+    ],
+    "nao": [],
+    "dicas": [
+     "Duas properties, cada uma com @property em cima.",
+     "print(f\"{t.celsius} °C = {t.fahrenheit} °F\")"
+    ],
+    "solucao": "class Termometro:\n    def __init__(self, celsius):\n        self._celsius = celsius\n\n    @property\n    def celsius(self):\n        return self._celsius\n\n    @property\n    def fahrenheit(self):\n        return self._celsius * 9 / 5 + 32\n\n    def ajustar(self, delta):\n        self._celsius += delta\n\nt = Termometro(float(input(\"Temperatura? \")))\nprint(f\"{t.celsius} °C = {t.fahrenheit} °F\")\nt.ajustar(-5)\nprint(f\"{t.celsius} °C = {t.fahrenheit} °F\")"
+   }
+  },
+  {
+   "id": "10.9",
+   "bloco": 10,
+   "titulo": "@dataclass e exceção própria",
+   "termos": [
+    "dataclass",
+    "custom exception",
+    "from import"
+   ],
+   "video": [],
+   "cartao": "`from dataclasses import dataclass` traz **uma peça** de um módulo (mais no bloco 12). Com `@dataclass` em cima da classe, basta listar os campos com tipo (`sensor: str`): ==o Python escreve o __init__, o __repr__ e a comparação por você==. **Exceção própria** é uma classe filha de um erro: `class LeituraInvalida(ValueError):` com uma docstring dentro. Assim o except pode pegar exatamente o seu erro.",
+   "exemplo": "from dataclasses import dataclass\n\n@dataclass\nclass Leitura:\n    sensor: str\n    valor: float\n\nclass LeituraInvalida(ValueError):\n    \"\"\"Leitura fora da faixa aceita.\"\"\"\n\ndef conferir(leitura):\n    if leitura.valor < 0:\n        raise LeituraInvalida(f\"{leitura.sensor}: valor negativo\")\n    return leitura\n\nprint(Leitura(\"S1\", 120.0))\ntry:\n    conferir(Leitura(\"S2\", -3.0))\nexcept LeituraInvalida as e:\n    print(\"Problema:\", e)",
+   "prever": {
+    "codigo": "from dataclasses import dataclass\n\n@dataclass\nclass P:\n    x: int\n    y: int = 0\n\nprint(P(3), P(1, 2) == P(1, 2))",
+    "opcoes": [
+     "P(x=3, y=0) True",
+     "P(3, 0) False",
+     "P(x=3) True",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O repr pronto mostra ==nome=valor de cada campo==, com o padrão do y. E dois objetos com os mesmos dados são iguais.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "class ErroDoApp(ValueError):\n    \"\"\"Erro do app.\"\"\"\n\ntry:\n    raise ErroDoApp(\"x\")\nexcept ValueError:\n    print(\"pegou\")",
+    "opcoes": [
+     "pegou",
+     "Dá ErroDoApp",
+     "x",
+     "Dá ValueError"
+    ],
+    "certa": 0,
+    "explicacao": "ErroDoApp ==é filho de ValueError==, então um except ValueError também pega ele.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Crie a dataclass `Produto` com `nome: str`, `preco: float` e `qtd: int = 0`. Pergunte nome e preço, crie o produto e mostre ele com print.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "cabo",
+       "12.5"
+      ],
+      "esperado": "Produto(nome='cabo', preco=12.5, qtd=0)"
+     }
+    ],
+    "deve": [
+     "@dataclass",
+     "qtd:\\s*int\\s*=\\s*0"
+    ],
+    "nao": [],
+    "dicas": [
+     "from dataclasses import dataclass no topo e @dataclass em cima da classe.",
+     "Produto(nome, float(preco)): o qtd usa o padrão."
+    ],
+    "solucao": "from dataclasses import dataclass\n\n@dataclass\nclass Produto:\n    nome: str\n    preco: float\n    qtd: int = 0\n\np = Produto(input(\"Nome? \"), float(input(\"Preço? \")))\nprint(p)"
+   },
+   "desafio": {
+    "enunciado": "Crie a exceção `EstoqueInsuficiente(Exception)` e a função `retirar(estoque, item, qtd)`, que lança essa exceção com a mensagem `só há 5 sensor` quando falta. Pergunte item e quantidade (inteiro) e mostre `Retirado. Sobram 2 sensor` ou `Erro: só há 5 sensor`. Item que não existe: `Erro: item desconhecido` (KeyError).",
+    "inicial": "estoque = {\"sensor\": 5, \"cabo\": 12}\n",
+    "casos": [
+     {
+      "entradas": [
+       "sensor",
+       "3"
+      ],
+      "esperado": "Retirado. Sobram 2 sensor"
+     },
+     {
+      "entradas": [
+       "sensor",
+       "9"
+      ],
+      "esperado": "Erro: só há 5 sensor"
+     },
+     {
+      "entradas": [
+       "bomba",
+       "1"
+      ],
+      "esperado": "Erro: item desconhecido"
+     }
+    ],
+    "deve": [
+     "class EstoqueInsuficiente\\(Exception\\)",
+     "raise EstoqueInsuficiente"
+    ],
+    "nao": [],
+    "dicas": [
+     "class EstoqueInsuficiente(Exception): com uma docstring dentro.",
+     "Dois except: EstoqueInsuficiente as e e KeyError."
+    ],
+    "solucao": "class EstoqueInsuficiente(Exception):\n    \"\"\"Não há quantidade suficiente no estoque.\"\"\"\n\ndef retirar(estoque, item, qtd):\n    if estoque[item] < qtd:\n        raise EstoqueInsuficiente(f\"só há {estoque[item]} {item}\")\n    estoque[item] -= qtd\n\nestoque = {\"sensor\": 5, \"cabo\": 12}\nitem = input(\"Item? \")\nqtd = int(input(\"Quantidade? \"))\ntry:\n    retirar(estoque, item, qtd)\n    print(f\"Retirado. Sobram {estoque[item]} {item}\")\nexcept EstoqueInsuficiente as e:\n    print(\"Erro:\", e)\nexcept KeyError:\n    print(\"Erro: item desconhecido\")"
+   }
   }
  ],
  "testes": {
@@ -8647,6 +9419,73 @@
     "confere": true,
     "conceito": "9.7"
    }
+  ],
+  "10": [
+   {
+    "codigo": "class A:\n    def __init__(self, n):\n        self.n = n\n    def dobro(self):\n        return self.n * 2\n\nprint(A(4).dobro())",
+    "opcoes": [
+     "8",
+     "4",
+     "Dá TypeError",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "O método usa o n guardado no objeto.",
+    "confere": true,
+    "conceito": "10.2"
+   },
+   {
+    "codigo": "class A:\n    def __str__(self):\n        return \"oi\"\n\nprint(A())",
+    "opcoes": [
+     "oi",
+     "A",
+     "<A object>",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O print usa o __str__.",
+    "confere": true,
+    "conceito": "10.3"
+   },
+   {
+    "codigo": "class A:\n    def f(self):\n        return 1\n\nclass B(A):\n    def g(self):\n        return 2\n\nb = B()\nprint(b.f() + b.g())",
+    "opcoes": [
+     "3",
+     "2",
+     "Dá AttributeError",
+     "1"
+    ],
+    "certa": 0,
+    "explicacao": "B herda f de A.",
+    "confere": true,
+    "conceito": "10.5"
+   },
+   {
+    "codigo": "class A:\n    def __init__(self):\n        self.x = 1\n\nclass B(A):\n    def __init__(self):\n        super().__init__()\n        self.y = 2\n\nb = B()\nprint(b.x + b.y)",
+    "opcoes": [
+     "3",
+     "Dá AttributeError",
+     "2",
+     "1"
+    ],
+    "certa": 0,
+    "explicacao": "O super() criou o x.",
+    "confere": true,
+    "conceito": "10.6"
+   },
+   {
+    "codigo": "class A:\n    pass\n\nclass B(A):\n    pass\n\nprint(isinstance(B(), A))",
+    "opcoes": [
+     "True",
+     "False",
+     "Dá erro",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "Um B também é um A.",
+    "confere": true,
+    "conceito": "10.7"
+   }
   ]
  },
  "projetos": [
@@ -9207,6 +10046,66 @@
       "Linha 2 com erro: cliente vazio",
       "Linha 3 com erro: vazão não é número",
       "Válidas: 0 | Com erro: 3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "bloco": 10,
+   "pasta": "projeto-10-sensores",
+   "arquivo": "sensores.py",
+   "titulo": "Classe Sensor (monitoramento de água)",
+   "resumo": "O coração de um sistema de monitoramento: sensores como objetos, que guardam leituras, recusam dados ruins e geram o relatório.",
+   "conceitos": [
+    "classes",
+    "métodos e @property",
+    "__str__",
+    "exceção própria"
+   ],
+   "pedido": [
+    "Crie a exceção `LeituraInvalida(ValueError)` e a classe `Sensor(codigo, limite)`, com a lista interna `_leituras`.",
+    "`registrar(valor)` lança `LeituraInvalida(\"leitura negativa\")` para valores negativos. As properties `media` (0 sem leituras) e `alerta` (True se a maior leitura passar do limite). O `__str__` devolve `S1: 3 leituras, média 120.0, ALERTA` (ou `ok` no lugar de ALERTA).",
+    "Pergunte quantos sensores e, para cada um, código e limite. Depois leia `codigo valor` até `fim`: código desconhecido mostra `Sensor desconhecido: S9`; valor que não é número mostra `Valor inválido: abc`; leitura negativa mostra `Recusado: leitura negativa`. No fim, `=== RELATÓRIO ===` e um print de cada sensor, na ordem de cadastro."
+   ],
+   "modelo_saida": "Recusado: leitura negativa\nSensor desconhecido: S9\nValor inválido: abc\n=== RELATÓRIO ===\nS1: 2 leituras, média 115.0, ok\nS2: 1 leituras, média 620.0, ALERTA",
+   "inicial": "# Projeto 10: Classe Sensor (monitoramento de água)\n# Mapa 5Qs\n# ENTRADA: os sensores (código e limite) e depois \"codigo valor\" até fim\n# FAZER: guardar as leituras de cada sensor e avaliar o alerta\n# RESTRIÇÕES: leitura negativa é recusada; nada pode quebrar o programa\n# RESULTADO: as mensagens e o relatório do LEIAME.md\n# PASSOS:\n# 1. class LeituraInvalida(ValueError) e class Sensor com __init__, registrar,\n#    as properties media e alerta, e o __str__\n# 2. ler os sensores e guardar num dicionário {codigo: Sensor}\n# 3. ler as leituras com try/except (ValueError cobre os dois casos!)\n# 4. imprimir o relatório",
+   "solucao": "class LeituraInvalida(ValueError):\n    \"\"\"Leitura que não pode existir.\"\"\"\n\n\nclass Sensor:\n    def __init__(self, codigo, limite):\n        self.codigo = codigo\n        self.limite = limite\n        self._leituras = []\n\n    def registrar(self, valor):\n        if valor < 0:\n            raise LeituraInvalida(\"leitura negativa\")\n        self._leituras.append(valor)\n\n    @property\n    def media(self):\n        if len(self._leituras) == 0:\n            return 0\n        return sum(self._leituras) / len(self._leituras)\n\n    @property\n    def alerta(self):\n        return len(self._leituras) > 0 and max(self._leituras) > self.limite\n\n    def __str__(self):\n        status = \"ALERTA\" if self.alerta else \"ok\"\n        return f\"{self.codigo}: {len(self._leituras)} leituras, média {self.media:.1f}, {status}\"\n\n\nsensores = {}\nqtd = int(input(\"Quantos sensores? \"))\nfor i in range(qtd):\n    codigo = input(\"Código? \")\n    limite = float(input(\"Limite? \"))\n    sensores[codigo] = Sensor(codigo, limite)\n\nwhile True:\n    linha = input(\"Leitura (codigo valor) ou fim? \")\n    if linha == \"fim\":\n        break\n    partes = linha.split()\n    codigo = partes[0]\n    if codigo not in sensores:\n        print(\"Sensor desconhecido:\", codigo)\n        continue\n    try:\n        sensores[codigo].registrar(float(partes[1]))\n    except LeituraInvalida as e:\n        print(\"Recusado:\", e)\n    except ValueError:\n        print(\"Valor inválido:\", partes[1])\n\nprint(\"=== RELATÓRIO ===\")\nfor s in sensores.values():\n    print(s)",
+   "casos": [
+    {
+     "entradas": [
+      "2",
+      "S1",
+      "500",
+      "S2",
+      "500",
+      "S1 100",
+      "S1 -4",
+      "S2 620",
+      "S9 50",
+      "S1 abc",
+      "S1 130",
+      "fim"
+     ],
+     "esperado": [
+      "Recusado: leitura negativa",
+      "Sensor desconhecido: S9",
+      "Valor inválido: abc",
+      "=== RELATÓRIO ===",
+      "S1: 2 leituras, média 115.0, ok",
+      "S2: 1 leituras, média 620.0, ALERTA"
+     ]
+    },
+    {
+     "entradas": [
+      "1",
+      "S5",
+      "80",
+      "fim"
+     ],
+     "esperado": [
+      "=== RELATÓRIO ===",
+      "S5: 0 leituras, média 0.0, ok"
      ]
     }
    ]
@@ -10441,6 +11340,126 @@
     "Chame cada função no seu próprio try e guarde as mensagens numa lista de problemas."
    ],
    "solucao": "def validar_nome(nome):\n    if len(nome.strip()) < 3:\n        raise ValueError(\"nome curto demais\")\n\n\ndef validar_email(email):\n    partes = email.split(\"@\")\n    if len(partes) != 2 or \".\" not in partes[1]:\n        raise ValueError(\"e-mail inválido\")\n\n\ndef validar_telefone(tel):\n    try:\n        int(tel)\n    except ValueError:\n        raise ValueError(\"telefone só com números\")\n    if len(tel) not in (10, 11):\n        raise ValueError(\"telefone precisa de 10 ou 11 dígitos\")\n\n\nnome = input(\"Nome? \")\nemail = input(\"E-mail? \")\ntel = input(\"Telefone? \")\nproblemas = []\ntry:\n    validar_nome(nome)\nexcept ValueError as e:\n    problemas.append(str(e))\ntry:\n    validar_email(email)\nexcept ValueError as e:\n    problemas.append(str(e))\ntry:\n    validar_telefone(tel)\nexcept ValueError as e:\n    problemas.append(str(e))\nif len(problemas) == 0:\n    print(\"Cadastro aceito:\", nome)\nelse:\n    print(\"Problemas:\", len(problemas))\n    for p in problemas:\n        print(\"-\", p)"
+  },
+  {
+   "id": "m10-1",
+   "bloco": 10,
+   "nivel": 1,
+   "titulo": "Carteira de créditos de SMS",
+   "resumo": "Uma classe com saldo, histórico e regras: o jeito de modelar um plano de cliente.",
+   "requer": "10.2",
+   "enunciado": "Crie a classe `Carteira(cliente)` com `saldo` (começa em 0), a lista `historico` e os métodos `comprar(qtd)` e `usar(qtd)`. `usar` sem saldo mostra `Saldo insuficiente` e não registra nada. Cada operação que deu certo entra no histórico como `+100` ou `-30`. Leia comandos `comprar 100` / `usar 30` até `fim` e mostre `AgroVale: saldo 70` e `Histórico: +100 -30`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "AgroVale",
+      "comprar 100",
+      "usar 30",
+      "usar 500",
+      "fim"
+     ],
+     "esperado": "Saldo insuficiente\nAgroVale: saldo 70\nHistórico: +100 -30"
+    },
+    {
+     "entradas": [
+      "Lago",
+      "fim"
+     ],
+     "esperado": "Lago: saldo 0\nHistórico: vazio"
+    }
+   ],
+   "deve": [
+    "class Carteira",
+    "def usar\\(self"
+   ],
+   "nao": [],
+   "dicas": [
+    "comprar: self.saldo += qtd e self.historico.append(f\"+{qtd}\").",
+    "No fim, \" \".join(c.historico) ou \"vazio\" se a lista estiver vazia."
+   ],
+   "solucao": "class Carteira:\n    def __init__(self, cliente):\n        self.cliente = cliente\n        self.saldo = 0\n        self.historico = []\n\n    def comprar(self, qtd):\n        self.saldo += qtd\n        self.historico.append(f\"+{qtd}\")\n\n    def usar(self, qtd):\n        if qtd > self.saldo:\n            print(\"Saldo insuficiente\")\n        else:\n            self.saldo -= qtd\n            self.historico.append(f\"-{qtd}\")\n\nc = Carteira(input(\"Cliente? \"))\nwhile True:\n    linha = input(\"Comando (ou fim)? \")\n    if linha == \"fim\":\n        break\n    partes = linha.split()\n    qtd = int(partes[1])\n    if partes[0] == \"comprar\":\n        c.comprar(qtd)\n    elif partes[0] == \"usar\":\n        c.usar(qtd)\nprint(f\"{c.cliente}: saldo {c.saldo}\")\nif len(c.historico) > 0:\n    print(\"Histórico:\", \" \".join(c.historico))\nelse:\n    print(\"Histórico: vazio\")"
+  },
+  {
+   "id": "m10-2",
+   "bloco": 10,
+   "nivel": 2,
+   "titulo": "Frota de sensores",
+   "resumo": "Tipos diferentes de sensor, cada um com a sua regra de alerta, tratados do mesmo jeito.",
+   "requer": "10.6",
+   "enunciado": "Crie `Sensor(codigo, valor)` com `status()` que devolve `ok`, e as filhas `SensorVazao` (ALERTA acima de 500) e `SensorPressao` (ALERTA abaixo de 2 ou acima de 6), cada uma com a sua `unidade` (`L/h` e `bar`) passada ao `super().__init__`. Leia linhas `tipo codigo valor` (`vazao S1 620`) até `fim`; tipo desconhecido mostra `Tipo desconhecido: nivel`. No fim, mostre cada sensor `S1: 620.0 L/h - ALERTA` e `Alertas: 1 de 3`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "vazao S1 620",
+      "pressao P1 4.5",
+      "nivel N1 3",
+      "pressao P2 1.2",
+      "fim"
+     ],
+     "esperado": "Tipo desconhecido: nivel\nS1: 620.0 L/h - ALERTA\nP1: 4.5 bar - ok\nP2: 1.2 bar - ALERTA\nAlertas: 2 de 3"
+    },
+    {
+     "entradas": [
+      "fim"
+     ],
+     "esperado": "Alertas: 0 de 0"
+    }
+   ],
+   "deve": [
+    "class SensorVazao\\(Sensor\\)",
+    "class SensorPressao\\(Sensor\\)",
+    "super\\(\\)\\.__init__\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "Sensor.__init__(self, codigo, valor, unidade). A filha: def __init__(self, codigo, valor): super().__init__(codigo, valor, \"L/h\").",
+    "No relatório, chame s.status(): cada objeto usa a regra da sua classe."
+   ],
+   "solucao": "class Sensor:\n    def __init__(self, codigo, valor, unidade):\n        self.codigo = codigo\n        self.valor = valor\n        self.unidade = unidade\n\n    def status(self):\n        return \"ok\"\n\nclass SensorVazao(Sensor):\n    def __init__(self, codigo, valor):\n        super().__init__(codigo, valor, \"L/h\")\n\n    def status(self):\n        if self.valor > 500:\n            return \"ALERTA\"\n        return \"ok\"\n\nclass SensorPressao(Sensor):\n    def __init__(self, codigo, valor):\n        super().__init__(codigo, valor, \"bar\")\n\n    def status(self):\n        if self.valor < 2 or self.valor > 6:\n            return \"ALERTA\"\n        return \"ok\"\n\nfrota = []\nwhile True:\n    linha = input(\"tipo codigo valor (ou fim)? \")\n    if linha == \"fim\":\n        break\n    tipo, codigo, valor = linha.split()\n    if tipo == \"vazao\":\n        frota.append(SensorVazao(codigo, float(valor)))\n    elif tipo == \"pressao\":\n        frota.append(SensorPressao(codigo, float(valor)))\n    else:\n        print(\"Tipo desconhecido:\", tipo)\nalertas = 0\nfor s in frota:\n    print(f\"{s.codigo}: {s.valor} {s.unidade} - {s.status()}\")\n    if s.status() == \"ALERTA\":\n        alertas += 1\nprint(f\"Alertas: {alertas} de {len(frota)}\")"
+  },
+  {
+   "id": "m10-3",
+   "bloco": 10,
+   "nivel": 3,
+   "titulo": "Fila de chamados",
+   "resumo": "A fila de suporte por ordem de chegada, com chamados como dataclass e erro próprio para a fila vazia.",
+   "requer": "10.9",
+   "enunciado": "Crie a dataclass `Chamado(numero: int, cliente: str, assunto: str)`, a exceção `FilaVazia(Exception)` e a classe `Fila` com `abrir(cliente, assunto)` (numera a partir de 1 e devolve o chamado) e `atender()` (tira o primeiro da fila ou lança `FilaVazia(\"nenhum chamado na fila\")`). Comandos até `fim`: `abrir;cliente;assunto` mostra `Aberto #1`; `atender` mostra `Atendendo #1 AgroVale: vazamento` ou `Aviso: nenhum chamado na fila`. No fim, `Na fila: 1`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "abrir;AgroVale;vazamento",
+      "abrir;Rio Azul;senha",
+      "atender",
+      "fim"
+     ],
+     "esperado": "Aberto #1\nAberto #2\nAtendendo #1 AgroVale: vazamento\nNa fila: 1"
+    },
+    {
+     "entradas": [
+      "atender",
+      "abrir;Lago;leitura",
+      "atender",
+      "atender",
+      "fim"
+     ],
+     "esperado": "Aviso: nenhum chamado na fila\nAberto #1\nAtendendo #1 Lago: leitura\nAviso: nenhum chamado na fila\nNa fila: 0"
+    }
+   ],
+   "deve": [
+    "@dataclass",
+    "class FilaVazia\\(Exception\\)",
+    "raise FilaVazia"
+   ],
+   "nao": [],
+   "dicas": [
+    "Na Fila: self.chamados = [] e self.proximo = 1. atender usa self.chamados.pop(0).",
+    "Com a dataclass, c.numero, c.cliente e c.assunto já existem. O except FilaVazia as e mostra o aviso."
+   ],
+   "solucao": "from dataclasses import dataclass\n\n@dataclass\nclass Chamado:\n    numero: int\n    cliente: str\n    assunto: str\n\nclass FilaVazia(Exception):\n    \"\"\"A fila não tem chamados.\"\"\"\n\nclass Fila:\n    def __init__(self):\n        self.chamados = []\n        self.proximo = 1\n\n    def abrir(self, cliente, assunto):\n        c = Chamado(self.proximo, cliente, assunto)\n        self.chamados.append(c)\n        self.proximo += 1\n        return c\n\n    def atender(self):\n        if len(self.chamados) == 0:\n            raise FilaVazia(\"nenhum chamado na fila\")\n        return self.chamados.pop(0)\n\nfila = Fila()\nwhile True:\n    linha = input(\"Comando (ou fim)? \")\n    if linha == \"fim\":\n        break\n    if linha == \"atender\":\n        try:\n            c = fila.atender()\n            print(f\"Atendendo #{c.numero} {c.cliente}: {c.assunto}\")\n        except FilaVazia as e:\n            print(\"Aviso:\", e)\n    else:\n        partes = linha.split(\";\")\n        c = fila.abrir(partes[1], partes[2])\n        print(f\"Aberto #{c.numero}\")\nprint(\"Na fila:\", len(fila.chamados))"
   }
  ]
 }
