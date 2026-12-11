@@ -56,6 +56,10 @@ ENSINA = {
     "write": "13.3", "file": "13.4", "FileNotFoundError": "13.5", "csv": "13.6", "reader": "13.6", "writer": "13.6",
     "writerow": "13.6", "DictReader": "13.7", "DictWriter": "13.7", "writeheader": "13.7", "json": "13.8",
     "load": "13.8", "loads": "13.8", "dump": "13.8", "dumps": "13.8",
+    # bloco 14
+    "bin": "14.3", "oct": "14.3", "hex": "14.3", "^": "14.5", "~": "14.5", "<<": "14.5", ">>": "14.5",
+    "is": "14.7", "id": "14.7", "ord": "14.9", "chr": "14.9", "isdigit": "14.9", "isalpha": "14.9",
+    "isalnum": "14.9", "isupper": "14.9", "islower": "14.9", "isspace": "14.9",
 }
 
 
