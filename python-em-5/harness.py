@@ -13,6 +13,7 @@ import traceback
 # Consertos do Brython 3.14.3 (só valem lá; no CPython nada muda):
 # - re.fullmatch acha o texto, mas perde os grupos: vira re.match com \Z no fim.
 # - deque(maxlen=...) dá TypeError: troca por uma deque simples, em Python puro.
+# - Sem conserto: "".split() e "  ".split() devolvem [''] (no CPython: []). Evite no conteúdo.
 class _Deque:
     def __init__(self, iterable=(), maxlen=None):
         self.maxlen = maxlen

@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "harness": "# Roda o código do aluno e devolve a saída separada da entrada digitada.\n# O mesmo arquivo roda no app (Brython) e no validar.py (CPython), para os\n# dois conferirem do mesmo jeito.\n#\n# Arquivos: o navegador não tem disco, então open() usa arquivos de mentira\n# guardados na memória. O exercício diz quais arquivos já existem.\nimport io\nimport json\nimport sys\nimport traceback\n\n\n# Consertos do Brython 3.14.3 (só valem lá; no CPython nada muda):\n# - re.fullmatch acha o texto, mas perde os grupos: vira re.match com \\Z no fim.\n# - deque(maxlen=...) dá TypeError: troca por uma deque simples, em Python puro.\nclass _Deque:\n    def __init__(self, iterable=(), maxlen=None):\n        self.maxlen = maxlen\n        self._itens = []\n        self.extend(iterable)\n\n    def _cortar(self, do_comeco):\n        while self.maxlen is not None and len(self._itens) > self.maxlen:\n            self._itens.pop(0 if do_comeco else -1)\n\n    def append(self, x):\n        self._itens.append(x)\n        self._cortar(True)\n\n    def appendleft(self, x):\n        self._itens.insert(0, x)\n        self._cortar(False)\n\n    def extend(self, iterable):\n        for x in iterable:\n            self.append(x)\n\n    def extendleft(self, iterable):\n        for x in iterable:\n            self.appendleft(x)\n\n    def pop(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop()\n\n    def popleft(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop(0)\n\n    def clear(self):\n        self._itens.clear()\n\n    def rotate(self, n=1):\n        if self._itens:\n            n %= len(self._itens)\n            self._itens[:] = self._itens[-n:] + self._itens[:-n]\n\n    def count(self, x):\n        return self._itens.count(x)\n\n    def index(self, x):\n        return self._itens.index(x)\n\n    def remove(self, x):\n        self._itens.remove(x)\n\n    def reverse(self):\n        self._itens.reverse()\n\n    def __len__(self):\n        return len(self._itens)\n\n    def __iter__(self):\n        return iter(self._itens)\n\n    def __reversed__(self):\n        return reversed(self._itens)\n\n    def __getitem__(self, i):\n        return self._itens[i]\n\n    def __setitem__(self, i, x):\n        self._itens[i] = x\n\n    def __contains__(self, x):\n        return x in self._itens\n\n    def __eq__(self, outro):\n        return isinstance(outro, _Deque) and self._itens == outro._itens\n\n    def __repr__(self):\n        if self.maxlen is None:\n            return f\"deque({self._itens!r})\"\n        return f\"deque({self._itens!r}, maxlen={self.maxlen})\"\n\n\ndef _consertar_brython(codigo):\n    \"\"\"Só importa re e collections quando o código usa, para o app abrir rápido.\"\"\"\n    if sys.implementation.name.lower() != \"brython\":\n        return\n    if \"fullmatch\" in codigo:\n        import re\n        if not getattr(re.fullmatch, \"_consertado\", False):\n            original = re.fullmatch\n\n            def _fullmatch(pattern, string, flags=0):\n                if isinstance(pattern, str):\n                    return re.match(\"(?:\" + pattern + r\")\\Z\", string, flags)\n                return original(pattern, string, flags)\n\n            _fullmatch._consertado = True\n            re.fullmatch = _fullmatch\n    if \"deque\" in codigo:\n        import collections\n        collections.deque = _Deque\n    if \"DictWriter\" in codigo:\n        # o writer do Brython não aceita a linha como gerador: vira lista.\n        import csv\n        if not getattr(csv.DictWriter._dict_to_list, \"_consertado\", False):\n            original_csv = csv.DictWriter._dict_to_list\n\n            def _dict_to_list(self, rowdict):\n                return list(original_csv(self, rowdict))\n\n            _dict_to_list._consertado = True\n            csv.DictWriter._dict_to_list = _dict_to_list\n    if \"sort_keys\" in codigo:\n        # o json do Brython ignora sort_keys: ordenamos antes.\n        import json as _json\n        if not getattr(_json.dumps, \"_consertado\", False):\n            dumps_original = _json.dumps\n\n            def _ordenar(o):\n                if isinstance(o, dict):\n                    return {k: _ordenar(o[k]) for k in sorted(o)}\n                if isinstance(o, (list, tuple)):\n                    return [_ordenar(x) for x in o]\n                return o\n\n            def _dumps(obj, *args, sort_keys=False, **kwargs):\n                return dumps_original(_ordenar(obj) if sort_keys else obj, *args, **kwargs)\n\n            def _dump(obj, fp, *args, **kwargs):\n                fp.write(_dumps(obj, *args, **kwargs))\n\n            _dumps._consertado = True\n            _json.dumps, _json.dump = _dumps, _dump\n\nclass _Saida:\n    def __init__(self, partes):\n        self.partes = partes\n\n    def write(self, texto):\n        if texto:\n            self.partes.append([\"o\", texto])\n        return len(texto)\n\n    def flush(self):\n        pass\n\n\nclass _Arquivo:\n    \"\"\"Um arquivo de texto que vive na memória; ao fechar, grava no disco de mentira.\n    (Não herda de io.StringIO porque, no Brython, a herança quebra.)\"\"\"\n\n    def __init__(self, disco, nome, modo, texto):\n        self._disco, self._nome, self._modo = disco, nome, modo\n        self._texto, self._pos, self.closed = texto, 0, False\n        self.name, self.mode = nome, modo\n        if \"a\" in modo:\n            self._pos = len(texto)\n\n    def _aberto(self):\n        if self.closed:\n            raise ValueError(\"I/O operation on closed file.\")\n\n    def read(self, n=-1):\n        self._aberto()\n        fim = len(self._texto) if n is None or n < 0 else self._pos + n\n        pedaco = self._texto[self._pos:fim]\n        self._pos += len(pedaco)\n        return pedaco\n\n    def readline(self):\n        self._aberto()\n        i = self._texto.find(\"\\n\", self._pos)\n        fim = len(self._texto) if i < 0 else i + 1\n        linha = self._texto[self._pos:fim]\n        self._pos = fim\n        return linha\n\n    def readlines(self):\n        return list(self)\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        linha = self.readline()\n        if not linha:\n            raise StopIteration\n        return linha\n\n    def write(self, texto):\n        self._aberto()\n        if \"r\" in self._modo and \"+\" not in self._modo:\n            raise io.UnsupportedOperation(\"not writable\")\n        texto = str(texto)\n        self._texto = self._texto[:self._pos] + texto + self._texto[self._pos + len(texto):]\n        self._pos += len(texto)\n        return len(texto)\n\n    def writelines(self, linhas):\n        for linha in linhas:\n            self.write(linha)\n\n    def seek(self, pos, de=0):\n        self._pos = pos if de == 0 else len(self._texto) + pos if de == 2 else self._pos + pos\n        return self._pos\n\n    def flush(self):\n        pass\n\n    def close(self):\n        if not self.closed and (\"w\" in self._modo or \"a\" in self._modo):\n            self._disco[self._nome] = self._texto\n        self.closed = True\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *erro):\n        self.close()\n        return False\n\n\ndef _abridor(disco):\n    def _open(nome, modo=\"r\", encoding=None, newline=None):\n        nome = str(nome)\n        if \"b\" in modo:\n            raise ValueError(\"aqui no app só há arquivos de texto (sem 'b' no modo)\")\n        if \"r\" in modo:\n            if nome not in disco:\n                raise FileNotFoundError(f\"[Errno 2] No such file or directory: '{nome}'\")\n            texto = disco[nome] if newline is not None else disco[nome].replace(\"\\r\\n\", \"\\n\")\n            return _Arquivo(disco, nome, modo, texto)\n        if \"a\" in modo:\n            return _Arquivo(disco, nome, modo, disco.get(nome, \"\"))\n        if \"w\" in modo or \"x\" in modo:\n            return _Arquivo(disco, nome, \"w\", \"\")\n        raise ValueError(f\"invalid mode: '{modo}'\")\n    return _open\n\n\ndef _run(codigo, entradas, arquivos=\"{}\"):\n    partes = []\n    fila = list(entradas)\n    disco = dict(json.loads(arquivos) if isinstance(arquivos, str) else (arquivos or {}))\n\n    def _input(pergunta=\"\"):\n        if not fila:\n            raise EOFError(\"o programa pediu mais input() do que o exercício fornece\")\n        valor = fila.pop(0)\n        partes.append([\"i\", str(pergunta) + valor + \"\\n\"])\n        return valor\n\n    _consertar_brython(codigo)\n    ambiente = {\"__name__\": \"__main__\", \"input\": _input, \"open\": _abridor(disco)}\n    antigo = sys.stdout\n    sys.stdout = _Saida(partes)\n    erro = None\n    try:\n        # exec direto do texto: no Brython, compile() quebra funções com anotação de tipo\n        exec(codigo, ambiente)\n    except BaseException as e:  # o aluno pode errar de qualquer jeito\n        linha = None\n        for quadro in traceback.extract_tb(e.__traceback__):\n            if quadro.filename in (\"<string>\", \"<seu código>\"):\n                linha = quadro.lineno\n        if linha is None:\n            linha = getattr(e, \"lineno\", None)\n        texto = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        tipo, msg = type(e).__name__, str(e)\n        if tipo == \"JavascriptError\" and \"XMLHttpRequest\" in msg:\n            # no Brython, importar um módulo que não existe vira um erro de rede\n            tipo = \"ModuleNotFoundError\"\n            msg = texto = \"ModuleNotFoundError: esse módulo não existe (confira o nome no import)\"\n        erro = {\"tipo\": tipo, \"msg\": msg, \"linha\": linha, \"texto\": texto}\n    finally:\n        sys.stdout = antigo\n    return json.dumps({\"partes\": partes, \"erro\": erro})\n",
+ "harness": "# Roda o código do aluno e devolve a saída separada da entrada digitada.\n# O mesmo arquivo roda no app (Brython) e no validar.py (CPython), para os\n# dois conferirem do mesmo jeito.\n#\n# Arquivos: o navegador não tem disco, então open() usa arquivos de mentira\n# guardados na memória. O exercício diz quais arquivos já existem.\nimport io\nimport json\nimport sys\nimport traceback\n\n\n# Consertos do Brython 3.14.3 (só valem lá; no CPython nada muda):\n# - re.fullmatch acha o texto, mas perde os grupos: vira re.match com \\Z no fim.\n# - deque(maxlen=...) dá TypeError: troca por uma deque simples, em Python puro.\n# - Sem conserto: \"\".split() e \"  \".split() devolvem [''] (no CPython: []). Evite no conteúdo.\nclass _Deque:\n    def __init__(self, iterable=(), maxlen=None):\n        self.maxlen = maxlen\n        self._itens = []\n        self.extend(iterable)\n\n    def _cortar(self, do_comeco):\n        while self.maxlen is not None and len(self._itens) > self.maxlen:\n            self._itens.pop(0 if do_comeco else -1)\n\n    def append(self, x):\n        self._itens.append(x)\n        self._cortar(True)\n\n    def appendleft(self, x):\n        self._itens.insert(0, x)\n        self._cortar(False)\n\n    def extend(self, iterable):\n        for x in iterable:\n            self.append(x)\n\n    def extendleft(self, iterable):\n        for x in iterable:\n            self.appendleft(x)\n\n    def pop(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop()\n\n    def popleft(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop(0)\n\n    def clear(self):\n        self._itens.clear()\n\n    def rotate(self, n=1):\n        if self._itens:\n            n %= len(self._itens)\n            self._itens[:] = self._itens[-n:] + self._itens[:-n]\n\n    def count(self, x):\n        return self._itens.count(x)\n\n    def index(self, x):\n        return self._itens.index(x)\n\n    def remove(self, x):\n        self._itens.remove(x)\n\n    def reverse(self):\n        self._itens.reverse()\n\n    def __len__(self):\n        return len(self._itens)\n\n    def __iter__(self):\n        return iter(self._itens)\n\n    def __reversed__(self):\n        return reversed(self._itens)\n\n    def __getitem__(self, i):\n        return self._itens[i]\n\n    def __setitem__(self, i, x):\n        self._itens[i] = x\n\n    def __contains__(self, x):\n        return x in self._itens\n\n    def __eq__(self, outro):\n        return isinstance(outro, _Deque) and self._itens == outro._itens\n\n    def __repr__(self):\n        if self.maxlen is None:\n            return f\"deque({self._itens!r})\"\n        return f\"deque({self._itens!r}, maxlen={self.maxlen})\"\n\n\ndef _consertar_brython(codigo):\n    \"\"\"Só importa re e collections quando o código usa, para o app abrir rápido.\"\"\"\n    if sys.implementation.name.lower() != \"brython\":\n        return\n    if \"fullmatch\" in codigo:\n        import re\n        if not getattr(re.fullmatch, \"_consertado\", False):\n            original = re.fullmatch\n\n            def _fullmatch(pattern, string, flags=0):\n                if isinstance(pattern, str):\n                    return re.match(\"(?:\" + pattern + r\")\\Z\", string, flags)\n                return original(pattern, string, flags)\n\n            _fullmatch._consertado = True\n            re.fullmatch = _fullmatch\n    if \"deque\" in codigo:\n        import collections\n        collections.deque = _Deque\n    if \"DictWriter\" in codigo:\n        # o writer do Brython não aceita a linha como gerador: vira lista.\n        import csv\n        if not getattr(csv.DictWriter._dict_to_list, \"_consertado\", False):\n            original_csv = csv.DictWriter._dict_to_list\n\n            def _dict_to_list(self, rowdict):\n                return list(original_csv(self, rowdict))\n\n            _dict_to_list._consertado = True\n            csv.DictWriter._dict_to_list = _dict_to_list\n    if \"sort_keys\" in codigo:\n        # o json do Brython ignora sort_keys: ordenamos antes.\n        import json as _json\n        if not getattr(_json.dumps, \"_consertado\", False):\n            dumps_original = _json.dumps\n\n            def _ordenar(o):\n                if isinstance(o, dict):\n                    return {k: _ordenar(o[k]) for k in sorted(o)}\n                if isinstance(o, (list, tuple)):\n                    return [_ordenar(x) for x in o]\n                return o\n\n            def _dumps(obj, *args, sort_keys=False, **kwargs):\n                return dumps_original(_ordenar(obj) if sort_keys else obj, *args, **kwargs)\n\n            def _dump(obj, fp, *args, **kwargs):\n                fp.write(_dumps(obj, *args, **kwargs))\n\n            _dumps._consertado = True\n            _json.dumps, _json.dump = _dumps, _dump\n\nclass _Saida:\n    def __init__(self, partes):\n        self.partes = partes\n\n    def write(self, texto):\n        if texto:\n            self.partes.append([\"o\", texto])\n        return len(texto)\n\n    def flush(self):\n        pass\n\n\nclass _Arquivo:\n    \"\"\"Um arquivo de texto que vive na memória; ao fechar, grava no disco de mentira.\n    (Não herda de io.StringIO porque, no Brython, a herança quebra.)\"\"\"\n\n    def __init__(self, disco, nome, modo, texto):\n        self._disco, self._nome, self._modo = disco, nome, modo\n        self._texto, self._pos, self.closed = texto, 0, False\n        self.name, self.mode = nome, modo\n        if \"a\" in modo:\n            self._pos = len(texto)\n\n    def _aberto(self):\n        if self.closed:\n            raise ValueError(\"I/O operation on closed file.\")\n\n    def read(self, n=-1):\n        self._aberto()\n        fim = len(self._texto) if n is None or n < 0 else self._pos + n\n        pedaco = self._texto[self._pos:fim]\n        self._pos += len(pedaco)\n        return pedaco\n\n    def readline(self):\n        self._aberto()\n        i = self._texto.find(\"\\n\", self._pos)\n        fim = len(self._texto) if i < 0 else i + 1\n        linha = self._texto[self._pos:fim]\n        self._pos = fim\n        return linha\n\n    def readlines(self):\n        return list(self)\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        linha = self.readline()\n        if not linha:\n            raise StopIteration\n        return linha\n\n    def write(self, texto):\n        self._aberto()\n        if \"r\" in self._modo and \"+\" not in self._modo:\n            raise io.UnsupportedOperation(\"not writable\")\n        texto = str(texto)\n        self._texto = self._texto[:self._pos] + texto + self._texto[self._pos + len(texto):]\n        self._pos += len(texto)\n        return len(texto)\n\n    def writelines(self, linhas):\n        for linha in linhas:\n            self.write(linha)\n\n    def seek(self, pos, de=0):\n        self._pos = pos if de == 0 else len(self._texto) + pos if de == 2 else self._pos + pos\n        return self._pos\n\n    def flush(self):\n        pass\n\n    def close(self):\n        if not self.closed and (\"w\" in self._modo or \"a\" in self._modo):\n            self._disco[self._nome] = self._texto\n        self.closed = True\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *erro):\n        self.close()\n        return False\n\n\ndef _abridor(disco):\n    def _open(nome, modo=\"r\", encoding=None, newline=None):\n        nome = str(nome)\n        if \"b\" in modo:\n            raise ValueError(\"aqui no app só há arquivos de texto (sem 'b' no modo)\")\n        if \"r\" in modo:\n            if nome not in disco:\n                raise FileNotFoundError(f\"[Errno 2] No such file or directory: '{nome}'\")\n            texto = disco[nome] if newline is not None else disco[nome].replace(\"\\r\\n\", \"\\n\")\n            return _Arquivo(disco, nome, modo, texto)\n        if \"a\" in modo:\n            return _Arquivo(disco, nome, modo, disco.get(nome, \"\"))\n        if \"w\" in modo or \"x\" in modo:\n            return _Arquivo(disco, nome, \"w\", \"\")\n        raise ValueError(f\"invalid mode: '{modo}'\")\n    return _open\n\n\ndef _run(codigo, entradas, arquivos=\"{}\"):\n    partes = []\n    fila = list(entradas)\n    disco = dict(json.loads(arquivos) if isinstance(arquivos, str) else (arquivos or {}))\n\n    def _input(pergunta=\"\"):\n        if not fila:\n            raise EOFError(\"o programa pediu mais input() do que o exercício fornece\")\n        valor = fila.pop(0)\n        partes.append([\"i\", str(pergunta) + valor + \"\\n\"])\n        return valor\n\n    _consertar_brython(codigo)\n    ambiente = {\"__name__\": \"__main__\", \"input\": _input, \"open\": _abridor(disco)}\n    antigo = sys.stdout\n    sys.stdout = _Saida(partes)\n    erro = None\n    try:\n        # exec direto do texto: no Brython, compile() quebra funções com anotação de tipo\n        exec(codigo, ambiente)\n    except BaseException as e:  # o aluno pode errar de qualquer jeito\n        linha = None\n        for quadro in traceback.extract_tb(e.__traceback__):\n            if quadro.filename in (\"<string>\", \"<seu código>\"):\n                linha = quadro.lineno\n        if linha is None:\n            linha = getattr(e, \"lineno\", None)\n        texto = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        tipo, msg = type(e).__name__, str(e)\n        if tipo == \"JavascriptError\" and \"XMLHttpRequest\" in msg:\n            # no Brython, importar um módulo que não existe vira um erro de rede\n            tipo = \"ModuleNotFoundError\"\n            msg = texto = \"ModuleNotFoundError: esse módulo não existe (confira o nome no import)\"\n        erro = {\"tipo\": tipo, \"msg\": msg, \"linha\": linha, \"texto\": texto}\n    finally:\n        sys.stdout = antigo\n    return json.dumps({\"partes\": partes, \"erro\": erro})\n",
  "blocos": [
   {
    "id": 0,
@@ -76,6 +76,11 @@
    "id": 14,
    "titulo": "Detalhes do PCEP",
    "resumo": "Os detalhes que a certificação PCEP cobra e que pegam quem só programou no automático: leia cada linha como a prova lê."
+  },
+  {
+   "id": 15,
+   "titulo": "Ferramentas profissionais",
+   "resumo": "O que separa quem programa de quem trabalha com programação: testes, estilo, algoritmos, decorators, revisão de código de IA e APIs."
   }
  ],
  "degraus": [
@@ -12083,6 +12088,818 @@
     ],
     "solucao": "leituras = [120, 95, 130, 140, 101, 88]\nprint(leituras[:3])\nprint(leituras[-2:])\nprint(leituras[::2])\nprint(leituras[::-1])"
    }
+  },
+  {
+   "id": "15.1",
+   "bloco": 15,
+   "titulo": "Testes no estilo pytest",
+   "termos": [
+    "unit test",
+    "pytest",
+    "edge case"
+   ],
+   "video": [],
+   "cartao": "No trabalho, os testes ficam em funções `test_algo()` com asserts dentro. No PC, o **pytest** ==acha e roda todas sozinho== e mostra quais falharam. Um bom conjunto tem **um caso normal, um de borda** (vazio, zero, limite) **e um de erro**. Aqui no app, chamamos as funções de teste nós mesmos.",
+   "exemplo": "def media(valores):\n    if len(valores) == 0:\n        return 0\n    return sum(valores) / len(valores)\n\ndef test_media_normal():\n    assert media([10, 20]) == 15\n\ndef test_media_vazia():\n    assert media([]) == 0\n\ndef test_media_um_valor():\n    assert media([7]) == 7\n\nfor teste in [test_media_normal, test_media_vazia, test_media_um_valor]:\n    teste()\n    print(\"ok:\", teste.__name__)",
+   "prever": {
+    "codigo": "def dobro(x):\n    return x + x\n\ndef test_dobro():\n    assert dobro(3) == 6\n    assert dobro(-1) == -2\n    assert dobro(0) == 1\n\ntest_dobro()\nprint(\"passou\")",
+    "opcoes": [
+     "Dá AssertionError",
+     "passou",
+     "6\n-2\n1",
+     "Nada aparece"
+    ],
+    "certa": 0,
+    "explicacao": "dobro(0) é 0, não 1: ==o terceiro assert falha== e o print nunca roda. (Aqui o teste é que estava errado!)",
+    "confere": true,
+    "erro": "AssertionError"
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Uma lista normal, uma lista vazia e uma lista com números negativos",
+     "Três listas normais de tamanhos diferentes",
+     "Só uma lista grande, com mil números",
+     "Nenhum: se a função roda, ela está certa"
+    ],
+    "certa": 0,
+    "explicacao": "Bugs moram ==nas bordas==: lista vazia, um item, negativos, empates. Três casos normais testam a mesma coisa três vezes.",
+    "confere": false,
+    "pergunta": "Qual é o melhor conjunto de testes para uma função `maior(lista)`?"
+   },
+   "exercicio": {
+    "enunciado": "A função `faixa(litros)` está no editor. Escreva 3 funções de teste: `test_baixo`, `test_limite` (100 e 500 são `normal`) e `test_alto`. Chame as 3 e mostre `3 testes passaram`.",
+    "inicial": "def faixa(litros):\n    if litros < 100:\n        return \"baixo\"\n    if litros <= 500:\n        return \"normal\"\n    return \"alto\"\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "3 testes passaram"
+     }
+    ],
+    "deve": [
+     "def test_baixo\\(",
+     "def test_limite\\(",
+     "def test_alto\\(",
+     "faixa\\(100\\)",
+     "faixa\\(500\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Cada teste é um def test_nome(): com asserts dentro.",
+     "`assert faixa(100) == \"normal\"` vai no test_limite."
+    ],
+    "solucao": "def faixa(litros):\n    if litros < 100:\n        return \"baixo\"\n    if litros <= 500:\n        return \"normal\"\n    return \"alto\"\n\ndef test_baixo():\n    assert faixa(0) == \"baixo\"\n    assert faixa(99) == \"baixo\"\n\ndef test_limite():\n    assert faixa(100) == \"normal\"\n    assert faixa(500) == \"normal\"\n\ndef test_alto():\n    assert faixa(501) == \"alto\"\n\ntest_baixo()\ntest_limite()\ntest_alto()\nprint(\"3 testes passaram\")"
+   },
+   "desafio": {
+    "enunciado": "Erros também se testam. A função `sacar(saldo, valor)` está no editor. Escreva `test_saque_normal` e `test_saque_maior_que_saldo`, que confirma o **ValueError** (com try/except e `assert False` se não der erro). Chame os dois e mostre `Testes ok`.",
+    "inicial": "def sacar(saldo, valor):\n    if valor > saldo:\n        raise ValueError(\"saldo insuficiente\")\n    return saldo - valor\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Testes ok"
+     }
+    ],
+    "deve": [
+     "def test_saque_maior_que_saldo\\(",
+     "except ValueError",
+     "assert False"
+    ],
+    "nao": [],
+    "dicas": [
+     "try: sacar(10, 50) e logo depois assert False, \"devia dar erro\".",
+     "except ValueError: pass. Se o erro vier, o teste passa."
+    ],
+    "solucao": "def sacar(saldo, valor):\n    if valor > saldo:\n        raise ValueError(\"saldo insuficiente\")\n    return saldo - valor\n\ndef test_saque_normal():\n    assert sacar(100, 30) == 70\n\ndef test_saque_maior_que_saldo():\n    try:\n        sacar(10, 50)\n        assert False, \"devia dar ValueError\"\n    except ValueError:\n        pass\n\ntest_saque_normal()\ntest_saque_maior_que_saldo()\nprint(\"Testes ok\")"
+   }
+  },
+  {
+   "id": "15.2",
+   "bloco": 15,
+   "titulo": "TDD: o teste vem primeiro",
+   "termos": [
+    "TDD",
+    "red green refactor",
+    "spec"
+   ],
+   "video": [],
+   "cartao": "No TDD, ==você escreve o teste antes do código==. O ciclo tem três cores: **vermelho** (o teste falha, porque a função ainda não existe), **verde** (o código mínimo que faz passar) e **refatorar** (melhorar sem quebrar os testes). A vantagem: você decide **o que** a função deve fazer antes de pensar em **como**.",
+   "exemplo": "# 1. Vermelho: o teste antes (rodando agora, daria NameError)\ndef test_codigo_cliente():\n    assert codigo_cliente(\"AgroVale Ltda\") == \"AGROVALE-LTDA\"\n    assert codigo_cliente(\"  rio azul \") == \"RIO-AZUL\"\n\n# 2. Verde: o código mínimo que passa\ndef codigo_cliente(nome):\n    return \"-\".join(nome.split()).upper()\n\n# 3. Refatorar: os testes garantem que nada quebrou\ntest_codigo_cliente()\nprint(\"verde!\")",
+   "prever": {
+    "codigo": "",
+    "opcoes": [
+     "Que ele falhe",
+     "Que ele passe",
+     "Que dê SyntaxError",
+     "Nada: o teste vem no fim"
+    ],
+    "certa": 0,
+    "explicacao": "Na fase vermelha, ==a falha prova que o teste funciona==: ele pega a ausência do código. Teste que nunca falhou pode não testar nada.",
+    "confere": false,
+    "pergunta": "No TDD, o que você espera ver na primeira vez que roda um teste novo?"
+   },
+   "investigar": {
+    "codigo": "def dobro(x):\n    return 4\n\nassert dobro(2) == 4\nprint(\"passou\", dobro(3))",
+    "opcoes": [
+     "passou 4",
+     "Dá AssertionError",
+     "passou 6",
+     "passou 8"
+    ],
+    "certa": 0,
+    "explicacao": "O teste passou, mas a função está errada: ==um caso só não basta==. É por isso que o TDD acrescenta testes até o código ser forçado a ficar certo.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Os testes já estão no editor (fase vermelha). Escreva `tarifa(m3)` acima deles para ficar verde: os primeiros 10 m³ custam R$ 3,50 cada; cada m³ acima de 10 custa R$ 5,00; negativo dá `ValueError`.",
+    "inicial": "# escreva tarifa(m3) aqui\n\ndef test_ate_10():\n    assert tarifa(0) == 0\n    assert tarifa(10) == 35\n\ndef test_faixa_2():\n    assert tarifa(12) == 45\n\ndef test_negativo():\n    try:\n        tarifa(-1)\n        assert False, \"devia dar ValueError\"\n    except ValueError:\n        pass\n\ntest_ate_10()\ntest_faixa_2()\ntest_negativo()\nprint(\"Todos os testes passaram\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Todos os testes passaram"
+     }
+    ],
+    "deve": [
+     "def tarifa\\(",
+     "def test_ate_10\\(",
+     "def test_negativo\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "if m3 < 0: raise ValueError(...). Até 10: return m3 * 3.5.",
+     "Acima de 10: return 10 * 3.5 + (m3 - 10) * 5."
+    ],
+    "solucao": "def tarifa(m3):\n    if m3 < 0:\n        raise ValueError(\"consumo negativo\")\n    if m3 <= 10:\n        return m3 * 3.5\n    return 10 * 3.5 + (m3 - 10) * 5\n\ndef test_ate_10():\n    assert tarifa(0) == 0\n    assert tarifa(10) == 35\n\ndef test_faixa_2():\n    assert tarifa(12) == 45\n\ndef test_negativo():\n    try:\n        tarifa(-1)\n        assert False, \"devia dar ValueError\"\n    except ValueError:\n        pass\n\ntest_ate_10()\ntest_faixa_2()\ntest_negativo()\nprint(\"Todos os testes passaram\")"
+   },
+   "desafio": {
+    "enunciado": "Os testes de `formatar_telefone(digitos)` estão no editor. Faça todos passarem: 11 dígitos viram `(15) 99999-0000`, 10 dígitos viram `(15) 3000-1234`, e qualquer outro tamanho dá `ValueError`.",
+    "inicial": "# escreva formatar_telefone(digitos) aqui\n\ndef test_celular():\n    assert formatar_telefone(\"15999990000\") == \"(15) 99999-0000\"\n\ndef test_fixo():\n    assert formatar_telefone(\"1530001234\") == \"(15) 3000-1234\"\n\ndef test_tamanho_errado():\n    try:\n        formatar_telefone(\"123\")\n        assert False, \"devia dar ValueError\"\n    except ValueError:\n        pass\n\ntest_celular()\ntest_fixo()\ntest_tamanho_errado()\nprint(\"Todos os testes passaram\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Todos os testes passaram"
+     }
+    ],
+    "deve": [
+     "def formatar_telefone\\(",
+     "def test_fixo\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Use fatias: digitos[:2] é o DDD e digitos[-4:] são os 4 últimos.",
+     "O meio é digitos[2:-4]. if len(digitos) not in (10, 11): raise ValueError(...)."
+    ],
+    "solucao": "def formatar_telefone(digitos):\n    if len(digitos) not in (10, 11):\n        raise ValueError(\"telefone precisa de 10 ou 11 dígitos\")\n    return f\"({digitos[:2]}) {digitos[2:-4]}-{digitos[-4:]}\"\n\ndef test_celular():\n    assert formatar_telefone(\"15999990000\") == \"(15) 99999-0000\"\n\ndef test_fixo():\n    assert formatar_telefone(\"1530001234\") == \"(15) 3000-1234\"\n\ndef test_tamanho_errado():\n    try:\n        formatar_telefone(\"123\")\n        assert False, \"devia dar ValueError\"\n    except ValueError:\n        pass\n\ntest_celular()\ntest_fixo()\ntest_tamanho_errado()\nprint(\"Todos os testes passaram\")"
+   }
+  },
+  {
+   "id": "15.3",
+   "bloco": 15,
+   "titulo": "PEP 8 e refatoração",
+   "termos": [
+    "PEP 8",
+    "refactoring",
+    "linter"
+   ],
+   "video": [],
+   "cartao": "A **PEP 8** é o guia de estilo oficial: `nomes_em_snake_case` para variáveis e funções, `ClassesAssim`, `CONSTANTES_EM_MAIUSCULAS`, 4 espaços, linhas até 79 caracteres. **Refatorar** é ==melhorar o código sem mudar o que ele faz==: nomes claros, sem repetição, funções pequenas. Os testes provam que nada quebrou. No PC, o **ruff** confere o estilo sozinho.",
+   "exemplo": "# Antes: funciona, mas ninguém entende\ndef f(l):\n    t = 0\n    for i in l:\n        if i > 500:\n            t += 1\n    return t\n\n# Depois: mesmo resultado, fácil de ler\nLIMITE_ALERTA = 500\n\ndef contar_alertas(leituras):\n    return len([v for v in leituras if v > LIMITE_ALERTA])\n\ndados = [120, 620, 510, 90]\nprint(f(dados), contar_alertas(dados))",
+   "prever": {
+    "codigo": "",
+    "opcoes": [
+     "calcular_media",
+     "CalcularMedia",
+     "calcularMedia",
+     "CALCULAR_MEDIA"
+    ],
+    "certa": 0,
+    "explicacao": "Funções e variáveis: ==snake_case==, tudo minúsculo com sublinhado. CamelCase é para classes; MAIÚSCULAS, para constantes.",
+    "confere": false,
+    "pergunta": "Qual nome de **função** segue a PEP 8?"
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Melhorar a estrutura do código sem mudar o que ele faz",
+     "Acrescentar funcionalidades novas",
+     "Reescrever tudo do zero em outra linguagem",
+     "Corrigir bugs que o cliente achou"
+    ],
+    "certa": 0,
+    "explicacao": "Refatorar ==não muda o comportamento==, só a forma. Por isso os testes devem passar antes e depois.",
+    "confere": false,
+    "pergunta": "O que é refatorar?"
+   },
+   "exercicio": {
+    "enunciado": "O código no editor funciona, mas repete o laço e usa nomes ruins. Refatore: crie `media(valores)`, use nomes claros (`leituras_a`, `leituras_b`) e mantenha a mesma saída.",
+    "inicial": "x1 = [120, 95, 130]\nx2 = [80, 140]\nt1 = 0\nfor i in x1:\n    t1 = t1 + i\nprint(\"Média A:\", t1 / len(x1))\nt2 = 0\nfor i in x2:\n    t2 = t2 + i\nprint(\"Média B:\", t2 / len(x2))\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Média A: 115.0\nMédia B: 110.0"
+     }
+    ],
+    "deve": [
+     "def media\\(",
+     "leituras_a",
+     "leituras_b"
+    ],
+    "nao": [
+     "\\bx1\\b",
+     "\\bx2\\b",
+     "\\bt1\\b",
+     "\\bt2\\b"
+    ],
+    "dicas": [
+     "Uma função media(valores) com return sum(valores) / len(valores).",
+     "Troque x1 e x2 por nomes que digam o que são."
+    ],
+    "solucao": "def media(valores):\n    return sum(valores) / len(valores)\n\nleituras_a = [120, 95, 130]\nleituras_b = [80, 140]\nprint(\"Média A:\", media(leituras_a))\nprint(\"Média B:\", media(leituras_b))"
+   },
+   "desafio": {
+    "enunciado": "O código no editor tem **números mágicos** (3.5, 10, 5.0). Refatore com as constantes `PRECO_FAIXA_1`, `LIMITE_FAIXA_1` e `PRECO_FAIXA_2` no topo e uma função `calcular_conta(m3)`. A saída continua a mesma.",
+    "inicial": "m = float(input(\"m³? \"))\nif m <= 10:\n    c = m * 3.5\nelse:\n    c = 10 * 3.5 + (m - 10) * 5.0\nprint(f\"Conta: R$ {c:.2f}\")\n",
+    "casos": [
+     {
+      "entradas": [
+       "12"
+      ],
+      "esperado": "Conta: R$ 45.00"
+     },
+     {
+      "entradas": [
+       "8"
+      ],
+      "esperado": "Conta: R$ 28.00"
+     }
+    ],
+    "deve": [
+     "PRECO_FAIXA_1\\s*=",
+     "LIMITE_FAIXA_1\\s*=",
+     "PRECO_FAIXA_2\\s*=",
+     "def calcular_conta\\("
+    ],
+    "nao": [
+     "def calcular_conta[\\s\\S]*\\b(3\\.5|5\\.0|10)\\b"
+    ],
+    "dicas": [
+     "As constantes ficam no começo do arquivo, em MAIÚSCULAS.",
+     "Dentro da função, use só os nomes; nenhum número solto."
+    ],
+    "solucao": "PRECO_FAIXA_1 = 3.5\nLIMITE_FAIXA_1 = 10\nPRECO_FAIXA_2 = 5.0\n\n\ndef calcular_conta(m3):\n    if m3 <= LIMITE_FAIXA_1:\n        return m3 * PRECO_FAIXA_1\n    return LIMITE_FAIXA_1 * PRECO_FAIXA_1 + (m3 - LIMITE_FAIXA_1) * PRECO_FAIXA_2\n\n\nm3 = float(input(\"m³? \"))\nprint(f\"Conta: R$ {calcular_conta(m3):.2f}\")"
+   }
+  },
+  {
+   "id": "15.4",
+   "bloco": 15,
+   "titulo": "Busca linear, busca binária e Big-O",
+   "termos": [
+    "linear search",
+    "binary search",
+    "Big-O"
+   ],
+   "video": [],
+   "cartao": "A **busca linear** olha um por um: no pior caso, n passos, ou ==O(n)==. A **busca binária**, numa lista **ordenada**, olha o meio e descarta metade a cada passo: cerca de log₂(n) passos, ou ==O(log n)==. Com 1 milhão de itens: 1.000.000 passos contra 20. Big-O diz **como o trabalho cresce**. `x in lista` é linear; `x in set` é quase instantâneo.",
+   "exemplo": "def busca_linear(lista, alvo):\n    passos = 0\n    for i, v in enumerate(lista):\n        passos += 1\n        if v == alvo:\n            return i, passos\n    return -1, passos\n\ndef busca_binaria(lista, alvo):\n    ini, fim, passos = 0, len(lista) - 1, 0\n    while ini <= fim:\n        passos += 1\n        meio = (ini + fim) // 2\n        if lista[meio] == alvo:\n            return meio, passos\n        if lista[meio] < alvo:\n            ini = meio + 1\n        else:\n            fim = meio - 1\n    return -1, passos\n\nnumeros = list(range(1, 1001))\nprint(busca_linear(numeros, 700))\nprint(busca_binaria(numeros, 700))",
+   "prever": {
+    "codigo": "import math\nprint(math.ceil(math.log2(1000)))",
+    "opcoes": [
+     "10",
+     "1000",
+     "500",
+     "3"
+    ],
+    "certa": 0,
+    "explicacao": "2 elevado a 10 é 1024: ==10 divisões ao meio bastam== para 1000 itens.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "A lista precisa estar ordenada",
+     "A lista precisa ter tamanho par",
+     "Os itens precisam ser números",
+     "A lista precisa ser pequena"
+    ],
+    "certa": 0,
+    "explicacao": "A binária decide para que lado ir comparando com o meio: ==sem ordem, descartar metade não faz sentido==.",
+    "confere": false,
+    "pergunta": "Qual é a condição para usar a busca binária?"
+   },
+   "exercicio": {
+    "enunciado": "Escreva `busca_linear(lista, alvo)` que devolve a posição e o número de passos (ou -1). Com a lista do editor, pergunte o alvo e mostre `Achou na posição 3 em 4 passos` ou `Não achou (6 passos)`.",
+    "inicial": "leituras = [120, 95, 130, 140, 101, 88]\n",
+    "casos": [
+     {
+      "entradas": [
+       "140"
+      ],
+      "esperado": "Achou na posição 3 em 4 passos"
+     },
+     {
+      "entradas": [
+       "7"
+      ],
+      "esperado": "Não achou (6 passos)"
+     },
+     {
+      "entradas": [
+       "120"
+      ],
+      "esperado": "Achou na posição 0 em 1 passos"
+     }
+    ],
+    "deve": [
+     "def busca_linear\\("
+    ],
+    "nao": [
+     "\\.index\\(",
+     "\\bin leituras\\b"
+    ],
+    "dicas": [
+     "`for i, v in enumerate(lista):` com `passos += 1` e, se `v == alvo`, `return i, passos`.",
+     "Depois do for: return -1, passos."
+    ],
+    "solucao": "def busca_linear(lista, alvo):\n    passos = 0\n    for i, v in enumerate(lista):\n        passos += 1\n        if v == alvo:\n            return i, passos\n    return -1, passos\n\nleituras = [120, 95, 130, 140, 101, 88]\npos, passos = busca_linear(leituras, int(input(\"Alvo? \")))\nif pos >= 0:\n    print(f\"Achou na posição {pos} em {passos} passos\")\nelse:\n    print(f\"Não achou ({passos} passos)\")"
+   },
+   "desafio": {
+    "enunciado": "Escreva `busca_binaria(lista, alvo)` que devolve a posição (ou -1) e os passos. A lista ordenada de 1 a 1000 está no editor. Pergunte o alvo e mostre `Posição 699, 9 passos`.",
+    "inicial": "numeros = list(range(1, 1001))\n",
+    "casos": [
+     {
+      "entradas": [
+       "700"
+      ],
+      "esperado": "Posição 699, 9 passos"
+     },
+     {
+      "entradas": [
+       "1"
+      ],
+      "esperado": "Posição 0, 9 passos"
+     },
+     {
+      "entradas": [
+       "5000"
+      ],
+      "esperado": "Posição -1, 10 passos"
+     }
+    ],
+    "deve": [
+     "def busca_binaria\\(",
+     "//\\s*2"
+    ],
+    "nao": [
+     "\\.index\\("
+    ],
+    "dicas": [
+     "ini = 0, fim = len(lista) - 1 e, enquanto ini <= fim, compare com lista[meio].",
+     "Se lista[meio] < alvo: ini = meio + 1; senão: fim = meio - 1."
+    ],
+    "solucao": "def busca_binaria(lista, alvo):\n    ini, fim, passos = 0, len(lista) - 1, 0\n    while ini <= fim:\n        passos += 1\n        meio = (ini + fim) // 2\n        if lista[meio] == alvo:\n            return meio, passos\n        if lista[meio] < alvo:\n            ini = meio + 1\n        else:\n            fim = meio - 1\n    return -1, passos\n\nnumeros = list(range(1, 1001))\npos, passos = busca_binaria(numeros, int(input(\"Alvo? \")))\nprint(f\"Posição {pos}, {passos} passos\")"
+   }
+  },
+  {
+   "id": "15.5",
+   "bloco": 15,
+   "titulo": "Algoritmos de ordenação",
+   "termos": [
+    "sorting algorithm",
+    "stable sort",
+    "O(n²)"
+   ],
+   "video": [],
+   "cartao": "`sorted` e `.sort()` usam o **Timsort**: O(n log n) e ==estável== (empates mantêm a ordem original). Entender um algoritmo simples ajuda em entrevistas: o **selection sort** acha o menor e põe na frente, e repete com o resto; são O(n²) comparações. **Na vida real, use sorted**; escreva o seu só para aprender.",
+   "exemplo": "def selection_sort(lista):\n    itens = lista[:]\n    for i in range(len(itens)):\n        menor = i\n        for j in range(i + 1, len(itens)):\n            if itens[j] < itens[menor]:\n                menor = j\n        itens[i], itens[menor] = itens[menor], itens[i]\n        print(\"passo\", i + 1, itens)\n    return itens\n\nprint(selection_sort([40, 10, 30, 20]))",
+   "prever": {
+    "codigo": "pares = [(\"b\", 1), (\"a\", 1), (\"c\", 0)]\nprint(sorted(pares, key=lambda p: p[1]))",
+    "opcoes": [
+     "[('c', 0), ('b', 1), ('a', 1)]",
+     "[('c', 0), ('a', 1), ('b', 1)]",
+     "[('a', 1), ('b', 1), ('c', 0)]",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Ordena pelo número. b e a empatam em 1: ==o sorted é estável e mantém b antes de a==, como estavam.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "l = [4, 3, 2, 1]\nfor j in range(len(l) - 1):\n    if l[j] > l[j + 1]:\n        l[j], l[j + 1] = l[j + 1], l[j]\nprint(l)",
+    "opcoes": [
+     "[3, 2, 1, 4]",
+     "[1, 2, 3, 4]",
+     "[3, 4, 2, 1]",
+     "[4, 3, 2, 1]"
+    ],
+    "certa": 0,
+    "explicacao": "Uma passada do **bubble sort** ==empurra o maior para o fim==, como uma bolha. Precisa de várias passadas para ordenar tudo.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Escreva `ordenar(lista)` com o selection sort (sem `sorted` nem `.sort`), devolvendo uma lista nova. Pergunte números inteiros numa linha e mostre a lista ordenada.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "5 3 9 1"
+      ],
+      "esperado": "[1, 3, 5, 9]"
+     },
+     {
+      "entradas": [
+       "2 2 1"
+      ],
+      "esperado": "[1, 2, 2]"
+     },
+     {
+      "entradas": [
+       "7"
+      ],
+      "esperado": "[7]"
+     }
+    ],
+    "deve": [
+     "def ordenar\\("
+    ],
+    "nao": [
+     "sorted\\(",
+     "\\.sort\\("
+    ],
+    "dicas": [
+     "Copie com itens = lista[:]; para cada i, ache o índice do menor de i em diante.",
+     "Troque com itens[i], itens[menor] = itens[menor], itens[i]."
+    ],
+    "solucao": "def ordenar(lista):\n    itens = lista[:]\n    for i in range(len(itens)):\n        menor = i\n        for j in range(i + 1, len(itens)):\n            if itens[j] < itens[menor]:\n                menor = j\n        itens[i], itens[menor] = itens[menor], itens[i]\n    return itens\n\nprint(ordenar([int(t) for t in input(\"Números? \").split()]))"
+   },
+   "desafio": {
+    "enunciado": "Escreva o **bubble sort** completo, contando as trocas: repita passadas até uma passada não trocar nada. Pergunte números numa linha e mostre `Ordenada: [1, 2, 3]` e `Trocas: 3`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "3 2 1"
+      ],
+      "esperado": "Ordenada: [1, 2, 3]\nTrocas: 3"
+     },
+     {
+      "entradas": [
+       "1 2 3"
+      ],
+      "esperado": "Ordenada: [1, 2, 3]\nTrocas: 0"
+     },
+     {
+      "entradas": [
+       "2 1 3"
+      ],
+      "esperado": "Ordenada: [1, 2, 3]\nTrocas: 1"
+     }
+    ],
+    "deve": [],
+    "nao": [
+     "sorted\\(",
+     "\\.sort\\("
+    ],
+    "dicas": [
+     "Uma flag trocou = False no começo de cada passada; while True e break quando não trocar.",
+     "Cada troca: l[j], l[j + 1] = l[j + 1], l[j] e trocas += 1."
+    ],
+    "solucao": "l = [int(t) for t in input(\"Números? \").split()]\ntrocas = 0\nwhile True:\n    trocou = False\n    for j in range(len(l) - 1):\n        if l[j] > l[j + 1]:\n            l[j], l[j + 1] = l[j + 1], l[j]\n            trocas += 1\n            trocou = True\n    if not trocou:\n        break\nprint(\"Ordenada:\", l)\nprint(\"Trocas:\", trocas)"
+   }
+  },
+  {
+   "id": "15.6",
+   "bloco": 15,
+   "titulo": "Closures: funções que lembram",
+   "termos": [
+    "closure",
+    "nonlocal",
+    "factory"
+   ],
+   "video": [],
+   "cartao": "Uma função pode **criar e devolver outra função**. A de dentro ==lembra das variáveis de fora==, mesmo depois que a de fora terminou: isso é um **closure**. Serve para fábricas de funções configuradas: `aumento_10 = fazer_aumento(10)`. Para **mudar** uma variável de fora lá dentro, use `nonlocal`.",
+   "exemplo": "def fazer_aumento(pct):\n    def aplicar(valor):\n        return round(valor * (1 + pct / 100), 2)\n    return aplicar\n\naumento_10 = fazer_aumento(10)\naumento_25 = fazer_aumento(25)\nprint(aumento_10(200), aumento_25(200))\n\ndef contador():\n    n = 0\n    def proximo():\n        nonlocal n\n        n += 1\n        return n\n    return proximo\n\nc = contador()\nprint(c(), c(), c())",
+   "prever": {
+    "codigo": "def mult(n):\n    return lambda x: x * n\n\ndobro = mult(2)\ntriplo = mult(3)\nprint(dobro(5) + triplo(5))",
+    "opcoes": [
+     "25",
+     "10",
+     "15",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Cada lambda ==guardou o seu n==: 2 × 5 + 3 × 5 = 25.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def contador():\n    n = 0\n    def proximo():\n        n += 1\n        return n\n    return proximo\n\nprint(contador()())",
+    "opcoes": [
+     "Dá UnboundLocalError",
+     "1",
+     "0",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "O += faz o Python achar que n é local da função de dentro, ==e ela ainda não tem valor==. A solução é o nonlocal.",
+    "confere": true,
+    "erro": "UnboundLocalError"
+   },
+   "exercicio": {
+    "enunciado": "Escreva `fazer_saudacao(saudacao)`, que devolve uma função que recebe um nome e devolve `Bom dia, Ana!`. Crie `bom_dia` e `boa_noite`, pergunte um nome e mostre as duas saudações.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Ana"
+      ],
+      "esperado": "Bom dia, Ana!\nBoa noite, Ana!"
+     }
+    ],
+    "deve": [
+     "def fazer_saudacao\\([\\s\\S]*\\n\\s+def \\w+\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Dentro: def saudar(nome): return f\"{saudacao}, {nome}!\" e depois return saudar.",
+     "bom_dia = fazer_saudacao(\"Bom dia\")"
+    ],
+    "solucao": "def fazer_saudacao(saudacao):\n    def saudar(nome):\n        return f\"{saudacao}, {nome}!\"\n    return saudar\n\nbom_dia = fazer_saudacao(\"Bom dia\")\nboa_noite = fazer_saudacao(\"Boa noite\")\nnome = input(\"Nome? \")\nprint(bom_dia(nome))\nprint(boa_noite(nome))"
+   },
+   "desafio": {
+    "enunciado": "Escreva `fazer_acumulador()`, que devolve uma função: cada chamada soma o valor recebido a um total guardado (com `nonlocal`) e devolve o total. Leia números até `fim` e mostre `Total até agora: 30.0` a cada um.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "20",
+       "fim"
+      ],
+      "esperado": "Total até agora: 10.0\nTotal até agora: 30.0"
+     },
+     {
+      "entradas": [
+       "fim"
+      ],
+      "esperado": ""
+     }
+    ],
+    "deve": [
+     "nonlocal\\s+total"
+    ],
+    "nao": [
+     "\\bglobal\\b"
+    ],
+    "dicas": [
+     "Dentro: total = 0 e def somar(valor): nonlocal total; total += valor; return total.",
+     "acumular = fazer_acumulador() antes do laço."
+    ],
+    "solucao": "def fazer_acumulador():\n    total = 0\n    def somar(valor):\n        nonlocal total\n        total += valor\n        return total\n    return somar\n\nacumular = fazer_acumulador()\nwhile True:\n    t = input(\"Valor (ou fim)? \")\n    if t == \"fim\":\n        break\n    print(\"Total até agora:\", acumular(float(t)))"
+   }
+  },
+  {
+   "id": "15.7",
+   "bloco": 15,
+   "titulo": "Decorators",
+   "termos": [
+    "decorator",
+    "wrapper",
+    "memoization"
+   ],
+   "video": [],
+   "cartao": "Um **decorator** é uma função que ==recebe uma função e devolve outra, embrulhada==, que faz algo antes ou depois (log, tempo, cache, permissão) sem mexer no código original. `@registrar` em cima de `def somar` é o mesmo que `somar = registrar(somar)`. O embrulho usa `*args, **kwargs` para aceitar qualquer argumento. Você já usou: `@property` e `@dataclass`.",
+   "exemplo": "def registrar(func):\n    def embrulho(*args, **kwargs):\n        print(f\"chamando {func.__name__}{args}\")\n        resultado = func(*args, **kwargs)\n        print(f\"{func.__name__} devolveu {resultado}\")\n        return resultado\n    return embrulho\n\n@registrar\ndef somar(a, b):\n    return a + b\n\nsomar(2, 3)",
+   "prever": {
+    "codigo": "def gritar(func):\n    def embrulho(texto):\n        return func(texto).upper() + \"!\"\n    return embrulho\n\n@gritar\ndef saudar(nome):\n    return \"oi \" + nome\n\nprint(saudar(\"ana\"))",
+    "opcoes": [
+     "OI ANA!",
+     "oi ana",
+     "oi ana!",
+     "OI ANA"
+    ],
+    "certa": 0,
+    "explicacao": "saudar agora ==é o embrulho==: chama a original e depois põe em maiúsculas com !.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def d(func):\n    print(\"decorando\")\n    return func\n\n@d\ndef f():\n    print(\"rodando\")\n\nprint(\"antes\")\nf()",
+    "opcoes": [
+     "decorando\nantes\nrodando",
+     "antes\ndecorando\nrodando",
+     "antes\nrodando",
+     "decorando\nrodando\nantes"
+    ],
+    "certa": 0,
+    "explicacao": "O decorator ==roda quando a função é definida==, não quando é chamada.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Escreva o decorator `so_positivos`: se algum argumento for negativo, o embrulho devolve `Erro: valor negativo` sem chamar a função. Aplique em `area(largura, altura)` e mostre `area(3, 4)` e `area(3, -4)`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "12\nErro: valor negativo"
+     }
+    ],
+    "deve": [
+     "@so_positivos\\s*\\n\\s*def area"
+    ],
+    "nao": [],
+    "dicas": [
+     "def embrulho(*args): if any(a < 0 for a in args): return \"Erro: valor negativo\".",
+     "Senão, return func(*args). Ponha @so_positivos em cima de def area."
+    ],
+    "solucao": "def so_positivos(func):\n    def embrulho(*args):\n        if any(a < 0 for a in args):\n            return \"Erro: valor negativo\"\n        return func(*args)\n    return embrulho\n\n@so_positivos\ndef area(largura, altura):\n    return largura * altura\n\nprint(area(3, 4))\nprint(area(3, -4))"
+   },
+   "desafio": {
+    "enunciado": "Escreva o decorator `com_cache`, que guarda num dicionário os resultados já calculados (a chave é o argumento) e conta quantos cálculos de verdade aconteceram. Aplique no `fib` recursivo do editor e mostre `fib(30) = 832040` e `Cálculos feitos: 31`.",
+    "inicial": "# escreva o decorator com_cache aqui\n\n@com_cache\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "fib(30) = 832040\nCálculos feitos: 31"
+     }
+    ],
+    "deve": [
+     "def com_cache\\(",
+     "@com_cache\\s*\\n\\s*def fib"
+    ],
+    "nao": [],
+    "dicas": [
+     "Dentro do decorator: cache = {} e contagem = [0]. No embrulho(n): if n not in cache: contagem[0] += 1; cache[n] = func(n).",
+     "Sem o cache, fib(30) faria mais de 1 milhão de chamadas: o navegador travaria."
+    ],
+    "solucao": "calculos = [0]\n\ndef com_cache(func):\n    cache = {}\n    def embrulho(n):\n        if n not in cache:\n            calculos[0] += 1\n            cache[n] = func(n)\n        return cache[n]\n    return embrulho\n\n@com_cache\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(\"fib(30) =\", fib(30))\nprint(\"Cálculos feitos:\", calculos[0])"
+   }
+  },
+  {
+   "id": "15.8",
+   "bloco": 15,
+   "titulo": "Revisar código escrito por IA",
+   "termos": [
+    "code review",
+    "edge cases",
+    "security"
+   ],
+   "video": [],
+   "cartao": "Código de IA ==parece certo e às vezes não é==. Checklist: **1)** roda? **2)** faz o que foi pedido? **3)** bordas: vazio, zero, negativo, limite. **4)** erros claros. **5)** nomes simples. **6)** segurança: nada de `eval` com entrada do usuário nem senha no código. Teste **antes** de confiar: é o trabalho de avaliar código em projetos de IA.",
+   "exemplo": "# Código gerado por IA: \"devolve a porcentagem de leituras em alerta\"\ndef pct_alertas(leituras, limite):\n    alertas = [v for v in leituras if v > limite]\n    return len(alertas) / len(leituras) * 100\n\nprint(pct_alertas([120, 620], 500))\ntry:\n    print(pct_alertas([], 500))\nexcept ZeroDivisionError:\n    print(\"Bug achado: lista vazia derruba a função\")",
+   "prever": {
+    "codigo": "def ultimo(lista):\n    return lista[len(lista)]\n\nprint(ultimo([1, 2, 3]))",
+    "opcoes": [
+     "Dá IndexError",
+     "3",
+     "2",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "As posições vão de 0 a len - 1: ==lista[len(lista)] passa do fim==. O certo é lista[-1].",
+    "confere": true,
+    "erro": "IndexError"
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "eval executa qualquer código que a pessoa digitar",
+     "eval é lento demais",
+     "eval não funciona com números decimais",
+     "Não há problema: é a solução mais curta"
+    ],
+    "certa": 0,
+    "explicacao": "Quem digita `__import__(\"os\").remove(...)` ==roda código no seu computador==. Nunca passe entrada do usuário para eval.",
+    "confere": false,
+    "pergunta": "Uma IA escreveu `resultado = eval(input(\"Conta: \"))` para uma calculadora. Qual é o problema principal?"
+   },
+   "exercicio": {
+    "enunciado": "Uma IA escreveu `media_sem_extremos(valores)`, que devia tirar **um** menor e **um** maior e fazer a média do resto; com menos de 3 valores, devolve a média simples. Os testes do editor mostram os bugs. Conserte a função até mostrar `Testes ok`.",
+    "inicial": "# Código da IA (com bugs)\ndef media_sem_extremos(valores):\n    resto = [v for v in valores if v != min(valores) and v != max(valores)]\n    return sum(resto) / len(resto)\n\nassert media_sem_extremos([1, 5, 9]) == 5\nassert media_sem_extremos([2, 2, 8, 8]) == 5\nassert media_sem_extremos([4, 6]) == 5\nprint(\"Testes ok\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Testes ok"
+     }
+    ],
+    "deve": [
+     "assert media_sem_extremos\\(\\[2, 2, 8, 8\\]\\) == 5",
+     "assert media_sem_extremos\\(\\[4, 6\\]\\) == 5"
+    ],
+    "nao": [],
+    "dicas": [
+     "Copie a lista e use remove(min(...)) e remove(max(...)): remove tira só a primeira ocorrência.",
+     "Antes disso, if len(valores) < 3: return sum(valores) / len(valores)."
+    ],
+    "solucao": "def media_sem_extremos(valores):\n    if len(valores) < 3:\n        return sum(valores) / len(valores)\n    resto = valores[:]\n    resto.remove(min(resto))\n    resto.remove(max(resto))\n    return sum(resto) / len(resto)\n\nassert media_sem_extremos([1, 5, 9]) == 5\nassert media_sem_extremos([2, 2, 8, 8]) == 5\nassert media_sem_extremos([4, 6]) == 5\nprint(\"Testes ok\")"
+   },
+   "desafio": {
+    "enunciado": "Outra função de IA: `contar_palavras(texto)` devia contar as palavras **sem diferenciar maiúsculas** e ignorando `.,!?`, mas falha com espaços duplos e pontuação. Conserte até os testes do editor passarem.",
+    "inicial": "# Código da IA (com bugs)\ndef contar_palavras(texto):\n    contagem = {}\n    for p in texto.split(\" \"):\n        contagem[p] = contagem.get(p, 0) + 1\n    return contagem\n\nassert contar_palavras(\"Água  água\") == {\"água\": 2}\nassert contar_palavras(\"Oi, oi! Tchau.\") == {\"oi\": 2, \"tchau\": 1}\nassert contar_palavras(\"Sol\") == {\"sol\": 1}\nprint(\"Testes ok\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Testes ok"
+     }
+    ],
+    "deve": [
+     "assert contar_palavras\\(\\\"Oi, oi! Tchau\\.\\\"\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Troque cada sinal por espaço com replace, use lower() e split() sem argumento (ele junta espaços repetidos).",
+     "Conte com um dicionário e get."
+    ],
+    "solucao": "def contar_palavras(texto):\n    for sinal in \".,!?\":\n        texto = texto.replace(sinal, \" \")\n    contagem = {}\n    for p in texto.lower().split():\n        contagem[p] = contagem.get(p, 0) + 1\n    return contagem\n\nassert contar_palavras(\"Água  água\") == {\"água\": 2}\nassert contar_palavras(\"Oi, oi! Tchau.\") == {\"oi\": 2, \"tchau\": 1}\nassert contar_palavras(\"Sol\") == {\"sol\": 1}\nprint(\"Testes ok\")"
+   }
+  },
+  {
+   "id": "15.9",
+   "bloco": 15,
+   "titulo": "APIs e JSON (simulado)",
+   "termos": [
+    "API",
+    "HTTP status",
+    "requests"
+   ],
+   "video": [
+    [
+     1,
+     13847,
+     "Pypi and Pip"
+    ]
+   ],
+   "cartao": "Uma API web responde com um **código de status** e um corpo, quase sempre JSON. ==200 é ok==, 404 é não encontrado, 401/403 é sem permissão e 500/503 é erro do servidor (tente de novo mais tarde). No PC: `pip install requests` e `requests.get(url).json()`. Aqui, uma função finge ser a API para treinar o principal: **checar o status antes de ler**.",
+   "exemplo": "import json\n\nBANCO = {\n    \"/sensores/S1\": {\"codigo\": \"S1\", \"cliente\": \"AgroVale\", \"vazao\": 120},\n    \"/sensores/S2\": {\"codigo\": \"S2\", \"cliente\": \"Rio Azul\", \"vazao\": 95},\n}\n\ndef api_get(caminho):\n    \"\"\"Finge ser uma API web: devolve (status, corpo em JSON).\"\"\"\n    if caminho in BANCO:\n        return 200, json.dumps(BANCO[caminho])\n    return 404, json.dumps({\"erro\": \"não encontrado\"})\n\nfor caminho in [\"/sensores/S1\", \"/sensores/S9\"]:\n    status, corpo = api_get(caminho)\n    dados = json.loads(corpo)\n    if status == 200:\n        print(f\"{dados['codigo']}: {dados['vazao']} L/h\")\n    else:\n        print(f\"{caminho}: erro {status} ({dados['erro']})\")",
+   "prever": {
+    "codigo": "import json\nstatus, corpo = 404, '{\"erro\": \"sensor não existe\"}'\nif status != 200:\n    print(json.loads(corpo)[\"erro\"])",
+    "opcoes": [
+     "sensor não existe",
+     "404",
+     "{'erro': 'sensor não existe'}",
+     "Nada aparece"
+    ],
+    "certa": 0,
+    "explicacao": "O status não é 200, então ==o corpo traz a explicação do erro==, também em JSON.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Esperar um pouco e tentar de novo, com um limite de tentativas",
+     "Tentar de novo sem parar até funcionar",
+     "Desistir e mostrar os dados da última vez sem avisar",
+     "Trocar a URL"
+    ],
+    "certa": 0,
+    "explicacao": "503 é ==problema temporário do servidor==. Tentar de novo algumas vezes, com espera, é o padrão; para sempre trava o seu programa.",
+    "confere": false,
+    "pergunta": "A API respondeu 503 (serviço indisponível). O que um bom programa faz?"
+   },
+   "exercicio": {
+    "enunciado": "A API de mentira está no editor. Pergunte o código de um sensor, chame `api_get(\"/sensores/\" + codigo)` e mostre `S1: 120 L/h (AgroVale)` ou, se o status for 404, `Sensor não encontrado: S9`.",
+    "inicial": "import json\n\nBANCO = {\n    \"/sensores/S1\": {\"codigo\": \"S1\", \"cliente\": \"AgroVale\", \"vazao\": 120},\n    \"/sensores/S2\": {\"codigo\": \"S2\", \"cliente\": \"Rio Azul\", \"vazao\": 95},\n}\n\ndef api_get(caminho):\n    \"\"\"Finge ser uma API web: devolve (status, corpo em JSON).\"\"\"\n    if caminho in BANCO:\n        return 200, json.dumps(BANCO[caminho])\n    return 404, json.dumps({\"erro\": \"não encontrado\"})\n",
+    "casos": [
+     {
+      "entradas": [
+       "S1"
+      ],
+      "esperado": "S1: 120 L/h (AgroVale)"
+     },
+     {
+      "entradas": [
+       "S9"
+      ],
+      "esperado": "Sensor não encontrado: S9"
+     }
+    ],
+    "deve": [
+     "api_get\\(",
+     "status\\s*==\\s*200|status\\s*!=\\s*200",
+     "json\\.loads\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "`status, corpo = api_get(...)` e depois `if status == 200:`.",
+     "dados = json.loads(corpo) e use dados[\"vazao\"] e dados[\"cliente\"]."
+    ],
+    "solucao": "import json\n\nBANCO = {\n    \"/sensores/S1\": {\"codigo\": \"S1\", \"cliente\": \"AgroVale\", \"vazao\": 120},\n    \"/sensores/S2\": {\"codigo\": \"S2\", \"cliente\": \"Rio Azul\", \"vazao\": 95},\n}\n\ndef api_get(caminho):\n    \"\"\"Finge ser uma API web: devolve (status, corpo em JSON).\"\"\"\n    if caminho in BANCO:\n        return 200, json.dumps(BANCO[caminho])\n    return 404, json.dumps({\"erro\": \"não encontrado\"})\n\ncodigo = input(\"Sensor? \")\nstatus, corpo = api_get(\"/sensores/\" + codigo)\nif status == 200:\n    dados = json.loads(corpo)\n    print(f\"{dados['codigo']}: {dados['vazao']} L/h ({dados['cliente']})\")\nelse:\n    print(\"Sensor não encontrado:\", codigo)"
+   },
+   "desafio": {
+    "enunciado": "A `api_instavel()` do editor responde 503 duas vezes antes de dar 200. Escreva `buscar_com_retry(func, tentativas=3)`, que chama a função até vir 200, mostrando `Tentativa 1: 503`, e devolve os dados (ou `None` se acabarem as tentativas). Mostre `Dados: {'ok': True}`.",
+    "inicial": "import json\n\nrespostas = [(503, \"\"), (503, \"\"), (200, '{\"ok\": true}')]\n\ndef api_instavel():\n    return respostas.pop(0)\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Tentativa 1: 503\nTentativa 2: 503\nTentativa 3: 200\nDados: {'ok': True}"
+     }
+    ],
+    "deve": [
+     "def buscar_com_retry\\(\\s*func\\s*,\\s*tentativas\\s*=\\s*3\\s*\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "for i in range(1, tentativas + 1): status, corpo = func(); print(f\"Tentativa {i}: {status}\").",
+     "Se `status == 200`, `return json.loads(corpo)`. Depois do for: `return None`."
+    ],
+    "solucao": "import json\n\nrespostas = [(503, \"\"), (503, \"\"), (200, '{\"ok\": true}')]\n\ndef api_instavel():\n    return respostas.pop(0)\n\ndef buscar_com_retry(func, tentativas=3):\n    for i in range(1, tentativas + 1):\n        status, corpo = func()\n        print(f\"Tentativa {i}: {status}\")\n        if status == 200:\n            return json.loads(corpo)\n    return None\n\nprint(\"Dados:\", buscar_com_retry(api_instavel))"
+   }
   }
  ],
  "testes": {
@@ -13101,6 +13918,73 @@
     "confere": true,
     "conceito": "14.10"
    }
+  ],
+  "15": [
+   {
+    "codigo": "def test_x():\n    assert 1 + 1 == 2\n\ntest_x()\nprint(\"ok\")",
+    "opcoes": [
+     "ok",
+     "Dá AssertionError",
+     "True",
+     "Nada aparece"
+    ],
+    "certa": 0,
+    "explicacao": "O assert é verdadeiro e fica em silêncio.",
+    "confere": true,
+    "conceito": "15.1"
+   },
+   {
+    "codigo": "import math\nprint(math.ceil(math.log2(64)))",
+    "opcoes": [
+     "6",
+     "64",
+     "32",
+     "8"
+    ],
+    "certa": 0,
+    "explicacao": "2 elevado a 6 é 64.",
+    "confere": true,
+    "conceito": "15.4"
+   },
+   {
+    "codigo": "print(sorted([(2, \"b\"), (1, \"x\"), (2, \"a\")], key=lambda p: p[0]))",
+    "opcoes": [
+     "[(1, 'x'), (2, 'b'), (2, 'a')]",
+     "[(1, 'x'), (2, 'a'), (2, 'b')]",
+     "[(2, 'b'), (2, 'a'), (1, 'x')]",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Estável: b continua antes de a.",
+    "confere": true,
+    "conceito": "15.5"
+   },
+   {
+    "codigo": "def f():\n    x = 1\n    def g():\n        return x + 1\n    return g\n\nprint(f()())",
+    "opcoes": [
+     "2",
+     "1",
+     "Dá NameError",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "g lembra do x de f.",
+    "confere": true,
+    "conceito": "15.6"
+   },
+   {
+    "codigo": "def d(func):\n    def e():\n        return func() * 10\n    return e\n\n@d\ndef um():\n    return 1\n\nprint(um())",
+    "opcoes": [
+     "10",
+     "1",
+     "Dá TypeError",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "um agora é o embrulho.",
+    "confere": true,
+    "conceito": "15.7"
+   }
   ]
  },
  "projetos": [
@@ -13928,6 +14812,60 @@
      ],
      "esperado": [
       "Nenhuma mensagem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p15",
+   "bloco": 15,
+   "pasta": "projeto-15-tarifas",
+   "arquivo": "tarifas.py",
+   "titulo": "Calculadora de tarifas testada (projeto de portfólio)",
+   "resumo": "Um módulo pequeno com cara de profissional: funções puras, testes no formato do pytest, ambiente virtual e histórico no Git.",
+   "conceitos": [
+    "funções testáveis",
+    "pytest",
+    "venv",
+    "Git"
+   ],
+   "arquivos": {
+    "test_tarifas.py": "# Testes do projeto no formato do pytest.\n# No PC:  pip install pytest   e depois   pytest\nfrom tarifas import calcular_tarifa, formatar_reais\n\n\ndef test_ate_10():\n    assert calcular_tarifa(0) == 0\n    assert calcular_tarifa(10) == 35\n\n\ndef test_faixas():\n    assert calcular_tarifa(12) == 45\n    assert calcular_tarifa(25) == 124\n\n\ndef test_negativo():\n    try:\n        calcular_tarifa(-1)\n        assert False, \"devia dar ValueError\"\n    except ValueError:\n        pass\n\n\ndef test_formatar():\n    assert formatar_reais(45) == \"R$ 45,00\"\n    assert formatar_reais(1234.5) == \"R$ 1.234,50\"\n"
+   },
+   "pedido": [
+    "Escreva `calcular_tarifa(m3)`: os primeiros 10 m³ custam R$ 3,50; do 11º ao 20º, R$ 5,00; acima de 20, R$ 7,80; consumo negativo dá `ValueError`. E `formatar_reais(valor)`, que devolve no formato brasileiro: `R$ 1.234,50`.",
+    "No `main()`, leia consumos até `fim` e mostre `12 m³: R$ 45,00`; valor inválido ou negativo mostra `Valor inválido: abc`. No fim, `Total: R$ 169,00`. Proteja com `if __name__ == \"__main__\":` (o arquivo de testes importa as funções).",
+    "Siga a seção \"Para ir além\" do LEIAME: venv, pytest com o `test_tarifas.py` que veio no kit e o primeiro commit no Git."
+   ],
+   "modelo_saida": "12 m³: R$ 45,00\nValor inválido: abc\n25 m³: R$ 124,00\nTotal: R$ 169,00",
+   "extra": "1. Crie e ative um ambiente virtual (cada projeto com as suas bibliotecas):\n```\npython -m venv .venv\n.venv\\Scripts\\Activate.ps1\n```\n2. Instale o pytest e rode os testes do kit (ele acha o `test_tarifas.py` sozinho):\n```\npip install pytest\npytest\n```\n3. Guarde o projeto no Git, com um `.gitignore` para não subir o ambiente virtual:\n```\ngit init\n\".venv/\" | Out-File -Encoding utf8 .gitignore\ngit add .\ngit commit -m \"Calculadora de tarifas com testes\"\n```\n4. No GitHub, crie um repositório vazio e siga os comandos que ele mostra para o `git push`. Escreva o README em inglês: é o seu portfólio.",
+   "inicial": "# Projeto 15: Calculadora de tarifas testada\n# Mapa 5Qs\n# ENTRADA: consumos em m³ até fim\n# FAZER: calcular a tarifa por faixas e formatar em reais\n# RESTRIÇÕES: negativo ou texto inválido é recusado; funções testáveis (sem input dentro delas)\n# RESULTADO: as linhas do LEIAME.md, e o pytest passando\n# PASSOS:\n# 1. def calcular_tarifa(m3): faixas 10 / 20 / acima\n# 2. def formatar_reais(valor): f\"{valor:,.2f}\" e depois troque , e . de lugar\n# 3. def main(): o laço de leitura, com try/except\n# 4. if __name__ == \"__main__\": main()",
+   "solucao": "FAIXA_1, PRECO_1 = 10, 3.50\nFAIXA_2, PRECO_2 = 20, 5.00\nPRECO_3 = 7.80\n\n\ndef calcular_tarifa(m3):\n    \"\"\"Tarifa progressiva por faixas de consumo.\"\"\"\n    if m3 < 0:\n        raise ValueError(\"consumo negativo\")\n    if m3 <= FAIXA_1:\n        return m3 * PRECO_1\n    if m3 <= FAIXA_2:\n        return FAIXA_1 * PRECO_1 + (m3 - FAIXA_1) * PRECO_2\n    return FAIXA_1 * PRECO_1 + (FAIXA_2 - FAIXA_1) * PRECO_2 + (m3 - FAIXA_2) * PRECO_3\n\n\ndef formatar_reais(valor):\n    \"\"\"1234.5 -> 'R$ 1.234,50'\"\"\"\n    texto = f\"{valor:,.2f}\"\n    return \"R$ \" + texto.replace(\",\", \"_\").replace(\".\", \",\").replace(\"_\", \".\")\n\n\ndef main():\n    total = 0\n    while True:\n        t = input(\"Consumo em m³ (ou fim)? \")\n        if t == \"fim\":\n            break\n        try:\n            m3 = float(t)\n            valor = calcular_tarifa(m3)\n        except ValueError:\n            print(\"Valor inválido:\", t)\n            continue\n        total += valor\n        print(f\"{t} m³: {formatar_reais(valor)}\")\n    print(\"Total:\", formatar_reais(total))\n\n\nif __name__ == \"__main__\":\n    main()",
+   "casos": [
+    {
+     "entradas": [
+      "12",
+      "abc",
+      "25",
+      "fim"
+     ],
+     "esperado": [
+      "12 m³: R$ 45,00",
+      "Valor inválido: abc",
+      "25 m³: R$ 124,00",
+      "Total: R$ 169,00"
+     ]
+    },
+    {
+     "entradas": [
+      "-3",
+      "300",
+      "fim"
+     ],
+     "esperado": [
+      "Valor inválido: -3",
+      "300 m³: R$ 2.269,00",
+      "Total: R$ 2.269,00"
      ]
     }
    ]
@@ -15709,6 +16647,91 @@
     "Escreva cifrar(texto, n) e use cifrar(cifrada, -n) para voltar."
    ],
    "solucao": "def cifrar(texto, n):\n    saida = \"\"\n    for c in texto:\n        if \"a\" <= c <= \"z\":\n            saida += chr((ord(c) - ord(\"a\") + n) % 26 + ord(\"a\"))\n        else:\n            saida += c\n    return saida\n\nn = int(input(\"Deslocamento? \"))\nmsg = input(\"Mensagem? \")\ncifrada = cifrar(msg, n)\nprint(\"Cifrada:\", cifrada)\nprint(\"Original:\", cifrar(cifrada, -n))"
+  },
+  {
+   "id": "m15-1",
+   "bloco": 15,
+   "nivel": 1,
+   "titulo": "TDD do classificador de chamados",
+   "resumo": "Os testes chegam primeiro; o código vem para deixá-los verdes.",
+   "requer": "15.2",
+   "enunciado": "Os testes de `prioridade(texto)` estão no editor: `alta` se o texto tiver `vazamento` ou `urgente`, `media` se tiver `senha` ou `acesso`, `baixa` no resto, sem diferenciar maiúsculas. Faça os testes passarem. Depois, leia chamados até `fim` e mostre `[alta] Vazamento na rua 3`.",
+   "inicial": "# escreva prioridade(texto) aqui\n\ndef test_prioridade():\n    assert prioridade(\"VAZAMENTO no setor 2\") == \"alta\"\n    assert prioridade(\"urgente: sem água\") == \"alta\"\n    assert prioridade(\"Perdi o acesso\") == \"media\"\n    assert prioridade(\"Quero mudar de plano\") == \"baixa\"\n\ntest_prioridade()\nprint(\"Testes ok\")\n",
+   "casos": [
+    {
+     "entradas": [
+      "Vazamento na rua 3",
+      "Esqueci a SENHA",
+      "Dúvida no boleto",
+      "fim"
+     ],
+     "esperado": "Testes ok\n[alta] Vazamento na rua 3\n[media] Esqueci a SENHA\n[baixa] Dúvida no boleto"
+    }
+   ],
+   "deve": [
+    "def prioridade\\(",
+    "def test_prioridade\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "t = texto.lower(); depois any(p in t for p in [\"vazamento\", \"urgente\"]).",
+    "Os testes rodam primeiro e só depois vem o laço de leitura."
+   ],
+   "solucao": "def prioridade(texto):\n    t = texto.lower()\n    if any(p in t for p in [\"vazamento\", \"urgente\"]):\n        return \"alta\"\n    if any(p in t for p in [\"senha\", \"acesso\"]):\n        return \"media\"\n    return \"baixa\"\n\ndef test_prioridade():\n    assert prioridade(\"VAZAMENTO no setor 2\") == \"alta\"\n    assert prioridade(\"urgente: sem água\") == \"alta\"\n    assert prioridade(\"Perdi o acesso\") == \"media\"\n    assert prioridade(\"Quero mudar de plano\") == \"baixa\"\n\ntest_prioridade()\nprint(\"Testes ok\")\nwhile True:\n    chamado = input(\"Chamado (ou fim)? \")\n    if chamado == \"fim\":\n        break\n    print(f\"[{prioridade(chamado)}] {chamado}\")"
+  },
+  {
+   "id": "m15-2",
+   "bloco": 15,
+   "nivel": 2,
+   "titulo": "Duelo de algoritmos",
+   "resumo": "Medir, em vez de achar: quantos passos cada busca gasta conforme a lista cresce.",
+   "requer": "15.5",
+   "enunciado": "Pergunte tamanhos de lista numa linha (ex.: `10 1000 1000000`). Para cada tamanho n, procure o **último** número da lista `range(n)` com a busca linear e com a binária, contando os passos, e mostre `n=1000: linear 1000, binária 10`. Não monte a lista de verdade: as funções recebem só n e o alvo.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "10 1000 1000000"
+     ],
+     "esperado": "n=10: linear 10, binária 4\nn=1000: linear 1000, binária 10\nn=1000000: linear 1000000, binária 20"
+    }
+   ],
+   "deve": [
+    "def passos_linear\\(",
+    "def passos_binaria\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "Linear: o alvo é n - 1, então são exatamente n passos (mas escreva o laço contando).",
+    "Binária: o mesmo algoritmo do 15.4, comparando o próprio índice do meio com o alvo."
+   ],
+   "solucao": "def passos_linear(n, alvo):\n    passos = 0\n    for v in range(n):\n        passos += 1\n        if v == alvo:\n            break\n    return passos\n\ndef passos_binaria(n, alvo):\n    ini, fim, passos = 0, n - 1, 0\n    while ini <= fim:\n        passos += 1\n        meio = (ini + fim) // 2\n        if meio == alvo:\n            break\n        if meio < alvo:\n            ini = meio + 1\n        else:\n            fim = meio - 1\n    return passos\n\nfor n in [int(t) for t in input(\"Tamanhos? \").split()]:\n    print(f\"n={n}: linear {passos_linear(n, n - 1)}, binária {passos_binaria(n, n - 1)}\")"
+  },
+  {
+   "id": "m15-3",
+   "bloco": 15,
+   "nivel": 3,
+   "titulo": "Coletor de API paginada",
+   "resumo": "APIs de verdade entregam os dados em páginas e às vezes falham: o coletor junta tudo e insiste com educação.",
+   "requer": "15.9",
+   "enunciado": "A `api_pagina(n)` do editor devolve `(status, corpo)`; o corpo tem `dados` (leituras) e `proxima` (número da próxima página ou `null`). A página 2 falha com 503 na primeira vez. Junte todas as páginas, tentando cada uma até 3 vezes (mostre `Página 2: 503, tentando de novo`), e mostre `Leituras: 5` e `Total por cliente: AgroVale=215, Rio Azul=480`.",
+   "inicial": "import json\n\nPAGINAS = {\n    1: {\"dados\": [{\"cliente\": \"AgroVale\", \"valor\": 120}, {\"cliente\": \"Rio Azul\", \"valor\": 300}], \"proxima\": 2},\n    2: {\"dados\": [{\"cliente\": \"AgroVale\", \"valor\": 95}, {\"cliente\": \"Rio Azul\", \"valor\": 180}], \"proxima\": 3},\n    3: {\"dados\": [{\"cliente\": \"AgroVale\", \"valor\": 0}], \"proxima\": None},\n}\nfalhas = {2: 1}\n\ndef api_pagina(n):\n    if falhas.get(n, 0) > 0:\n        falhas[n] -= 1\n        return 503, \"\"\n    return 200, json.dumps(PAGINAS[n])\n",
+   "casos": [
+    {
+     "entradas": [],
+     "esperado": "Página 2: 503, tentando de novo\nLeituras: 5\nTotal por cliente: AgroVale=215, Rio Azul=480"
+    }
+   ],
+   "deve": [
+    "api_pagina\\(",
+    "json\\.loads\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "pagina = 1; while pagina is not None: tente até 3 vezes; quando vier 200, junte dados e faça pagina = corpo[\"proxima\"].",
+    "Some por cliente num dicionário e mostre em ordem alfabética."
+   ],
+   "solucao": "import json\n\nPAGINAS = {\n    1: {\"dados\": [{\"cliente\": \"AgroVale\", \"valor\": 120}, {\"cliente\": \"Rio Azul\", \"valor\": 300}], \"proxima\": 2},\n    2: {\"dados\": [{\"cliente\": \"AgroVale\", \"valor\": 95}, {\"cliente\": \"Rio Azul\", \"valor\": 180}], \"proxima\": 3},\n    3: {\"dados\": [{\"cliente\": \"AgroVale\", \"valor\": 0}], \"proxima\": None},\n}\nfalhas = {2: 1}\n\ndef api_pagina(n):\n    if falhas.get(n, 0) > 0:\n        falhas[n] -= 1\n        return 503, \"\"\n    return 200, json.dumps(PAGINAS[n])\n\nleituras = []\npagina = 1\nwhile pagina is not None:\n    for tentativa in range(3):\n        status, corpo = api_pagina(pagina)\n        if status == 200:\n            break\n        print(f\"Página {pagina}: {status}, tentando de novo\")\n    resposta = json.loads(corpo)\n    for item in resposta[\"dados\"]:\n        leituras.append(item)\n    pagina = resposta[\"proxima\"]\ntotais = {}\nfor l in leituras:\n    totais[l[\"cliente\"]] = totais.get(l[\"cliente\"], 0) + l[\"valor\"]\nprint(\"Leituras:\", len(leituras))\nprint(\"Total por cliente:\", \", \".join(f\"{c}={totais[c]}\" for c in sorted(totais)))"
   }
  ]
 }
