@@ -41,6 +41,11 @@
    "id": 7,
    "titulo": "Funções",
    "resumo": "Dar nome a um bloco de passos: def, parâmetros, return, escopo, documentação e decomposição."
+  },
+  {
+   "id": 8,
+   "titulo": "Dicionários, tuplas e sets",
+   "resumo": "Dados com nome: chave e valor, registros, JSON, contagens, tuplas que não mudam e conjuntos sem repetição."
   }
  ],
  "degraus": [
@@ -6389,6 +6394,801 @@
     ],
     "solucao": "def ler_clientes():\n    clientes = []\n    while True:\n        nome = input(\"Cliente (ou fim)? \")\n        if nome == \"fim\":\n            break\n        clientes.append(nome)\n    return clientes\n\ndef formatar(lista):\n    nomes = []\n    for nome in sorted(lista):\n        nomes.append(nome.title())\n    return \", \".join(nomes)\n\ndef main():\n    clientes = ler_clientes()\n    print(f\"Clientes ({len(clientes)}): {formatar(clientes)}\")\n\nmain()"
    }
+  },
+  {
+   "id": "8.1",
+   "bloco": 8,
+   "titulo": "Dicionário: chave e valor",
+   "termos": [
+    "dictionary",
+    "key",
+    "value"
+   ],
+   "video": [
+    [
+     1,
+     8301,
+     "Dictionaries"
+    ]
+   ],
+   "cartao": "Um ==dicionário guarda pares chave: valor==, entre chaves: `cliente = {\"nome\": \"AgroVale\", \"sensores\": 12}`. Você acessa **pelo nome da chave**, não pela posição: `cliente[\"nome\"]`. !!Chave que não existe dá KeyError!!. É o formato de dados mais usado em APIs (JSON).",
+   "exemplo": "cliente = {\"nome\": \"AgroVale\", \"cidade\": \"Sorocaba\", \"sensores\": 12}\nprint(cliente[\"nome\"])\nprint(cliente[\"sensores\"] + 1)\nprint(cliente)",
+   "prever": {
+    "codigo": "d = {\"a\": 1, \"b\": 2}\nprint(d[\"b\"] * 10)",
+    "opcoes": [
+     "20",
+     "2",
+     "10",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "d[\"b\"] ==busca o valor da chave b==, que é 2. Vezes 10: 20.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "d = {\"nome\": \"Ana\"}\nprint(d[\"Nome\"])",
+    "opcoes": [
+     "Ana",
+     "Dá KeyError",
+     "None",
+     "nome"
+    ],
+    "certa": 1,
+    "explicacao": "A chave é \"nome\", minúsculo. **Nome com N maiúsculo é outra chave**, que não existe: KeyError.",
+    "confere": true,
+    "erro": "KeyError"
+   },
+   "exercicio": {
+    "enunciado": "O dicionário `sensor` está no editor. Mostre `S7 está em Itu e mede 130 L/h`, pegando cada valor pela chave.",
+    "inicial": "sensor = {\"id\": \"S7\", \"cidade\": \"Itu\", \"leitura\": 130}\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S7 está em Itu e mede 130 L/h"
+     }
+    ],
+    "deve": [
+     "sensor\\[[\\\"']id[\\\"']\\]"
+    ],
+    "nao": [
+     "S7 está|em Itu"
+    ],
+    "dicas": [
+     "sensor[\"id\"], sensor[\"cidade\"] e sensor[\"leitura\"].",
+     "Dentro da f-string, use aspas simples nas chaves: {sensor['id']}."
+    ],
+    "solucao": "sensor = {\"id\": \"S7\", \"cidade\": \"Itu\", \"leitura\": 130}\nprint(f\"{sensor['id']} está em {sensor['cidade']} e mede {sensor['leitura']} L/h\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte o nome, a cidade e o plano do cliente e monte um dicionário com as chaves `nome`, `cidade` e `plano`. Mostre o dicionário e depois `Plano de Ana: Pro`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Ana",
+       "Itu",
+       "Pro"
+      ],
+      "esperado": "{'nome': 'Ana', 'cidade': 'Itu', 'plano': 'Pro'}\nPlano de Ana: Pro"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "cliente = {\"nome\": nome, \"cidade\": cidade, \"plano\": plano}",
+     "print(f\"Plano de {cliente['nome']}: {cliente['plano']}\")"
+    ],
+    "solucao": "nome = input(\"Nome? \")\ncidade = input(\"Cidade? \")\nplano = input(\"Plano? \")\ncliente = {\"nome\": nome, \"cidade\": cidade, \"plano\": plano}\nprint(cliente)\nprint(f\"Plano de {cliente['nome']}: {cliente['plano']}\")"
+   }
+  },
+  {
+   "id": "8.2",
+   "bloco": 8,
+   "titulo": "Criar, trocar e ler com segurança",
+   "termos": [
+    "get",
+    "update",
+    "default"
+   ],
+   "video": [
+    [
+     1,
+     8301,
+     "Dictionaries"
+    ]
+   ],
+   "cartao": "`d[\"chave\"] = valor` ==cria a chave, ou troca o valor== se ela já existe. Para ler sem risco de erro, use `d.get(\"chave\")`, que devolve None se não achar, ou `d.get(\"chave\", 0)`, que devolve o padrão. `\"chave\" in d` responde **se a chave existe**.",
+   "exemplo": "estoque = {\"sensor\": 5, \"cabo\": 12}\nestoque[\"luva\"] = 30\nestoque[\"sensor\"] = 4\nprint(estoque)\nprint(estoque.get(\"bomba\", 0))\nprint(\"cabo\" in estoque)",
+   "prever": {
+    "codigo": "d = {\"x\": 1}\nd[\"x\"] = 5\nd[\"y\"] = 2\nprint(d)",
+    "opcoes": [
+     "{'x': 5, 'y': 2}",
+     "{'x': 1, 'y': 2}",
+     "{'x': 1, 'x': 5, 'y': 2}",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "A chave x já existia: ==o valor é trocado==. A y é nova: entra no fim. Chave nunca se repete.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "d = {\"a\": 1}\nprint(d.get(\"b\"), d.get(\"b\", 0), \"a\" in d)",
+    "opcoes": [
+     "None 0 True",
+     "Dá KeyError",
+     "0 0 True",
+     "None None False"
+    ],
+    "certa": 0,
+    "explicacao": "O get ==nunca dá erro==: sem padrão devolve None; com padrão, devolve o padrão.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "O dicionário `precos` está no editor. Pergunte um item e mostre `Preço: R$ 49.90` (2 casas) ou `Item não cadastrado`, sem dar erro.",
+    "inicial": "precos = {\"sensor\": 49.9, \"cabo\": 12.5, \"luva\": 8.0}\n",
+    "casos": [
+     {
+      "entradas": [
+       "sensor"
+      ],
+      "esperado": "Preço: R$ 49.90"
+     },
+     {
+      "entradas": [
+       "bomba"
+      ],
+      "esperado": "Item não cadastrado"
+     }
+    ],
+    "deve": [
+     "\\bin\\b|get\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Confira com if item in precos: antes de ler.",
+     "Dentro do if: print(f\"Preço: R$ {precos[item]:.2f}\")."
+    ],
+    "solucao": "precos = {\"sensor\": 49.9, \"cabo\": 12.5, \"luva\": 8.0}\nitem = input(\"Item? \")\nif item in precos:\n    print(f\"Preço: R$ {precos[item]:.2f}\")\nelse:\n    print(\"Item não cadastrado\")"
+   },
+   "desafio": {
+    "enunciado": "Comece com `estoque = {\"sensor\": 5}`. Pergunte entradas no formato `item quantidade` (ex.: `cabo 10`) até `fim`, somando ao estoque (item novo começa do 0). No fim, mostre o dicionário.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "cabo 10",
+       "sensor 3",
+       "cabo 2",
+       "fim"
+      ],
+      "esperado": "{'sensor': 8, 'cabo': 12}"
+     },
+     {
+      "entradas": [
+       "fim"
+      ],
+      "esperado": "{'sensor': 5}"
+     }
+    ],
+    "deve": [
+     "get\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Quebre a entrada com split(): partes[0] é o item, int(partes[1]) a quantidade.",
+     "estoque[item] = estoque.get(item, 0) + qtd"
+    ],
+    "solucao": "estoque = {\"sensor\": 5}\nwhile True:\n    entrada = input(\"Item e quantidade (ou fim)? \")\n    if entrada == \"fim\":\n        break\n    partes = entrada.split()\n    item = partes[0]\n    qtd = int(partes[1])\n    estoque[item] = estoque.get(item, 0) + qtd\nprint(estoque)"
+   }
+  },
+  {
+   "id": "8.3",
+   "bloco": 8,
+   "titulo": "Remover e percorrer",
+   "termos": [
+    "items",
+    "keys",
+    "values"
+   ],
+   "video": [
+    [
+     1,
+     8301,
+     "Dictionaries"
+    ]
+   ],
+   "cartao": "`del d[\"chave\"]` apaga o par; `d.pop(\"chave\")` apaga e devolve o valor. `len(d)` conta os pares. Para percorrer: `for chave in d:` passa pelas chaves, `d.values()` dá os valores e `for k, v in d.items():` ==dá os dois juntos==, o jeito mais usado.",
+   "exemplo": "consumo = {\"AgroVale\": 320, \"Sítio Sol\": 150, \"Rio Azul\": 480}\ndel consumo[\"Sítio Sol\"]\nfor cliente, m3 in consumo.items():\n    print(f\"{cliente}: {m3} m³\")\nprint(\"Total:\", sum(consumo.values()))",
+   "prever": {
+    "codigo": "d = {\"a\": 1, \"b\": 2, \"c\": 3}\nd.pop(\"b\")\nfor k in d:\n    print(k, end=\" \")",
+    "opcoes": [
+     "a c",
+     "1 3",
+     "a b c",
+     "b"
+    ],
+    "certa": 0,
+    "explicacao": "O for direto no dicionário ==passa pelas chaves==. A b foi removida.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "d = {\"x\": 10, \"y\": 20}\nprint(len(d), max(d.values()), sorted(d))",
+    "opcoes": [
+     "2 20 ['x', 'y']",
+     "4 20 ['x', 'y']",
+     "2 y ['x', 'y']",
+     "2 20 [10, 20]"
+    ],
+    "certa": 0,
+    "explicacao": "São 2 pares. O maior valor é 20. ==sorted(d) ordena as chaves==, não os valores.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "O dicionário `consumo` (cliente: m³) está no editor. Mostre cada cliente acima de 300 m³ no formato `AgroVale: 320 m³` e, no fim, `Total geral: 950 m³`.",
+    "inicial": "consumo = {\"AgroVale\": 320, \"Sítio Sol\": 150, \"Rio Azul\": 480}\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "AgroVale: 320 m³\nRio Azul: 480 m³\nTotal geral: 950 m³"
+     }
+    ],
+    "deve": [
+     "\\.items\\(\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "for cliente, m3 in consumo.items(): com um if m3 > 300.",
+     "O total é sum(consumo.values())."
+    ],
+    "solucao": "consumo = {\"AgroVale\": 320, \"Sítio Sol\": 150, \"Rio Azul\": 480}\nfor cliente, m3 in consumo.items():\n    if m3 > 300:\n        print(f\"{cliente}: {m3} m³\")\nprint(f\"Total geral: {sum(consumo.values())} m³\")"
+   },
+   "desafio": {
+    "enunciado": "O `estoque` está no editor. Pergunte um item para dar baixa: se existir, apague com `pop` e mostre `Baixa: cabo (12 unidades)`; senão, `Item não existe`. Depois mostre `Itens restantes: 2`.",
+    "inicial": "estoque = {\"sensor\": 5, \"cabo\": 12, \"luva\": 30}\n",
+    "casos": [
+     {
+      "entradas": [
+       "cabo"
+      ],
+      "esperado": "Baixa: cabo (12 unidades)\nItens restantes: 2"
+     },
+     {
+      "entradas": [
+       "bomba"
+      ],
+      "esperado": "Item não existe\nItens restantes: 3"
+     }
+    ],
+    "deve": [
+     "pop\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "if item in estoque: qtd = estoque.pop(item).",
+     "No fim: print(\"Itens restantes:\", len(estoque))."
+    ],
+    "solucao": "estoque = {\"sensor\": 5, \"cabo\": 12, \"luva\": 30}\nitem = input(\"Item? \")\nif item in estoque:\n    qtd = estoque.pop(item)\n    print(f\"Baixa: {item} ({qtd} unidades)\")\nelse:\n    print(\"Item não existe\")\nprint(\"Itens restantes:\", len(estoque))"
+   }
+  },
+  {
+   "id": "8.4",
+   "bloco": 8,
+   "titulo": "Contar com dicionário",
+   "termos": [
+    "counting",
+    "frequency",
+    "pattern"
+   ],
+   "video": [
+    [
+     1,
+     8781,
+     "Emoji Converter"
+    ]
+   ],
+   "cartao": "Um padrão que resolve muita coisa: ==contar ocorrências com um dicionário==. Para cada item, `contagem[item] = contagem.get(item, 0) + 1`. No fim, cada chave diz quantas vezes apareceu. **Serve para chamados por categoria, palavras num texto, erros por tipo.**",
+   "exemplo": "chamados = [\"vazamento\", \"leitura\", \"vazamento\", \"acesso\", \"vazamento\"]\ncontagem = {}\nfor c in chamados:\n    contagem[c] = contagem.get(c, 0) + 1\nprint(contagem)",
+   "prever": {
+    "codigo": "cont = {}\nfor letra in \"arara\":\n    cont[letra] = cont.get(letra, 0) + 1\nprint(cont)",
+    "opcoes": [
+     "{'a': 3, 'r': 2}",
+     "{'a': 1, 'r': 1}",
+     "{'r': 2, 'a': 3}",
+     "{'arara': 1}"
+    ],
+    "certa": 0,
+    "explicacao": "O a aparece primeiro, então ==é a primeira chave==. No fim: 3 letras a e 2 letras r.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Na primeira vez a chave não existe; o get devolve 0 em vez de dar erro",
+     "Para o dicionário ficar em ordem",
+     "Porque o + 1 só funciona com get",
+     "Para apagar a chave depois"
+    ],
+    "certa": 0,
+    "explicacao": "Com `contagem[item] + 1`, ==a primeira ocorrência daria KeyError==. O get(item, 0) começa a contagem do zero.",
+    "confere": false,
+    "pergunta": "Por que o contador usa `contagem.get(item, 0)` e não `contagem[item]`?"
+   },
+   "exercicio": {
+    "enunciado": "Pergunte uma frase e mostre quantas vezes cada palavra aparece, na ordem em que cada uma aparece pela primeira vez: `água: 2`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "água limpa água boa"
+      ],
+      "esperado": "água: 2\nlimpa: 1\nboa: 1"
+     },
+     {
+      "entradas": [
+       "ok"
+      ],
+      "esperado": "ok: 1"
+     }
+    ],
+    "deve": [
+     "get\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Percorra frase.split() e conte com get.",
+     "Depois: for palavra, n in contagem.items(): print(f\"{palavra}: {n}\")."
+    ],
+    "solucao": "frase = input(\"Frase? \")\ncontagem = {}\nfor palavra in frase.split():\n    contagem[palavra] = contagem.get(palavra, 0) + 1\nfor palavra, n in contagem.items():\n    print(f\"{palavra}: {n}\")"
+   },
+   "desafio": {
+    "enunciado": "A lista `erros` (tipos de erro do dia) está no editor. Mostre o tipo mais frequente e quantas vezes: `Mais comum: timeout (3x)`.",
+    "inicial": "erros = [\"timeout\", \"senha\", \"timeout\", \"sensor\", \"timeout\", \"senha\"]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Mais comum: timeout (3x)"
+     }
+    ],
+    "deve": [
+     "get\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Primeiro conte tudo num dicionário.",
+     "Depois percorra os items() guardando o maior n e o tipo dele."
+    ],
+    "solucao": "erros = [\"timeout\", \"senha\", \"timeout\", \"sensor\", \"timeout\", \"senha\"]\ncontagem = {}\nfor e in erros:\n    contagem[e] = contagem.get(e, 0) + 1\nmais = \"\"\nmaior = 0\nfor tipo, n in contagem.items():\n    if n > maior:\n        maior = n\n        mais = tipo\nprint(f\"Mais comum: {mais} ({maior}x)\")"
+   }
+  },
+  {
+   "id": "8.5",
+   "bloco": 8,
+   "titulo": "Lista de dicionários: registros",
+   "termos": [
+    "record",
+    "list of dicts",
+    "dataset"
+   ],
+   "video": [
+    [
+     1,
+     8301,
+     "Dictionaries"
+    ]
+   ],
+   "cartao": "Uma ==lista de dicionários é uma tabela com nomes nas colunas==: cada dicionário é uma linha (um registro). `clientes[0][\"nome\"]` é o nome do primeiro. **É exatamente o formato que chega de planilhas e APIs**, então você vai ver isso todo dia.",
+   "exemplo": "clientes = [\n    {\"nome\": \"AgroVale\", \"cidade\": \"Sorocaba\", \"sensores\": 12},\n    {\"nome\": \"Sítio Sol\", \"cidade\": \"Itu\", \"sensores\": 3},\n]\nfor c in clientes:\n    print(f\"{c['nome']} ({c['cidade']}): {c['sensores']} sensores\")\nprint(clientes[1][\"nome\"])",
+   "prever": {
+    "codigo": "l = [{\"n\": 1}, {\"n\": 5}]\nprint(l[1][\"n\"] + l[0][\"n\"])",
+    "opcoes": [
+     "6",
+     "15",
+     "51",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Primeiro a posição na lista, depois a chave: 5 + 1 = **6**.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "regs = [{\"ok\": True}, {\"ok\": False}, {\"ok\": True}]\nn = 0\nfor r in regs:\n    if r[\"ok\"]:\n        n += 1\nprint(n)",
+    "opcoes": [
+     "2",
+     "3",
+     "1",
+     "True"
+    ],
+    "certa": 0,
+    "explicacao": "Cada volta recebe ==um dicionário inteiro==. Dois deles têm ok True.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A lista `clientes` está no editor. Mostre o nome de cada cliente com mais de 5 sensores e, no fim, `Total de sensores: 23`.",
+    "inicial": "clientes = [{\"nome\": \"AgroVale\", \"sensores\": 12}, {\"nome\": \"Sítio Sol\", \"sensores\": 3}, {\"nome\": \"Rio Azul\", \"sensores\": 8}]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "AgroVale\nRio Azul\nTotal de sensores: 23"
+     }
+    ],
+    "deve": [
+     "for \\w+ in clientes"
+    ],
+    "nao": [],
+    "dicas": [
+     "for c in clientes: e use c[\"sensores\"] e c[\"nome\"].",
+     "Some todos os sensores num acumulador; mostre o nome só se passar de 5."
+    ],
+    "solucao": "clientes = [{\"nome\": \"AgroVale\", \"sensores\": 12}, {\"nome\": \"Sítio Sol\", \"sensores\": 3}, {\"nome\": \"Rio Azul\", \"sensores\": 8}]\ntotal = 0\nfor c in clientes:\n    total += c[\"sensores\"]\n    if c[\"sensores\"] > 5:\n        print(c[\"nome\"])\nprint(\"Total de sensores:\", total)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte 2 clientes (nome e consumo, inteiro), monte uma lista de dicionários com as chaves `nome` e `consumo` e mostre a lista. Depois mostre `Maior: Rio Azul`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "AgroVale",
+       "320",
+       "Rio Azul",
+       "480"
+      ],
+      "esperado": "[{'nome': 'AgroVale', 'consumo': 320}, {'nome': 'Rio Azul', 'consumo': 480}]\nMaior: Rio Azul"
+     }
+    ],
+    "deve": [
+     "append\\(\\s*\\{"
+    ],
+    "nao": [],
+    "dicas": [
+     "clientes.append({\"nome\": nome, \"consumo\": consumo}) dentro de um for.",
+     "Ache o maior percorrendo a lista e guardando o dicionário de maior consumo."
+    ],
+    "solucao": "clientes = []\nfor i in range(2):\n    nome = input(\"Cliente? \")\n    consumo = int(input(\"Consumo? \"))\n    clientes.append({\"nome\": nome, \"consumo\": consumo})\nprint(clientes)\nmaior = clientes[0]\nfor c in clientes:\n    if c[\"consumo\"] > maior[\"consumo\"]:\n        maior = c\nprint(\"Maior:\", maior[\"nome\"])"
+   }
+  },
+  {
+   "id": "8.6",
+   "bloco": 8,
+   "titulo": "Dados dentro de dados",
+   "termos": [
+    "nested dictionary",
+    "JSON",
+    "path"
+   ],
+   "video": [],
+   "cartao": "O valor de uma chave pode ser outro dicionário, ou uma lista. ==Para chegar lá, encadeie os colchetes==: `empresa[\"contato\"][\"email\"]`. **É assim que um JSON de verdade se parece**: camadas dentro de camadas. Leia de fora para dentro.",
+   "exemplo": "cliente = {\n    \"nome\": \"AgroVale\",\n    \"contato\": {\"email\": \"ti@agrovale.com\", \"tel\": \"15 3000-0000\"},\n    \"sensores\": [\"S1\", \"S2\"],\n}\nprint(cliente[\"contato\"][\"email\"])\nprint(cliente[\"sensores\"][-1])\ncliente[\"contato\"][\"tel\"] = \"15 3111-1111\"\nprint(cliente[\"contato\"])",
+   "prever": {
+    "codigo": "d = {\"a\": {\"b\": {\"c\": 7}}}\nprint(d[\"a\"][\"b\"][\"c\"])",
+    "opcoes": [
+     "7",
+     "{'c': 7}",
+     "Dá erro",
+     "c"
+    ],
+    "certa": 0,
+    "explicacao": "Cada colchete ==desce uma camada==: a, depois b, depois c, que vale 7.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "d = {\"lista\": [10, 20]}\nd[\"lista\"].append(30)\nprint(len(d[\"lista\"]))",
+    "opcoes": [
+     "3",
+     "2",
+     "1",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "d[\"lista\"] é uma lista de verdade: ==o append funciona direto nela==.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "O dicionário `pedido` está no editor. Mostre `Cliente: AgroVale`, `E-mail: ti@agrovale.com` e `Itens: 3`.",
+    "inicial": "pedido = {\"cliente\": {\"nome\": \"AgroVale\", \"email\": \"ti@agrovale.com\"}, \"itens\": [\"sensor\", \"cabo\", \"luva\"]}\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Cliente: AgroVale\nE-mail: ti@agrovale.com\nItens: 3"
+     }
+    ],
+    "deve": [
+     "\\]\\s*\\[\\s*[\\\"']"
+    ],
+    "nao": [],
+    "dicas": [
+     "O nome está em pedido[\"cliente\"][\"nome\"].",
+     "Os itens estão numa lista: len(pedido[\"itens\"])."
+    ],
+    "solucao": "pedido = {\"cliente\": {\"nome\": \"AgroVale\", \"email\": \"ti@agrovale.com\"}, \"itens\": [\"sensor\", \"cabo\", \"luva\"]}\nprint(\"Cliente:\", pedido[\"cliente\"][\"nome\"])\nprint(\"E-mail:\", pedido[\"cliente\"][\"email\"])\nprint(\"Itens:\", len(pedido[\"itens\"]))"
+   },
+   "desafio": {
+    "enunciado": "O `cadastro` está no editor. Pergunte um cliente e quantos sensores novos ele comprou; some ao cadastro e mostre `AgroVale (Sorocaba): 15 sensores`. Cliente que não existe: `Cliente não encontrado`.",
+    "inicial": "cadastro = {\"AgroVale\": {\"cidade\": \"Sorocaba\", \"sensores\": 12}, \"Sítio Sol\": {\"cidade\": \"Itu\", \"sensores\": 3}}\n",
+    "casos": [
+     {
+      "entradas": [
+       "AgroVale",
+       "3"
+      ],
+      "esperado": "AgroVale (Sorocaba): 15 sensores"
+     },
+     {
+      "entradas": [
+       "Lago Verde",
+       "1"
+      ],
+      "esperado": "Cliente não encontrado"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "if nome in cadastro: e depois cadastro[nome][\"sensores\"] += novos.",
+     "A cidade está em cadastro[nome][\"cidade\"]."
+    ],
+    "solucao": "cadastro = {\"AgroVale\": {\"cidade\": \"Sorocaba\", \"sensores\": 12}, \"Sítio Sol\": {\"cidade\": \"Itu\", \"sensores\": 3}}\nnome = input(\"Cliente? \")\nnovos = int(input(\"Sensores novos? \"))\nif nome in cadastro:\n    cadastro[nome][\"sensores\"] += novos\n    print(f\"{nome} ({cadastro[nome]['cidade']}): {cadastro[nome]['sensores']} sensores\")\nelse:\n    print(\"Cliente não encontrado\")"
+   }
+  },
+  {
+   "id": "8.7",
+   "bloco": 8,
+   "titulo": "Tuplas: dados que não mudam",
+   "termos": [
+    "tuple",
+    "immutable",
+    "unpacking"
+   ],
+   "video": [
+    [
+     1,
+     8005,
+     "Tuples"
+    ],
+    [
+     1,
+     8134,
+     "Unpacking"
+    ]
+   ],
+   "cartao": "Uma ==tupla é como uma lista que não muda==: `ponto = (-23.5, -47.4)`. Use para dados fixos, como coordenadas. !!Tentar mudar dá TypeError!!. O ==desempacotamento== vale para elas: `lat, lon = ponto`. E o truque clássico para trocar valores: `a, b = b, a`.",
+   "exemplo": "ponto = (-23.50, -47.45)\nlat, lon = ponto\nprint(\"Latitude:\", lat)\nprint(len(ponto), ponto[1])\na, b = 1, 2\na, b = b, a\nprint(a, b)",
+   "prever": {
+    "codigo": "t = (1, 2, 3)\nx, y, z = t\nprint(z, x)",
+    "opcoes": [
+     "3 1",
+     "1 3",
+     "(3, 1)",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Cada variável ==recebe o valor da mesma posição==: x = 1, y = 2, z = 3.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "t = (1, 2)\nt[0] = 9",
+    "opcoes": [
+     "(9, 2)",
+     "Dá TypeError",
+     "Dá IndexError",
+     "(1, 2)"
+    ],
+    "certa": 1,
+    "explicacao": "Tuplas são imutáveis: **não aceitam troca de item**. Por isso são seguras para dados fixos.",
+    "confere": true,
+    "erro": "TypeError"
+   },
+   "exercicio": {
+    "enunciado": "Pergunte dois números inteiros, guarde em `a` e `b` e **troque os valores** numa linha só, sem variável extra. Mostre `a = 7, b = 3` (para 3 e 7).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "3",
+       "7"
+      ],
+      "esperado": "a = 7, b = 3"
+     },
+     {
+      "entradas": [
+       "1",
+       "1"
+      ],
+      "esperado": "a = 1, b = 1"
+     }
+    ],
+    "deve": [
+     "a\\s*,\\s*b\\s*=\\s*b\\s*,\\s*a"
+    ],
+    "nao": [],
+    "dicas": [
+     "Do lado direito, monte a tupla na ordem nova.",
+     "a, b = b, a"
+    ],
+    "solucao": "a = int(input(\"a? \"))\nb = int(input(\"b? \"))\na, b = b, a\nprint(f\"a = {a}, b = {b}\")"
+   },
+   "desafio": {
+    "enunciado": "A lista `leituras` tem tuplas `(sensor, valor)`. Mostre só os sensores acima de 100 no formato `S2 → 130` e, no fim, a tupla de maior valor: `Maior: ('S2', 130)`.",
+    "inicial": "leituras = [(\"S1\", 95), (\"S2\", 130), (\"S3\", 101)]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S2 → 130\nS3 → 101\nMaior: ('S2', 130)"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "for sensor, valor in leituras: desempacota cada tupla.",
+     "Guarde a tupla inteira do maior: maior = (sensor, valor), comparando com maior[1]."
+    ],
+    "solucao": "leituras = [(\"S1\", 95), (\"S2\", 130), (\"S3\", 101)]\nmaior = leituras[0]\nfor sensor, valor in leituras:\n    if valor > 100:\n        print(f\"{sensor} → {valor}\")\n    if valor > maior[1]:\n        maior = (sensor, valor)\nprint(\"Maior:\", maior)"
+   }
+  },
+  {
+   "id": "8.8",
+   "bloco": 8,
+   "titulo": "Sets: sem repetição",
+   "termos": [
+    "set",
+    "union",
+    "intersection"
+   ],
+   "video": [],
+   "cartao": "Um ==set guarda itens sem repetir e sem ordem==: `{\"a\", \"b\"}`. `set(lista)` **tira as repetições**. `s.add(x)` adiciona e `x in s` é muito rápido. Operações: `a | b` (união), `a & b` (o que tem nos dois) e `a - b` (o que só tem em a). !!Atenção!!: `{}` vazio é dicionário; set vazio é `set()`.",
+   "exemplo": "visitas = [\"AgroVale\", \"Rio Azul\", \"AgroVale\", \"Sítio Sol\", \"Rio Azul\"]\nunicos = set(visitas)\nprint(len(unicos))\nprint(sorted(unicos))\nsemana1 = {\"AgroVale\", \"Rio Azul\"}\nsemana2 = {\"Rio Azul\", \"Sítio Sol\"}\nprint(sorted(semana1 & semana2))\nprint(sorted(semana1 | semana2))",
+   "prever": {
+    "codigo": "print(len(set([1, 2, 2, 3, 3, 3])))",
+    "opcoes": [
+     "3",
+     "6",
+     "1",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O set ==guarda cada valor uma vez só==: 1, 2 e 3.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(sorted(a - b), sorted(b - a))",
+    "opcoes": [
+     "[1] [4]",
+     "[1, 4] []",
+     "[2, 3] [2, 3]",
+     "[4] [1]"
+    ],
+    "certa": 0,
+    "explicacao": "a - b é ==o que está em a e não está em b==. A ordem importa na diferença. O sorted só deixa a saída em ordem.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte uma linha de códigos de sensores separados por espaço (com repetições) e mostre `Únicos: 3` e os códigos sem repetir, em ordem, separados por `, `.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "S2 S1 S2 S3 S1"
+      ],
+      "esperado": "Únicos: 3\nS1, S2, S3"
+     },
+     {
+      "entradas": [
+       "S9"
+      ],
+      "esperado": "Únicos: 1\nS9"
+     }
+    ],
+    "deve": [
+     "set\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "unicos = set(linha.split())",
+     "\", \".join(sorted(unicos)) mostra em ordem."
+    ],
+    "solucao": "unicos = set(input(\"Códigos? \").split())\nprint(\"Únicos:\", len(unicos))\nprint(\", \".join(sorted(unicos)))"
+   },
+   "desafio": {
+    "enunciado": "Os sets `contrato` e `instalados` estão no editor. Mostre `Faltam instalar: S3, S4` (estão no contrato e não foram instalados) e `Fora do contrato: S9`, em ordem.",
+    "inicial": "contrato = {\"S1\", \"S2\", \"S3\", \"S4\"}\ninstalados = {\"S1\", \"S2\", \"S9\"}\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Faltam instalar: S3, S4\nFora do contrato: S9"
+     }
+    ],
+    "deve": [
+     "\\w+\\s*-\\s*\\w+"
+    ],
+    "nao": [],
+    "dicas": [
+     "Diferença: contrato - instalados e instalados - contrato.",
+     "Mostre com \", \".join(sorted(...))."
+    ],
+    "solucao": "contrato = {\"S1\", \"S2\", \"S3\", \"S4\"}\ninstalados = {\"S1\", \"S2\", \"S9\"}\nprint(\"Faltam instalar:\", \", \".join(sorted(contrato - instalados)))\nprint(\"Fora do contrato:\", \", \".join(sorted(instalados - contrato)))"
+   }
+  },
+  {
+   "id": "8.9",
+   "bloco": 8,
+   "titulo": "Agrupar por categoria",
+   "termos": [
+    "group by",
+    "setdefault",
+    "dict of lists"
+   ],
+   "video": [],
+   "cartao": "Para ==agrupar itens por categoria==, use um dicionário em que cada valor é uma lista. `grupos.setdefault(chave, []).append(item)` faz tudo: **cria a lista vazia na primeira vez** e depois só adiciona. Resultado: `{\"vazamento\": [\"Ana\", \"Caio\"], ...}`.",
+   "exemplo": "chamados = [(\"Ana\", \"vazamento\"), (\"Bia\", \"leitura\"), (\"Caio\", \"vazamento\")]\ngrupos = {}\nfor cliente, tipo in chamados:\n    grupos.setdefault(tipo, []).append(cliente)\nfor tipo, nomes in grupos.items():\n    print(tipo, \"→\", \", \".join(nomes))",
+   "prever": {
+    "codigo": "g = {}\nfor n in [1, 2, 3, 4]:\n    g.setdefault(n % 2, []).append(n)\nprint(g)",
+    "opcoes": [
+     "{1: [1, 3], 0: [2, 4]}",
+     "{0: [2, 4], 1: [1, 3]}",
+     "{1: 3, 0: 4}",
+     "[[1, 3], [2, 4]]"
+    ],
+    "certa": 0,
+    "explicacao": "O 1 chega primeiro, então ==a chave 1 (ímpares) nasce primeiro==. Cada número vai para a lista do seu resto.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "d = {}\nd.setdefault(\"x\", []).append(1)\nd.setdefault(\"x\", []).append(2)\nprint(d)",
+    "opcoes": [
+     "{'x': [1, 2]}",
+     "{'x': [2]}",
+     "{'x': [1], 'x': [2]}",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Na segunda vez a chave já existe: ==o setdefault devolve a lista que já está lá== e não cria outra.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A lista `leituras` (sensor, valor) está no editor. Agrupe os valores por sensor e mostre `S1: [95, 102]` e `S2: [130]`, na ordem em que os sensores aparecem.",
+    "inicial": "leituras = [(\"S1\", 95), (\"S2\", 130), (\"S1\", 102)]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S1: [95, 102]\nS2: [130]"
+     }
+    ],
+    "deve": [
+     "setdefault\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "for sensor, valor in leituras: grupos.setdefault(sensor, []).append(valor)",
+     "Depois, for sensor, valores in grupos.items(): print(f\"{sensor}: {valores}\")."
+    ],
+    "solucao": "leituras = [(\"S1\", 95), (\"S2\", 130), (\"S1\", 102)]\ngrupos = {}\nfor sensor, valor in leituras:\n    grupos.setdefault(sensor, []).append(valor)\nfor sensor, valores in grupos.items():\n    print(f\"{sensor}: {valores}\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte palavras numa linha e agrupe por primeira letra. Mostre cada letra em ordem alfabética, com as palavras dela em ordem: `a: agua, ar`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "sol agua sal ar"
+      ],
+      "esperado": "a: agua, ar\ns: sal, sol"
+     },
+     {
+      "entradas": [
+       "x"
+      ],
+      "esperado": "x: x"
+     }
+    ],
+    "deve": [
+     "setdefault\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "A chave é palavra[0]. Agrupe com setdefault.",
+     "for letra in sorted(grupos): print(f\"{letra}: {', '.join(sorted(grupos[letra]))}\")"
+    ],
+    "solucao": "grupos = {}\nfor palavra in input(\"Palavras? \").split():\n    grupos.setdefault(palavra[0], []).append(palavra)\nfor letra in sorted(grupos):\n    print(f\"{letra}: {', '.join(sorted(grupos[letra]))}\")"
+   }
   }
  ],
  "testes": {
@@ -6932,6 +7732,73 @@
     "confere": true,
     "conceito": "7.7"
    }
+  ],
+  "8": [
+   {
+    "codigo": "d = {\"a\": 1}\nd[\"a\"] += 1\nprint(d[\"a\"])",
+    "opcoes": [
+     "2",
+     "1",
+     "Dá erro",
+     "{'a': 2}"
+    ],
+    "certa": 0,
+    "explicacao": "O valor da chave a vira 2.",
+    "confere": true,
+    "conceito": "8.2"
+   },
+   {
+    "codigo": "d = {\"x\": 1, \"y\": 2}\nprint(d.get(\"z\", 0) + len(d))",
+    "opcoes": [
+     "2",
+     "3",
+     "Dá KeyError",
+     "0"
+    ],
+    "certa": 0,
+    "explicacao": "get devolve 0; len é 2.",
+    "confere": true,
+    "conceito": "8.2"
+   },
+   {
+    "codigo": "c = {}\nfor x in \"aab\":\n    c[x] = c.get(x, 0) + 1\nprint(c[\"a\"])",
+    "opcoes": [
+     "2",
+     "1",
+     "3",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O a aparece duas vezes.",
+    "confere": true,
+    "conceito": "8.4"
+   },
+   {
+    "codigo": "a, b = (5, 6)\nprint(b)",
+    "opcoes": [
+     "6",
+     "5",
+     "(5, 6)",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "b recebe o segundo valor.",
+    "confere": true,
+    "conceito": "8.7"
+   },
+   {
+    "codigo": "print(len({1, 1, 2} | {2, 3}))",
+    "opcoes": [
+     "3",
+     "5",
+     "4",
+     "2"
+    ],
+    "certa": 0,
+    "explicacao": "A união sem repetir: 1, 2 e 3.",
+    "confere": true,
+    "conceito": "8.8"
+   }
   ]
  },
  "projetos": [
@@ -7378,6 +8245,64 @@
      "esperado": [
       "Acima de 500: nenhuma",
       "Última: 300 (crítica)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p8",
+   "bloco": 8,
+   "pasta": "projeto-8-inventario",
+   "arquivo": "inventario.py",
+   "titulo": "Inventário com reposição",
+   "resumo": "Um controle de estoque por comandos de texto, com mínimo por item e lista do que precisa repor.",
+   "conceitos": [
+    "dicionários",
+    "get e in",
+    "split",
+    "sorted"
+   ],
+   "pedido": [
+    "Leia comandos até `fim`: `entrada ITEM QTD`, `saida ITEM QTD` e `minimo ITEM QTD`.",
+    "entrada mostra `Entrada: 10 sensor`. saida mostra `Saída: 3 sensor`, ou `Estoque insuficiente de sensor (tem 2)` se não houver o bastante. minimo mostra `Mínimo de sensor: 5`. Outro comando: `Comando inválido`.",
+    "No fim, mostre `=== ESTOQUE ===`, cada item em ordem alfabética (`cabo: 12`) e `Repor: sensor` (itens abaixo do mínimo, separados por `, `) ou `Repor: nada`."
+   ],
+   "modelo_saida": "Entrada: 10 sensor\nEntrada: 12 cabo\nSaída: 7 sensor\nMínimo de sensor: 5\nEstoque insuficiente de cabo (tem 12)\n=== ESTOQUE ===\ncabo: 12\nsensor: 3\nRepor: sensor",
+   "inicial": "# Projeto 8: Inventário com reposição\n# Mapa 5Qs\n# ENTRADA: comandos \"entrada|saida|minimo ITEM QTD\" até fim\n# FAZER: manter o estoque e os mínimos\n# RESTRIÇÕES: saída maior que o estoque é recusada; comando errado avisa\n# RESULTADO: as mensagens e o relatório do LEIAME.md\n# PASSOS:\n# 1. estoque = {} e minimos = {}\n# 2. while True: ler; fim -> break; partes = linha.split()\n# 3. if/elif para cada comando, usando estoque.get(item, 0)\n# 4. no fim: for item in sorted(estoque) e a lista de reposição",
+   "solucao": "estoque = {}\nminimos = {}\nwhile True:\n    linha = input(\"Comando? \")\n    if linha == \"fim\":\n        break\n    partes = linha.split()\n    if len(partes) != 3:\n        print(\"Comando inválido\")\n        continue\n    comando = partes[0]\n    item = partes[1]\n    qtd = int(partes[2])\n    if comando == \"entrada\":\n        estoque[item] = estoque.get(item, 0) + qtd\n        print(f\"Entrada: {qtd} {item}\")\n    elif comando == \"saida\":\n        if estoque.get(item, 0) < qtd:\n            print(f\"Estoque insuficiente de {item} (tem {estoque.get(item, 0)})\")\n        else:\n            estoque[item] -= qtd\n            print(f\"Saída: {qtd} {item}\")\n    elif comando == \"minimo\":\n        minimos[item] = qtd\n        print(f\"Mínimo de {item}: {qtd}\")\n    else:\n        print(\"Comando inválido\")\nprint(\"=== ESTOQUE ===\")\nrepor = []\nfor item in sorted(estoque):\n    print(f\"{item}: {estoque[item]}\")\n    if estoque[item] < minimos.get(item, 0):\n        repor.append(item)\nprint(\"Repor:\", \", \".join(repor) if len(repor) > 0 else \"nada\")",
+   "casos": [
+    {
+     "entradas": [
+      "entrada sensor 10",
+      "entrada cabo 12",
+      "saida sensor 7",
+      "minimo sensor 5",
+      "saida cabo 20",
+      "fim"
+     ],
+     "esperado": [
+      "Entrada: 10 sensor",
+      "Entrada: 12 cabo",
+      "Saída: 7 sensor",
+      "Mínimo de sensor: 5",
+      "Estoque insuficiente de cabo (tem 12)",
+      "=== ESTOQUE ===",
+      "cabo: 12",
+      "sensor: 3",
+      "Repor: sensor"
+     ]
+    },
+    {
+     "entradas": [
+      "entrada luva 4",
+      "comprar luva 2",
+      "fim"
+     ],
+     "esperado": [
+      "Entrada: 4 luva",
+      "Comando inválido",
+      "luva: 4",
+      "Repor: nada"
      ]
     }
    ]
@@ -8347,6 +9272,133 @@
     "concluir: n = int(input()); if 1 <= n <= len(tarefas): print(\"Concluída:\", tarefas.pop(n - 1))."
    ],
    "solucao": "def adicionar(tarefas):\n    tarefas.append(input(\"Tarefa? \"))\n    print(\"Tarefa adicionada\")\n\ndef listar(tarefas):\n    if len(tarefas) == 0:\n        print(\"Nenhuma tarefa\")\n    for n, t in enumerate(tarefas, 1):\n        print(f\"{n}. {t}\")\n\ndef concluir(tarefas):\n    n = int(input(\"Número? \"))\n    if 1 <= n <= len(tarefas):\n        print(\"Concluída:\", tarefas.pop(n - 1))\n    else:\n        print(\"Número inválido\")\n\ndef main():\n    tarefas = []\n    while True:\n        opcao = input(\"1 adicionar, 2 listar, 3 concluir, 0 sair: \")\n        if opcao == \"0\":\n            break\n        elif opcao == \"1\":\n            adicionar(tarefas)\n        elif opcao == \"2\":\n            listar(tarefas)\n        elif opcao == \"3\":\n            concluir(tarefas)\n    print(\"Até logo\")\n\nmain()"
+  },
+  {
+   "id": "m8-1",
+   "bloco": 8,
+   "nivel": 1,
+   "titulo": "Agenda de contatos",
+   "resumo": "Nome e telefone num dicionário: o cadastro mais simples que existe.",
+   "requer": "8.3",
+   "enunciado": "Repita o menu até `0`: `1` pergunta nome e telefone e mostra `Salvo`; `2` pergunta um nome e mostra `Tel: 1111` ou `Não encontrado`; `3` mostra cada contato em ordem alfabética (`Ana: 1111`) ou `Agenda vazia`. Com `0`, mostre `Até logo`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "1",
+      "Bia",
+      "2222",
+      "1",
+      "Ana",
+      "1111",
+      "2",
+      "Ana",
+      "2",
+      "Caio",
+      "3",
+      "0"
+     ],
+     "esperado": "Salvo\nSalvo\nTel: 1111\nNão encontrado\nAna: 1111\nBia: 2222\nAté logo"
+    },
+    {
+     "entradas": [
+      "3",
+      "0"
+     ],
+     "esperado": "Agenda vazia\nAté logo"
+    }
+   ],
+   "deve": [
+    "=\\s*\\{\\s*\\}"
+   ],
+   "nao": [],
+   "dicas": [
+    "agenda = {} antes do laço. Salvar é agenda[nome] = tel.",
+    "Buscar: if nome in agenda. Listar: for nome in sorted(agenda)."
+   ],
+   "solucao": "agenda = {}\nwhile True:\n    opcao = input(\"1 salvar, 2 buscar, 3 listar, 0 sair: \")\n    if opcao == \"0\":\n        break\n    elif opcao == \"1\":\n        nome = input(\"Nome? \")\n        agenda[nome] = input(\"Telefone? \")\n        print(\"Salvo\")\n    elif opcao == \"2\":\n        nome = input(\"Nome? \")\n        if nome in agenda:\n            print(\"Tel:\", agenda[nome])\n        else:\n            print(\"Não encontrado\")\n    elif opcao == \"3\":\n        if len(agenda) == 0:\n            print(\"Agenda vazia\")\n        for nome in sorted(agenda):\n            print(f\"{nome}: {agenda[nome]}\")\nprint(\"Até logo\")"
+  },
+  {
+   "id": "m8-2",
+   "bloco": 8,
+   "nivel": 2,
+   "titulo": "Estoque com alerta de reposição",
+   "resumo": "Registros de estoque com mínimo por item, e o aviso do que comprar.",
+   "requer": "8.5",
+   "enunciado": "A lista `estoque` (item, qtd, minimo) está no editor. Pergunte movimentos no formato `item quantidade` até `fim` (quantidade positiva entra, negativa sai). Item desconhecido mostra `Item desconhecido: bomba`. No fim, mostre cada item (`sensor: 8`) e `Repor: cabo, luva` (abaixo do mínimo) ou `Nada para repor`.",
+   "inicial": "estoque = [\n    {\"item\": \"sensor\", \"qtd\": 3, \"minimo\": 5},\n    {\"item\": \"cabo\", \"qtd\": 10, \"minimo\": 12},\n    {\"item\": \"luva\", \"qtd\": 2, \"minimo\": 4},\n]\n",
+   "casos": [
+    {
+     "entradas": [
+      "sensor 5",
+      "cabo -2",
+      "bomba 1",
+      "fim"
+     ],
+     "esperado": "Item desconhecido: bomba\nsensor: 8\ncabo: 8\nluva: 2\nRepor: cabo, luva"
+    },
+    {
+     "entradas": [
+      "cabo 10",
+      "luva 3",
+      "fim"
+     ],
+     "esperado": "sensor: 3\ncabo: 20\nluva: 5\nRepor: sensor"
+    }
+   ],
+   "deve": [],
+   "nao": [],
+   "dicas": [
+    "Para cada movimento, procure o registro: `for r in estoque:` e `if r[\"item\"] == item:`.",
+    "Use uma flag para saber se achou; no fim, junte os itens com r[\"qtd\"] < r[\"minimo\"]."
+   ],
+   "solucao": "estoque = [\n    {\"item\": \"sensor\", \"qtd\": 3, \"minimo\": 5},\n    {\"item\": \"cabo\", \"qtd\": 10, \"minimo\": 12},\n    {\"item\": \"luva\", \"qtd\": 2, \"minimo\": 4},\n]\nwhile True:\n    linha = input(\"Movimento (ou fim)? \")\n    if linha == \"fim\":\n        break\n    partes = linha.split()\n    item = partes[0]\n    qtd = int(partes[1])\n    achou = False\n    for r in estoque:\n        if r[\"item\"] == item:\n            r[\"qtd\"] += qtd\n            achou = True\n    if not achou:\n        print(\"Item desconhecido:\", item)\nrepor = []\nfor r in estoque:\n    print(f\"{r['item']}: {r['qtd']}\")\n    if r[\"qtd\"] < r[\"minimo\"]:\n        repor.append(r[\"item\"])\nif len(repor) > 0:\n    print(\"Repor:\", \", \".join(repor))\nelse:\n    print(\"Nada para repor\")"
+  },
+  {
+   "id": "m8-3",
+   "bloco": 8,
+   "nivel": 3,
+   "titulo": "Chamados por categoria",
+   "resumo": "O relatório que todo gestor de suporte pede: quem abriu o quê.",
+   "requer": "8.9",
+   "enunciado": "Pergunte chamados no formato `cliente;categoria` até `fim`. Mostre cada categoria em ordem alfabética com a quantidade e os clientes sem repetir, em ordem: `vazamento (3): Ana, Caio`. Depois mostre `Mais comum: vazamento` (no empate, a primeira em ordem alfabética). Sem chamados, mostre `Nenhum chamado`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "Ana;vazamento",
+      "Bia;leitura",
+      "Caio;vazamento",
+      "Ana;vazamento",
+      "fim"
+     ],
+     "esperado": "leitura (1): Bia\nvazamento (3): Ana, Caio\nMais comum: vazamento"
+    },
+    {
+     "entradas": [
+      "Ana;acesso",
+      "Bia;leitura",
+      "fim"
+     ],
+     "esperado": "acesso (1): Ana\nleitura (1): Bia\nMais comum: acesso"
+    },
+    {
+     "entradas": [
+      "fim"
+     ],
+     "esperado": "Nenhum chamado"
+    }
+   ],
+   "deve": [
+    "setdefault\\(",
+    "set\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "Agrupe com setdefault(categoria, []).append(cliente). A quantidade é o len da lista; os clientes únicos saem de sorted(set(lista)).",
+    "Percorrendo as categorias em ordem e trocando o mais comum só quando len(...) for MAIOR, o empate fica com a primeira."
+   ],
+   "solucao": "grupos = {}\nwhile True:\n    linha = input(\"Chamado (ou fim)? \")\n    if linha == \"fim\":\n        break\n    partes = linha.split(\";\")\n    grupos.setdefault(partes[1], []).append(partes[0])\nif len(grupos) == 0:\n    print(\"Nenhum chamado\")\nelse:\n    mais = \"\"\n    maior = 0\n    for categoria in sorted(grupos):\n        clientes = grupos[categoria]\n        print(f\"{categoria} ({len(clientes)}): {', '.join(sorted(set(clientes)))}\")\n        if len(clientes) > maior:\n            maior = len(clientes)\n            mais = categoria\n    print(\"Mais comum:\", mais)"
   }
  ]
 }

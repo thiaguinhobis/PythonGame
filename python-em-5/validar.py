@@ -35,6 +35,9 @@ ENSINA = {
     "enumerate": "6.7", "zip": "6.7", "copy": "6.8",
     # bloco 7
     "def": "7.1", "return": "7.3", "None": "7.4", "global": "7.7", "->": "7.8",
+    # bloco 8
+    "get": "8.2", "keys": "8.3", "values": "8.3", "items": "8.3", "set": "8.8", "&": "8.8",
+    "setdefault": "8.9",
 }
 
 
