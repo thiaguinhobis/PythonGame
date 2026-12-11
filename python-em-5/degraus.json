@@ -56,6 +56,11 @@
    "id": 10,
    "titulo": "Classes e objetos",
    "resumo": "Juntar dados e ações num molde só: sensores, contas e clientes como objetos, do jeito que os sistemas de verdade são escritos."
+  },
+  {
+   "id": 11,
+   "titulo": "Python fluente",
+   "resumo": "O jeito Python de escrever: compreensões, funções de uma linha, ordenar por qualquer critério, recursão e geradores."
   }
  ],
  "degraus": [
@@ -8742,6 +8747,802 @@
     ],
     "solucao": "class EstoqueInsuficiente(Exception):\n    \"\"\"Não há quantidade suficiente no estoque.\"\"\"\n\ndef retirar(estoque, item, qtd):\n    if estoque[item] < qtd:\n        raise EstoqueInsuficiente(f\"só há {estoque[item]} {item}\")\n    estoque[item] -= qtd\n\nestoque = {\"sensor\": 5, \"cabo\": 12}\nitem = input(\"Item? \")\nqtd = int(input(\"Quantidade? \"))\ntry:\n    retirar(estoque, item, qtd)\n    print(f\"Retirado. Sobram {estoque[item]} {item}\")\nexcept EstoqueInsuficiente as e:\n    print(\"Erro:\", e)\nexcept KeyError:\n    print(\"Erro: item desconhecido\")"
    }
+  },
+  {
+   "id": "11.1",
+   "bloco": 11,
+   "titulo": "Compreensão de lista",
+   "termos": [
+    "list comprehension",
+    "expression",
+    "iterable"
+   ],
+   "video": [],
+   "cartao": "`[expressão for item in lista]` ==cria uma lista nova numa linha==: `dobros = [x * 2 for x in nums]`. É o mesmo que o for com append, só que mais curto. Leia assim: **\"x vezes 2, para cada x em nums\"**. A lista original não muda.",
+   "exemplo": "litros = [1200, 950, 1300]\nm3 = [l / 1000 for l in litros]\nprint(m3)\nnomes = [\"ana\", \"bia\"]\nprint([n.title() for n in nomes])\nprint([i * i for i in range(1, 6)])",
+   "prever": {
+    "codigo": "print([len(p) for p in [\"sol\", \"água\", \"ar\"]])",
+    "opcoes": [
+     "[3, 4, 2]",
+     "[3, 5, 2]",
+     "9",
+     "['sol', 'água', 'ar']"
+    ],
+    "certa": 0,
+    "explicacao": "Para cada palavra, ==entra na lista nova o len dela==. água tem 4 letras.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "v = [1, 2, 3]\nr = [x * 10 for x in v]\nprint(v, r)",
+    "opcoes": [
+     "[1, 2, 3] [10, 20, 30]",
+     "[10, 20, 30] [10, 20, 30]",
+     "[1, 2, 3] [1, 2, 3]",
+     "[10, 20, 30] [1, 2, 3]"
+    ],
+    "certa": 0,
+    "explicacao": "A compreensão **monta uma lista nova**: v continua igual.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte números inteiros separados por espaço. Usando compreensão, mostre a lista de inteiros e depois a lista dos quadrados.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "1 2 3"
+      ],
+      "esperado": "[1, 2, 3]\n[1, 4, 9]"
+     },
+     {
+      "entradas": [
+       "5"
+      ],
+      "esperado": "[5]\n[25]"
+     }
+    ],
+    "deve": [
+     "\\[[^\\]]*\\bfor\\b[^\\]]*\\bin\\b"
+    ],
+    "nao": [
+     "append\\("
+    ],
+    "dicas": [
+     "nums = [int(t) for t in input().split()]",
+     "quadrados = [n * n for n in nums]"
+    ],
+    "solucao": "nums = [int(t) for t in input(\"Números? \").split()]\nprint(nums)\nprint([n * n for n in nums])"
+   },
+   "desafio": {
+    "enunciado": "A lista `precos` (em reais) e a `cotacao` estão no editor. Com uma compreensão, monte os textos em dólar com 2 casas e mostre-os separados por `, `: `US$ 9.98, US$ 2.50, US$ 1.60`.",
+    "inicial": "precos = [49.9, 12.5, 8.0]\ncotacao = 5.0\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "US$ 9.98, US$ 2.50, US$ 1.60"
+     }
+    ],
+    "deve": [
+     "\\bfor \\w+ in precos\\]"
+    ],
+    "nao": [
+     "append\\("
+    ],
+    "dicas": [
+     "Cada item da lista nova é uma f-string: f\"US$ {p / cotacao:.2f}\".",
+     "\", \".join(lista)"
+    ],
+    "solucao": "precos = [49.9, 12.5, 8.0]\ncotacao = 5.0\ntextos = [f\"US$ {p / cotacao:.2f}\" for p in precos]\nprint(\", \".join(textos))"
+   }
+  },
+  {
+   "id": "11.2",
+   "bloco": 11,
+   "titulo": "Compreensão com if",
+   "termos": [
+    "filter",
+    "conditional expression",
+    "comprehension"
+   ],
+   "video": [],
+   "cartao": "Um `if` **no fim** filtra: `[x for x in nums if x > 100]`, ==só entra quem passa==. Para **trocar o valor** em vez de filtrar, a expressão condicional vai **na frente**: `[\"alto\" if x > 100 else \"ok\" for x in nums]`. Resumo: if no fim filtra; if-else na frente transforma.",
+   "exemplo": "leituras = [120, 95, 130, 80]\naltas = [x for x in leituras if x > 100]\nrotulos = [\"alto\" if x > 100 else \"ok\" for x in leituras]\nprint(altas)\nprint(rotulos)",
+   "prever": {
+    "codigo": "print([x for x in range(10) if x % 3 == 0])",
+    "opcoes": [
+     "[0, 3, 6, 9]",
+     "[3, 6, 9]",
+     "[0, 1, 2]",
+     "[True, False, False, True]"
+    ],
+    "certa": 0,
+    "explicacao": "Só entram os números com resto 0 na divisão por 3. ==O 0 também passa==.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print([x if x > 0 else 0 for x in [-2, 5, -1, 3]])",
+    "opcoes": [
+     "[0, 5, 0, 3]",
+     "[5, 3]",
+     "[-2, 5, -1, 3]",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "if-else na frente: ==todos entram==, mas os negativos viram 0.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A lista `emails` está no editor. Com uma compreensão, monte a lista dos que têm `@` e mostre-a; depois mostre `Válidos: 2`.",
+    "inicial": "emails = [\"ana@agro.com\", \"bia.agro.com\", \"caio@rio.com\", \"\"]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "['ana@agro.com', 'caio@rio.com']\nVálidos: 2"
+     }
+    ],
+    "deve": [
+     "\\bfor\\b[^\\]]*\\bif\\b"
+    ],
+    "nao": [
+     "append\\("
+    ],
+    "dicas": [
+     "[e for e in emails if \"@\" in e]",
+     "Válidos é o len da lista nova."
+    ],
+    "solucao": "emails = [\"ana@agro.com\", \"bia.agro.com\", \"caio@rio.com\", \"\"]\nvalidos = [e for e in emails if \"@\" in e]\nprint(validos)\nprint(\"Válidos:\", len(validos))"
+   },
+   "desafio": {
+    "enunciado": "A lista `clientes` (dicionários) está no editor. Numa compreensão só, monte a lista com os nomes **em maiúsculas** de quem tem plano `Pro` e mostre-a.",
+    "inicial": "clientes = [{\"nome\": \"AgroVale\", \"plano\": \"Pro\"}, {\"nome\": \"Sítio Sol\", \"plano\": \"Básico\"}, {\"nome\": \"Rio Azul\", \"plano\": \"Pro\"}]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "['AGROVALE', 'RIO AZUL']"
+     }
+    ],
+    "deve": [
+     "\\bfor\\b[^\\]]*\\bif\\b"
+    ],
+    "nao": [
+     "append\\("
+    ],
+    "dicas": [
+     "A expressão da frente é c[\"nome\"].upper(); o filtro vai no fim.",
+     "`[c[\"nome\"].upper() for c in clientes if c[\"plano\"] == \"Pro\"]`"
+    ],
+    "solucao": "clientes = [{\"nome\": \"AgroVale\", \"plano\": \"Pro\"}, {\"nome\": \"Sítio Sol\", \"plano\": \"Básico\"}, {\"nome\": \"Rio Azul\", \"plano\": \"Pro\"}]\nprint([c[\"nome\"].upper() for c in clientes if c[\"plano\"] == \"Pro\"])"
+   }
+  },
+  {
+   "id": "11.3",
+   "bloco": 11,
+   "titulo": "Compreensão de dicionário e de set",
+   "termos": [
+    "dict comprehension",
+    "set comprehension",
+    "invert"
+   ],
+   "video": [],
+   "cartao": "Com **chaves**, a compreensão monta um dicionário ou um set. `{nome: len(nome) for nome in nomes}` ==cria pares chave: valor==; `{c for c in cidades}` cria um set, sem repetir. Truque útil: inverter um dicionário com `{v: k for k, v in d.items()}`.",
+   "exemplo": "precos = {\"sensor\": 50.0, \"cabo\": 12.0}\ncom_aumento = {item: p * 1.5 for item, p in precos.items()}\nprint(com_aumento)\nregistros = [{\"cidade\": \"Itu\"}, {\"cidade\": \"Sorocaba\"}, {\"cidade\": \"Itu\"}]\ncidades = {r[\"cidade\"] for r in registros}\nprint(sorted(cidades))",
+   "prever": {
+    "codigo": "print({x: x * x for x in range(1, 4)})",
+    "opcoes": [
+     "{1: 1, 2: 4, 3: 9}",
+     "[1, 4, 9]",
+     "{1, 4, 9}",
+     "{0: 0, 1: 1, 2: 4}"
+    ],
+    "certa": 0,
+    "explicacao": "Para cada x, ==a chave é x e o valor é x vezes x==. range(1, 4) vai de 1 a 3.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "d = {\"a\": 1, \"b\": 2}\nprint({v: k for k, v in d.items()})",
+    "opcoes": [
+     "{1: 'a', 2: 'b'}",
+     "{'a': 1, 'b': 2}",
+     "{'1': 'a', '2': 'b'}",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Os papéis trocam: ==o valor vira chave e a chave vira valor==.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte palavras numa linha e mostre, com uma compreensão de dicionário, cada palavra com o seu tamanho.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "sol água"
+      ],
+      "esperado": "{'sol': 3, 'água': 4}"
+     },
+     {
+      "entradas": [
+       "ok"
+      ],
+      "esperado": "{'ok': 2}"
+     }
+    ],
+    "deve": [
+     "\\{[^}]*:[^}]*\\bfor\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Percorra input().split().",
+     "{p: len(p) for p in palavras}"
+    ],
+    "solucao": "palavras = input(\"Palavras? \").split()\nprint({p: len(p) for p in palavras})"
+   },
+   "desafio": {
+    "enunciado": "O dicionário `consumo` (m³) está no editor. Numa compreensão, monte um dicionário só com os clientes acima de 300 m³, com o valor **em litros** (×1000), e mostre-o.",
+    "inicial": "consumo = {\"AgroVale\": 320, \"Sítio Sol\": 150, \"Rio Azul\": 480}\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "{'AgroVale': 320000, 'Rio Azul': 480000}"
+     }
+    ],
+    "deve": [
+     "\\{[^}]*:[^}]*\\bfor\\b[^}]*\\bif\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Percorra consumo.items() e filtre com if no fim.",
+     "{c: m * 1000 for c, m in consumo.items() if m > 300}"
+    ],
+    "solucao": "consumo = {\"AgroVale\": 320, \"Sítio Sol\": 150, \"Rio Azul\": 480}\nprint({c: m * 1000 for c, m in consumo.items() if m > 300})"
+   }
+  },
+  {
+   "id": "11.4",
+   "bloco": 11,
+   "titulo": "lambda e ordenar por critério",
+   "termos": [
+    "lambda",
+    "key",
+    "sort by"
+   ],
+   "video": [],
+   "cartao": "`lambda x: x * 2` é uma ==função pequena, sem nome e de uma linha== (ela devolve a expressão). O uso mais comum: dizer ao sorted, max e min **o que comparar**, com `key=`: `sorted(clientes, key=lambda c: c[1])` ordena pelo segundo item. Qualquer função serve como key, até `len`. `reverse=True` inverte.",
+   "exemplo": "clientes = [(\"AgroVale\", 320), (\"Sítio Sol\", 150), (\"Rio Azul\", 480)]\npor_consumo = sorted(clientes, key=lambda c: c[1], reverse=True)\nprint(por_consumo)\nprint(max(clientes, key=lambda c: c[1]))\ndobro = lambda x: x * 2\nprint(dobro(21))",
+   "prever": {
+    "codigo": "print(sorted([\"banana\", \"kiwi\", \"uva\"], key=len))",
+    "opcoes": [
+     "['uva', 'kiwi', 'banana']",
+     "['banana', 'kiwi', 'uva']",
+     "[3, 4, 6]",
+     "['kiwi', 'uva', 'banana']"
+    ],
+    "certa": 0,
+    "explicacao": "Com key=len, ==a comparação é pelo tamanho==: 3, 4 e 6 letras.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(min([\"b\", \"A\", \"c\"], key=lambda s: s.lower()))",
+    "opcoes": [
+     "A",
+     "b",
+     "a",
+     "c"
+    ],
+    "certa": 0,
+    "explicacao": "A comparação usa a versão minúscula, mas ==o que volta é o item original==: \"A\".",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A lista `chamados` está no editor. Mostre cada cliente, do que gastou **mais horas** para o que gastou menos, no formato `Rio Azul: 9h`.",
+    "inicial": "chamados = [{\"cliente\": \"AgroVale\", \"horas\": 5}, {\"cliente\": \"Sítio Sol\", \"horas\": 2}, {\"cliente\": \"Rio Azul\", \"horas\": 9}]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Rio Azul: 9h\nAgroVale: 5h\nSítio Sol: 2h"
+     }
+    ],
+    "deve": [
+     "key\\s*=\\s*lambda"
+    ],
+    "nao": [],
+    "dicas": [
+     "sorted(chamados, key=lambda c: c[\"horas\"], reverse=True)",
+     "Depois, um for para mostrar cada um."
+    ],
+    "solucao": "chamados = [{\"cliente\": \"AgroVale\", \"horas\": 5}, {\"cliente\": \"Sítio Sol\", \"horas\": 2}, {\"cliente\": \"Rio Azul\", \"horas\": 9}]\nfor c in sorted(chamados, key=lambda c: c[\"horas\"], reverse=True):\n    print(f\"{c['cliente']}: {c['horas']}h\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte palavras numa linha e mostre-as ordenadas pelo tamanho e, no empate, em ordem alfabética, separadas por espaço.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "sol ar mar água céu"
+      ],
+      "esperado": "ar céu mar sol água"
+     },
+     {
+      "entradas": [
+       "b a"
+      ],
+      "esperado": "a b"
+     }
+    ],
+    "deve": [
+     "key\\s*=\\s*lambda"
+    ],
+    "nao": [],
+    "dicas": [
+     "Uma key pode devolver uma tupla: as tuplas se comparam item a item, primeiro o tamanho, depois o texto.",
+     "sorted(palavras, key=lambda p: (len(p), p))"
+    ],
+    "solucao": "palavras = input(\"Palavras? \").split()\nprint(\" \".join(sorted(palavras, key=lambda p: (len(p), p))))"
+   }
+  },
+  {
+   "id": "11.5",
+   "bloco": 11,
+   "titulo": "map e filter",
+   "termos": [
+    "map",
+    "filter",
+    "lazy"
+   ],
+   "video": [],
+   "cartao": "`map(função, lista)` ==aplica a função a cada item==; `filter(função, lista)` **deixa só os que dão True**. Os dois devolvem um objeto preguiçoso: use `list(...)` para ver. Clássico: `list(map(int, linha.split()))` converte uma linha inteira em números. A compreensão costuma ser mais legível, mas map e filter aparecem em código alheio e no PCEP.",
+   "exemplo": "linha = \"10 20 30\"\nnums = list(map(int, linha.split()))\nprint(nums, sum(nums))\npares = list(filter(lambda x: x % 2 == 0, [1, 2, 3, 4]))\nprint(pares)",
+   "prever": {
+    "codigo": "print(list(map(lambda x: x + 1, [1, 2, 3])))",
+    "opcoes": [
+     "[2, 3, 4]",
+     "[1, 2, 3]",
+     "9",
+     "[1, 2, 3, 1]"
+    ],
+    "certa": 0,
+    "explicacao": "map ==aplica a função a cada item== e o list mostra o resultado.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(list(filter(lambda s: len(s) > 2, [\"ab\", \"abc\", \"\", \"abcd\"])))",
+    "opcoes": [
+     "['abc', 'abcd']",
+     "['ab', 'abc', 'abcd']",
+     "[False, True, False, True]",
+     "[3, 4]"
+    ],
+    "certa": 0,
+    "explicacao": "filter não muda os itens: ==só decide quem fica==.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte números decimais numa linha e, com `map(float, ...)`, mostre `Soma: 6.5` e `Maior: 3.5`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "1.5 1.5 3.5"
+      ],
+      "esperado": "Soma: 6.5\nMaior: 3.5"
+     },
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "Soma: 2.0\nMaior: 2.0"
+     }
+    ],
+    "deve": [
+     "map\\(\\s*float"
+    ],
+    "nao": [],
+    "dicas": [
+     "nums = list(map(float, input().split()))",
+     "sum(nums) e max(nums)."
+    ],
+    "solucao": "nums = list(map(float, input(\"Números? \").split()))\nprint(\"Soma:\", sum(nums))\nprint(\"Maior:\", max(nums))"
+   },
+   "desafio": {
+    "enunciado": "Pergunte códigos numa linha. Com `map`, deixe todos em maiúsculas; com `filter`, mantenha só os que começam com `S`. Mostre a lista.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "s1 x2 S3 a4"
+      ],
+      "esperado": "['S1', 'S3']"
+     },
+     {
+      "entradas": [
+       "b1"
+      ],
+      "esperado": "[]"
+     }
+    ],
+    "deve": [
+     "map\\(",
+     "filter\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "maiusculos = map(lambda c: c.upper(), codigos)",
+     "list(filter(lambda c: c.startswith(\"S\"), maiusculos))"
+    ],
+    "solucao": "codigos = input(\"Códigos? \").split()\nmaiusculos = map(lambda c: c.upper(), codigos)\nprint(list(filter(lambda c: c.startswith(\"S\"), maiusculos)))"
+   }
+  },
+  {
+   "id": "11.6",
+   "bloco": 11,
+   "titulo": "any e all",
+   "termos": [
+    "any",
+    "all",
+    "predicate"
+   ],
+   "video": [],
+   "cartao": "`any(lista)` é True se ==pelo menos um item== for verdadeiro; `all(lista)` só se **todos** forem. Junte com uma compreensão: `any(x > 500 for x in leituras)` pergunta \"alguma leitura passou de 500?\" (sem os colchetes também funciona). Lista vazia: `any` dá False e `all` dá True.",
+   "exemplo": "leituras = [120, 95, 620]\nprint(any(x > 500 for x in leituras))\nprint(all(x > 0 for x in leituras))\ncampos = [\"Ana\", \"ana@agro.com\", \"\"]\nprint(all(campos))",
+   "prever": {
+    "codigo": "print(any([0, \"\", None]), all([1, \"a\", [0]]))",
+    "opcoes": [
+     "False True",
+     "True False",
+     "False False",
+     "True True"
+    ],
+    "certa": 0,
+    "explicacao": "0, \"\" e None ==são todos falsos==. Já [0] é uma lista com um item: verdadeira.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(any([]), all([]))",
+    "opcoes": [
+     "False True",
+     "False False",
+     "True True",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Na lista vazia, **ninguém é verdadeiro** (any False) e ==ninguém quebra a regra== (all True).",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte leituras inteiras numa linha e mostre `Algum alerta: True` (alguma acima de 500) e `Todas válidas: True` (todas 0 ou mais).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "120 620 95"
+      ],
+      "esperado": "Algum alerta: True\nTodas válidas: True"
+     },
+     {
+      "entradas": [
+       "10 -3"
+      ],
+      "esperado": "Algum alerta: False\nTodas válidas: False"
+     }
+    ],
+    "deve": [
+     "any\\(",
+     "all\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Converta com [int(t) for t in input().split()].",
+     "any(x > 500 for x in nums) e all(x >= 0 for x in nums)."
+    ],
+    "solucao": "nums = [int(t) for t in input(\"Leituras? \").split()]\nprint(\"Algum alerta:\", any(x > 500 for x in nums))\nprint(\"Todas válidas:\", all(x >= 0 for x in nums))"
+   },
+   "desafio": {
+    "enunciado": "Pergunte uma senha e mostre `Senha forte` se ela tiver 8 caracteres ou mais, algum número e alguma letra maiúscula. Senão, `Senha fraca`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Agua2024"
+      ],
+      "esperado": "Senha forte"
+     },
+     {
+      "entradas": [
+       "agua2024"
+      ],
+      "esperado": "Senha fraca"
+     },
+     {
+      "entradas": [
+       "Ab1"
+      ],
+      "esperado": "Senha fraca"
+     },
+     {
+      "entradas": [
+       "AguaLimpa"
+      ],
+      "esperado": "Senha fraca"
+     }
+    ],
+    "deve": [
+     "any\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Algum número: any(c in \"0123456789\" for c in senha).",
+     "Alguma maiúscula: any(c in \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\" for c in senha)."
+    ],
+    "solucao": "senha = input(\"Senha? \")\ntem_numero = any(c in \"0123456789\" for c in senha)\ntem_maiuscula = any(c in \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\" for c in senha)\nif len(senha) >= 8 and tem_numero and tem_maiuscula:\n    print(\"Senha forte\")\nelse:\n    print(\"Senha fraca\")"
+   }
+  },
+  {
+   "id": "11.7",
+   "bloco": 11,
+   "titulo": "*args e **kwargs",
+   "termos": [
+    "*args",
+    "**kwargs",
+    "unpacking"
+   ],
+   "video": [],
+   "cartao": "`def somar(*nums):` aceita ==quantos argumentos vierem==; dentro, nums é uma **tupla**. `def ficha(**dados):` aceita argumentos nomeados quaisquer; dentro, dados é um **dicionário**. Na chamada, o `*` faz o contrário: `print(*lista)` passa cada item separado.",
+   "exemplo": "def media(*valores):\n    return sum(valores) / len(valores)\n\ndef ficha(nome, **extras):\n    print(\"Cliente:\", nome)\n    for chave, valor in extras.items():\n        print(f\"  {chave}: {valor}\")\n\nprint(media(10, 20, 30))\nficha(\"AgroVale\", cidade=\"Sorocaba\", sensores=12)\nnums = [1, 2, 3]\nprint(*nums)",
+   "prever": {
+    "codigo": "def f(*a):\n    return len(a)\n\nprint(f(), f(1, 2, 3))",
+    "opcoes": [
+     "0 3",
+     "Dá TypeError",
+     "1 3",
+     "0 1"
+    ],
+    "certa": 0,
+    "explicacao": "Sem argumentos, ==a tupla fica vazia==. Com três, ela tem três itens.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def f(**k):\n    return k\n\nprint(f(a=1, b=2))",
+    "opcoes": [
+     "{'a': 1, 'b': 2}",
+     "(1, 2)",
+     "['a', 'b']",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Os argumentos nomeados ==viram um dicionário==: o nome é a chave.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Escreva `maior_de(*nums)`, que devolve o maior número recebido, ou `None` se não receber nenhum. O uso está no editor.",
+    "inicial": "# escreva maior_de aqui\n\nprint(maior_de(3, 9, 2))\nprint(maior_de())\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "9\nNone"
+     }
+    ],
+    "deve": [
+     "def maior_de\\(\\s*\\*\\w+\\s*\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "`if len(nums) == 0: return None`",
+     "Senão, return max(nums)."
+    ],
+    "solucao": "def maior_de(*nums):\n    if len(nums) == 0:\n        return None\n    return max(nums)\n\nprint(maior_de(3, 9, 2))\nprint(maior_de())"
+   },
+   "desafio": {
+    "enunciado": "Escreva `montar_url(base, **params)`, que devolve a base e, se houver parâmetros, `?` e os pares `nome=valor` ligados por `&`. O uso está no editor.",
+    "inicial": "# escreva montar_url aqui\n\nprint(montar_url(\"api.agua.com/leituras\", sensor=\"S1\", dia=10))\nprint(montar_url(\"api.agua.com/status\"))\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "api.agua.com/leituras?sensor=S1&dia=10\napi.agua.com/status"
+     }
+    ],
+    "deve": [
+     "\\*\\*params"
+    ],
+    "nao": [],
+    "dicas": [
+     "partes = [f\"{k}={v}\" for k, v in params.items()]",
+     "Se a lista estiver vazia, devolva só a base; senão, base + \"?\" + \"&\".join(partes)."
+    ],
+    "solucao": "def montar_url(base, **params):\n    partes = [f\"{k}={v}\" for k, v in params.items()]\n    if len(partes) == 0:\n        return base\n    return base + \"?\" + \"&\".join(partes)\n\nprint(montar_url(\"api.agua.com/leituras\", sensor=\"S1\", dia=10))\nprint(montar_url(\"api.agua.com/status\"))"
+   }
+  },
+  {
+   "id": "11.8",
+   "bloco": 11,
+   "titulo": "Recursão",
+   "termos": [
+    "recursion",
+    "base case",
+    "RecursionError"
+   ],
+   "video": [],
+   "cartao": "Uma função **recursiva** ==chama a si mesma com um problema menor==. Ela precisa de duas partes: o **caso base** (onde para) e o **passo** (chama a si com algo menor). Ex.: `fatorial(n)` é `n * fatorial(n - 1)`, e `fatorial(1)` é 1. !!Sem caso base, ela não para!!: RecursionError. Brilha em coisas aninhadas, como pastas dentro de pastas.",
+   "exemplo": "def contagem(n):\n    if n == 0:\n        print(\"Fogo!\")\n        return\n    print(n)\n    contagem(n - 1)\n\ndef fatorial(n):\n    if n <= 1:\n        return 1\n    return n * fatorial(n - 1)\n\ncontagem(3)\nprint(fatorial(5))",
+   "prever": {
+    "codigo": "def soma(n):\n    if n == 0:\n        return 0\n    return n + soma(n - 1)\n\nprint(soma(4))",
+    "opcoes": [
+     "10",
+     "4",
+     "0",
+     "Dá RecursionError"
+    ],
+    "certa": 0,
+    "explicacao": "soma(4) = 4 + soma(3) = 4 + 3 + 2 + 1 + ==0, o caso base==. Total: 10.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Ela se chama para sempre, até o Python parar com RecursionError",
+     "Ela devolve None",
+     "Ela roda uma vez só",
+     "O Python descobre o caso base sozinho"
+    ],
+    "certa": 0,
+    "explicacao": "Cada chamada ocupa memória. Sem caso base, ==as chamadas se acumulam até o limite==, e o Python para com RecursionError.",
+    "confere": false,
+    "pergunta": "O que acontece com uma função recursiva que não tem caso base?"
+   },
+   "exercicio": {
+    "enunciado": "Escreva `potencia(base, exp)` **recursiva**, sem usar `**`: `potencia(b, 0)` é 1 e `potencia(b, e)` é `b * potencia(b, e - 1)`. Pergunte base e expoente (inteiros) e mostre o resultado.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "2",
+       "10"
+      ],
+      "esperado": "1024"
+     },
+     {
+      "entradas": [
+       "5",
+       "0"
+      ],
+      "esperado": "1"
+     },
+     {
+      "entradas": [
+       "3",
+       "3"
+      ],
+      "esperado": "27"
+     }
+    ],
+    "deve": [
+     "def potencia[\\s\\S]*return[^\\n]*potencia\\("
+    ],
+    "nao": [
+     "\\*\\*",
+     "\\bfor\\b",
+     "\\bwhile\\b"
+    ],
+    "dicas": [
+     "Caso base: `if exp == 0: return 1`.",
+     "Passo: return base * potencia(base, exp - 1)."
+    ],
+    "solucao": "def potencia(base, exp):\n    if exp == 0:\n        return 1\n    return base * potencia(base, exp - 1)\n\nb = int(input(\"Base? \"))\ne = int(input(\"Expoente? \"))\nprint(potencia(b, e))"
+   },
+   "desafio": {
+    "enunciado": "Escreva `somar_tudo(item)` **recursiva**: se o item for uma lista, soma `somar_tudo` de cada elemento; senão, devolve o próprio número. Com a lista aninhada do editor, mostre `15`.",
+    "inicial": "dados = [1, [2, 3], [4, [5]]]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "15"
+     }
+    ],
+    "deve": [
+     "isinstance\\(",
+     "def somar_tudo[\\s\\S]+somar_tudo\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Caso base: se não for lista (isinstance(item, list) é False), return item.",
+     "Passo: total = 0; for x in item: total += somar_tudo(x)."
+    ],
+    "solucao": "def somar_tudo(item):\n    if not isinstance(item, list):\n        return item\n    total = 0\n    for x in item:\n        total += somar_tudo(x)\n    return total\n\ndados = [1, [2, 3], [4, [5]]]\nprint(somar_tudo(dados))"
+   }
+  },
+  {
+   "id": "11.9",
+   "bloco": 11,
+   "titulo": "Geradores: um valor por vez",
+   "termos": [
+    "generator",
+    "yield",
+    "next"
+   ],
+   "video": [],
+   "cartao": "Uma função com `yield` vira um **gerador**: ==entrega um valor, pausa e continua de onde parou== quando pedem o próximo, no for ou com `next(g)`. Ela não monta a lista inteira na memória: ótimo para arquivos grandes e sequências sem fim. A versão curta usa parênteses: `(x * 2 for x in nums)`. Quando acaba, `next` dá StopIteration.",
+   "exemplo": "def leituras_simuladas(n):\n    for i in range(1, n + 1):\n        yield i * 10\n\nfor valor in leituras_simuladas(3):\n    print(\"Leitura:\", valor)\n\ng = leituras_simuladas(2)\nprint(next(g), next(g))\nprint(sum(x * x for x in range(4)))",
+   "prever": {
+    "codigo": "def g():\n    yield \"a\"\n    yield \"b\"\n\nfor x in g():\n    print(x, end=\"\")",
+    "opcoes": [
+     "ab",
+     "a\nb",
+     "Dá erro",
+     "a"
+    ],
+    "certa": 0,
+    "explicacao": "O for ==pede um valor por vez== até o gerador acabar. Com end=\"\", tudo sai na mesma linha.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def g():\n    yield 1\n\nit = g()\nprint(next(it))\nprint(next(it))",
+    "opcoes": [
+     "1 e depois StopIteration",
+     "1\n1",
+     "1\nNone",
+     "Só StopIteration"
+    ],
+    "certa": 0,
+    "explicacao": "O primeiro next pega o 1. ==No segundo, o gerador já acabou==: StopIteration.",
+    "confere": true,
+    "erro": "StopIteration"
+   },
+   "exercicio": {
+    "enunciado": "Escreva o gerador `pares_ate(n)`, que entrega os números pares de 0 até n. Pergunte n e mostre-os separados por espaço.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "7"
+      ],
+      "esperado": "0 2 4 6"
+     },
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "0 2"
+     }
+    ],
+    "deve": [
+     "\\byield\\b"
+    ],
+    "nao": [
+     "append\\("
+    ],
+    "dicas": [
+     "for i in range(0, n + 1, 2): yield i",
+     "print(*pares_ate(n)) mostra cada um separado por espaço."
+    ],
+    "solucao": "def pares_ate(n):\n    for i in range(0, n + 1, 2):\n        yield i\n\nn = int(input(\"n? \"))\nprint(*pares_ate(n))"
+   },
+   "desafio": {
+    "enunciado": "Escreva o gerador **sem fim** `ids()`, que entrega `CH-1`, `CH-2`, `CH-3`... Pergunte quantos chamados abrir e mostre um ID por linha, pegando cada um com `next`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "3"
+      ],
+      "esperado": "CH-1\nCH-2\nCH-3"
+     },
+     {
+      "entradas": [
+       "1"
+      ],
+      "esperado": "CH-1"
+     }
+    ],
+    "deve": [
+     "while True[\\s\\S]*yield",
+     "next\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Dentro do gerador: n = 1; while True: yield f\"CH-{n}\"; n += 1.",
+     "Fora: g = ids() e um for com print(next(g))."
+    ],
+    "solucao": "def ids():\n    n = 1\n    while True:\n        yield f\"CH-{n}\"\n        n += 1\n\ng = ids()\nfor i in range(int(input(\"Quantos? \"))):\n    print(next(g))"
+   }
   }
  ],
  "testes": {
@@ -9486,6 +10287,73 @@
     "confere": true,
     "conceito": "10.7"
    }
+  ],
+  "11": [
+   {
+    "codigo": "print([x * 2 for x in [1, 2, 3] if x != 2])",
+    "opcoes": [
+     "[2, 6]",
+     "[2, 4, 6]",
+     "[1, 3]",
+     "[4]"
+    ],
+    "certa": 0,
+    "explicacao": "O 2 é filtrado; os outros dobram.",
+    "confere": true,
+    "conceito": "11.2"
+   },
+   {
+    "codigo": "print(sorted([3, -5, 1], key=abs))",
+    "opcoes": [
+     "[1, 3, -5]",
+     "[-5, 1, 3]",
+     "[1, 3, 5]",
+     "[3, 1, -5]"
+    ],
+    "certa": 0,
+    "explicacao": "Compara pelo valor absoluto: 1, 3, 5.",
+    "confere": true,
+    "conceito": "11.4"
+   },
+   {
+    "codigo": "print(all([1, 2, 0]), any([0, 0, 3]))",
+    "opcoes": [
+     "False True",
+     "True True",
+     "False False",
+     "True False"
+    ],
+    "certa": 0,
+    "explicacao": "O 0 quebra o all; o 3 basta para o any.",
+    "confere": true,
+    "conceito": "11.6"
+   },
+   {
+    "codigo": "def f(*a):\n    return sum(a)\n\nprint(f(1, 2, 3))",
+    "opcoes": [
+     "6",
+     "(1, 2, 3)",
+     "Dá TypeError",
+     "3"
+    ],
+    "certa": 0,
+    "explicacao": "a é a tupla (1, 2, 3).",
+    "confere": true,
+    "conceito": "11.7"
+   },
+   {
+    "codigo": "def g():\n    for i in range(3):\n        yield i\n\nprint(list(g()))",
+    "opcoes": [
+     "[0, 1, 2]",
+     "[1, 2, 3]",
+     "[3]",
+     "<generator>"
+    ],
+    "certa": 0,
+    "explicacao": "list pede todos os valores do gerador.",
+    "confere": true,
+    "conceito": "11.9"
+   }
   ]
  },
  "projetos": [
@@ -10106,6 +10974,58 @@
      "esperado": [
       "=== RELATÓRIO ===",
       "S5: 0 leituras, média 0.0, ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "bloco": 11,
+   "pasta": "projeto-11-painel",
+   "arquivo": "painel.py",
+   "titulo": "Painel de clientes em Python fluente",
+   "resumo": "Um painel de consumo escrito do jeito Python: compreensões, ordenação por critério e checagens com any/all.",
+   "conceitos": [
+    "compreensões",
+    "sorted com key",
+    "any/all",
+    "funções pequenas"
+   ],
+   "pedido": [
+    "Leia linhas `cliente;cidade;consumo` até `fim` e guarde como lista de dicionários (consumo inteiro).",
+    "Mostre `Top 3:` e os 3 maiores consumos (`1. Rio Azul - 480 m³`); depois `Por cidade:` e o total de cada cidade em ordem alfabética (`Itu: 630 m³`), montado com uma compreensão de dicionário.",
+    "Por fim, `Algum acima de 400: True` e `Todos acima de 100: False`. Sem linhas, mostre só `Sem dados`."
+   ],
+   "modelo_saida": "Top 3:\n1. Rio Azul - 480 m³\n2. AgroVale - 320 m³\n3. Sítio Sol - 150 m³\nPor cidade:\nItu: 630 m³\nSorocaba: 410 m³\nAlgum acima de 400: True\nTodos acima de 100: False",
+   "inicial": "# Projeto 11: Painel de clientes em Python fluente\n# Mapa 5Qs\n# ENTRADA: linhas \"cliente;cidade;consumo\" até fim\n# FAZER: ranking, total por cidade e duas checagens\n# RESTRIÇÕES: use compreensões, sorted com key e any/all\n# RESULTADO: o painel do LEIAME.md\n# PASSOS:\n# 1. ler as linhas numa lista de dicionários\n# 2. ranking = sorted(clientes, key=lambda c: ..., reverse=True)[:3]\n# 3. cidades = {c[\"cidade\"] for c in clientes}, depois um dicionário de totais\n# 4. any(...) e all(...)",
+   "solucao": "clientes = []\nwhile True:\n    linha = input(\"cliente;cidade;consumo (ou fim)? \")\n    if linha == \"fim\":\n        break\n    nome, cidade, consumo = linha.split(\";\")\n    clientes.append({\"nome\": nome, \"cidade\": cidade, \"consumo\": int(consumo)})\n\nif len(clientes) == 0:\n    print(\"Sem dados\")\nelse:\n    print(\"Top 3:\")\n    ranking = sorted(clientes, key=lambda c: c[\"consumo\"], reverse=True)[:3]\n    for i, c in enumerate(ranking, 1):\n        print(f\"{i}. {c['nome']} - {c['consumo']} m³\")\n    cidades = {c[\"cidade\"] for c in clientes}\n    totais = {cid: sum(c[\"consumo\"] for c in clientes if c[\"cidade\"] == cid) for cid in cidades}\n    print(\"Por cidade:\")\n    for cid in sorted(totais):\n        print(f\"{cid}: {totais[cid]} m³\")\n    print(\"Algum acima de 400:\", any(c[\"consumo\"] > 400 for c in clientes))\n    print(\"Todos acima de 100:\", all(c[\"consumo\"] > 100 for c in clientes))",
+   "casos": [
+    {
+     "entradas": [
+      "AgroVale;Sorocaba;320",
+      "Sítio Sol;Itu;150",
+      "Rio Azul;Itu;480",
+      "Lago;Sorocaba;90",
+      "fim"
+     ],
+     "esperado": [
+      "Top 3:",
+      "1. Rio Azul - 480 m³",
+      "2. AgroVale - 320 m³",
+      "3. Sítio Sol - 150 m³",
+      "Por cidade:",
+      "Itu: 630 m³",
+      "Sorocaba: 410 m³",
+      "Algum acima de 400: True",
+      "Todos acima de 100: False"
+     ]
+    },
+    {
+     "entradas": [
+      "fim"
+     ],
+     "esperado": [
+      "Sem dados"
      ]
     }
    ]
@@ -11460,6 +12380,112 @@
     "Com a dataclass, c.numero, c.cliente e c.assunto já existem. O except FilaVazia as e mostra o aviso."
    ],
    "solucao": "from dataclasses import dataclass\n\n@dataclass\nclass Chamado:\n    numero: int\n    cliente: str\n    assunto: str\n\nclass FilaVazia(Exception):\n    \"\"\"A fila não tem chamados.\"\"\"\n\nclass Fila:\n    def __init__(self):\n        self.chamados = []\n        self.proximo = 1\n\n    def abrir(self, cliente, assunto):\n        c = Chamado(self.proximo, cliente, assunto)\n        self.chamados.append(c)\n        self.proximo += 1\n        return c\n\n    def atender(self):\n        if len(self.chamados) == 0:\n            raise FilaVazia(\"nenhum chamado na fila\")\n        return self.chamados.pop(0)\n\nfila = Fila()\nwhile True:\n    linha = input(\"Comando (ou fim)? \")\n    if linha == \"fim\":\n        break\n    if linha == \"atender\":\n        try:\n            c = fila.atender()\n            print(f\"Atendendo #{c.numero} {c.cliente}: {c.assunto}\")\n        except FilaVazia as e:\n            print(\"Aviso:\", e)\n    else:\n        partes = linha.split(\";\")\n        c = fila.abrir(partes[1], partes[2])\n        print(f\"Aberto #{c.numero}\")\nprint(\"Na fila:\", len(fila.chamados))"
+  },
+  {
+   "id": "m11-1",
+   "bloco": 11,
+   "nivel": 1,
+   "titulo": "Relatório em poucas linhas",
+   "resumo": "O mesmo relatório que levaria 20 linhas de for, escrito com compreensões.",
+   "requer": "11.3",
+   "enunciado": "A lista `leituras` (sensor, valor) está no editor. Usando só compreensões (nenhum append), mostre: a lista dos valores, `Acima de 100: ['S2', 'S3']` (sensores), `Sensores: ['S1', 'S2', 'S3']` (sem repetir, em ordem) e o dicionário `Maior por sensor: {'S1': 95, 'S2': 130, 'S3': 101}`.",
+   "inicial": "leituras = [(\"S1\", 95), (\"S2\", 130), (\"S3\", 101), (\"S1\", 80)]\n",
+   "casos": [
+    {
+     "entradas": [],
+     "esperado": "[95, 130, 101, 80]\nAcima de 100: ['S2', 'S3']\nSensores: ['S1', 'S2', 'S3']\nMaior por sensor: {'S1': 95, 'S2': 130, 'S3': 101}"
+    }
+   ],
+   "deve": [],
+   "nao": [
+    "append\\("
+   ],
+   "dicas": [
+    "Sem repetir: sorted({s for s, v in leituras}).",
+    "Maior por sensor: `{s: max(v2 for s2, v2 in leituras if s2 == s) for s in sensores}`."
+   ],
+   "solucao": "leituras = [(\"S1\", 95), (\"S2\", 130), (\"S3\", 101), (\"S1\", 80)]\nprint([v for s, v in leituras])\nprint(\"Acima de 100:\", [s for s, v in leituras if v > 100])\nsensores = sorted({s for s, v in leituras})\nprint(\"Sensores:\", sensores)\nprint(\"Maior por sensor:\", {s: max(v2 for s2, v2 in leituras if s2 == s) for s in sensores})"
+  },
+  {
+   "id": "m11-2",
+   "bloco": 11,
+   "nivel": 2,
+   "titulo": "Ranking de atendimento",
+   "resumo": "Ordenar a equipe por vários critérios e checar metas com any e all.",
+   "requer": "11.6",
+   "enunciado": "Leia linhas `atendente nota chamados` até `fim` (nota decimal, chamados inteiro). Mostre o ranking pela nota (maior primeiro; no empate, quem atendeu mais chamados) como `1. Bia (4.8, 30 chamados)`. Depois, `Meta de nota (4.5) batida por todos: False` e `Alguém com 40+ chamados: True`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "Ana 4.6 25",
+      "Bia 4.8 30",
+      "Caio 4.6 41",
+      "Duda 4.2 12",
+      "fim"
+     ],
+     "esperado": "1. Bia (4.8, 30 chamados)\n2. Caio (4.6, 41 chamados)\n3. Ana (4.6, 25 chamados)\n4. Duda (4.2, 12 chamados)\nMeta de nota (4.5) batida por todos: False\nAlguém com 40+ chamados: True"
+    },
+    {
+     "entradas": [
+      "Ana 5.0 10",
+      "fim"
+     ],
+     "esperado": "1. Ana (5.0, 10 chamados)\nMeta de nota (4.5) batida por todos: True\nAlguém com 40+ chamados: False"
+    }
+   ],
+   "deve": [
+    "key\\s*=\\s*lambda",
+    "any\\(",
+    "all\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "Guarde tuplas (nome, nota, chamados) e ordene com key=lambda a: (a[1], a[2]) e reverse=True.",
+    "all(a[1] >= 4.5 for a in equipe) e any(a[2] >= 40 for a in equipe)."
+   ],
+   "solucao": "equipe = []\nwhile True:\n    linha = input(\"atendente nota chamados (ou fim)? \")\n    if linha == \"fim\":\n        break\n    nome, nota, chamados = linha.split()\n    equipe.append((nome, float(nota), int(chamados)))\nranking = sorted(equipe, key=lambda a: (a[1], a[2]), reverse=True)\nfor i, a in enumerate(ranking, 1):\n    print(f\"{i}. {a[0]} ({a[1]}, {a[2]} chamados)\")\nprint(\"Meta de nota (4.5) batida por todos:\", all(a[1] >= 4.5 for a in equipe))\nprint(\"Alguém com 40+ chamados:\", any(a[2] >= 40 for a in equipe))"
+  },
+  {
+   "id": "m11-3",
+   "bloco": 11,
+   "nivel": 3,
+   "titulo": "Leitor preguiçoso",
+   "resumo": "Um gerador que limpa os dados enquanto lê, sem guardar lixo na memória.",
+   "requer": "11.9",
+   "enunciado": "Leia linhas até `fim` numa lista. Escreva o gerador `validas(linhas)`, que entrega só os valores que viram float e não são negativos (ignore o resto em silêncio). Com ele, mostre `Válidas: 3`, `Soma: 315.5` e `Maior: 130.0`. Sem válidas, `Nenhuma leitura válida`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "120",
+      "abc",
+      "-4",
+      "65.5",
+      "",
+      "130",
+      "fim"
+     ],
+     "esperado": "Válidas: 3\nSoma: 315.5\nMaior: 130.0"
+    },
+    {
+     "entradas": [
+      "x",
+      "fim"
+     ],
+     "esperado": "Nenhuma leitura válida"
+    }
+   ],
+   "deve": [
+    "\\byield\\b",
+    "def validas"
+   ],
+   "nao": [],
+   "dicas": [
+    "Dentro do gerador: for linha in linhas: try: v = float(linha) except ValueError: continue; if v >= 0: yield v.",
+    "valores = list(validas(linhas)) e depois len, sum e max."
+   ],
+   "solucao": "def validas(linhas):\n    for linha in linhas:\n        try:\n            v = float(linha)\n        except ValueError:\n            continue\n        if v >= 0:\n            yield v\n\nlinhas = []\nwhile True:\n    linha = input(\"Leitura (ou fim)? \")\n    if linha == \"fim\":\n        break\n    linhas.append(linha)\nvalores = list(validas(linhas))\nif len(valores) == 0:\n    print(\"Nenhuma leitura válida\")\nelse:\n    print(\"Válidas:\", len(valores))\n    print(\"Soma:\", sum(valores))\n    print(\"Maior:\", max(valores))"
   }
  ]
 }

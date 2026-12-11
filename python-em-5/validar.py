@@ -43,6 +43,9 @@ ENSINA = {
     # bloco 10
     "class": "10.1", "pass": "10.5", "super": "10.6", "isinstance": "10.7", "property": "10.8", "@": "10.8",
     "dataclass": "10.9", "from": "10.9",
+    # bloco 11
+    "lambda": "11.4", "key": "11.4", "map": "11.5", "filter": "11.5", "any": "11.6", "all": "11.6",
+    "yield": "11.9", "next": "11.9",
 }
 
 
