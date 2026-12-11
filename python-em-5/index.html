@@ -80,6 +80,7 @@ main{max-width:720px;margin:0 auto;padding:28px max(4vw,16px) 120px}
 .opc:disabled{cursor:default}
 .opc.certa{background:var(--ok-soft);border-color:var(--ok)}
 .opc.errada{background:var(--bad-soft);border-color:var(--bad)}
+.opc.escolhida{border-color:var(--accent);background:var(--accent-soft)}
 .feedback{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}
 .feedback.ok{background:var(--ok-soft)}.feedback.bad{background:var(--bad-soft)}
 .feedback b{display:block;margin-bottom:2px}
@@ -394,6 +395,39 @@ function perfil() {
   const ex = LOG.filter(e => (e.k === "exercicio" || e.k === "desafio") && e.ok);
   return `Perfil do aluno, estimado pelo app: conceitos fracos: ${fr}. Erros mais frequentes: ${er}. Exercícios resolvidos com dica ou mais de uma tentativa: ${ex.filter(e => e.dicas || e.tent > 1).length} de ${ex.length}.`;
 }
+/* ---------- memória (FSRS-5) ----------
+   Cada degrau feito vira um cartão com "estabilidade" (S, em dias) e "dificuldade" (D, de 1 a 10).
+   A chance de lembrar cai com o tempo: R = (1 + 19/81 · t/S)^-0,5. A revisão é marcada para o dia
+   em que R chega a 90%. Lembrar com esforço, perto desse ponto, é o que mais fortalece a memória. */
+const FSRS = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+const META = .9, FATOR = 19 / 81, DECAI = -.5;
+const diasEntre = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+const lembranca = (t, est) => Math.pow(1 + FATOR * t / est, DECAI);
+const intervalo = est => Math.max(1, Math.min(365, Math.round(est / FATOR * (Math.pow(META, 1 / DECAI) - 1))));
+const dif0 = g => Math.min(10, Math.max(1, FSRS[4] - Math.exp(FSRS[5] * (g - 1)) + 1));
+// nota: 1 = errei ou não lembrei, 2 = acertei com esforço ou dúvida, 3 = acertei, 4 = acertei fácil e rápido
+function iniciarMemoria(id, g) {
+  // a primeira revisão é sempre no dia seguinte, depois de uma noite de sono
+  S.rev[id] = {c: 0, s: FSRS[g - 1], d: dif0(g), u: hoje(), p: somaDias(hoje(), 1)};
+}
+function memorizar(id, g) {
+  const w = FSRS, r = S.rev[id];
+  if (r.s == null) { const n = INTERVALOS[r.c] || 1; r.s = n; r.d = dif0(3); r.u = somaDias(r.p, -n); } // cartão do sistema antigo
+  const R = lembranca(Math.max(0, diasEntre(r.u, hoje())), r.s), D0 = r.d;
+  r.s = g === 1
+    ? Math.min(r.s, w[11] * Math.pow(D0, -w[12]) * (Math.pow(r.s + 1, w[13]) - 1) * Math.exp(w[14] * (1 - R)))
+    : r.s * (1 + Math.exp(w[8]) * (11 - D0) * Math.pow(r.s, -w[9]) * (Math.exp(w[10] * (1 - R)) - 1) * (g === 2 ? w[15] : 1) * (g === 4 ? w[16] : 1));
+  const d1 = D0 - w[6] * (g - 3) * (10 - D0) / 9;
+  r.d = Math.min(10, Math.max(1, w[7] * dif0(4) + (1 - w[7]) * d1));
+  r.s = Math.round(r.s * 100) / 100;
+  r.c = (r.c || 0) + 1;
+  r.u = hoje();
+  r.p = somaDias(hoje(), g === 1 ? 1 : intervalo(r.s));
+}
+function memoriaHoje() {
+  const l = Object.values(S.rev).filter(r => r.s != null).map(r => lembranca(Math.max(0, diasEntre(r.u, hoje())), r.s));
+  return l.length ? l.reduce((a, b) => a + b, 0) / l.length : null;
+}
 const mediana = l => { const o = [...l].sort((a, b) => a - b); return o.length ? o[Math.floor(o.length / 2)] : 0; };
 const segDesde = t => Math.round((Date.now() - t) / 1000);
 
@@ -435,7 +469,7 @@ function telaInicio() {
   app.innerHTML = `<h1>${saudacao()}.</h1><p class="sub">Um degrau de cada vez, nos intervalos do trabalho.</p>
 ${principal}${revisao}${proj}${aprendizado}
 <div class="card"><p class="rotulo">Tempo de cada degrau</p><div class="pills">${modos}</div><p class="sub" style="font-size:14px">${S.modo} min: ${MODOS[S.modo]}.</p>${dicaModo}</div>
-<div class="stats"><span>Sequência: <b>${sequencia()} ${sequencia() === 1 ? "dia" : "dias"}</b></span><span>Degraus: <b>${feitos} de ${total}</b></span><span>Hoje: <b>${S.dias[hoje()] || 0}</b></span></div>
+<div class="stats"><span>Sequência: <b>${sequencia()} ${sequencia() === 1 ? "dia" : "dias"}</b></span><span>Degraus: <b>${feitos} de ${total}</b></span><span>Hoje: <b>${S.dias[hoje()] || 0}</b></span>${memoriaHoje() != null ? `<span title="Chance média de lembrar hoje dos degraus que você já revisou">Memória: <b>${pct(memoriaHoje())}</b></span>` : ""}</div>
 ${blocos}`;
 }
 
@@ -461,12 +495,12 @@ function pergunta(q, chave, titulo) {
 }
 function editor(ex, chave) {
   let rascunho = null;
-  if (chave !== "reforco") try { rascunho = localStorage.getItem(`pe5-rascunho-${V.id}-${chave}`); } catch (e) {}
+  if (chave === "exercicio" || chave === "desafio") try { rascunho = localStorage.getItem(`pe5-rascunho-${V.id}-${chave}`); } catch (e) {}
   const entradas = ex.casos.some(c => c.entradas.length) ? `<p class="vazio">Entradas de teste: ${ex.casos.map(c => c.entradas.map(esc).join(" / ")).join(" · ")}</p>` : "";
-  return `<div class="card"><p class="rotulo">${{exercicio: "Exercício", desafio: "Desafio extra", reforco: "Reforço · criado pelo tutor e testado pelo app"}[chave]}</p><p>${fmt(ex.enunciado)}</p>${entradas}
+  return `<div class="card"><p class="rotulo">${{exercicio: "Exercício", desafio: "Desafio extra", reforco: "Reforço · criado pelo tutor e testado pelo app", revcod: "Escreva de memória, sem olhar"}[chave]}</p><p>${fmt(ex.enunciado)}</p>${entradas}
 <textarea class="editor" id="ed-${chave}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Seu código">${esc(rascunho ?? ex.inicial)}</textarea>
-<div class="acoes"><button class="btn pri" data-rodar="${chave}">Rodar e conferir</button><button class="btn" data-dica="${chave}">Dica</button><button class="btn" data-tutor="${chave}">Perguntar ao tutor</button><button class="btn ghost" data-recomecar="${chave}">Recomeçar</button>${chave === "desafio" ? '<button class="btn ghost" data-pular>Pular desafio</button>' : ""}</div>
-<p class="status-py" id="py-${chave}"></p><div id="res-${chave}"></div><div id="dicas-${chave}"></div>${chave === "reforco" ? "" : `<div id="reforco-${chave}"></div>`}</div>`;
+<div class="acoes"><button class="btn pri" data-rodar="${chave}">Rodar e conferir</button><button class="btn" data-dica="${chave}">Dica</button><button class="btn" data-tutor="${chave}">Perguntar ao tutor</button><button class="btn ghost" data-recomecar="${chave}">Recomeçar</button>${chave === "desafio" ? '<button class="btn ghost" data-pular>Pular desafio</button>' : ""}${chave === "revcod" ? '<button class="btn ghost" data-naolembro>Não lembro</button>' : ""}</div>
+<p class="status-py" id="py-${chave}"></p><div id="res-${chave}"></div><div id="dicas-${chave}"></div>${chave === "exercicio" || chave === "desafio" ? `<div id="reforco-${chave}"></div>` : ""}</div>`;
 }
 function passoHtml(d, p) {
   const lista = degrausDo(d.bloco);
@@ -506,11 +540,11 @@ function responder(chave, i, q, depois) {
   return certa;
 }
 const rotuloPadrao = p => p.includes("[^") ? "fatiamento [a:b]" : p.replace(/\\s[*+]/g, "").replace(/\[\\s\\S\]\*/g, " … ").replace(/\[\\"'\]|\[\"'\]/g, '"').replace(/\^/g, "").replace(/\\(.)/g, "$1");
-const exDe = chave => chave === "reforco" ? V.reforco : D.degraus.find(x => x.id === V.id)[chave];
+const exDe = chave => chave === "reforco" ? V.reforco : D.degraus.find(x => x.id === V.id)[chave === "revcod" ? "exercicio" : chave];
 async function conferir(chave) {
   const d = D.degraus.find(x => x.id === V.id), ex = exDe(chave), codigo = $(`#ed-${chave}`).value;
   const st = $(`#py-${chave}`), res = $(`#res-${chave}`);
-  if (chave !== "reforco") try { localStorage.setItem(`pe5-rascunho-${V.id}-${chave}`, codigo); } catch (e) {}
+  if (chave === "exercicio" || chave === "desafio") try { localStorage.setItem(`pe5-rascunho-${V.id}-${chave}`, codigo); } catch (e) {}
   st.textContent = worker && pyPronto ? "Rodando…" : "Carregando o Python…";
   let resultados = [];
   try {
@@ -548,18 +582,22 @@ async function conferir(chave) {
     if (proibidos.length) h += `<div class="feedback bad"><b>O exercício pede outro caminho.</b>Releia o enunciado (ex.: usar um único print).</div>`;
   }
   if (ok) {
-    h += chave === "reforco" ? '<div class="feedback ok"><b>Reforço feito.</b>Agora volte ao exercício acima e tente de novo.</div>'
+    if (chave === "revcod") {
+      const nota = V.sol.revcod ? 1 : tent > 1 || V.dicas.revcod ? 2 : segDesde(V.t0) <= 90 ? 4 : 3;
+      h += `<div class="feedback ok"><b>Lembrou.</b>${nota >= 3 ? "Escrever de memória fortalece muito mais do que reconhecer a resposta." : "Com esforço também conta: esse esforço é o que fixa."}</div><div class="acoes"><button class="btn pri" data-prox-rev>Próximo</button></div>`;
+      fecharRev(V.fila[V.i], nota, true);
+    } else h += chave === "reforco" ? '<div class="feedback ok"><b>Reforço feito.</b>Agora volte ao exercício acima e tente de novo.</div>'
       : `<div class="feedback ok"><b>Passou em todos os testes.</b>${chave === "exercicio" ? "Degrau garantido." : "Desafio vencido."}</div><div class="acoes"><button class="btn pri" data-avancar>Continuar</button></div>`;
     if (chave === "exercicio" && !feito(V.id)) {
       const min = (Date.now() - V.inicio) / 60000;
       if (min < 60) S.dur = [...S.dur, Math.round(min * 10) / 10].slice(-10);
       S.feitos[V.id] = {d: hoje(), ajuda: V.ajuda};
-      S.rev[V.id] = {c: 0, p: somaDias(hoje(), 1)};
+      iniciarMemoria(V.id, V.sol.exercicio ? 1 : (V.tent.exercicio > 1 || V.dicas.exercicio) ? 2 : 3);
       marcarDia();
       salvar();
     }
     $(`[data-rodar="${chave}"]`).disabled = true;
-  } else if (chave !== "reforco" && V.falhas[chave] >= 2 && !V.reforco && !$(`#reforco-${chave}`).innerHTML) {
+  } else if ((chave === "exercicio" || chave === "desafio") && V.falhas[chave] >= 2 && !V.reforco && !$(`#reforco-${chave}`).innerHTML) {
     h += `<div class="feedback"><b>Travou aqui?</b>O tutor pode criar um exercício parecido, um pouco mais fácil, focado no seu erro. O app testa o exercício antes de mostrar.<div class="acoes"><button class="btn" data-reforco="${chave}">Criar exercício de reforço</button></div></div>`;
   }
   res.innerHTML = h;
@@ -654,8 +692,8 @@ Sem porcentagens inventadas: use só os dados acima.`;
 const blocoDe = id => { const x = D.degraus.find(d => d.id === id) || D.projetos.find(p => p.id === id); return x ? x.bloco : ""; };
 async function exportar() {
   const alvo = $("#analise"), evs = await logCompleto();
-  const cab = "data_hora,degrau,bloco,tipo,acertou,tentativas,dicas,viu_solucao,erro,segundos";
-  const csv = [cab, ...evs.map(e => [new Date(e.t).toISOString(), e.d, blocoDe(e.d), e.k, e.ok ? 1 : 0, e.tent ?? "", e.dicas ?? "", e.sol ? 1 : 0, e.erro || "", e.seg ?? ""].join(","))].join("\n") + "\n";
+  const cab = "data_hora,degrau,bloco,tipo,acertou,tentativas,dicas,viu_solucao,erro,segundos,nota";
+  const csv = [cab, ...evs.map(e => [new Date(e.t).toISOString(), e.d, blocoDe(e.d), e.k, e.ok ? 1 : 0, e.tent ?? "", e.dicas ?? "", e.sol ? 1 : 0, e.erro || "", e.seg ?? "", e.nota ?? ""].join(","))].join("\n") + "\n";
   try {
     const downloads = window.claude && await claude.use("downloads");
     if (!downloads) throw {code: "unavailable"};
@@ -675,19 +713,37 @@ function embaralhar(q) {
   return {...q, opcoes: ordem.map(i => q.opcoes[i]), certa: ordem.indexOf(q.certa)};
 }
 function abrirRevisao() {
-  const fila = filaRevisao().slice(0, LIMITE_REV[S.modo]).map(d => ({d, q: embaralhar(S.rev[d.id].c % 2 ? d.investigar : d.prever)}));
+  // cartões bem guardados (estabilidade de 4+ dias) alternam com "escreva de memória": lembrar sem ver opções fortalece mais
+  let nCod = 0;
+  const fila = filaRevisao().slice(0, LIMITE_REV[S.modo]).map(d => {
+    const r = S.rev[d.id], codigo = (r.s ?? INTERVALOS[r.c] ?? 1) >= 4 && r.c % 2 === 1 && nCod < (S.modo === 3 ? 1 : 3);
+    if (codigo) nCod++;
+    return {d, tipo: codigo ? "codigo" : "opcao", q: embaralhar(r.c % 2 ? d.investigar : d.prever)};
+  });
   V = {tela: "revisao", fila, i: 0, acertos: 0};
   render();
 }
 function telaRevisao() {
   const {fila, i} = V;
   if (i >= fila.length) {
-    app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><h1>Revisão feita</h1><p class="sub">${V.acertos} de ${fila.length} certas. As erradas voltam amanhã; as certas, mais para frente.</p><div class="acoes"><button class="btn pri" data-inicio>Voltar à trilha</button></div>`;
+    app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><h1>Revisão feita</h1><p class="sub">${V.acertos} de ${fila.length} certas. As erradas voltam amanhã. As certas voltam no dia em que a sua chance de lembrar cair para 90%, calculada pela sua curva de esquecimento.</p><div class="acoes"><button class="btn pri" data-inicio>Voltar à trilha</button></div>`;
     return;
   }
-  const {d, q} = fila[i];
-  V.t0 = Date.now();
-  app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><p class="rotulo">Revisão ${i + 1} de ${fila.length} · degrau ${d.id}${S.rev[d.id] && S.rev[d.id].p > hoje() ? " · ponto fraco" : ""}</p><h1>${esc(d.titulo)}</h1><div class="passo">${pergunta(q, "rev", "Relembre")}</div>`;
+  const {d, q, tipo, repetido} = fila[i];
+  Object.assign(V, {id: d.id, t0: Date.now(), escolha: null, tent: {}, falhas: {}, dicas: {}, sol: {}, obs: {}, ultimo: null});
+  const marca = repetido ? " · de novo, para fixar" : S.rev[d.id] && S.rev[d.id].p > hoje() ? " · ponto fraco" : "";
+  app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><p class="rotulo">Revisão ${i + 1} de ${fila.length} · degrau ${d.id}${marca}</p><h1>${esc(d.titulo)}</h1><div class="passo">${tipo === "codigo" ? editor(d.exercicio, "revcod") : pergunta(q, "rev", "Relembre")}</div>`;
+}
+function fecharRev(it, nota, ok) {
+  if (it.tipo !== "codigo") observar(it.d.id, ok, CHUTE.opcao); // o código já atualizou o domínio no conferir
+  registrar({d: it.d.id, k: "revisao", ok, nota, seg: segDesde(V.t0)});
+  if (ok) V.acertos++;
+  if (!it.repetido) {
+    memorizar(it.d.id, nota);
+    // reaprender na hora: o que você errou volta no fim desta revisão, com a outra pergunta
+    if (nota === 1) V.fila.push({d: it.d, tipo: "opcao", repetido: true, q: embaralhar(it.q.codigo === it.d.prever.codigo ? it.d.investigar : it.d.prever)});
+  }
+  marcarDia(); salvar();
 }
 function abrirTeste(b) { V = {tela: "teste", b: +b, qs: D.testes[b].map(embaralhar), i: 0, acertos: 0}; render(); }
 function telaTeste() {
@@ -871,7 +927,7 @@ function contexto() {
     return {chave: "proj-" + p.id, rotulo: p.titulo, texto: `Projeto "${p.titulo}" (bloco ${p.bloco}). Pedido: ${p.pedido.join(" ")} Saída esperada:\n${p.modelo_saida}\nConceitos vistos até aqui: ${vistos(degrausDo(p.bloco).slice(-1)[0].id)}.\nCódigo atual do aluno:\n${codigo || "(vazio)"}`};
   }
   const d = D.degraus.find(x => x.id === V.id), passo = V.passos ? V.passos[V.passo] : "cartao";
-  const ex = d[passo === "desafio" ? "desafio" : "exercicio"], ed = $(`#ed-${passo}`);
+  const ex = d[passo === "desafio" ? "desafio" : "exercicio"], ed = $(`#ed-${passo}`) || $("#ed-revcod");
   const u = V.ultimo;
   return {chave: d.id, rotulo: `degrau ${d.id}`, texto: `Degrau ${d.id} "${d.titulo}". Conceito ensinado: ${semMarcas(d.cartao)}\nExemplo:\n${d.exemplo}\nConceitos que o aluno já viu: ${vistos(d.id)}.\nExercício atual: ${ex.enunciado}\nSaída esperada no teste 1:\n${ex.casos[0].esperado}\nCódigo atual do aluno:\n${ed ? ed.value : "(ainda não começou)"}\n${u ? `Última execução: saída ${JSON.stringify(u.saida)}${u.erro ? `, erro: ${u.erro}` : ""}` : ""}`};
 }
@@ -968,13 +1024,10 @@ app.addEventListener("click", async ev => {
   else if (ds.q) {
     const i = +ds.i;
     if (ds.q === "rev") {
-      const it = V.fila[V.i], certa = responder("rev", i, it.q, '<button class="btn pri" data-prox-rev>Próximo</button>');
-      observar(it.d.id, certa, CHUTE.opcao);
-      registrar({d: it.d.id, k: "revisao", ok: certa, seg: segDesde(V.t0)});
-      const r = S.rev[it.d.id];
-      if (certa) { V.acertos++; r.c = Math.min(r.c + 1, INTERVALOS.length - 1); r.p = somaDias(hoje(), INTERVALOS[r.c]); }
-      else { r.c = 0; r.p = somaDias(hoje(), 1); }
-      marcarDia(); salvar();
+      // antes de ver a resposta, você diz se tem certeza (isso calibra a memória e muda a próxima data)
+      V.escolha = i;
+      document.querySelectorAll('[data-q="rev"]').forEach(x => x.classList.toggle("escolhida", +x.dataset.i === i));
+      $('[data-fb="rev"]').innerHTML = '<div class="acoes"><span class="vazio">Antes de ver a resposta:</span><button class="btn" data-certeza="1">Tenho certeza</button><button class="btn" data-certeza="0">Estou em dúvida</button></div>';
     } else if (ds.q === "teste") {
       const q = V.qs[V.i], certa = responder("teste", i, q, `<button class="btn pri" data-prox-teste>${V.i < 4 ? "Próxima" : "Ver resultado"}</button>`);
       if (certa) V.acertos++;
@@ -996,6 +1049,18 @@ app.addEventListener("click", async ev => {
       registrar({d: d.id, k: ds.q, ok: certa, seg: segDesde(V.t0)});
       salvar();
     }
+  }
+  else if (ds.certeza) {
+    const it = V.fila[V.i], seguro = ds.certeza === "1", certa = responder("rev", V.escolha, it.q, '<button class="btn pri" data-prox-rev>Próximo</button>');
+    if (!certa && seguro) $('[data-fb="rev"]').insertAdjacentHTML("afterbegin", '<div class="feedback bad"><b>Você tinha certeza e errou.</b>Esse é o tipo de erro que a memória mais corrige quando você presta atenção na explicação. Leia com calma: ele volta no fim da revisão.</div>');
+    fecharRev(it, certa ? (seguro ? (segDesde(V.t0) <= 12 ? 4 : 3) : 2) : 1, certa);
+  }
+  else if ("naolembro" in ds) {
+    const it = V.fila[V.i];
+    $("#dicas-revcod").innerHTML = `<div class="dica"><b>Solução.</b> Leia, feche os olhos e tente reconstruir na cabeça. Ele volta no fim da revisão.<pre style="margin-top:8px">${esc(it.d.exercicio.solucao)}</pre></div>`;
+    $('[data-rodar="revcod"]').disabled = true; b.disabled = true;
+    $("#res-revcod").innerHTML = '<div class="acoes"><button class="btn pri" data-prox-rev>Próximo</button></div>';
+    fecharRev(it, 1, false);
   }
   else if ("proxRev" in ds) { V.i++; render(); }
   else if ("proxTeste" in ds) { V.i++; render(); }
