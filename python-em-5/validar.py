@@ -46,6 +46,11 @@ ENSINA = {
     # bloco 11
     "lambda": "11.4", "key": "11.4", "map": "11.5", "filter": "11.5", "any": "11.6", "all": "11.6",
     "yield": "11.9", "next": "11.9",
+    # bloco 12
+    "statistics": "12.1", "random": "12.2", "datetime": "12.3", "date": "12.3", "timedelta": "12.3",
+    "Counter": "12.4", "most_common": "12.4", "defaultdict": "12.5", "deque": "12.5", "re": "12.6",
+    "findall": "12.6", "search": "12.6", "fullmatch": "12.6", "sub": "12.7", "group": "12.7",
+    "deepcopy": "12.8", "__name__": "12.9",
 }
 
 

@@ -10,6 +10,112 @@ import sys
 import traceback
 
 
+# Consertos do Brython 3.14.3 (só valem lá; no CPython nada muda):
+# - re.fullmatch acha o texto, mas perde os grupos: vira re.match com \Z no fim.
+# - deque(maxlen=...) dá TypeError: troca por uma deque simples, em Python puro.
+class _Deque:
+    def __init__(self, iterable=(), maxlen=None):
+        self.maxlen = maxlen
+        self._itens = []
+        self.extend(iterable)
+
+    def _cortar(self, do_comeco):
+        while self.maxlen is not None and len(self._itens) > self.maxlen:
+            self._itens.pop(0 if do_comeco else -1)
+
+    def append(self, x):
+        self._itens.append(x)
+        self._cortar(True)
+
+    def appendleft(self, x):
+        self._itens.insert(0, x)
+        self._cortar(False)
+
+    def extend(self, iterable):
+        for x in iterable:
+            self.append(x)
+
+    def extendleft(self, iterable):
+        for x in iterable:
+            self.appendleft(x)
+
+    def pop(self):
+        if not self._itens:
+            raise IndexError("pop from an empty deque")
+        return self._itens.pop()
+
+    def popleft(self):
+        if not self._itens:
+            raise IndexError("pop from an empty deque")
+        return self._itens.pop(0)
+
+    def clear(self):
+        self._itens.clear()
+
+    def rotate(self, n=1):
+        if self._itens:
+            n %= len(self._itens)
+            self._itens[:] = self._itens[-n:] + self._itens[:-n]
+
+    def count(self, x):
+        return self._itens.count(x)
+
+    def index(self, x):
+        return self._itens.index(x)
+
+    def remove(self, x):
+        self._itens.remove(x)
+
+    def reverse(self):
+        self._itens.reverse()
+
+    def __len__(self):
+        return len(self._itens)
+
+    def __iter__(self):
+        return iter(self._itens)
+
+    def __reversed__(self):
+        return reversed(self._itens)
+
+    def __getitem__(self, i):
+        return self._itens[i]
+
+    def __setitem__(self, i, x):
+        self._itens[i] = x
+
+    def __contains__(self, x):
+        return x in self._itens
+
+    def __eq__(self, outro):
+        return isinstance(outro, _Deque) and self._itens == outro._itens
+
+    def __repr__(self):
+        if self.maxlen is None:
+            return f"deque({self._itens!r})"
+        return f"deque({self._itens!r}, maxlen={self.maxlen})"
+
+
+def _consertar_brython(codigo):
+    """Só importa re e collections quando o código usa, para o app abrir rápido."""
+    if sys.implementation.name.lower() != "brython":
+        return
+    if "fullmatch" in codigo:
+        import re
+        if not getattr(re.fullmatch, "_consertado", False):
+            original = re.fullmatch
+
+            def _fullmatch(pattern, string, flags=0):
+                if isinstance(pattern, str):
+                    return re.match("(?:" + pattern + r")\Z", string, flags)
+                return original(pattern, string, flags)
+
+            _fullmatch._consertado = True
+            re.fullmatch = _fullmatch
+    if "deque" in codigo:
+        import collections
+        collections.deque = _Deque
+
 class _Saida:
     def __init__(self, partes):
         self.partes = partes
@@ -127,6 +233,7 @@ def _run(codigo, entradas, arquivos="{}"):
         partes.append(["i", str(pergunta) + valor + "\n"])
         return valor
 
+    _consertar_brython(codigo)
     ambiente = {"__name__": "__main__", "input": _input, "open": _abridor(disco)}
     antigo = sys.stdout
     sys.stdout = _Saida(partes)

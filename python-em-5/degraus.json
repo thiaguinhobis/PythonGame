@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "harness": "# Roda o código do aluno e devolve a saída separada da entrada digitada.\n# O mesmo arquivo roda no app (Brython) e no validar.py (CPython), para os\n# dois conferirem do mesmo jeito.\n#\n# Arquivos: o navegador não tem disco, então open() usa arquivos de mentira\n# guardados na memória. O exercício diz quais arquivos já existem.\nimport io\nimport json\nimport sys\nimport traceback\n\n\nclass _Saida:\n    def __init__(self, partes):\n        self.partes = partes\n\n    def write(self, texto):\n        if texto:\n            self.partes.append([\"o\", texto])\n        return len(texto)\n\n    def flush(self):\n        pass\n\n\nclass _Arquivo:\n    \"\"\"Um arquivo de texto que vive na memória; ao fechar, grava no disco de mentira.\n    (Não herda de io.StringIO porque, no Brython, a herança quebra.)\"\"\"\n\n    def __init__(self, disco, nome, modo, texto):\n        self._disco, self._nome, self._modo = disco, nome, modo\n        self._texto, self._pos, self.closed = texto, 0, False\n        self.name, self.mode = nome, modo\n        if \"a\" in modo:\n            self._pos = len(texto)\n\n    def _aberto(self):\n        if self.closed:\n            raise ValueError(\"I/O operation on closed file.\")\n\n    def read(self, n=-1):\n        self._aberto()\n        fim = len(self._texto) if n is None or n < 0 else self._pos + n\n        pedaco = self._texto[self._pos:fim]\n        self._pos += len(pedaco)\n        return pedaco\n\n    def readline(self):\n        self._aberto()\n        i = self._texto.find(\"\\n\", self._pos)\n        fim = len(self._texto) if i < 0 else i + 1\n        linha = self._texto[self._pos:fim]\n        self._pos = fim\n        return linha\n\n    def readlines(self):\n        return list(self)\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        linha = self.readline()\n        if not linha:\n            raise StopIteration\n        return linha\n\n    def write(self, texto):\n        self._aberto()\n        if \"r\" in self._modo and \"+\" not in self._modo:\n            raise io.UnsupportedOperation(\"not writable\")\n        texto = str(texto)\n        self._texto = self._texto[:self._pos] + texto + self._texto[self._pos + len(texto):]\n        self._pos += len(texto)\n        return len(texto)\n\n    def writelines(self, linhas):\n        for linha in linhas:\n            self.write(linha)\n\n    def seek(self, pos, de=0):\n        self._pos = pos if de == 0 else len(self._texto) + pos if de == 2 else self._pos + pos\n        return self._pos\n\n    def flush(self):\n        pass\n\n    def close(self):\n        if not self.closed and (\"w\" in self._modo or \"a\" in self._modo):\n            self._disco[self._nome] = self._texto\n        self.closed = True\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *erro):\n        self.close()\n        return False\n\n\ndef _abridor(disco):\n    def _open(nome, modo=\"r\", encoding=None, newline=None):\n        nome = str(nome)\n        if \"b\" in modo:\n            raise ValueError(\"aqui no app só há arquivos de texto (sem 'b' no modo)\")\n        if \"r\" in modo:\n            if nome not in disco:\n                raise FileNotFoundError(f\"[Errno 2] No such file or directory: '{nome}'\")\n            return _Arquivo(disco, nome, modo, disco[nome])\n        if \"a\" in modo:\n            return _Arquivo(disco, nome, modo, disco.get(nome, \"\"))\n        if \"w\" in modo or \"x\" in modo:\n            return _Arquivo(disco, nome, \"w\", \"\")\n        raise ValueError(f\"invalid mode: '{modo}'\")\n    return _open\n\n\ndef _run(codigo, entradas, arquivos=\"{}\"):\n    partes = []\n    fila = list(entradas)\n    disco = dict(json.loads(arquivos) if isinstance(arquivos, str) else (arquivos or {}))\n\n    def _input(pergunta=\"\"):\n        if not fila:\n            raise EOFError(\"o programa pediu mais input() do que o exercício fornece\")\n        valor = fila.pop(0)\n        partes.append([\"i\", str(pergunta) + valor + \"\\n\"])\n        return valor\n\n    ambiente = {\"__name__\": \"__main__\", \"input\": _input, \"open\": _abridor(disco)}\n    antigo = sys.stdout\n    sys.stdout = _Saida(partes)\n    erro = None\n    try:\n        # exec direto do texto: no Brython, compile() quebra funções com anotação de tipo\n        exec(codigo, ambiente)\n    except BaseException as e:  # o aluno pode errar de qualquer jeito\n        linha = None\n        for quadro in traceback.extract_tb(e.__traceback__):\n            if quadro.filename in (\"<string>\", \"<seu código>\"):\n                linha = quadro.lineno\n        if linha is None:\n            linha = getattr(e, \"lineno\", None)\n        texto = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        tipo, msg = type(e).__name__, str(e)\n        if tipo == \"JavascriptError\" and \"XMLHttpRequest\" in msg:\n            # no Brython, importar um módulo que não existe vira um erro de rede\n            tipo = \"ModuleNotFoundError\"\n            msg = texto = \"ModuleNotFoundError: esse módulo não existe (confira o nome no import)\"\n        erro = {\"tipo\": tipo, \"msg\": msg, \"linha\": linha, \"texto\": texto}\n    finally:\n        sys.stdout = antigo\n    return json.dumps({\"partes\": partes, \"erro\": erro})\n",
+ "harness": "# Roda o código do aluno e devolve a saída separada da entrada digitada.\n# O mesmo arquivo roda no app (Brython) e no validar.py (CPython), para os\n# dois conferirem do mesmo jeito.\n#\n# Arquivos: o navegador não tem disco, então open() usa arquivos de mentira\n# guardados na memória. O exercício diz quais arquivos já existem.\nimport io\nimport json\nimport sys\nimport traceback\n\n\n# Consertos do Brython 3.14.3 (só valem lá; no CPython nada muda):\n# - re.fullmatch acha o texto, mas perde os grupos: vira re.match com \\Z no fim.\n# - deque(maxlen=...) dá TypeError: troca por uma deque simples, em Python puro.\nclass _Deque:\n    def __init__(self, iterable=(), maxlen=None):\n        self.maxlen = maxlen\n        self._itens = []\n        self.extend(iterable)\n\n    def _cortar(self, do_comeco):\n        while self.maxlen is not None and len(self._itens) > self.maxlen:\n            self._itens.pop(0 if do_comeco else -1)\n\n    def append(self, x):\n        self._itens.append(x)\n        self._cortar(True)\n\n    def appendleft(self, x):\n        self._itens.insert(0, x)\n        self._cortar(False)\n\n    def extend(self, iterable):\n        for x in iterable:\n            self.append(x)\n\n    def extendleft(self, iterable):\n        for x in iterable:\n            self.appendleft(x)\n\n    def pop(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop()\n\n    def popleft(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop(0)\n\n    def clear(self):\n        self._itens.clear()\n\n    def rotate(self, n=1):\n        if self._itens:\n            n %= len(self._itens)\n            self._itens[:] = self._itens[-n:] + self._itens[:-n]\n\n    def count(self, x):\n        return self._itens.count(x)\n\n    def index(self, x):\n        return self._itens.index(x)\n\n    def remove(self, x):\n        self._itens.remove(x)\n\n    def reverse(self):\n        self._itens.reverse()\n\n    def __len__(self):\n        return len(self._itens)\n\n    def __iter__(self):\n        return iter(self._itens)\n\n    def __reversed__(self):\n        return reversed(self._itens)\n\n    def __getitem__(self, i):\n        return self._itens[i]\n\n    def __setitem__(self, i, x):\n        self._itens[i] = x\n\n    def __contains__(self, x):\n        return x in self._itens\n\n    def __eq__(self, outro):\n        return isinstance(outro, _Deque) and self._itens == outro._itens\n\n    def __repr__(self):\n        if self.maxlen is None:\n            return f\"deque({self._itens!r})\"\n        return f\"deque({self._itens!r}, maxlen={self.maxlen})\"\n\n\ndef _consertar_brython(codigo):\n    \"\"\"Só importa re e collections quando o código usa, para o app abrir rápido.\"\"\"\n    if sys.implementation.name.lower() != \"brython\":\n        return\n    if \"fullmatch\" in codigo:\n        import re\n        if not getattr(re.fullmatch, \"_consertado\", False):\n            original = re.fullmatch\n\n            def _fullmatch(pattern, string, flags=0):\n                if isinstance(pattern, str):\n                    return re.match(\"(?:\" + pattern + r\")\\Z\", string, flags)\n                return original(pattern, string, flags)\n\n            _fullmatch._consertado = True\n            re.fullmatch = _fullmatch\n    if \"deque\" in codigo:\n        import collections\n        collections.deque = _Deque\n\nclass _Saida:\n    def __init__(self, partes):\n        self.partes = partes\n\n    def write(self, texto):\n        if texto:\n            self.partes.append([\"o\", texto])\n        return len(texto)\n\n    def flush(self):\n        pass\n\n\nclass _Arquivo:\n    \"\"\"Um arquivo de texto que vive na memória; ao fechar, grava no disco de mentira.\n    (Não herda de io.StringIO porque, no Brython, a herança quebra.)\"\"\"\n\n    def __init__(self, disco, nome, modo, texto):\n        self._disco, self._nome, self._modo = disco, nome, modo\n        self._texto, self._pos, self.closed = texto, 0, False\n        self.name, self.mode = nome, modo\n        if \"a\" in modo:\n            self._pos = len(texto)\n\n    def _aberto(self):\n        if self.closed:\n            raise ValueError(\"I/O operation on closed file.\")\n\n    def read(self, n=-1):\n        self._aberto()\n        fim = len(self._texto) if n is None or n < 0 else self._pos + n\n        pedaco = self._texto[self._pos:fim]\n        self._pos += len(pedaco)\n        return pedaco\n\n    def readline(self):\n        self._aberto()\n        i = self._texto.find(\"\\n\", self._pos)\n        fim = len(self._texto) if i < 0 else i + 1\n        linha = self._texto[self._pos:fim]\n        self._pos = fim\n        return linha\n\n    def readlines(self):\n        return list(self)\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        linha = self.readline()\n        if not linha:\n            raise StopIteration\n        return linha\n\n    def write(self, texto):\n        self._aberto()\n        if \"r\" in self._modo and \"+\" not in self._modo:\n            raise io.UnsupportedOperation(\"not writable\")\n        texto = str(texto)\n        self._texto = self._texto[:self._pos] + texto + self._texto[self._pos + len(texto):]\n        self._pos += len(texto)\n        return len(texto)\n\n    def writelines(self, linhas):\n        for linha in linhas:\n            self.write(linha)\n\n    def seek(self, pos, de=0):\n        self._pos = pos if de == 0 else len(self._texto) + pos if de == 2 else self._pos + pos\n        return self._pos\n\n    def flush(self):\n        pass\n\n    def close(self):\n        if not self.closed and (\"w\" in self._modo or \"a\" in self._modo):\n            self._disco[self._nome] = self._texto\n        self.closed = True\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *erro):\n        self.close()\n        return False\n\n\ndef _abridor(disco):\n    def _open(nome, modo=\"r\", encoding=None, newline=None):\n        nome = str(nome)\n        if \"b\" in modo:\n            raise ValueError(\"aqui no app só há arquivos de texto (sem 'b' no modo)\")\n        if \"r\" in modo:\n            if nome not in disco:\n                raise FileNotFoundError(f\"[Errno 2] No such file or directory: '{nome}'\")\n            return _Arquivo(disco, nome, modo, disco[nome])\n        if \"a\" in modo:\n            return _Arquivo(disco, nome, modo, disco.get(nome, \"\"))\n        if \"w\" in modo or \"x\" in modo:\n            return _Arquivo(disco, nome, \"w\", \"\")\n        raise ValueError(f\"invalid mode: '{modo}'\")\n    return _open\n\n\ndef _run(codigo, entradas, arquivos=\"{}\"):\n    partes = []\n    fila = list(entradas)\n    disco = dict(json.loads(arquivos) if isinstance(arquivos, str) else (arquivos or {}))\n\n    def _input(pergunta=\"\"):\n        if not fila:\n            raise EOFError(\"o programa pediu mais input() do que o exercício fornece\")\n        valor = fila.pop(0)\n        partes.append([\"i\", str(pergunta) + valor + \"\\n\"])\n        return valor\n\n    _consertar_brython(codigo)\n    ambiente = {\"__name__\": \"__main__\", \"input\": _input, \"open\": _abridor(disco)}\n    antigo = sys.stdout\n    sys.stdout = _Saida(partes)\n    erro = None\n    try:\n        # exec direto do texto: no Brython, compile() quebra funções com anotação de tipo\n        exec(codigo, ambiente)\n    except BaseException as e:  # o aluno pode errar de qualquer jeito\n        linha = None\n        for quadro in traceback.extract_tb(e.__traceback__):\n            if quadro.filename in (\"<string>\", \"<seu código>\"):\n                linha = quadro.lineno\n        if linha is None:\n            linha = getattr(e, \"lineno\", None)\n        texto = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        tipo, msg = type(e).__name__, str(e)\n        if tipo == \"JavascriptError\" and \"XMLHttpRequest\" in msg:\n            # no Brython, importar um módulo que não existe vira um erro de rede\n            tipo = \"ModuleNotFoundError\"\n            msg = texto = \"ModuleNotFoundError: esse módulo não existe (confira o nome no import)\"\n        erro = {\"tipo\": tipo, \"msg\": msg, \"linha\": linha, \"texto\": texto}\n    finally:\n        sys.stdout = antigo\n    return json.dumps({\"partes\": partes, \"erro\": erro})\n",
  "blocos": [
   {
    "id": 0,
@@ -61,6 +61,11 @@
    "id": 11,
    "titulo": "Python fluente",
    "resumo": "O jeito Python de escrever: compreensões, funções de uma linha, ordenar por qualquer critério, recursão e geradores."
+  },
+  {
+   "id": 12,
+   "titulo": "Módulos e biblioteca padrão",
+   "resumo": "As pilhas incluídas: sorteios, datas, contagens, filas, busca de padrões em texto e como organizar o seu próprio módulo."
   }
  ],
  "degraus": [
@@ -9543,6 +9548,832 @@
     ],
     "solucao": "def ids():\n    n = 1\n    while True:\n        yield f\"CH-{n}\"\n        n += 1\n\ng = ids()\nfor i in range(int(input(\"Quantos? \"))):\n    print(next(g))"
    }
+  },
+  {
+   "id": "12.1",
+   "bloco": 12,
+   "titulo": "import, from e as",
+   "termos": [
+    "module",
+    "import",
+    "alias"
+   ],
+   "video": [
+    [
+     1,
+     11973,
+     "Modules"
+    ]
+   ],
+   "cartao": "Três jeitos de importar. `import math`: usa com ponto, `math.sqrt(16)`. `from math import sqrt, pi`: ==traz só as peças== e usa direto, `sqrt(16)`. `import statistics as st`: apelido, `st.mean(...)`. O jeito com ponto deixa claro de onde cada coisa vem. !!Não chame seu arquivo de math.py ou random.py!!: o Python importa o seu no lugar.",
+   "exemplo": "import math\nfrom math import sqrt, pi\nimport statistics as st\n\nprint(math.ceil(2.1), sqrt(81), round(pi, 2))\nprint(st.median([30, 10, 20]))",
+   "prever": {
+    "codigo": "from math import floor\nprint(floor(7.9))",
+    "opcoes": [
+     "7",
+     "8",
+     "7.9",
+     "Dá NameError"
+    ],
+    "certa": 0,
+    "explicacao": "Com from, ==a função vem direto, sem o math. na frente==. floor arredonda para baixo.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import math as m\nprint(math.pi)",
+    "opcoes": [
+     "Dá NameError",
+     "3.141592653589793",
+     "m",
+     "Dá ImportError"
+    ],
+    "certa": 0,
+    "explicacao": "Com o apelido, ==só o nome m existe== no programa. math sozinho não foi criado.",
+    "confere": true,
+    "erro": "NameError"
+   },
+   "exercicio": {
+    "enunciado": "Usando `from math import sqrt`, pergunte a área de um terreno quadrado (m², decimal) e mostre o lado com 2 casas: `Lado: 12.00 m`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "144"
+      ],
+      "esperado": "Lado: 12.00 m"
+     },
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "Lado: 1.41 m"
+     }
+    ],
+    "deve": [
+     "from math import\\s+sqrt"
+    ],
+    "nao": [
+     "math\\.sqrt"
+    ],
+    "dicas": [
+     "O lado de um quadrado é a raiz quadrada da área.",
+     "print(f\"Lado: {sqrt(area):.2f} m\")"
+    ],
+    "solucao": "from math import sqrt\n\narea = float(input(\"Área? \"))\nprint(f\"Lado: {sqrt(area):.2f} m\")"
+   },
+   "desafio": {
+    "enunciado": "Com `import math as m`, pergunte as posições de dois sensores (`x1 y1 x2 y2`, numa linha, decimais) e mostre a distância entre eles: `Distância: 5.00 m`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "0 0 3 4"
+      ],
+      "esperado": "Distância: 5.00 m"
+     },
+     {
+      "entradas": [
+       "1 1 1 1"
+      ],
+      "esperado": "Distância: 0.00 m"
+     }
+    ],
+    "deve": [
+     "import math as m\\b",
+     "\\bm\\.\\w+\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Distância = raiz de (x2 - x1)² + (y2 - y1)².",
+     "`m.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)`"
+    ],
+    "solucao": "import math as m\n\nx1, y1, x2, y2 = [float(t) for t in input(\"x1 y1 x2 y2? \").split()]\nprint(f\"Distância: {m.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2):.2f} m\")"
+   }
+  },
+  {
+   "id": "12.2",
+   "bloco": 12,
+   "titulo": "random: sorteios e simulações",
+   "termos": [
+    "random",
+    "randint",
+    "simulation"
+   ],
+   "video": [
+    [
+     1,
+     12982,
+     "Random Values"
+    ]
+   ],
+   "cartao": "`import random`. `random.randint(1, 6)` sorteia um inteiro **de 1 a 6, os dois inclusos**. `random.choice(lista)` sorteia um item; `random.shuffle(lista)` embaralha a própria lista; `random.random()` dá um float entre 0 e 1. Serve para simulações e dados de teste. ==Cada execução dá um resultado==, então aqui os exercícios conferem regras, não números exatos.",
+   "exemplo": "import random\n\ndado = random.randint(1, 6)\nprint(\"Dado:\", dado)\nprint(\"Sorteado:\", random.choice([\"AgroVale\", \"Rio Azul\", \"Sítio Sol\"]))\nleituras = [random.randint(80, 140) for i in range(5)]\nprint(leituras)",
+   "prever": {
+    "codigo": "import random\nx = random.randint(1, 3)\nprint(x in [1, 2, 3])",
+    "opcoes": [
+     "True",
+     "False",
+     "Às vezes True, às vezes False",
+     "1"
+    ],
+    "certa": 0,
+    "explicacao": "O sorteio muda, mas ==sempre cai entre 1 e 3, inclusive==. A pergunta sempre dá True.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import random\nnums = [1, 2, 3, 4]\nrandom.shuffle(nums)\nprint(sorted(nums), len(nums))",
+    "opcoes": [
+     "[1, 2, 3, 4] 4",
+     "[4, 3, 2, 1] 4",
+     "Muda a cada execução",
+     "None 4"
+    ],
+    "certa": 0,
+    "explicacao": "O shuffle muda **a ordem**, mas ==os itens são os mesmos==. Ordenados, voltam a ser 1, 2, 3, 4.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Simule 10 leituras de sensor com `random.randint(80, 140)` numa lista. Mostre `10 leituras` e `Todas na faixa: True` (conferindo de verdade, com all).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "10 leituras\nTodas na faixa: True"
+     }
+    ],
+    "deve": [
+     "random\\.randint\\(\\s*80\\s*,\\s*140\\s*\\)",
+     "all\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "leituras = [random.randint(80, 140) for i in range(10)]",
+     "all(80 <= x <= 140 for x in leituras)"
+    ],
+    "solucao": "import random\n\nleituras = [random.randint(80, 140) for i in range(10)]\nprint(len(leituras), \"leituras\")\nprint(\"Todas na faixa:\", all(80 <= x <= 140 for x in leituras))"
+   },
+   "desafio": {
+    "enunciado": "Simule 1000 lançamentos de um dado e mostre quais faces apareceram, sem repetir e em ordem: `Faces vistas: [1, 2, 3, 4, 5, 6]`. Depois, `Lançamentos: 1000`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Faces vistas: [1, 2, 3, 4, 5, 6]\nLançamentos: 1000"
+     }
+    ],
+    "deve": [
+     "random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Guarde os lançamentos numa lista com uma compreensão.",
+     "sorted(set(lancamentos)) tira as repetições e ordena."
+    ],
+    "solucao": "import random\n\nlancamentos = [random.randint(1, 6) for i in range(1000)]\nprint(\"Faces vistas:\", sorted(set(lancamentos)))\nprint(\"Lançamentos:\", len(lancamentos))"
+   }
+  },
+  {
+   "id": "12.3",
+   "bloco": 12,
+   "titulo": "datetime: datas e prazos",
+   "termos": [
+    "date",
+    "timedelta",
+    "strftime"
+   ],
+   "video": [],
+   "cartao": "`from datetime import date, timedelta`. `date(2026, 3, 10)` cria uma data (ano, mês, dia). Para ==somar dias==: `d + timedelta(days=30)`. Diferença: `(d2 - d1).days`. Formato brasileiro: `d.strftime(\"%d/%m/%Y\")`. `d.weekday()` dá o dia da semana, **0 é segunda**. `date.today()` é hoje. Datas que não existem dão ValueError.",
+   "exemplo": "from datetime import date, timedelta\n\ninstalacao = date(2026, 3, 10)\nproxima = instalacao + timedelta(days=90)\nprint(proxima)\nprint(proxima.strftime(\"%d/%m/%Y\"))\nprint((date(2026, 12, 25) - instalacao).days, \"dias\")",
+   "prever": {
+    "codigo": "from datetime import date, timedelta\nprint(date(2026, 1, 31) + timedelta(days=1))",
+    "opcoes": [
+     "2026-02-01",
+     "2026-01-32",
+     "01/02/2026",
+     "Dá ValueError"
+    ],
+    "certa": 0,
+    "explicacao": "O datetime ==sabe virar o mês sozinho==. Sem strftime, a data aparece no formato ano-mês-dia.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "from datetime import date\nprint(date(2026, 2, 30))",
+    "opcoes": [
+     "Dá ValueError",
+     "2026-03-02",
+     "2026-02-28",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "Fevereiro não tem dia 30: **a data é recusada** com ValueError.",
+    "confere": true,
+    "erro": "ValueError"
+   },
+   "exercicio": {
+    "enunciado": "Pergunte o dia, o mês e o ano da leitura (inteiros) e mostre a próxima, 30 dias depois: `Próxima leitura: 09/04/2026`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "3",
+       "2026"
+      ],
+      "esperado": "Próxima leitura: 09/04/2026"
+     },
+     {
+      "entradas": [
+       "15",
+       "12",
+       "2026"
+      ],
+      "esperado": "Próxima leitura: 14/01/2027"
+     }
+    ],
+    "deve": [
+     "timedelta\\(\\s*days\\s*=\\s*30\\s*\\)",
+     "strftime\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "d = date(ano, mes, dia) e proxima = d + timedelta(days=30).",
+     "proxima.strftime(\"%d/%m/%Y\")"
+    ],
+    "solucao": "from datetime import date, timedelta\n\ndia = int(input(\"Dia? \"))\nmes = int(input(\"Mês? \"))\nano = int(input(\"Ano? \"))\nproxima = date(ano, mes, dia) + timedelta(days=30)\nprint(\"Próxima leitura:\", proxima.strftime(\"%d/%m/%Y\"))"
+   },
+   "desafio": {
+    "enunciado": "Pergunte duas datas no formato `dd/mm/aaaa` e mostre `Dias entre as datas: 290` (sempre positivo).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10/03/2026",
+       "25/12/2026"
+      ],
+      "esperado": "Dias entre as datas: 290"
+     },
+     {
+      "entradas": [
+       "25/12/2026",
+       "10/03/2026"
+      ],
+      "esperado": "Dias entre as datas: 290"
+     }
+    ],
+    "deve": [
+     "\\.days\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Escreva uma função que recebe o texto, faz split(\"/\") e devolve date(ano, mes, dia).",
+     "abs((d2 - d1).days)"
+    ],
+    "solucao": "from datetime import date\n\ndef ler_data(texto):\n    dia, mes, ano = texto.split(\"/\")\n    return date(int(ano), int(mes), int(dia))\n\nd1 = ler_data(input(\"Data 1? \"))\nd2 = ler_data(input(\"Data 2? \"))\nprint(\"Dias entre as datas:\", abs((d2 - d1).days))"
+   }
+  },
+  {
+   "id": "12.4",
+   "bloco": 12,
+   "titulo": "Counter: contar sem esforço",
+   "termos": [
+    "Counter",
+    "most_common",
+    "collections"
+   ],
+   "video": [],
+   "cartao": "`from collections import Counter`. `Counter(lista)` ==conta tudo de uma vez==: é o contador do degrau 8.4 pronto. `c.most_common(2)` devolve os 2 mais frequentes como lista de tuplas `(item, vezes)`. `c[\"x\"]` dá **0** para o que não apareceu, sem KeyError. Funciona com qualquer sequência, até texto.",
+   "exemplo": "from collections import Counter\n\nchamados = [\"vazamento\", \"senha\", \"vazamento\", \"leitura\", \"vazamento\", \"senha\"]\nc = Counter(chamados)\nprint(c.most_common(2))\nprint(c[\"vazamento\"], c[\"acesso\"])\nprint(Counter(\"arara\"))",
+   "prever": {
+    "codigo": "from collections import Counter\nprint(Counter([1, 1, 2]).most_common(1))",
+    "opcoes": [
+     "[(1, 2)]",
+     "[1]",
+     "(1, 2)",
+     "[(2, 1)]"
+    ],
+    "certa": 0,
+    "explicacao": "O mais comum é o 1, que aparece 2 vezes: ==a tupla é (item, vezes)==, dentro de uma lista.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "from collections import Counter\nc = Counter(\"banana\")\nprint(c[\"n\"], c[\"z\"])",
+    "opcoes": [
+     "2 0",
+     "2 Dá KeyError",
+     "Dá KeyError",
+     "2 None"
+    ],
+    "certa": 0,
+    "explicacao": "O z não aparece, mas ==o Counter responde 0 em vez de dar erro==",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte palavras numa linha e mostre as 2 mais comuns no formato `água: 3`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "água sol água ar sol água"
+      ],
+      "esperado": "água: 3\nsol: 2"
+     },
+     {
+      "entradas": [
+       "b a b"
+      ],
+      "esperado": "b: 2\na: 1"
+     }
+    ],
+    "deve": [
+     "Counter\\(",
+     "most_common\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "c = Counter(input().split())",
+     "for palavra, n in c.most_common(2): print(f\"{palavra}: {n}\")"
+    ],
+    "solucao": "from collections import Counter\n\nc = Counter(input(\"Palavras? \").split())\nfor palavra, n in c.most_common(2):\n    print(f\"{palavra}: {n}\")"
+   },
+   "desafio": {
+    "enunciado": "A lista `erros` está no editor. Mostre `Tipos: 3`, depois cada tipo do mais comum para o menos comum (`timeout: 3`) e, no fim, `disco: 0` (consultando o Counter).",
+    "inicial": "erros = [\"timeout\", \"senha\", \"timeout\", \"sensor\", \"timeout\", \"senha\"]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Tipos: 3\ntimeout: 3\nsenha: 2\nsensor: 1\ndisco: 0"
+     }
+    ],
+    "deve": [
+     "Counter\\(",
+     "most_common\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "len(c) é o número de tipos diferentes.",
+     "most_common() sem número devolve todos, em ordem."
+    ],
+    "solucao": "from collections import Counter\n\nerros = [\"timeout\", \"senha\", \"timeout\", \"sensor\", \"timeout\", \"senha\"]\nc = Counter(erros)\nprint(\"Tipos:\", len(c))\nfor tipo, n in c.most_common():\n    print(f\"{tipo}: {n}\")\nprint(\"disco:\", c[\"disco\"])"
+   }
+  },
+  {
+   "id": "12.5",
+   "bloco": 12,
+   "titulo": "defaultdict e deque",
+   "termos": [
+    "defaultdict",
+    "deque",
+    "queue"
+   ],
+   "video": [],
+   "cartao": "`defaultdict(list)` é um dicionário que ==cria o valor padrão sozinho==: `grupos[chave].append(x)` funciona até na primeira vez (o setdefault do 8.9, sem esforço). `defaultdict(int)` começa contagens no 0. `deque` é uma **fila rápida nas duas pontas**: `append` entra no fim, `popleft()` sai do começo. Com `maxlen=3`, guarda só os 3 últimos.",
+   "exemplo": "from collections import defaultdict, deque\n\ngrupos = defaultdict(list)\nfor cliente, tipo in [(\"Ana\", \"vazamento\"), (\"Bia\", \"senha\"), (\"Caio\", \"vazamento\")]:\n    grupos[tipo].append(cliente)\nprint(dict(grupos))\n\nultimas = deque(maxlen=3)\nfor leitura in [10, 20, 30, 40, 50]:\n    ultimas.append(leitura)\nprint(list(ultimas))\nfila = deque([\"CH-1\", \"CH-2\"])\nprint(fila.popleft(), list(fila))",
+   "prever": {
+    "codigo": "from collections import defaultdict\nd = defaultdict(int)\nfor c in \"aba\":\n    d[c] += 1\nprint(dict(d))",
+    "opcoes": [
+     "{'a': 2, 'b': 1}",
+     "Dá KeyError",
+     "{'a': 1, 'b': 1}",
+     "{'aba': 1}"
+    ],
+    "certa": 0,
+    "explicacao": "Na primeira vez, ==a chave nasce valendo 0== e o += 1 funciona.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "from collections import deque\nq = deque(maxlen=2)\nq.append(1)\nq.append(2)\nq.append(3)\nprint(list(q))",
+    "opcoes": [
+     "[2, 3]",
+     "[1, 2]",
+     "[1, 2, 3]",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Cheia, a deque ==empurra o mais antigo para fora== quando chega um novo.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Leia linhas `sensor valor` (ex.: `S1 95`) até `fim` e agrupe os valores (inteiros) por sensor com `defaultdict(list)`. Mostre cada sensor em ordem: `S1: [95, 102]`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "S2 130",
+       "S1 95",
+       "S1 102",
+       "fim"
+      ],
+      "esperado": "S1: [95, 102]\nS2: [130]"
+     },
+     {
+      "entradas": [
+       "fim"
+      ],
+      "esperado": ""
+     }
+    ],
+    "deve": [
+     "defaultdict\\(\\s*list\\s*\\)"
+    ],
+    "nao": [
+     "setdefault\\("
+    ],
+    "dicas": [
+     "grupos = defaultdict(list) e, para cada linha, grupos[sensor].append(int(valor)).",
+     "for sensor in sorted(grupos): ..."
+    ],
+    "solucao": "from collections import defaultdict\n\ngrupos = defaultdict(list)\nwhile True:\n    linha = input(\"sensor valor (ou fim)? \")\n    if linha == \"fim\":\n        break\n    sensor, valor = linha.split()\n    grupos[sensor].append(int(valor))\nfor sensor in sorted(grupos):\n    print(f\"{sensor}: {grupos[sensor]}\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte leituras numa linha (decimais). Para cada uma, mostre a **média móvel** das 3 últimas (ou das que houver), usando `deque(maxlen=3)`: `Média móvel: 15.0`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10 20 30 40"
+      ],
+      "esperado": "Média móvel: 10.0\nMédia móvel: 15.0\nMédia móvel: 20.0\nMédia móvel: 30.0"
+     }
+    ],
+    "deve": [
+     "deque\\(\\s*maxlen\\s*=\\s*3\\s*\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "janela = deque(maxlen=3); para cada leitura, janela.append(valor).",
+     "A média é sum(janela) / len(janela)."
+    ],
+    "solucao": "from collections import deque\n\njanela = deque(maxlen=3)\nfor valor in map(float, input(\"Leituras? \").split()):\n    janela.append(valor)\n    print(\"Média móvel:\", sum(janela) / len(janela))"
+   }
+  },
+  {
+   "id": "12.6",
+   "bloco": 12,
+   "titulo": "re: achar padrões em texto",
+   "termos": [
+    "regex",
+    "findall",
+    "pattern"
+   ],
+   "video": [],
+   "cartao": "`import re` busca **padrões**. `re.findall(r\"\\d+\", texto)` ==acha todos os números==; `re.search(padrão, texto)` devolve o primeiro achado ou None. Peças: `\\d` dígito, `\\w` letra ou número, `\\s` espaço, `.` qualquer caractere, `+` um ou mais, `[A-Z]` uma maiúscula, `{4}` exatamente 4. O `r` antes das aspas protege as barras.",
+   "exemplo": "import re\n\nmsg = \"Sensor S12 marcou 130 L/h às 14h, S7 marcou 95\"\nprint(re.findall(r\"\\d+\", msg))\nprint(re.findall(r\"S\\d+\", msg))\nprint(re.search(r\"vazamento\", msg))",
+   "prever": {
+    "codigo": "import re\nprint(re.findall(r\"\\d+\", \"a1b22c333\"))",
+    "opcoes": [
+     "['1', '22', '333']",
+     "[1, 22, 333]",
+     "['1', '2', '2', '3', '3', '3']",
+     "['122333']"
+    ],
+    "certa": 0,
+    "explicacao": "\\d+ pega ==um ou mais dígitos seguidos==, e o resultado vem como **textos**.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import re\nprint(len(re.findall(r\"[A-Z]{2}-\\d{4}\", \"AB-1234, x-12, CD-9876\")))",
+    "opcoes": [
+     "2",
+     "3",
+     "1",
+     "0"
+    ],
+    "certa": 0,
+    "explicacao": "O padrão é ==2 maiúsculas, hífen, 4 dígitos==. \"x-12\" não serve.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte uma mensagem e mostre a lista dos e-mails que aparecem nela, com o padrão `[\\w.]+@\\w+\\.\\w+`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Falar com ana@agro.com ou bia@rio.com"
+      ],
+      "esperado": "['ana@agro.com', 'bia@rio.com']"
+     },
+     {
+      "entradas": [
+       "sem contato"
+      ],
+      "esperado": "[]"
+     }
+    ],
+    "deve": [
+     "re\\.findall\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "re.findall(r\"[\\w.]+@\\w+\\.\\w+\", msg)",
+     "Não esqueça o import re e o r antes das aspas."
+    ],
+    "solucao": "import re\n\nmsg = input(\"Mensagem? \")\nprint(re.findall(r\"[\\w.]+@\\w+\\.\\w+\", msg))"
+   },
+   "desafio": {
+    "enunciado": "Pergunte um código de sensor e mostre `Código válido` se for **exatamente** `S` seguido de 1 a 3 dígitos; senão, `Código inválido`. Use `re.fullmatch`, que só aceita se o texto inteiro casar.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "S12"
+      ],
+      "esperado": "Código válido"
+     },
+     {
+      "entradas": [
+       "S1234"
+      ],
+      "esperado": "Código inválido"
+     },
+     {
+      "entradas": [
+       "s12"
+      ],
+      "esperado": "Código inválido"
+     },
+     {
+      "entradas": [
+       "S12a"
+      ],
+      "esperado": "Código inválido"
+     }
+    ],
+    "deve": [
+     "re\\.fullmatch\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "De 1 a 3 dígitos: \\d{1,3}.",
+     "if re.fullmatch(r\"S\\d{1,3}\", codigo):"
+    ],
+    "solucao": "import re\n\ncodigo = input(\"Código? \")\nif re.fullmatch(r\"S\\d{1,3}\", codigo):\n    print(\"Código válido\")\nelse:\n    print(\"Código inválido\")"
+   }
+  },
+  {
+   "id": "12.7",
+   "bloco": 12,
+   "titulo": "re: grupos e substituição",
+   "termos": [
+    "group",
+    "sub",
+    "capture"
+   ],
+   "video": [],
+   "cartao": "**Parênteses criam grupos**: com `m = re.search(r\"(\\d+) L/h\", texto)`, o `m.group(1)` ==dá só o pedaço do primeiro grupo==. Com grupos, `findall` devolve tuplas. `re.sub(padrão, novo, texto)` **troca** tudo que casar: ótimo para limpar dados. `\\D` é \"qualquer coisa que não é dígito\". !!Confira se m não é None antes de usar!!.",
+   "exemplo": "import re\n\ntexto = \"Leitura: 130 L/h em 10/03/2026\"\nm = re.search(r\"(\\d+)/(\\d+)/(\\d+)\", texto)\nif m:\n    print(\"Dia\", m.group(1), \"mês\", m.group(2), \"ano\", m.group(3))\nprint(re.sub(r\"\\d\", \"#\", \"Tel 15 99999-0000\"))",
+   "prever": {
+    "codigo": "import re\nm = re.search(r\"(\\w+)@(\\w+)\", \"ana@agro\")\nprint(m.group(2))",
+    "opcoes": [
+     "agro",
+     "ana",
+     "ana@agro",
+     "@"
+    ],
+    "certa": 0,
+    "explicacao": "O grupo 1 é o que vem antes do @; ==o grupo 2, o que vem depois==",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import re\nm = re.search(r\"\\d+\", \"sem números\")\nprint(m.group())",
+    "opcoes": [
+     "Dá AttributeError",
+     "None",
+     "''",
+     "sem números"
+    ],
+    "certa": 0,
+    "explicacao": "Nada casou: **m é None**, e None não tem group. Por isso ==sempre confira com if m:==",
+    "confere": true,
+    "erro": "AttributeError"
+   },
+   "exercicio": {
+    "enunciado": "Pergunte um telefone em qualquer formato e mostre só os dígitos, usando `re.sub`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "(15) 99999-0000"
+      ],
+      "esperado": "15999990000"
+     },
+     {
+      "entradas": [
+       "15 3000.1234"
+      ],
+      "esperado": "1530001234"
+     }
+    ],
+    "deve": [
+     "re\\.sub\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "\\D casa qualquer caractere que não é dígito.",
+     "re.sub(r\"\\D\", \"\", tel)"
+    ],
+    "solucao": "import re\n\ntel = input(\"Telefone? \")\nprint(re.sub(r\"\\D\", \"\", tel))"
+   },
+   "desafio": {
+    "enunciado": "Pergunte uma linha com pares como `S1=95; S2=130; X=9`. Com `re.findall` e dois grupos, mostre cada sensor válido (`S` + dígitos) como `S1: 95` e, no fim, `Total: 225`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "S1=95; S2=130; X=9"
+      ],
+      "esperado": "S1: 95\nS2: 130\nTotal: 225"
+     },
+     {
+      "entradas": [
+       "nada"
+      ],
+      "esperado": "Total: 0"
+     }
+    ],
+    "deve": [
+     "re\\.findall\\(",
+     "\\(S"
+    ],
+    "nao": [],
+    "dicas": [
+     "Com dois grupos, findall devolve tuplas: re.findall(r\"(S\\d+)=(\\d+)\", linha).",
+     "for sensor, valor in pares: ... e some int(valor)."
+    ],
+    "solucao": "import re\n\npares = re.findall(r\"(S\\d+)=(\\d+)\", input(\"Linha? \"))\ntotal = 0\nfor sensor, valor in pares:\n    print(f\"{sensor}: {valor}\")\n    total += int(valor)\nprint(\"Total:\", total)"
+   }
+  },
+  {
+   "id": "12.8",
+   "bloco": 12,
+   "titulo": "copy: cópia rasa e cópia funda",
+   "termos": [
+    "shallow copy",
+    "deepcopy",
+    "nested"
+   ],
+   "video": [],
+   "cartao": "Lembra do 6.8? `b = a` não copia. `a.copy()` ou `copy.copy(a)` fazem uma **cópia rasa**: o recipiente é novo, mas ==listas e dicionários lá dentro continuam compartilhados==. Para copiar tudo, camada por camada, use `copy.deepcopy(a)`. Use antes de mexer em dados aninhados que você não quer estragar.",
+   "exemplo": "import copy\n\noriginal = {\"cliente\": \"AgroVale\", \"sensores\": [\"S1\", \"S2\"]}\nraso = copy.copy(original)\nfundo = copy.deepcopy(original)\nraso[\"sensores\"].append(\"S3\")\nprint(original[\"sensores\"])\nprint(fundo[\"sensores\"])",
+   "prever": {
+    "codigo": "import copy\na = [[1], [2]]\nb = copy.deepcopy(a)\nb[0].append(9)\nprint(a)",
+    "opcoes": [
+     "[[1], [2]]",
+     "[[1, 9], [2]]",
+     "[[1], [2], 9]",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Com deepcopy, ==até as listas de dentro são novas==: a fica intacta.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "a = [[1], [2]]\nb = a.copy()\nb[0].append(9)\nb.append([3])\nprint(a)",
+    "opcoes": [
+     "[[1, 9], [2]]",
+     "[[1], [2]]",
+     "[[1, 9], [2], [3]]",
+     "[[1], [2], [3]]"
+    ],
+    "certa": 0,
+    "explicacao": "A lista de fora é nova (o [3] não aparece em a), mas ==a lista de dentro é a mesma==: o 9 aparece.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "O código no editor estraga o `modelo` ao montar o cadastro de cada cliente. Conserte com `copy.deepcopy` para que cada um tenha a sua lista e o modelo continue vazio.",
+    "inicial": "modelo = {\"plano\": \"Básico\", \"sensores\": []}\nana = modelo.copy()\nana[\"sensores\"].append(\"S1\")\nbia = modelo.copy()\nbia[\"sensores\"].append(\"S2\")\nprint(ana)\nprint(bia)\nprint(modelo)\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "{'plano': 'Básico', 'sensores': ['S1']}\n{'plano': 'Básico', 'sensores': ['S2']}\n{'plano': 'Básico', 'sensores': []}"
+     }
+    ],
+    "deve": [
+     "copy\\.deepcopy\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "O .copy() é raso: a lista sensores é a mesma para todos.",
+     "import copy no topo e ana = copy.deepcopy(modelo)."
+    ],
+    "solucao": "import copy\n\nmodelo = {\"plano\": \"Básico\", \"sensores\": []}\nana = copy.deepcopy(modelo)\nana[\"sensores\"].append(\"S1\")\nbia = copy.deepcopy(modelo)\nbia[\"sensores\"].append(\"S2\")\nprint(ana)\nprint(bia)\nprint(modelo)"
+   },
+   "desafio": {
+    "enunciado": "O dicionário `tarifas` (cidade: faixas em R$/m³) está no editor. Pergunte um aumento em % (inteiro), monte um **cenário** com deepcopy e aumente todas as faixas dele (2 casas, com round). Mostre `Original:` e `Cenário:` com os dicionários.",
+    "inicial": "tarifas = {\"Itu\": [4.0, 6.0], \"Sorocaba\": [3.5, 5.5]}\n",
+    "casos": [
+     {
+      "entradas": [
+       "10"
+      ],
+      "esperado": "Original: {'Itu': [4.0, 6.0], 'Sorocaba': [3.5, 5.5]}\nCenário: {'Itu': [4.4, 6.6], 'Sorocaba': [3.85, 6.05]}"
+     }
+    ],
+    "deve": [
+     "copy\\.deepcopy\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "cenario = copy.deepcopy(tarifas); for cidade in cenario: troque cada faixa.",
+     "cenario[cidade] = [round(v * (1 + p / 100), 2) for v in cenario[cidade]]"
+    ],
+    "solucao": "import copy\n\ntarifas = {\"Itu\": [4.0, 6.0], \"Sorocaba\": [3.5, 5.5]}\np = int(input(\"Aumento %? \"))\ncenario = copy.deepcopy(tarifas)\nfor cidade in cenario:\n    faixas = cenario[cidade]\n    for i in range(len(faixas)):\n        faixas[i] = round(faixas[i] * (1 + p / 100), 2)\nprint(\"Original:\", tarifas)\nprint(\"Cenário:\", cenario)"
+   }
+  },
+  {
+   "id": "12.9",
+   "bloco": 12,
+   "titulo": "Seu próprio módulo e o __main__",
+   "termos": [
+    "__name__",
+    "main",
+    "script"
+   ],
+   "video": [
+    [
+     1,
+     12612,
+     "Packages"
+    ]
+   ],
+   "cartao": "Todo arquivo .py é um módulo: outro arquivo pode fazer `import conversor` e usar as funções dele. O problema: ==ao importar, o código solto do arquivo também roda==. A solução: ponha o programa numa função `main()` e chame só dentro de `if __name__ == \"__main__\":`. `__name__` vale `\"__main__\"` quando você roda o arquivo direto, e o nome do módulo quando ele é importado.",
+   "exemplo": "def converter(m3):\n    return m3 * 1000\n\ndef main():\n    print(\"Teste rápido:\", converter(2.5), \"litros\")\n\nprint(\"__name__ aqui vale:\", __name__)\nif __name__ == \"__main__\":\n    main()",
+   "prever": {
+    "codigo": "def main():\n    print(\"rodou\")\n\nif __name__ == \"__main__\":\n    main()\nprint(\"fim\")",
+    "opcoes": [
+     "rodou\nfim",
+     "fim",
+     "rodou",
+     "fim\nrodou"
+    ],
+    "certa": 0,
+    "explicacao": "Rodando o arquivo direto, ==__name__ vale \"__main__\"== e o main() roda.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "As funções ficam disponíveis, mas o main() não roda",
+     "O main() roda logo na importação",
+     "Dá erro, porque o módulo tem main()",
+     "Nada do arquivo fica disponível"
+    ],
+    "certa": 0,
+    "explicacao": "Importado, ==o __name__ do arquivo vale \"conversor\"==, não \"__main__\": o if é falso e só as definições acontecem.",
+    "confere": false,
+    "pergunta": "Outro arquivo faz `import conversor`. O que acontece com o `main()` protegido pelo `if __name__ == \"__main__\":`?"
+   },
+   "exercicio": {
+    "enunciado": "O código no editor funciona, mas está solto. Organize: coloque as 3 últimas linhas numa função `main()` e chame-a protegida por `if __name__ == \"__main__\":`. A saída continua a mesma.",
+    "inicial": "def para_litros(m3):\n    return m3 * 1000\n\nm3 = float(input(\"m³? \"))\nlitros = para_litros(m3)\nprint(litros, \"litros\")\n",
+    "casos": [
+     {
+      "entradas": [
+       "2.5"
+      ],
+      "esperado": "2500.0 litros"
+     }
+    ],
+    "deve": [
+     "def main\\(\\)",
+     "if __name__ == [\\\"']__main__[\\\"']\\s*:\\s*\\n\\s+main\\(\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "def main(): e as linhas soltas indentadas dentro.",
+     "No fim: `if __name__ == \"__main__\":` e, dentro, `main()`."
+    ],
+    "solucao": "def para_litros(m3):\n    return m3 * 1000\n\ndef main():\n    m3 = float(input(\"m³? \"))\n    litros = para_litros(m3)\n    print(litros, \"litros\")\n\nif __name__ == \"__main__\":\n    main()"
+   },
+   "desafio": {
+    "enunciado": "Escreva um módulo completo: `c_para_f(c)`, `testar()` (com pelo menos 2 asserts, mostrando `Testes ok`) e `main()` (pergunta a temperatura em °C e mostra `77.0 °F`). No bloco `__main__`, chame `testar()` e depois `main()`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "25"
+      ],
+      "esperado": "Testes ok\n77.0 °F"
+     },
+     {
+      "entradas": [
+       "-40"
+      ],
+      "esperado": "Testes ok\n-40.0 °F"
+     }
+    ],
+    "deve": [
+     "def testar\\(\\)",
+     "def main\\(\\)",
+     "(assert[\\s\\S]*){2}",
+     "__name__ == [\\\"']__main__[\\\"']"
+    ],
+    "nao": [],
+    "dicas": [
+     "F = C * 9 / 5 + 32. Bons testes: 0 vira 32 e 100 vira 212.",
+     "`if __name__ == \"__main__\":` e, dentro, `testar()` e `main()`."
+    ],
+    "solucao": "def c_para_f(c):\n    return c * 9 / 5 + 32\n\ndef testar():\n    assert c_para_f(0) == 32\n    assert c_para_f(100) == 212\n    print(\"Testes ok\")\n\ndef main():\n    c = float(input(\"°C? \"))\n    print(c_para_f(c), \"°F\")\n\nif __name__ == \"__main__\":\n    testar()\n    main()"
+   }
   }
  ],
  "testes": {
@@ -10354,6 +11185,73 @@
     "confere": true,
     "conceito": "11.9"
    }
+  ],
+  "12": [
+   {
+    "codigo": "from math import ceil\nprint(ceil(4.1))",
+    "opcoes": [
+     "5",
+     "4",
+     "4.1",
+     "Dá NameError"
+    ],
+    "certa": 0,
+    "explicacao": "ceil arredonda para cima.",
+    "confere": true,
+    "conceito": "12.1"
+   },
+   {
+    "codigo": "from datetime import date, timedelta\nprint(date(2026, 12, 31) + timedelta(days=1))",
+    "opcoes": [
+     "2027-01-01",
+     "2026-12-32",
+     "2026-01-01",
+     "Dá ValueError"
+    ],
+    "certa": 0,
+    "explicacao": "Vira o ano sozinho.",
+    "confere": true,
+    "conceito": "12.3"
+   },
+   {
+    "codigo": "from collections import Counter\nprint(Counter(\"aab\")[\"a\"])",
+    "opcoes": [
+     "2",
+     "1",
+     "3",
+     "Dá KeyError"
+    ],
+    "certa": 0,
+    "explicacao": "O a aparece duas vezes.",
+    "confere": true,
+    "conceito": "12.4"
+   },
+   {
+    "codigo": "import re\nprint(re.findall(r\"\\d\", \"a1b2\"))",
+    "opcoes": [
+     "['1', '2']",
+     "[1, 2]",
+     "['12']",
+     "['a', 'b']"
+    ],
+    "certa": 0,
+    "explicacao": "\\d pega um dígito por vez.",
+    "confere": true,
+    "conceito": "12.6"
+   },
+   {
+    "codigo": "import copy\na = [[0]]\nb = copy.deepcopy(a)\nb[0][0] = 5\nprint(a[0][0])",
+    "opcoes": [
+     "0",
+     "5",
+     "Dá erro",
+     "[0]"
+    ],
+    "certa": 0,
+    "explicacao": "A cópia funda não mexe no original.",
+    "confere": true,
+    "conceito": "12.8"
+   }
   ]
  },
  "projetos": [
@@ -11026,6 +11924,67 @@
      ],
      "esperado": [
       "Sem dados"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "bloco": 12,
+   "pasta": "projeto-12-logs",
+   "arquivo": "analisar_logs.py",
+   "titulo": "Analisador de logs dos sensores",
+   "resumo": "Lê linhas de log, separa as partes com expressões regulares e resume tudo com Counter e datetime: a tarefa de todo suporte técnico.",
+   "conceitos": [
+    "re com grupos",
+    "Counter",
+    "datetime",
+    "if __name__"
+   ],
+   "pedido": [
+    "Leia linhas de log até `fim`, no formato `AAAA-MM-DD HH:MM NIVEL SENSOR mensagem` (NIVEL é INFO, AVISO ou ERRO; SENSOR é S + dígitos). Linhas fora do formato são ignoradas.",
+    "Mostre `Linhas válidas: 4 | ignoradas: 1` e `Por nível: ERRO 2, INFO 1, AVISO 1` (do mais comum para o menos comum).",
+    "Mostre `Sensor com mais erros: S12 (2)` (ou `Nenhum erro`) e `Período: 10/03/2026 a 12/03/2026 (2 dias)`. Sem linhas válidas, mostre só `Nenhuma linha válida`. Organize com `main()` e `if __name__ == \"__main__\":`."
+   ],
+   "modelo_saida": "Linhas válidas: 4 | ignoradas: 1\nPor nível: ERRO 2, INFO 1, AVISO 1\nSensor com mais erros: S12 (2)\nPeríodo: 10/03/2026 a 12/03/2026 (2 dias)",
+   "inicial": "# Projeto 12: Analisador de logs dos sensores\n# Mapa 5Qs\n# ENTRADA: linhas \"AAAA-MM-DD HH:MM NIVEL SENSOR mensagem\" até fim\n# FAZER: separar as partes, contar níveis e erros por sensor, achar o período\n# RESTRIÇÕES: linha fora do formato é ignorada (e contada)\n# RESULTADO: o resumo do LEIAME.md\n# PASSOS:\n# 1. PADRAO = r\"(\\d{4})-(\\d{2})-(\\d{2}) \\d{2}:\\d{2} (INFO|AVISO|ERRO) (S\\d+) .*\"\n# 2. para cada linha, re.fullmatch(PADRAO, linha); sem match, ignorada += 1\n# 3. guarde as datas (date), um Counter de níveis e um Counter de sensores com ERRO\n# 4. min(datas), max(datas) e (fim - inicio).days\n# 5. tudo dentro de main(), chamado no if __name__ == \"__main__\":",
+   "solucao": "import re\nfrom collections import Counter\nfrom datetime import date\n\nPADRAO = r\"(\\d{4})-(\\d{2})-(\\d{2}) \\d{2}:\\d{2} (INFO|AVISO|ERRO) (S\\d+) .*\"\n\n\ndef main():\n    niveis = Counter()\n    erros = Counter()\n    datas = []\n    ignoradas = 0\n    while True:\n        linha = input(\"Log (ou fim)? \")\n        if linha == \"fim\":\n            break\n        m = re.fullmatch(PADRAO, linha)\n        if not m:\n            ignoradas += 1\n            continue\n        datas.append(date(int(m.group(1)), int(m.group(2)), int(m.group(3))))\n        nivel = m.group(4)\n        sensor = m.group(5)\n        niveis[nivel] += 1\n        if nivel == \"ERRO\":\n            erros[sensor] += 1\n\n    if len(datas) == 0:\n        print(\"Nenhuma linha válida\")\n        return\n    print(f\"Linhas válidas: {len(datas)} | ignoradas: {ignoradas}\")\n    print(\"Por nível:\", \", \".join(f\"{n} {q}\" for n, q in niveis.most_common()))\n    if len(erros) > 0:\n        sensor, qtd = erros.most_common(1)[0]\n        print(f\"Sensor com mais erros: {sensor} ({qtd})\")\n    else:\n        print(\"Nenhum erro\")\n    inicio = min(datas)\n    fim = max(datas)\n    print(f\"Período: {inicio.strftime('%d/%m/%Y')} a {fim.strftime('%d/%m/%Y')} ({(fim - inicio).days} dias)\")\n\n\nif __name__ == \"__main__\":\n    main()",
+   "casos": [
+    {
+     "entradas": [
+      "2026-03-10 14:05 ERRO S12 vazão alta",
+      "2026-03-11 08:00 INFO S7 ligado",
+      "linha quebrada",
+      "2026-03-12 09:30 ERRO S12 sem sinal",
+      "2026-03-10 10:00 AVISO S7 bateria fraca",
+      "fim"
+     ],
+     "esperado": [
+      "Linhas válidas: 4 | ignoradas: 1",
+      "Por nível: ERRO 2, INFO 1, AVISO 1",
+      "Sensor com mais erros: S12 (2)",
+      "Período: 10/03/2026 a 12/03/2026 (2 dias)"
+     ]
+    },
+    {
+     "entradas": [
+      "2026-05-01 10:00 INFO S1 ok",
+      "fim"
+     ],
+     "esperado": [
+      "Linhas válidas: 1 | ignoradas: 0",
+      "Por nível: INFO 1",
+      "Nenhum erro",
+      "Período: 01/05/2026 a 01/05/2026 (0 dias)"
+     ]
+    },
+    {
+     "entradas": [
+      "oi",
+      "fim"
+     ],
+     "esperado": [
+      "Nenhuma linha válida"
      ]
     }
    ]
@@ -12486,6 +13445,114 @@
     "valores = list(validas(linhas)) e depois len, sum e max."
    ],
    "solucao": "def validas(linhas):\n    for linha in linhas:\n        try:\n            v = float(linha)\n        except ValueError:\n            continue\n        if v >= 0:\n            yield v\n\nlinhas = []\nwhile True:\n    linha = input(\"Leitura (ou fim)? \")\n    if linha == \"fim\":\n        break\n    linhas.append(linha)\nvalores = list(validas(linhas))\nif len(valores) == 0:\n    print(\"Nenhuma leitura válida\")\nelse:\n    print(\"Válidas:\", len(valores))\n    print(\"Soma:\", sum(valores))\n    print(\"Maior:\", max(valores))"
+  },
+  {
+   "id": "m12-1",
+   "bloco": 12,
+   "nivel": 1,
+   "titulo": "Agenda de manutenção",
+   "resumo": "As próximas visitas técnicas, com data e dia da semana, a partir da instalação.",
+   "requer": "12.3",
+   "enunciado": "Pergunte a data de instalação (`dd/mm/aaaa`) e o intervalo entre manutenções em dias. Mostre as 3 próximas manutenções no formato `1ª manutenção: 08/06/2026 (segunda)`. Use a lista de dias da semana do editor (o `weekday()` 0 é segunda).",
+   "inicial": "DIAS = [\"segunda\", \"terça\", \"quarta\", \"quinta\", \"sexta\", \"sábado\", \"domingo\"]\n",
+   "casos": [
+    {
+     "entradas": [
+      "10/03/2026",
+      "90"
+     ],
+     "esperado": "1ª manutenção: 08/06/2026 (segunda)\n2ª manutenção: 06/09/2026 (domingo)\n3ª manutenção: 05/12/2026 (sábado)"
+    },
+    {
+     "entradas": [
+      "01/01/2027",
+      "7"
+     ],
+     "esperado": "1ª manutenção: 08/01/2027 (sexta)\n2ª manutenção: 15/01/2027 (sexta)\n3ª manutenção: 22/01/2027 (sexta)"
+    }
+   ],
+   "deve": [
+    "timedelta\\(",
+    "weekday\\(\\)"
+   ],
+   "nao": [],
+   "dicas": [
+    "d = instalacao + timedelta(days=intervalo * i), para i de 1 a 3.",
+    "DIAS[d.weekday()] dá o nome do dia."
+   ],
+   "solucao": "from datetime import date, timedelta\n\nDIAS = [\"segunda\", \"terça\", \"quarta\", \"quinta\", \"sexta\", \"sábado\", \"domingo\"]\ndia, mes, ano = input(\"Instalação (dd/mm/aaaa)? \").split(\"/\")\ninstalacao = date(int(ano), int(mes), int(dia))\nintervalo = int(input(\"Intervalo em dias? \"))\nfor i in range(1, 4):\n    d = instalacao + timedelta(days=intervalo * i)\n    print(f\"{i}ª manutenção: {d.strftime('%d/%m/%Y')} ({DIAS[d.weekday()]})\")"
+  },
+  {
+   "id": "m12-2",
+   "bloco": 12,
+   "nivel": 2,
+   "titulo": "Central de chamados",
+   "resumo": "Counter para o ranking, defaultdict para agrupar e deque para os últimos chamados.",
+   "requer": "12.5",
+   "enunciado": "Leia chamados `cliente;categoria` até `fim`. Mostre `Top categorias:` com as 2 mais comuns (`vazamento: 3`), depois `Clientes por categoria:` com cada categoria em ordem alfabética e os clientes sem repetir, em ordem (`vazamento: Ana, Caio`), e `Últimos 3: Bia, Ana, Caio` (do mais recente para o mais antigo).",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "Ana;vazamento",
+      "Bia;senha",
+      "Caio;vazamento",
+      "Ana;vazamento",
+      "Bia;leitura",
+      "fim"
+     ],
+     "esperado": "Top categorias:\nvazamento: 3\nsenha: 1\nClientes por categoria:\nleitura: Bia\nsenha: Bia\nvazamento: Ana, Caio\nÚltimos 3: Bia, Ana, Caio"
+    }
+   ],
+   "deve": [
+    "Counter\\(",
+    "defaultdict\\(",
+    "deque\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "Counter das categorias, defaultdict(set) para os clientes e deque(maxlen=3) para os últimos.",
+    "Do mais recente: ordem = list(ultimos) e depois ordem.reverse()."
+   ],
+   "solucao": "from collections import Counter, defaultdict, deque\n\ncategorias = Counter()\nclientes = defaultdict(set)\nultimos = deque(maxlen=3)\nwhile True:\n    linha = input(\"cliente;categoria (ou fim)? \")\n    if linha == \"fim\":\n        break\n    cliente, categoria = linha.split(\";\")\n    categorias[categoria] += 1\n    clientes[categoria].add(cliente)\n    ultimos.append(cliente)\nprint(\"Top categorias:\")\nfor cat, n in categorias.most_common(2):\n    print(f\"{cat}: {n}\")\nprint(\"Clientes por categoria:\")\nfor cat in sorted(clientes):\n    print(f\"{cat}: {', '.join(sorted(clientes[cat]))}\")\nordem = list(ultimos)\nordem.reverse()\nprint(\"Últimos 3:\", \", \".join(ordem))"
+  },
+  {
+   "id": "m12-3",
+   "bloco": 12,
+   "nivel": 3,
+   "titulo": "Extrator de contatos",
+   "resumo": "Tirar e-mails, telefones e códigos de sensor de mensagens bagunçadas, como num atendimento de verdade.",
+   "requer": "12.7",
+   "enunciado": "Leia mensagens até `fim`. Junte e mostre, sem repetir e em ordem: `E-mails: ana@agro.com, bia@rio.com`, `Telefones: 15999990000` (só dígitos, a partir de padrões como `(15) 99999-0000`) e `Sensores: S12, S7`. Se não houver algum tipo, mostre `nenhum`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "Oi, sou ana@agro.com, tel (15) 99999-0000",
+      "O S12 parou. bia@rio.com",
+      "S7 e S12 ok, ana@agro.com",
+      "fim"
+     ],
+     "esperado": "E-mails: ana@agro.com, bia@rio.com\nTelefones: 15999990000\nSensores: S12, S7"
+    },
+    {
+     "entradas": [
+      "sem nada aqui",
+      "fim"
+     ],
+     "esperado": "E-mails: nenhum\nTelefones: nenhum\nSensores: nenhum"
+    }
+   ],
+   "deve": [
+    "re\\.findall\\(",
+    "re\\.sub\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "Telefone: re.findall(r\"\\(\\d{2}\\) \\d{4,5}-\\d{4}\", msg) e depois re.sub(r\"\\D\", \"\", tel).",
+    "Use sets para não repetir e uma função mostrar(rotulo, conjunto) para o \"nenhum\"."
+   ],
+   "solucao": "import re\n\nemails = set()\ntelefones = set()\nsensores = set()\nwhile True:\n    msg = input(\"Mensagem (ou fim)? \")\n    if msg == \"fim\":\n        break\n    for e in re.findall(r\"[\\w.]+@\\w+\\.\\w+\", msg):\n        emails.add(e)\n    for tel in re.findall(r\"\\(\\d{2}\\) \\d{4,5}-\\d{4}\", msg):\n        telefones.add(re.sub(r\"\\D\", \"\", tel))\n    for s in re.findall(r\"S\\d+\", msg):\n        sensores.add(s)\n\n\ndef mostrar(rotulo, conjunto):\n    if len(conjunto) == 0:\n        print(rotulo, \"nenhum\")\n    else:\n        print(rotulo, \", \".join(sorted(conjunto)))\n\n\nmostrar(\"E-mails:\", emails)\nmostrar(\"Telefones:\", telefones)\nmostrar(\"Sensores:\", sensores)"
   }
  ]
 }
