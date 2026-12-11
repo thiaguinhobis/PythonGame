@@ -26,6 +26,11 @@
    "id": 4,
    "titulo": "Decisões",
    "resumo": "Comparar valores e escolher caminhos: if, elif, else, and, or, not, in e match."
+  },
+  {
+   "id": 5,
+   "titulo": "Repetição",
+   "resumo": "Repetir sem copiar código: while, for, range, break, continue e os padrões contador, acumulador e flag."
   }
  ],
  "degraus": [
@@ -3732,6 +3737,962 @@
     ],
     "solucao": "idioma = input(\"Idioma? \")\nmatch idioma.lower():\n    case \"pt\":\n        print(\"Olá!\")\n    case \"en\":\n        print(\"Hello!\")\n    case \"es\":\n        print(\"¡Hola!\")\n    case _:\n        print(\"Idioma não suportado\")"
    }
+  },
+  {
+   "id": "5.1",
+   "bloco": 5,
+   "titulo": "while: repetir enquanto",
+   "termos": [
+    "while loop",
+    "iteration",
+    "infinite loop"
+   ],
+   "video": [
+    [
+     1,
+     4843,
+     "While Loops"
+    ]
+   ],
+   "cartao": "`while` ==repete um bloco enquanto a condição for True==. A cada volta, o Python testa a condição de novo. !!Algo dentro do laço precisa mudar a condição!!, senão ele nunca para (laço infinito). O recuo funciona igual ao do if.",
+   "exemplo": "nivel = 0\nwhile nivel < 100:\n    nivel += 25\n    print(\"Enchendo:\", nivel)\nprint(\"Cheio!\")",
+   "prever": {
+    "codigo": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1",
+    "opcoes": [
+     "3\n2\n1",
+     "3\n2\n1\n0",
+     "2\n1\n0",
+     "3"
+    ],
+    "certa": 0,
+    "explicacao": "Mostra 3, 2 e 1. Quando n chega a 0, ==a condição n > 0 fica False== e o laço para antes de mostrar o 0.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "x = 10\nwhile x < 5:\n    print(\"dentro\")\nprint(\"fora\")",
+    "opcoes": [
+     "dentro\nfora",
+     "fora",
+     "dentro, para sempre",
+     "Dá erro"
+    ],
+    "certa": 1,
+    "explicacao": "A condição já é False na primeira vez: **o bloco roda zero vezes**. O while testa antes de entrar.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte um número inteiro N e mostre a contagem de 1 até N, um número por linha, usando while.",
+    "inicial": "n = int(input(\"N? \"))\n",
+    "casos": [
+     {
+      "entradas": [
+       "3"
+      ],
+      "esperado": "1\n2\n3"
+     },
+     {
+      "entradas": [
+       "1"
+      ],
+      "esperado": "1"
+     },
+     {
+      "entradas": [
+       "0"
+      ],
+      "esperado": ""
+     }
+    ],
+    "deve": [
+     "\\bwhile\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Crie uma variável que começa em 1 e repita enquanto ela for menor ou igual a N.",
+     "Dentro do laço: mostre a variável e some 1 a ela (i += 1)."
+    ],
+    "solucao": "n = int(input(\"N? \"))\ni = 1\nwhile i <= n:\n    print(i)\n    i += 1"
+   },
+   "desafio": {
+    "enunciado": "Pergunte quantos litros o reservatório tem. A cada hora ele perde 150 litros. Enquanto ainda tiver 150 ou mais, mostre `Hora 1: 850 litros` e assim por diante. No fim, mostre `Reabastecer!`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "1000"
+      ],
+      "esperado": "Hora 1: 850 litros\nHora 2: 700 litros\nHora 3: 550 litros\nHora 4: 400 litros\nHora 5: 250 litros\nHora 6: 100 litros\nReabastecer!"
+     },
+     {
+      "entradas": [
+       "300"
+      ],
+      "esperado": "Hora 1: 150 litros\nHora 2: 0 litros\nReabastecer!"
+     }
+    ],
+    "deve": [
+     "\\bwhile\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Você precisa de duas variáveis: os litros e a hora (que começa em 0).",
+     "while litros >= 150:  litros -= 150, hora += 1 e o print. O Reabastecer! fica fora do laço."
+    ],
+    "solucao": "litros = int(input(\"Litros? \"))\nhora = 0\nwhile litros >= 150:\n    litros -= 150\n    hora += 1\n    print(f\"Hora {hora}: {litros} litros\")\nprint(\"Reabastecer!\")"
+   }
+  },
+  {
+   "id": "5.2",
+   "bloco": 5,
+   "titulo": "Contador e acumulador",
+   "termos": [
+    "counter",
+    "accumulator",
+    "running total"
+   ],
+   "video": [
+    [
+     1,
+     4843,
+     "While Loops"
+    ]
+   ],
+   "cartao": "Dois padrões que você vai usar sempre. ==Contador==: começa em 0 e faz `+= 1` a cada coisa que acontece. ==Acumulador==: começa em 0 e faz `+= valor`, somando aos poucos. !!Crie os dois antes do laço!!; dentro, só atualize.",
+   "exemplo": "total = 0\ncontador = 0\nwhile contador < 3:\n    leitura = int(input(\"Leitura? \"))\n    total += leitura\n    contador += 1\nprint(\"Soma:\", total)",
+   "exemplo_entradas": [
+    "10",
+    "20",
+    "30"
+   ],
+   "prever": {
+    "codigo": "soma = 0\ni = 1\nwhile i <= 4:\n    soma += i\n    i += 1\nprint(soma)",
+    "opcoes": [
+     "10",
+     "4",
+     "15",
+     "6"
+    ],
+    "certa": 0,
+    "explicacao": "Teste de mesa: soma vale 1, depois 3, 6 e **10**. O i é o contador; a soma é o acumulador.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "i = 0\nwhile i < 3:\n    total = 0\n    total += 5\n    i += 1\nprint(total)",
+    "opcoes": [
+     "15",
+     "5",
+     "0",
+     "Dá erro"
+    ],
+    "certa": 1,
+    "explicacao": "O `total = 0` está **dentro** do laço: ==a cada volta a soma recomeça do zero==. Por isso o acumulador nasce antes do laço.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte quantas leituras serão digitadas e depois cada leitura (inteiros). Mostre `Soma: 60` e `Média: 20.0` (média com 1 casa).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "3",
+       "10",
+       "20",
+       "30"
+      ],
+      "esperado": "Soma: 60\nMédia: 20.0"
+     },
+     {
+      "entradas": [
+       "2",
+       "5",
+       "6"
+      ],
+      "esperado": "Soma: 11\nMédia: 5.5"
+     }
+    ],
+    "deve": [
+     "\\bwhile\\b",
+     "\\+="
+    ],
+    "nao": [],
+    "dicas": [
+     "Leia a quantidade primeiro. Depois um while com um contador e um acumulador.",
+     "Dentro do laço: leitura = int(input()), total += leitura e contador += 1. A média é total / quantidade."
+    ],
+    "solucao": "quantidade = int(input(\"Quantas leituras? \"))\ntotal = 0\ncontador = 0\nwhile contador < quantidade:\n    leitura = int(input(\"Leitura? \"))\n    total += leitura\n    contador += 1\nprint(\"Soma:\", total)\nprint(f\"Média: {total / quantidade:.1f}\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte 5 leituras (inteiros) e mostre quantas passaram de 100: `Acima de 100: 2`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "120",
+       "80",
+       "101",
+       "100",
+       "99"
+      ],
+      "esperado": "Acima de 100: 2"
+     },
+     {
+      "entradas": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "esperado": "Acima de 100: 0"
+     }
+    ],
+    "deve": [
+     "\\bif\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Você precisa de dois contadores: um para as voltas e outro para as leituras acima de 100.",
+     "Dentro do laço, um if leitura > 100: acima += 1."
+    ],
+    "solucao": "voltas = 0\nacima = 0\nwhile voltas < 5:\n    leitura = int(input(\"Leitura? \"))\n    if leitura > 100:\n        acima += 1\n    voltas += 1\nprint(\"Acima de 100:\", acima)"
+   }
+  },
+  {
+   "id": "5.3",
+   "bloco": 5,
+   "titulo": "for e range",
+   "termos": [
+    "for loop",
+    "range",
+    "loop variable"
+   ],
+   "video": [
+    [
+     1,
+     6108,
+     "For Loops"
+    ]
+   ],
+   "cartao": "`for i in range(5):` repete o bloco ==5 vezes==, e a variável i vale 0, 1, 2, 3 e 4. !!O range começa em 0 e para antes do número!!. Use `for` quando você **sabe quantas vezes** vai repetir; `while`, quando depende de uma condição.",
+   "exemplo": "for i in range(3):\n    print(\"Volta\", i)\nprint(\"Fim\")",
+   "prever": {
+    "codigo": "for i in range(4):\n    print(i)",
+    "opcoes": [
+     "0\n1\n2\n3",
+     "1\n2\n3\n4",
+     "0\n1\n2\n3\n4",
+     "4"
+    ],
+    "certa": 0,
+    "explicacao": "range(4) produz 4 números, ==começando do 0==: 0, 1, 2 e 3. O 4 fica de fora.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "total = 0\nfor i in range(5):\n    total += i\nprint(total)",
+    "opcoes": [
+     "10",
+     "15",
+     "5",
+     "4"
+    ],
+    "certa": 0,
+    "explicacao": "Soma 0 + 1 + 2 + 3 + 4 = **10**. O for é ótimo para acumular sem precisar cuidar do contador.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte quantas vezes repetir (inteiro) e mostre `Verificando sensor...` essa quantidade de vezes. No fim, mostre `Pronto`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "3"
+      ],
+      "esperado": "Verificando sensor...\nVerificando sensor...\nVerificando sensor...\nPronto"
+     },
+     {
+      "entradas": [
+       "1"
+      ],
+      "esperado": "Verificando sensor...\nPronto"
+     }
+    ],
+    "deve": [
+     "for .+ in range\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "for i in range(vezes): com o print recuado.",
+     "O print do Pronto fica sem recuo, fora do for."
+    ],
+    "solucao": "vezes = int(input(\"Quantas vezes? \"))\nfor i in range(vezes):\n    print(\"Verificando sensor...\")\nprint(\"Pronto\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte N e mostre a tabuada do N de 1 a 10, no formato `7 x 1 = 7`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "7"
+      ],
+      "esperado": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70"
+     },
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "2 x 1 = 2\n2 x 2 = 4\n2 x 3 = 6\n2 x 4 = 8\n2 x 5 = 10\n2 x 6 = 12\n2 x 7 = 14\n2 x 8 = 16\n2 x 9 = 18\n2 x 10 = 20"
+     }
+    ],
+    "deve": [
+     "\\bfor\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "range(10) dá 0 a 9; o multiplicador é i + 1.",
+     "print(f\"{n} x {i + 1} = {n * (i + 1)}\")"
+    ],
+    "solucao": "n = int(input(\"N? \"))\nfor i in range(10):\n    print(f\"{n} x {i + 1} = {n * (i + 1)}\")"
+   }
+  },
+  {
+   "id": "5.4",
+   "bloco": 5,
+   "titulo": "range com início, fim e passo",
+   "termos": [
+    "start",
+    "stop",
+    "step"
+   ],
+   "video": [
+    [
+     1,
+     6108,
+     "For Loops"
+    ]
+   ],
+   "cartao": "`range(1, 6)` vai de 1 até 5. `range(0, 20, 5)` pula de 5 em 5: 0, 5, 10, 15. Com passo negativo, conta para trás: `range(3, 0, -1)` dá 3, 2, 1. Bônus: `print(x, end=\" \")` ==troca a quebra de linha por um espaço== e `sep=\"-\"` muda o separador entre os valores.",
+   "exemplo": "for n in range(1, 6):\n    print(n, end=\" \")\nprint()\nfor n in range(10, 0, -3):\n    print(n, end=\" \")\nprint()\nprint(\"a\", \"b\", \"c\", sep=\"-\")",
+   "prever": {
+    "codigo": "for i in range(2, 9, 3):\n    print(i, end=\" \")",
+    "opcoes": [
+     "2 5 8",
+     "2 5 8 11",
+     "3 6 9",
+     "2\n5\n8"
+    ],
+    "certa": 0,
+    "explicacao": "Começa em 2 e soma 3: 2, 5, 8. O próximo seria 11, que ==passa do fim (9)==. O end=\" \" deixa tudo na mesma linha.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(1, 2, 3, sep=\"\")",
+    "opcoes": [
+     "123",
+     "1 2 3",
+     "1,2,3",
+     "6"
+    ],
+    "certa": 0,
+    "explicacao": "O separador normal é um espaço. Com `sep=\"\"`, ==os valores saem colados==.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte N e mostre a contagem regressiva de N até 1 numa linha só, separada por espaço, e depois `Lançar!` na linha de baixo. Para 5: `5 4 3 2 1` e `Lançar!`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "5"
+      ],
+      "esperado": "5 4 3 2 1\nLançar!"
+     },
+     {
+      "entradas": [
+       "1"
+      ],
+      "esperado": "1\nLançar!"
+     }
+    ],
+    "deve": [
+     "range\\(.+,.+,\\s*-1\\s*\\)",
+     "end\\s*="
+    ],
+    "nao": [],
+    "dicas": [
+     "range(n, 0, -1) conta de n até 1. Use end=\" \" no print de dentro.",
+     "Depois do for, um print() vazio quebra a linha antes do Lançar!."
+    ],
+    "solucao": "n = int(input(\"N? \"))\nfor i in range(n, 0, -1):\n    print(i, end=\" \")\nprint()\nprint(\"Lançar!\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte o primeiro e o último dia de um período (inteiros). As leituras acontecem de 3 em 3 dias, a partir do primeiro. Mostre os dias de leitura até o último (inclusive), numa linha, separados por espaço.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "1",
+       "10"
+      ],
+      "esperado": "1 4 7 10"
+     },
+     {
+      "entradas": [
+       "5",
+       "12"
+      ],
+      "esperado": "5 8 11"
+     }
+    ],
+    "deve": [
+     "range\\(.+,.+,\\s*3\\s*\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "O range para ANTES do fim: para incluir o último dia, use fim + 1.",
+     "for dia in range(inicio, fim + 1, 3): print(dia, end=\" \")"
+    ],
+    "solucao": "inicio = int(input(\"Primeiro dia? \"))\nfim = int(input(\"Último dia? \"))\nfor dia in range(inicio, fim + 1, 3):\n    print(dia, end=\" \")\nprint()"
+   }
+  },
+  {
+   "id": "5.5",
+   "bloco": 5,
+   "titulo": "Percorrer um texto",
+   "termos": [
+    "iterate",
+    "character",
+    "count"
+   ],
+   "video": [
+    [
+     1,
+     6108,
+     "For Loops"
+    ]
+   ],
+   "cartao": "O `for` também ==percorre um texto, um caractere por vez==: `for letra in \"água\":` faz 4 voltas. Junte com um contador e um if para **contar o que interessa**: dígitos, vogais, hífens… E com `+=` dá para montar um texto novo, pedaço por pedaço.",
+   "exemplo": "codigo = \"BR-12-SP\"\nfor c in codigo:\n    print(c, end=\" \")\nprint()",
+   "prever": {
+    "codigo": "n = 0\nfor c in \"banana\":\n    if c == \"a\":\n        n += 1\nprint(n)",
+    "opcoes": [
+     "3",
+     "2",
+     "6",
+     "1"
+    ],
+    "certa": 0,
+    "explicacao": "O for passa por b, a, n, a, n, a. ==O contador só sobe nas três letras a==.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "for c in \"ok\":\n    print(c * 2)",
+    "opcoes": [
+     "oo\nkk",
+     "okok",
+     "o\nk",
+     "oo kk"
+    ],
+    "certa": 0,
+    "explicacao": "Duas voltas: na primeira c é \"o\", na segunda é \"k\". Cada um é repetido 2 vezes, um print por linha.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte um código e mostre quantos dígitos ele tem: `Dígitos: 4` (para `BR-2026-X`). Dica: o texto `\"0123456789\"` tem todos os dígitos, então dá para usar `in`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "BR-2026-X"
+      ],
+      "esperado": "Dígitos: 4"
+     },
+     {
+      "entradas": [
+       "ABC"
+      ],
+      "esperado": "Dígitos: 0"
+     },
+     {
+      "entradas": [
+       "12a3"
+      ],
+      "esperado": "Dígitos: 3"
+     }
+    ],
+    "deve": [
+     "for \\w+ in \\w+"
+    ],
+    "nao": [],
+    "dicas": [
+     "Percorra o código com for c in codigo e conte quando c estiver em \"0123456789\".",
+     "if c in \"0123456789\": digitos += 1 (com digitos = 0 antes do for)."
+    ],
+    "solucao": "codigo = input(\"Código? \")\ndigitos = 0\nfor c in codigo:\n    if c in \"0123456789\":\n        digitos += 1\nprint(\"Dígitos:\", digitos)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte uma frase e mostre-a sem as vogais minúsculas (a, e, i, o, u).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "sensor de vazao"
+      ],
+      "esperado": "snsr d vz"
+     },
+     {
+      "entradas": [
+       "xyz"
+      ],
+      "esperado": "xyz"
+     }
+    ],
+    "deve": [
+     "\\bfor\\b"
+    ],
+    "nao": [
+     "replace"
+    ],
+    "dicas": [
+     "Comece com resultado = \"\" e vá juntando os caracteres que NÃO são vogais.",
+     "if c not in \"aeiou\": resultado += c"
+    ],
+    "solucao": "frase = input(\"Frase? \")\nresultado = \"\"\nfor c in frase:\n    if c not in \"aeiou\":\n        resultado += c\nprint(resultado)"
+   }
+  },
+  {
+   "id": "5.6",
+   "bloco": 5,
+   "titulo": "break e o laço até sair",
+   "termos": [
+    "break",
+    "sentinel",
+    "while True"
+   ],
+   "video": [
+    [
+     1,
+     5047,
+     "Building a Guessing Game"
+    ]
+   ],
+   "cartao": "`break` ==sai do laço na hora==. Um padrão muito usado: `while True:` (repete para sempre) com um `if` que faz `break` quando aparece um valor de parada, o **sentinela**. Exemplo: repetir até a pessoa digitar `sair`.",
+   "exemplo": "while True:\n    cmd = input(\"Comando? \")\n    if cmd == \"sair\":\n        break\n    print(\"Executando\", cmd)\nprint(\"Até logo\")",
+   "exemplo_entradas": [
+    "status",
+    "reiniciar",
+    "sair"
+   ],
+   "prever": {
+    "codigo": "for i in range(10):\n    if i == 3:\n        break\n    print(i)",
+    "opcoes": [
+     "0\n1\n2",
+     "0\n1\n2\n3",
+     "3",
+     "0\n1\n2\n3\n4\n5\n6\n7\n8\n9"
+    ],
+    "certa": 0,
+    "explicacao": "Quando i chega a 3, o break encerra o laço **antes do print**. O 3 não aparece.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "total = 0\nwhile True:\n    n = int(input())\n    if n == 0:\n        break\n    total += n\nprint(total)",
+    "opcoes": [
+     "12",
+     "0",
+     "5",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Soma 5 e 7. Quando vem o 0 (o sentinela), sai do laço ==sem somar o 0==: 12.",
+    "confere": true,
+    "entradas": [
+     "5",
+     "7",
+     "0"
+    ]
+   },
+   "exercicio": {
+    "enunciado": "Pergunte leituras (inteiros) até a pessoa digitar `0`. No fim, mostre `Leituras: 3` (quantas foram, sem contar o 0) e `Soma: 60`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "20",
+       "30",
+       "0"
+      ],
+      "esperado": "Leituras: 3\nSoma: 60"
+     },
+     {
+      "entradas": [
+       "0"
+      ],
+      "esperado": "Leituras: 0\nSoma: 0"
+     }
+    ],
+    "deve": [
+     "while True",
+     "\\bbreak\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "while True: com um input. Se for 0, break. Senão, conte e some.",
+     "O `if n == 0: break` vem antes do `contador += 1` e do `total += n`."
+    ],
+    "solucao": "contador = 0\ntotal = 0\nwhile True:\n    n = int(input(\"Leitura (0 para parar)? \"))\n    if n == 0:\n        break\n    contador += 1\n    total += n\nprint(\"Leituras:\", contador)\nprint(\"Soma:\", total)"
+   },
+   "desafio": {
+    "enunciado": "Senha com 3 tentativas: pergunte a senha até a pessoa acertar (`agua123`) ou errar 3 vezes. Acertou: `Acesso liberado`. Errou as 3: `Bloqueado`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "agua123"
+      ],
+      "esperado": "Acesso liberado"
+     },
+     {
+      "entradas": [
+       "x",
+       "agua123"
+      ],
+      "esperado": "Acesso liberado"
+     },
+     {
+      "entradas": [
+       "x",
+       "y",
+       "z"
+      ],
+      "esperado": "Bloqueado"
+     }
+    ],
+    "deve": [
+     "\\bbreak\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Conte as tentativas erradas. São duas formas de sair do laço, cada uma com o seu break.",
+     "Acertou: mostra e break. Errou: tentativas += 1 e, se chegou a 3, mostra Bloqueado e break."
+    ],
+    "solucao": "tentativas = 0\nwhile True:\n    senha = input(\"Senha? \")\n    if senha == \"agua123\":\n        print(\"Acesso liberado\")\n        break\n    tentativas += 1\n    if tentativas == 3:\n        print(\"Bloqueado\")\n        break"
+   }
+  },
+  {
+   "id": "5.7",
+   "bloco": 5,
+   "titulo": "continue: pular uma volta",
+   "termos": [
+    "continue",
+    "skip",
+    "filter"
+   ],
+   "video": [
+    [
+     1,
+     6108,
+     "For Loops"
+    ]
+   ],
+   "cartao": "`continue` ==pula o resto desta volta== e vai direto para a próxima. **Útil para ignorar o que não interessa**: leituras inválidas, linhas vazias, valores negativos. Diferente do `break`, que encerra o laço inteiro.",
+   "exemplo": "for n in range(1, 8):\n    if n % 3 == 0:\n        continue\n    print(n, end=\" \")\nprint()",
+   "prever": {
+    "codigo": "for i in range(5):\n    if i == 2:\n        continue\n    print(i)",
+    "opcoes": [
+     "0\n1\n3\n4",
+     "0\n1",
+     "0\n1\n2\n3\n4",
+     "2"
+    ],
+    "certa": 0,
+    "explicacao": "Na volta do 2, o continue pula o print. ==O laço segue normalmente== com 3 e 4.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "break encerra o laço; continue pula só a volta atual",
+     "Os dois encerram o laço",
+     "continue encerra o laço; break pula a volta atual",
+     "break só funciona no while"
+    ],
+    "certa": 0,
+    "explicacao": "**break sai de vez. continue só pula para a próxima volta.** Os dois funcionam no for e no while.",
+    "confere": false,
+    "pergunta": "Qual a diferença entre break e continue?"
+   },
+   "exercicio": {
+    "enunciado": "Pergunte 5 leituras (inteiros). Leituras negativas são erro do sensor: ignore-as com `continue`. Mostre `Soma das válidas: 60`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "-5",
+       "20",
+       "-1",
+       "30"
+      ],
+      "esperado": "Soma das válidas: 60"
+     },
+     {
+      "entradas": [
+       "-1",
+       "-1",
+       "-1",
+       "-1",
+       "4"
+      ],
+      "esperado": "Soma das válidas: 4"
+     }
+    ],
+    "deve": [
+     "\\bcontinue\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "for i in range(5): com o input dentro. Se a leitura for negativa, continue.",
+     "if leitura < 0: continue  e, depois desse if, total += leitura."
+    ],
+    "solucao": "total = 0\nfor i in range(5):\n    leitura = int(input(\"Leitura? \"))\n    if leitura < 0:\n        continue\n    total += leitura\nprint(\"Soma das válidas:\", total)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte N e mostre os números de 1 a N numa linha, pulando os múltiplos de 5.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "12"
+      ],
+      "esperado": "1 2 3 4 6 7 8 9 11 12"
+     },
+     {
+      "entradas": [
+       "4"
+      ],
+      "esperado": "1 2 3 4"
+     }
+    ],
+    "deve": [
+     "\\bcontinue\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Múltiplo de 5 é quando o resto da divisão por 5 é zero.",
+     "`if n % 5 == 0: continue` e depois `print(n, end=\" \")`."
+    ],
+    "solucao": "limite = int(input(\"N? \"))\nfor n in range(1, limite + 1):\n    if n % 5 == 0:\n        continue\n    print(n, end=\" \")\nprint()"
+   }
+  },
+  {
+   "id": "5.8",
+   "bloco": 5,
+   "titulo": "Laço dentro de laço",
+   "termos": [
+    "nested loop",
+    "row",
+    "column"
+   ],
+   "video": [
+    [
+     1,
+     6466,
+     "Nested Loops"
+    ]
+   ],
+   "cartao": "Um laço pode ficar dentro de outro. ==Para cada volta do de fora, o de dentro roda inteiro==. Com 3 voltas fora e 4 dentro, o bloco de dentro roda **12 vezes**. Serve para tabelas: cada linha (de fora) tem várias colunas (de dentro).",
+   "exemplo": "for sala in range(1, 3):\n    for sensor in range(1, 4):\n        print(f\"Sala {sala}, sensor {sensor}\")",
+   "prever": {
+    "codigo": "for i in range(2):\n    for j in range(3):\n        print(i, j)",
+    "opcoes": [
+     "0 0\n0 1\n0 2\n1 0\n1 1\n1 2",
+     "0 0\n1 1\n2 2",
+     "0 0\n1 0\n0 1\n1 1\n0 2\n1 2",
+     "0 0\n0 1\n1 0\n1 1"
+    ],
+    "certa": 0,
+    "explicacao": "Com i = 0, o j passa por 0, 1 e 2; ==só depois o i vira 1== e o j recomeça.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "n = 0\nfor i in range(3):\n    for j in range(4):\n        n += 1\nprint(n)",
+    "opcoes": [
+     "12",
+     "7",
+     "4",
+     "3"
+    ],
+    "certa": 0,
+    "explicacao": "3 voltas de fora × 4 de dentro = **12** vezes o n += 1.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte N e desenhe um quadrado de `*` com N linhas e N colunas, usando um laço dentro de outro.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "3"
+      ],
+      "esperado": "***\n***\n***"
+     },
+     {
+      "entradas": [
+       "1"
+      ],
+      "esperado": "*"
+     }
+    ],
+    "deve": [
+     "^\\s*for .+\\n\\s+for "
+    ],
+    "nao": [],
+    "dicas": [
+     "O laço de fora faz as linhas; o de dentro mostra cada * com end=\"\".",
+     "Depois do laço de dentro (ainda dentro do de fora), um print() vazio quebra a linha."
+    ],
+    "solucao": "n = int(input(\"N? \"))\nfor linha in range(n):\n    for coluna in range(n):\n        print(\"*\", end=\"\")\n    print()"
+   },
+   "desafio": {
+    "enunciado": "Pergunte N e mostre, para cada número de 1 a N, uma linha com ele vezes 1, 2 e 3, separados por espaço. Para N = 2: `1 2 3` e `2 4 6`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "1 2 3\n2 4 6"
+     },
+     {
+      "entradas": [
+       "3"
+      ],
+      "esperado": "1 2 3\n2 4 6\n3 6 9"
+     }
+    ],
+    "deve": [
+     "^\\s*for .+\\n\\s+for "
+    ],
+    "nao": [],
+    "dicas": [
+     "Fora: for n in range(1, N + 1). Dentro: for m in range(1, 4).",
+     "Dentro, print(n * m, end=\" \"); depois do de dentro, print()."
+    ],
+    "solucao": "limite = int(input(\"N? \"))\nfor n in range(1, limite + 1):\n    for m in range(1, 4):\n        print(n * m, end=\" \")\n    print()"
+   }
+  },
+  {
+   "id": "5.9",
+   "bloco": 5,
+   "titulo": "Procurar: flag e else no laço",
+   "termos": [
+    "flag",
+    "search",
+    "for-else"
+   ],
+   "video": [
+    [
+     1,
+     6108,
+     "For Loops"
+    ]
+   ],
+   "cartao": "Para procurar algo, use uma ==flag==: uma variável que começa `False` e vira `True` quando você acha. Depois do laço, um if na flag diz o resultado. O Python também tem o `else` no laço: ele roda **só se o laço terminar sem break**.",
+   "exemplo": "codigo = \"AB-7C\"\nachou = False\nfor c in codigo:\n    if c in \"0123456789\":\n        achou = True\n        break\nprint(\"Tem número:\", achou)",
+   "prever": {
+    "codigo": "for i in range(3):\n    if i == 5:\n        break\nelse:\n    print(\"não achei\")",
+    "opcoes": [
+     "não achei",
+     "Nada aparece",
+     "0\n1\n2",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O i nunca chega a 5, então ==o laço termina sem break== e o else roda.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "tem = False\nfor c in \"xyz\":\n    if c == \"y\":\n        tem = True\nprint(tem)",
+    "opcoes": [
+     "True",
+     "False",
+     "y",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "A flag começa False e ==vira True quando aparece o y==. Depois, ninguém a volta para False.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte um texto e mostre `Tem espaço` se ele tiver pelo menos um espaço, senão `Sem espaço`. Use uma flag num for que passa por cada caractere.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Bom dia"
+      ],
+      "esperado": "Tem espaço"
+     },
+     {
+      "entradas": [
+       "BR2026"
+      ],
+      "esperado": "Sem espaço"
+     }
+    ],
+    "deve": [
+     "=\\s*False",
+     "=\\s*True"
+    ],
+    "nao": [
+     "[\\\"'] [\\\"']\\s+in\\s+\\w+"
+    ],
+    "dicas": [
+     "Crie `tem_espaco = False` antes do for e mude para True quando `c == \" \"`.",
+     "Depois do for: if tem_espaco: ... else: ..."
+    ],
+    "solucao": "texto = input(\"Texto? \")\ntem_espaco = False\nfor c in texto:\n    if c == \" \":\n        tem_espaco = True\nif tem_espaco:\n    print(\"Tem espaço\")\nelse:\n    print(\"Sem espaço\")"
+   },
+   "desafio": {
+    "enunciado": "Número primo: pergunte N (maior que 1) e mostre `Primo` ou `Não é primo`. Tente dividir N por 2, 3… até N - 1: se algum resto der 0, não é primo.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "7"
+      ],
+      "esperado": "Primo"
+     },
+     {
+      "entradas": [
+       "9"
+      ],
+      "esperado": "Não é primo"
+     },
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "Primo"
+     },
+     {
+      "entradas": [
+       "15"
+      ],
+      "esperado": "Não é primo"
+     }
+    ],
+    "deve": [
+     "\\bfor\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "`for d in range(2, n):` e, se `n % d == 0`, achou um divisor.",
+     "Use uma flag (primo = True, que vira False) ou o else do for com break."
+    ],
+    "solucao": "n = int(input(\"N? \"))\nprimo = True\nfor d in range(2, n):\n    if n % d == 0:\n        primo = False\n        break\nif primo:\n    print(\"Primo\")\nelse:\n    print(\"Não é primo\")"
+   }
   }
  ],
  "testes": {
@@ -4074,6 +5035,73 @@
     "confere": true,
     "conceito": "4.8"
    }
+  ],
+  "5": [
+   {
+    "codigo": "i = 0\nwhile i < 3:\n    i += 1\nprint(i)",
+    "opcoes": [
+     "3",
+     "2",
+     "0",
+     "4"
+    ],
+    "certa": 0,
+    "explicacao": "Para quando i vale 3, e aí mostra.",
+    "confere": true,
+    "conceito": "5.1"
+   },
+   {
+    "codigo": "for i in range(1, 10, 4):\n    print(i, end=\" \")",
+    "opcoes": [
+     "1 5 9",
+     "1 4 7",
+     "1 5",
+     "0 4 8"
+    ],
+    "certa": 0,
+    "explicacao": "Começa em 1 e soma 4: 1, 5, 9.",
+    "confere": true,
+    "conceito": "5.4"
+   },
+   {
+    "codigo": "t = 0\nfor c in \"a1b2\":\n    if c in \"0123456789\":\n        t += 1\nprint(t)",
+    "opcoes": [
+     "2",
+     "4",
+     "0",
+     "3"
+    ],
+    "certa": 0,
+    "explicacao": "Só 1 e 2 são dígitos.",
+    "confere": true,
+    "conceito": "5.5"
+   },
+   {
+    "codigo": "for i in range(5):\n    if i == 3:\n        break\n    print(i, end=\"\")",
+    "opcoes": [
+     "012",
+     "0123",
+     "01234",
+     "3"
+    ],
+    "certa": 0,
+    "explicacao": "O break sai antes de mostrar o 3.",
+    "confere": true,
+    "conceito": "5.6"
+   },
+   {
+    "codigo": "n = 0\nfor i in range(2):\n    for j in range(3):\n        n += 1\nprint(n)",
+    "opcoes": [
+     "6",
+     "5",
+     "3",
+     "2"
+    ],
+    "certa": 0,
+    "explicacao": "2 voltas fora × 3 dentro.",
+    "confere": true,
+    "conceito": "5.8"
+   }
   ]
  },
  "projetos": [
@@ -4345,6 +5373,71 @@
      ],
      "esperado": [
       "Opção inválida"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "bloco": 5,
+   "pasta": "projeto-5-painel",
+   "arquivo": "painel.py",
+   "titulo": "Painel de leituras",
+   "resumo": "Recebe leituras até você digitar fim, ignora as inválidas e monta um resumo, como um painel de monitoramento.",
+   "conceitos": [
+    "while True e break",
+    "contador e acumulador",
+    "maior e menor sem lista",
+    "continue"
+   ],
+   "pedido": [
+    "Pergunte leituras (inteiros) até a pessoa digitar `fim`.",
+    "Leitura negativa: mostre `Leitura inválida ignorada` e não conte.",
+    "No fim, mostre o resumo abaixo: quantidade, soma, maior, menor, média (1 casa) e quantas passaram de 100.",
+    "Sem nenhuma leitura válida, mostre só `Nenhuma leitura válida`."
+   ],
+   "modelo_saida": "Leitura inválida ignorada\n=== RESUMO ===\nLeituras válidas: 3\nSoma: 350\nMaior: 150\nMenor: 80\nMédia: 116.7\nAcima de 100: 2",
+   "inicial": "# Projeto 5: Painel de leituras\n# Mapa 5Qs\n# ENTRADA: várias leituras, até digitar \"fim\"\n# FAZER: resumir as leituras válidas\n# RESTRIÇÕES: negativas são ignoradas com aviso; sem leituras, mensagem própria\n# RESULTADO: o resumo do LEIAME.md\n# PASSOS:\n# 1. contador, soma e acima_100 começam em 0 antes do laço\n# 2. while True: ler o texto; se for \"fim\", break\n# 3. converter com int(); se negativa, avisar e continue\n# 4. maior e menor: na primeira leitura válida (contador == 0), as duas recebem a leitura;\n#    depois, compare com if\n# 5. depois do laço: se contador == 0, mensagem; senão, o resumo",
+   "solucao": "contador = 0\nsoma = 0\nacima = 0\nmaior = 0\nmenor = 0\nwhile True:\n    texto = input(\"Leitura (ou fim)? \")\n    if texto == \"fim\":\n        break\n    leitura = int(texto)\n    if leitura < 0:\n        print(\"Leitura inválida ignorada\")\n        continue\n    if contador == 0:\n        maior = leitura\n        menor = leitura\n    if leitura > maior:\n        maior = leitura\n    if leitura < menor:\n        menor = leitura\n    if leitura > 100:\n        acima += 1\n    contador += 1\n    soma += leitura\nif contador == 0:\n    print(\"Nenhuma leitura válida\")\nelse:\n    print(\"=== RESUMO ===\")\n    print(\"Leituras válidas:\", contador)\n    print(\"Soma:\", soma)\n    print(\"Maior:\", maior)\n    print(\"Menor:\", menor)\n    print(f\"Média: {soma / contador:.1f}\")\n    print(\"Acima de 100:\", acima)",
+   "casos": [
+    {
+     "entradas": [
+      "120",
+      "80",
+      "-5",
+      "150",
+      "fim"
+     ],
+     "esperado": [
+      "Leitura inválida ignorada",
+      "=== RESUMO ===",
+      "Leituras válidas: 3",
+      "Soma: 350",
+      "Maior: 150",
+      "Menor: 80",
+      "Média: 116.7",
+      "Acima de 100: 2"
+     ]
+    },
+    {
+     "entradas": [
+      "fim"
+     ],
+     "esperado": [
+      "Nenhuma leitura válida"
+     ]
+    },
+    {
+     "entradas": [
+      "50",
+      "fim"
+     ],
+     "esperado": [
+      "Leituras válidas: 1",
+      "Maior: 50",
+      "Menor: 50",
+      "Média: 50.0",
+      "Acima de 100: 0"
      ]
     }
    ]
@@ -4922,6 +6015,155 @@
     "case \"2\":  mes = int(input())  e  if 1 <= mes <= 12: print(f\"Segunda via do mês {mes} enviada\")."
    ],
    "solucao": "opcao = input(\"Opção? \")\nmatch opcao:\n    case \"1\":\n        consumo = int(input(\"Consumo (m³)? \"))\n        if consumo <= 10:\n            print(\"Faixa: Econômica\")\n        elif consumo <= 20:\n            print(\"Faixa: Normal\")\n        else:\n            print(\"Faixa: Alta\")\n    case \"2\":\n        mes = int(input(\"Mês? \"))\n        if 1 <= mes <= 12:\n            print(f\"Segunda via do mês {mes} enviada\")\n        else:\n            print(\"Mês inválido\")\n    case \"3\":\n        print(\"Transferindo para um atendente...\")\n    case _:\n        print(\"Opção inválida\")"
+  },
+  {
+   "id": "m5-1",
+   "bloco": 5,
+   "nivel": 1,
+   "titulo": "Consumo da semana",
+   "resumo": "Sete leituras, um total e uma média: o relatório semanal em poucas linhas.",
+   "requer": "5.3",
+   "enunciado": "Pergunte o consumo de cada um dos 7 dias da semana (inteiros, em litros). Depois de cada leitura, mostre `Dia 1: 120 litros`. No fim, mostre `Total: X litros` e `Média: Y litros` (média com 1 casa).",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "120",
+      "100",
+      "90",
+      "130",
+      "110",
+      "80",
+      "70"
+     ],
+     "esperado": "Dia 1: 120 litros\nDia 2: 100 litros\nDia 3: 90 litros\nDia 4: 130 litros\nDia 5: 110 litros\nDia 6: 80 litros\nDia 7: 70 litros\nTotal: 700 litros\nMédia: 100.0 litros"
+    },
+    {
+     "entradas": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "2"
+     ],
+     "esperado": "Dia 1: 1 litros\nDia 2: 1 litros\nDia 3: 1 litros\nDia 4: 1 litros\nDia 5: 1 litros\nDia 6: 1 litros\nDia 7: 2 litros\nTotal: 8 litros\nMédia: 1.1 litros"
+    }
+   ],
+   "deve": [
+    "\\bfor\\b"
+   ],
+   "nao": [],
+   "dicas": [
+    "for dia in range(7): com o input e o print dentro. O dia mostrado é dia + 1.",
+    "Acumule em total (que começa em 0 antes do for). A média é total / 7."
+   ],
+   "solucao": "total = 0\nfor dia in range(7):\n    litros = int(input(\"Consumo? \"))\n    print(f\"Dia {dia + 1}: {litros} litros\")\n    total += litros\nprint(f\"Total: {total} litros\")\nprint(f\"Média: {total / 7:.1f} litros\")"
+  },
+  {
+   "id": "m5-2",
+   "bloco": 5,
+   "nivel": 2,
+   "titulo": "Calculadora que repete",
+   "resumo": "A calculadora do bloco 4, agora rodando até você digitar sair.",
+   "requer": "5.7",
+   "enunciado": "Repita: pergunte a operação (`+`, `-`, `*`, `/` ou `sair`). Com `sair`, encerre e mostre `Calculadora encerrada`. Operação desconhecida mostra `Operação inválida` e volta a perguntar (sem pedir números). Senão, pergunte dois números (com ponto) e mostre `Resultado: 5.00`; divisão por zero mostra `Não dá para dividir por zero`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "+",
+      "2",
+      "3",
+      "*",
+      "4",
+      "2.5",
+      "sair"
+     ],
+     "esperado": "Resultado: 5.00\nResultado: 10.00\nCalculadora encerrada"
+    },
+    {
+     "entradas": [
+      "/",
+      "1",
+      "0",
+      "sair"
+     ],
+     "esperado": "Não dá para dividir por zero\nCalculadora encerrada"
+    },
+    {
+     "entradas": [
+      "sair"
+     ],
+     "esperado": "Calculadora encerrada"
+    },
+    {
+     "entradas": [
+      "%",
+      "-",
+      "1",
+      "3",
+      "sair"
+     ],
+     "esperado": "Operação inválida\nResultado: -2.00\nCalculadora encerrada"
+    }
+   ],
+   "deve": [
+    "\\bbreak\\b",
+    "\\bcontinue\\b"
+   ],
+   "nao": [],
+   "dicas": [
+    "while True: primeiro a operação. sair → break. Inválida → aviso e continue (antes de pedir os números).",
+    "Depois, os dois números e o mesmo if/elif da calculadora do bloco 4."
+   ],
+   "solucao": "while True:\n    op = input(\"Operação (+ - * / ou sair)? \")\n    if op == \"sair\":\n        break\n    if op != \"+\" and op != \"-\" and op != \"*\" and op != \"/\":\n        print(\"Operação inválida\")\n        continue\n    a = float(input(\"Primeiro número? \"))\n    b = float(input(\"Segundo número? \"))\n    if op == \"+\":\n        print(f\"Resultado: {a + b:.2f}\")\n    elif op == \"-\":\n        print(f\"Resultado: {a - b:.2f}\")\n    elif op == \"*\":\n        print(f\"Resultado: {a * b:.2f}\")\n    elif b == 0:\n        print(\"Não dá para dividir por zero\")\n    else:\n        print(f\"Resultado: {a / b:.2f}\")\nprint(\"Calculadora encerrada\")"
+  },
+  {
+   "id": "m5-3",
+   "bloco": 5,
+   "nivel": 3,
+   "titulo": "Jogo de adivinhação",
+   "resumo": "O clássico: o computador pensa num número e você tem 5 chances.",
+   "requer": "5.9",
+   "enunciado": "O número secreto é 37. Dê 5 chances: a cada palpite (inteiro), mostre `Mais alto`, `Mais baixo` ou `Acertou em 3 tentativas!` (use `1 tentativa!` no singular). Se errar as 5, mostre `Fim de jogo. O número era 37`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "50",
+      "20",
+      "37"
+     ],
+     "esperado": "Mais baixo\nMais alto\nAcertou em 3 tentativas!"
+    },
+    {
+     "entradas": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "esperado": "Mais alto\nMais alto\nMais alto\nMais alto\nMais alto\nFim de jogo. O número era 37"
+    },
+    {
+     "entradas": [
+      "37"
+     ],
+     "esperado": "Acertou em 1 tentativa!"
+    }
+   ],
+   "deve": [
+    "\\bbreak\\b"
+   ],
+   "nao": [],
+   "dicas": [
+    "for tentativa in range(1, 6): com o palpite dentro. Acertou: mostra e break. O else do for (ou uma flag) mostra o fim de jogo.",
+    "A palavra pode vir de uma expressão condicional: `\"tentativa\" if tentativa == 1 else \"tentativas\"`."
+   ],
+   "solucao": "SECRETO = 37\nfor tentativa in range(1, 6):\n    palpite = int(input(\"Palpite? \"))\n    if palpite == SECRETO:\n        palavra = \"tentativa\" if tentativa == 1 else \"tentativas\"\n        print(f\"Acertou em {tentativa} {palavra}!\")\n        break\n    elif palpite < SECRETO:\n        print(\"Mais alto\")\n    else:\n        print(\"Mais baixo\")\nelse:\n    print(f\"Fim de jogo. O número era {SECRETO}\")"
   }
  ]
 }
