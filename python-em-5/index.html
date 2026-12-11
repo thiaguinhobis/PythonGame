@@ -952,8 +952,8 @@ function telaProjeto() {
   const pOk = S.proj[p.id] && S.proj[p.id].ok;
   app.innerHTML = `<button class="btn ghost voltar" data-projetos>← Projetos</button><p class="rotulo">Projeto do bloco ${p.bloco} · no VS Code</p><h1>${esc(p.titulo)}</h1><p class="sub">${esc(p.resumo)}</p>
 <div class="chips">${p.conceitos.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>
-<div class="card"><p class="rotulo">1. O pedido</p><ul style="margin:0;padding-left:20px">${p.pedido.map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="rotulo" style="margin-top:12px">Saída esperada (exemplo)</p><pre>${esc(p.modelo_saida)}</pre></div>
-<div class="card"><p class="rotulo">2. Baixe o kit e abra no VS Code</p><p>O kit tem <code>${esc(p.arquivo)}</code> com o Mapa 5Qs, <code>testar.py</code> com os testes automáticos e um <code>LEIAME.md</code> com os comandos.</p>
+<div class="card"><p class="rotulo">1. O pedido</p><ul style="margin:0;padding-left:20px">${p.pedido.map(x => `<li>${esc(x).replace(/`([^`]+)`/g, "<code>$1</code>")}</li>`).join("")}</ul><p class="rotulo" style="margin-top:12px">Saída esperada (exemplo)</p><pre>${esc(p.modelo_saida)}</pre></div>
+<div class="card"><p class="rotulo">2. Baixe o kit e abra no VS Code</p><p>O kit tem <code>${esc(p.arquivo)}</code> com o Mapa 5Qs, ${Object.keys(p.arquivos || {}).map(n => `<code>${esc(n)}</code>, `).join("")}<code>testar.py</code> com os testes automáticos e um <code>LEIAME.md</code> com os comandos.</p>
 <pre>cd "$HOME\\Documents\\python-em-5\\${esc(p.pasta)}"
 code .
 python ${esc(p.arquivo)}
