@@ -31,6 +31,11 @@
    "id": 5,
    "titulo": "Repetição",
    "resumo": "Repetir sem copiar código: while, for, range, break, continue e os padrões contador, acumulador e flag."
+  },
+  {
+   "id": 6,
+   "titulo": "Listas",
+   "resumo": "Guardar muitos valores numa variável só: criar, mudar, remover, percorrer, ordenar e montar tabelas."
   }
  ],
  "degraus": [
@@ -4693,6 +4698,851 @@
     ],
     "solucao": "n = int(input(\"N? \"))\nprimo = True\nfor d in range(2, n):\n    if n % d == 0:\n        primo = False\n        break\nif primo:\n    print(\"Primo\")\nelse:\n    print(\"Não é primo\")"
    }
+  },
+  {
+   "id": "6.1",
+   "bloco": 6,
+   "titulo": "Listas: vários valores numa variável",
+   "termos": [
+    "list",
+    "index",
+    "length"
+   ],
+   "video": [
+    [
+     1,
+     6950,
+     "Lists"
+    ]
+   ],
+   "cartao": "Uma ==lista guarda vários valores em ordem==, entre colchetes: `leituras = [120, 85, 210]`. O índice funciona como no texto: `leituras[0]` é o primeiro e `leituras[-1]` o último. `len(leituras)` diz quantos itens tem. **Uma lista pode guardar textos, números ou o que você quiser.**",
+   "exemplo": "clientes = [\"AgroVale\", \"Sítio Sol\", \"Fazenda Rio\"]\nprint(clientes)\nprint(clientes[0])\nprint(clientes[-1])\nprint(len(clientes))",
+   "prever": {
+    "codigo": "l = [10, 20, 30, 40]\nprint(l[1], l[-2])",
+    "opcoes": [
+     "20 30",
+     "10 30",
+     "20 40",
+     "10 40"
+    ],
+    "certa": 0,
+    "explicacao": "O índice 1 é o ==segundo item== (20). O -2 é o penúltimo (30).",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "nomes = [\"Ana\", \"Bia\"]\nprint(nomes[2])",
+    "opcoes": [
+     "Bia",
+     "Dá IndexError",
+     "Ana",
+     "Nada aparece"
+    ],
+    "certa": 1,
+    "explicacao": "Com 2 itens, os índices são 0 e 1. ==Pedir o 2 dá IndexError==, como no texto.",
+    "confere": true,
+    "erro": "IndexError"
+   },
+   "exercicio": {
+    "enunciado": "A lista de cidades já está no editor. Mostre `Primeira: Sorocaba`, `Última: Itu` e `Total: 4`, usando índices e len, sem escrever os nomes no print.",
+    "inicial": "cidades = [\"Sorocaba\", \"Votorantim\", \"Salto\", \"Itu\"]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Primeira: Sorocaba\nÚltima: Itu\nTotal: 4"
+     }
+    ],
+    "deve": [
+     "\\[\\s*-1\\s*\\]|\\[\\s*3\\s*\\]",
+     "len\\("
+    ],
+    "nao": [
+     "print\\(.*[\\\"'](Sorocaba|Itu)[\\\"']"
+    ],
+    "dicas": [
+     "cidades[0] é a primeira; cidades[-1] é a última.",
+     "print(\"Total:\", len(cidades))"
+    ],
+    "solucao": "cidades = [\"Sorocaba\", \"Votorantim\", \"Salto\", \"Itu\"]\nprint(\"Primeira:\", cidades[0])\nprint(\"Última:\", cidades[-1])\nprint(\"Total:\", len(cidades))"
+   },
+   "desafio": {
+    "enunciado": "Pergunte 3 nomes de clientes, guarde numa lista com `[a, b, c]` e mostre a lista inteira e depois `O do meio é: Bia`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Ana",
+       "Bia",
+       "Caio"
+      ],
+      "esperado": "['Ana', 'Bia', 'Caio']\nO do meio é: Bia"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Leia os 3 nomes em variáveis e monte a lista com colchetes.",
+     "clientes = [a, b, c]; o do meio é clientes[1]."
+    ],
+    "solucao": "a = input(\"Cliente 1? \")\nb = input(\"Cliente 2? \")\nc = input(\"Cliente 3? \")\nclientes = [a, b, c]\nprint(clientes)\nprint(\"O do meio é:\", clientes[1])"
+   }
+  },
+  {
+   "id": "6.2",
+   "bloco": 6,
+   "titulo": "Mudar e adicionar",
+   "termos": [
+    "mutable",
+    "append",
+    "insert"
+   ],
+   "video": [
+    [
+     1,
+     7560,
+     "List Methods"
+    ]
+   ],
+   "cartao": "Listas ==podem mudar== (textos não). `l[0] = 99` troca o primeiro item. `l.append(x)` **coloca x no fim**. `l.insert(0, x)` coloca x na posição 0 e empurra o resto. Um padrão comum: começar com a lista vazia `[]` e ir dando append.",
+   "exemplo": "leituras = []\nleituras.append(120)\nleituras.append(85)\nleituras.insert(0, 50)\nleituras[1] = 121\nprint(leituras)",
+   "prever": {
+    "codigo": "l = [1, 2]\nl.append(3)\nl[0] = 9\nprint(l)",
+    "opcoes": [
+     "[9, 2, 3]",
+     "[1, 2, 3, 9]",
+     "[9, 1, 2, 3]",
+     "[1, 9, 3]"
+    ],
+    "certa": 0,
+    "explicacao": "O append põe o 3 no fim: [1, 2, 3]. Depois ==o índice 0 é trocado== por 9.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "l = [\"b\", \"c\"]\nl.insert(0, \"a\")\nprint(len(l), l[0])",
+    "opcoes": [
+     "3 a",
+     "2 a",
+     "3 b",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O insert ==não apaga nada==: empurra os outros. Fica ['a', 'b', 'c'], com 3 itens.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte 3 leituras (inteiros), uma de cada vez, e guarde cada uma com append numa lista que começa vazia. No fim, mostre a lista.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "20",
+       "30"
+      ],
+      "esperado": "[10, 20, 30]"
+     },
+     {
+      "entradas": [
+       "5",
+       "5",
+       "1"
+      ],
+      "esperado": "[5, 5, 1]"
+     }
+    ],
+    "deve": [
+     "append\\(",
+     "=\\s*\\[\\s*\\]"
+    ],
+    "nao": [],
+    "dicas": [
+     "leituras = [] antes do laço. Dentro: leituras.append(int(input())).",
+     "Um for i in range(3): resolve as 3 leituras."
+    ],
+    "solucao": "leituras = []\nfor i in range(3):\n    leituras.append(int(input(\"Leitura? \")))\nprint(leituras)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte nomes de clientes até a pessoa digitar `fim` e guarde todos numa lista. Mostre a lista e `Total: 2 clientes`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Ana",
+       "Bia",
+       "fim"
+      ],
+      "esperado": "['Ana', 'Bia']\nTotal: 2 clientes"
+     },
+     {
+      "entradas": [
+       "fim"
+      ],
+      "esperado": "[]\nTotal: 0 clientes"
+     }
+    ],
+    "deve": [
+     "append\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "while True: com input. Se for fim, break. Senão, append.",
+     "No fim, len(clientes) dá o total."
+    ],
+    "solucao": "clientes = []\nwhile True:\n    nome = input(\"Cliente (ou fim)? \")\n    if nome == \"fim\":\n        break\n    clientes.append(nome)\nprint(clientes)\nprint(f\"Total: {len(clientes)} clientes\")"
+   }
+  },
+  {
+   "id": "6.3",
+   "bloco": 6,
+   "titulo": "Remover e procurar",
+   "termos": [
+    "remove",
+    "pop",
+    "membership"
+   ],
+   "video": [
+    [
+     1,
+     7560,
+     "List Methods"
+    ]
+   ],
+   "cartao": "`l.remove(x)` tira ==o primeiro x que encontrar==. `l.pop()` tira **o último** e devolve ele; `l.pop(0)` tira o primeiro. `del l[1]` apaga a posição 1. `x in l` diz se x está na lista e `l.index(x)` diz a posição. !!remove e index dão erro se x não existir!!.",
+   "exemplo": "fila = [\"Ana\", \"Bia\", \"Caio\", \"Davi\"]\natendido = fila.pop(0)\nprint(\"Atendendo\", atendido)\nfila.remove(\"Caio\")\nprint(fila)\nprint(\"Davi\" in fila, fila.index(\"Davi\"))",
+   "prever": {
+    "codigo": "l = [5, 7, 5, 9]\nl.remove(5)\nprint(l)",
+    "opcoes": [
+     "[7, 5, 9]",
+     "[7, 9]",
+     "[5, 7, 9]",
+     "[5, 7, 5]"
+    ],
+    "certa": 0,
+    "explicacao": "remove tira só ==o primeiro 5 que encontra==. O segundo fica.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "l = [\"a\", \"b\"]\nl.remove(\"z\")",
+    "opcoes": [
+     "['a', 'b']",
+     "Dá ValueError",
+     "Dá IndexError",
+     "[]"
+    ],
+    "certa": 1,
+    "explicacao": "\"z\" não está na lista: **ValueError**. Por isso, antes de remover, confira com `if x in l:`.",
+    "confere": true,
+    "erro": "ValueError"
+   },
+   "exercicio": {
+    "enunciado": "A lista de sensores está no editor. Pergunte qual sensor desligar. Se ele estiver na lista, remova e mostre a lista; senão, mostre `Sensor não encontrado`.",
+    "inicial": "sensores = [\"S1\", \"S2\", \"S3\", \"S4\"]\n",
+    "casos": [
+     {
+      "entradas": [
+       "S2"
+      ],
+      "esperado": "['S1', 'S3', 'S4']"
+     },
+     {
+      "entradas": [
+       "S9"
+      ],
+      "esperado": "Sensor não encontrado"
+     }
+    ],
+    "deve": [
+     "\\bin\\b",
+     "remove\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Confira com if sensor in sensores: antes de remover.",
+     "Dentro do if: sensores.remove(sensor) e print(sensores)."
+    ],
+    "solucao": "sensores = [\"S1\", \"S2\", \"S3\", \"S4\"]\nsensor = input(\"Desligar qual? \")\nif sensor in sensores:\n    sensores.remove(sensor)\n    print(sensores)\nelse:\n    print(\"Sensor não encontrado\")"
+   },
+   "desafio": {
+    "enunciado": "A fila de atendimento está no editor. Pergunte quantos atendimentos fazer. Para cada um, tire o primeiro da fila com `pop(0)` e mostre `Atendendo Ana`. Se a fila acabar, mostre `Fila vazia` e pare. No fim, mostre `Restam: 1`.",
+    "inicial": "fila = [\"Ana\", \"Bia\", \"Caio\"]\n",
+    "casos": [
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "Atendendo Ana\nAtendendo Bia\nRestam: 1"
+     },
+     {
+      "entradas": [
+       "5"
+      ],
+      "esperado": "Atendendo Ana\nAtendendo Bia\nAtendendo Caio\nFila vazia\nRestam: 0"
+     }
+    ],
+    "deve": [
+     "pop\\(\\s*0\\s*\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "for i in range(n): e, dentro, primeiro confira se a fila está vazia (`len(fila) == 0`).",
+     "Vazia: mostre e break. Senão: print(\"Atendendo\", fila.pop(0))."
+    ],
+    "solucao": "fila = [\"Ana\", \"Bia\", \"Caio\"]\nn = int(input(\"Quantos atendimentos? \"))\nfor i in range(n):\n    if len(fila) == 0:\n        print(\"Fila vazia\")\n        break\n    print(\"Atendendo\", fila.pop(0))\nprint(\"Restam:\", len(fila))"
+   }
+  },
+  {
+   "id": "6.4",
+   "bloco": 6,
+   "titulo": "Percorrer uma lista",
+   "termos": [
+    "iterate",
+    "filter",
+    "build a list"
+   ],
+   "video": [
+    [
+     1,
+     6950,
+     "Lists"
+    ]
+   ],
+   "cartao": "`for item in lista:` ==passa por cada item, em ordem==. É assim que você soma, conta ou filtra: **crie uma lista vazia e dê append só nos itens que interessam**. É o mesmo for do texto, só que agora cada volta recebe um item inteiro.",
+   "exemplo": "leituras = [120, 85, 210, 95]\naltas = []\nfor l in leituras:\n    if l > 100:\n        altas.append(l)\nprint(\"Altas:\", altas)",
+   "prever": {
+    "codigo": "total = 0\nfor n in [3, 4, 5]:\n    total += n\nprint(total)",
+    "opcoes": [
+     "12",
+     "345",
+     "3",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Cada volta recebe um número da lista: 3 + 4 + 5 = **12**.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "for nome in [\"ana\", \"bia\"]:\n    print(nome.upper())",
+    "opcoes": [
+     "ANA\nBIA",
+     "['ANA', 'BIA']",
+     "ana\nbia",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Cada item é um texto, então ==os métodos de texto funcionam nele==. Um print por volta.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A lista `consumos` está no editor. Mostre quantos passaram de 300 e a lista deles: `Acima de 300: 3` e `[320, 480, 610]`.",
+    "inicial": "consumos = [320, 150, 480, 90, 610]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Acima de 300: 3\n[320, 480, 610]"
+     }
+    ],
+    "deve": [
+     "for \\w+ in consumos",
+     "append\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Crie altos = [] e, num for, dê append nos que passam de 300.",
+     "No fim: print(\"Acima de 300:\", len(altos)) e print(altos)."
+    ],
+    "solucao": "consumos = [320, 150, 480, 90, 610]\naltos = []\nfor c in consumos:\n    if c > 300:\n        altos.append(c)\nprint(\"Acima de 300:\", len(altos))\nprint(altos)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte 4 preços (com ponto), guarde numa lista e depois mostre cada um com 10% de aumento, com 2 casas, um por linha: `R$ 11.00`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "20",
+       "5.5",
+       "100"
+      ],
+      "esperado": "R$ 11.00\nR$ 22.00\nR$ 6.05\nR$ 110.00"
+     }
+    ],
+    "deve": [
+     "append\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Primeiro um laço para ler e dar append. Depois outro for para mostrar.",
+     "print(f\"R$ {preco * 1.1:.2f}\")"
+    ],
+    "solucao": "precos = []\nfor i in range(4):\n    precos.append(float(input(\"Preço? \")))\nfor preco in precos:\n    print(f\"R$ {preco * 1.1:.2f}\")"
+   }
+  },
+  {
+   "id": "6.5",
+   "bloco": 6,
+   "titulo": "Somar, ordenar e contar",
+   "termos": [
+    "sum",
+    "sort",
+    "sorted"
+   ],
+   "video": [
+    [
+     1,
+     7560,
+     "List Methods"
+    ]
+   ],
+   "cartao": "`sum(l)`, `max(l)` e `min(l)` ==funcionam direto na lista==. `sorted(l)` devolve **uma cópia ordenada** e não mexe em l. `l.sort()` ordena **a própria lista**. Para ordem decrescente: `sorted(l, reverse=True)`. E `l.count(x)` conta quantas vezes x aparece.",
+   "exemplo": "leituras = [120, 85, 210, 95]\nprint(sum(leituras), max(leituras), min(leituras))\nprint(sorted(leituras))\nprint(sorted(leituras, reverse=True))\nprint(leituras)",
+   "prever": {
+    "codigo": "l = [3, 1, 2]\nl.sort()\nprint(l, sum(l))",
+    "opcoes": [
+     "[1, 2, 3] 6",
+     "[3, 1, 2] 6",
+     "[1, 2, 3] 123",
+     "None 6"
+    ],
+    "certa": 0,
+    "explicacao": "`.sort()` ==muda a própria lista==. A soma não depende da ordem: 6.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "l = [3, 1, 2]\nnova = sorted(l)\nprint(l)",
+    "opcoes": [
+     "[3, 1, 2]",
+     "[1, 2, 3]",
+     "None",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "`sorted` devolve **outra lista** (que ficou em nova). A original continua igual.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte quantas leituras e depois cada uma (inteiros). Mostre `Média: 20.0` (1 casa), `Maior: 30` e `Menor: 10`, usando sum, len, max e min na lista.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "3",
+       "10",
+       "20",
+       "30"
+      ],
+      "esperado": "Média: 20.0\nMaior: 30\nMenor: 10"
+     },
+     {
+      "entradas": [
+       "2",
+       "7",
+       "8"
+      ],
+      "esperado": "Média: 7.5\nMaior: 8\nMenor: 7"
+     }
+    ],
+    "deve": [
+     "sum\\(",
+     "len\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Monte a lista com append e depois use as funções nela.",
+     "Média: sum(leituras) / len(leituras), com :.1f."
+    ],
+    "solucao": "n = int(input(\"Quantas? \"))\nleituras = []\nfor i in range(n):\n    leituras.append(int(input(\"Leitura? \")))\nprint(f\"Média: {sum(leituras) / len(leituras):.1f}\")\nprint(\"Maior:\", max(leituras))\nprint(\"Menor:\", min(leituras))"
+   },
+   "desafio": {
+    "enunciado": "Ranking: pergunte 5 consumos (inteiros) e mostre os 3 maiores, do maior para o menor, um por linha.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "50",
+       "300",
+       "120",
+       "80",
+       "200"
+      ],
+      "esperado": "300\n200\n120"
+     },
+     {
+      "entradas": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5"
+      ],
+      "esperado": "5\n4\n3"
+     }
+    ],
+    "deve": [
+     "sorted\\(|\\.sort\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "sorted(consumos, reverse=True) dá a lista do maior para o menor.",
+     "Mostre os índices 0, 1 e 2 dessa lista ordenada (for i in range(3))."
+    ],
+    "solucao": "consumos = []\nfor i in range(5):\n    consumos.append(int(input(\"Consumo? \")))\nordem = sorted(consumos, reverse=True)\nfor i in range(3):\n    print(ordem[i])"
+   }
+  },
+  {
+   "id": "6.6",
+   "bloco": 6,
+   "titulo": "Texto vira lista e lista vira texto",
+   "termos": [
+    "split",
+    "join",
+    "slice"
+   ],
+   "video": [
+    [
+     1,
+     7560,
+     "List Methods"
+    ]
+   ],
+   "cartao": "`\"a,b,c\".split(\",\")` ==quebra o texto numa lista==: ['a', 'b', 'c']. Sem nada dentro, `split()` quebra nos espaços. O contrário é `\", \".join(lista)`: **junta uma lista de textos** com o separador. E o fatiamento do texto também vale para listas: `l[:3]` são os 3 primeiros.",
+   "exemplo": "linha = \"AgroVale;Sorocaba;12\"\npartes = linha.split(\";\")\nprint(partes)\nprint(partes[1])\nprint(\" | \".join(partes))\nprint(partes[:2])",
+   "prever": {
+    "codigo": "print(\"10 20 30\".split())",
+    "opcoes": [
+     "['10', '20', '30']",
+     "[10, 20, 30]",
+     "10 20 30",
+     "['10 20 30']"
+    ],
+    "certa": 0,
+    "explicacao": "O split quebra nos espaços, mas ==os pedaços continuam sendo texto== (com aspas). Para somar, converta com int().",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(\"-\".join([\"a\", \"b\", \"c\"]))",
+    "opcoes": [
+     "a-b-c",
+     "-a-b-c-",
+     "abc",
+     "['a', 'b', 'c']"
+    ],
+    "certa": 0,
+    "explicacao": "O separador vai **só entre** os itens, nunca nas pontas.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte uma linha com leituras separadas por espaço (ex.: `10 20 30`) e mostre `Soma: 60`. Lembre: o split devolve textos.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10 20 30"
+      ],
+      "esperado": "Soma: 60"
+     },
+     {
+      "entradas": [
+       "5"
+      ],
+      "esperado": "Soma: 5"
+     },
+     {
+      "entradas": [
+       "1 2 3 4"
+      ],
+      "esperado": "Soma: 10"
+     }
+    ],
+    "deve": [
+     "split\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Percorra linha.split() e converta cada pedaço com int() antes de somar.",
+     "for p in linha.split(): total += int(p)"
+    ],
+    "solucao": "linha = input(\"Leituras? \")\ntotal = 0\nfor p in linha.split():\n    total += int(p)\nprint(\"Soma:\", total)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte uma linha no formato `cliente,cidade,sensores`. Mostre `Cliente: AgroVale`, `Cidade: Sorocaba`, `Sensores: 12` e, por fim, a linha refeita com ` | ` entre os campos: `AgroVale | Sorocaba | 12`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "AgroVale,Sorocaba,12"
+      ],
+      "esperado": "Cliente: AgroVale\nCidade: Sorocaba\nSensores: 12\nAgroVale | Sorocaba | 12"
+     },
+     {
+      "entradas": [
+       "Sítio Sol,Itu,3"
+      ],
+      "esperado": "Cliente: Sítio Sol\nCidade: Itu\nSensores: 3\nSítio Sol | Itu | 3"
+     }
+    ],
+    "deve": [
+     "split\\(",
+     "join\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "campos = linha.split(\",\") e depois campos[0], campos[1] e campos[2].",
+     "\" | \".join(campos) monta a última linha."
+    ],
+    "solucao": "linha = input(\"Linha? \")\ncampos = linha.split(\",\")\nprint(\"Cliente:\", campos[0])\nprint(\"Cidade:\", campos[1])\nprint(\"Sensores:\", campos[2])\nprint(\" | \".join(campos))"
+   }
+  },
+  {
+   "id": "6.7",
+   "bloco": 6,
+   "titulo": "enumerate e zip",
+   "termos": [
+    "enumerate",
+    "zip",
+    "pair"
+   ],
+   "video": [
+    [
+     1,
+     6950,
+     "Lists"
+    ]
+   ],
+   "cartao": "`for i, item in enumerate(lista):` dá ==a posição e o item ao mesmo tempo== (para começar do 1, use `enumerate(lista, 1)`). `for a, b in zip(nomes, valores):` **anda em duas listas juntas**, par a par. Os dois evitam ficar fazendo conta com índice.",
+   "exemplo": "clientes = [\"AgroVale\", \"Sítio Sol\"]\nconsumos = [320, 150]\nfor i, c in enumerate(clientes, 1):\n    print(i, c)\nfor c, v in zip(clientes, consumos):\n    print(f\"{c}: {v} m³\")",
+   "prever": {
+    "codigo": "for i, x in enumerate([\"a\", \"b\"]):\n    print(i, x)",
+    "opcoes": [
+     "0 a\n1 b",
+     "1 a\n2 b",
+     "a 0\nb 1",
+     "0\n1"
+    ],
+    "certa": 0,
+    "explicacao": "Sem o segundo número, ==o enumerate começa do 0==. Cada volta entrega (posição, item).",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "for a, b in zip([1, 2, 3], [\"x\", \"y\"]):\n    print(a, b)",
+    "opcoes": [
+     "1 x\n2 y",
+     "1 x\n2 y\n3",
+     "Dá erro",
+     "1 x\n2 y\n3 None"
+    ],
+    "certa": 0,
+    "explicacao": "O zip ==para na lista mais curta==. O 3 não tem par, então fica de fora.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A lista `tarefas` está no editor. Mostre cada tarefa numerada a partir de 1: `1. Ligar para cliente`.",
+    "inicial": "tarefas = [\"Ligar para cliente\", \"Abrir chamado\", \"Enviar relatório\"]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "1. Ligar para cliente\n2. Abrir chamado\n3. Enviar relatório"
+     }
+    ],
+    "deve": [
+     "enumerate\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "for n, tarefa in enumerate(tarefas, 1):",
+     "print(f\"{n}. {tarefa}\")"
+    ],
+    "solucao": "tarefas = [\"Ligar para cliente\", \"Abrir chamado\", \"Enviar relatório\"]\nfor n, tarefa in enumerate(tarefas, 1):\n    print(f\"{n}. {tarefa}\")"
+   },
+   "desafio": {
+    "enunciado": "As listas `sensores` e `leituras` estão no editor. Usando zip, mostre `S1: 95 ok`, `S2: 130 ALERTA`, `S3: 101 ALERTA` (ALERTA quando passa de 100).",
+    "inicial": "sensores = [\"S1\", \"S2\", \"S3\"]\nleituras = [95, 130, 101]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S1: 95 ok\nS2: 130 ALERTA\nS3: 101 ALERTA"
+     }
+    ],
+    "deve": [
+     "zip\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "for s, v in zip(sensores, leituras):",
+     "A palavra pode vir de uma expressão condicional dentro da f-string."
+    ],
+    "solucao": "sensores = [\"S1\", \"S2\", \"S3\"]\nleituras = [95, 130, 101]\nfor s, v in zip(sensores, leituras):\n    print(f\"{s}: {v} {'ALERTA' if v > 100 else 'ok'}\")"
+   }
+  },
+  {
+   "id": "6.8",
+   "bloco": 6,
+   "titulo": "Cópia ou apelido?",
+   "termos": [
+    "alias",
+    "copy",
+    "reference"
+   ],
+   "video": [
+    [
+     1,
+     7560,
+     "List Methods"
+    ]
+   ],
+   "cartao": "`b = a` ==não copia a lista==: cria **outro nome para a mesma lista**. Mexeu em b, mudou a também! Para copiar de verdade, use `b = a.copy()` ou `b = a[:]`. !!Isso vale para listas, que mudam!!; com números e textos não acontece.",
+   "exemplo": "a = [1, 2, 3]\nb = a\nc = a.copy()\nb.append(4)\nprint(a)\nprint(c)",
+   "prever": {
+    "codigo": "x = [1, 2]\ny = x\ny.append(3)\nprint(x)",
+    "opcoes": [
+     "[1, 2, 3]",
+     "[1, 2]",
+     "[3]",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "x e y são ==dois nomes para a mesma lista==. O append por y aparece em x.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "x = [1, 2]\ny = x[:]\ny.append(3)\nprint(x, y)",
+    "opcoes": [
+     "[1, 2] [1, 2, 3]",
+     "[1, 2, 3] [1, 2, 3]",
+     "[1, 2] [1, 2]",
+     "[1, 2, 3] [1, 2]"
+    ],
+    "certa": 0,
+    "explicacao": "`x[:]` fatia a lista inteira e ==cria uma lista nova==. Agora são duas listas independentes.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A lista `original` está no editor. Crie uma cópia, ordene só a cópia com `.sort()` e mostre `Original: [30, 10, 20]` e `Ordenada: [10, 20, 30]`.",
+    "inicial": "original = [30, 10, 20]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Original: [30, 10, 20]\nOrdenada: [10, 20, 30]"
+     }
+    ],
+    "deve": [
+     "copy\\(\\)|\\[\\s*:\\s*\\]",
+     "\\.sort\\(\\)"
+    ],
+    "nao": [
+     "sorted\\("
+    ],
+    "dicas": [
+     "Sem copiar, o .sort() ordenaria a original também.",
+     "copia = original.copy(); copia.sort()"
+    ],
+    "solucao": "original = [30, 10, 20]\ncopia = original.copy()\ncopia.sort()\nprint(\"Original:\", original)\nprint(\"Ordenada:\", copia)"
+   },
+   "desafio": {
+    "enunciado": "O `estoque` está no editor. Guarde um backup com copy() e depois venda 1 unidade de cada item que tiver mais de 0 (percorra com `range(len(estoque))`). Mostre `Antes: [5, 0, 12]` e `Depois: [4, 0, 11]`.",
+    "inicial": "estoque = [5, 0, 12]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Antes: [5, 0, 12]\nDepois: [4, 0, 11]"
+     }
+    ],
+    "deve": [
+     "copy\\(\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "backup = estoque.copy() antes de mexer.",
+     "for i in range(len(estoque)): if estoque[i] > 0: estoque[i] -= 1"
+    ],
+    "solucao": "estoque = [5, 0, 12]\nbackup = estoque.copy()\nfor i in range(len(estoque)):\n    if estoque[i] > 0:\n        estoque[i] -= 1\nprint(\"Antes:\", backup)\nprint(\"Depois:\", estoque)"
+   }
+  },
+  {
+   "id": "6.9",
+   "bloco": 6,
+   "titulo": "Lista de listas: uma tabela",
+   "termos": [
+    "nested list",
+    "table",
+    "matrix"
+   ],
+   "video": [
+    [
+     1,
+     7305,
+     "2D Lists"
+    ]
+   ],
+   "cartao": "Uma lista pode guardar outras listas: ==é uma tabela==. Em `tabela = [[\"Ana\", 320], [\"Bia\", 150]]`, `tabela[1]` é a linha inteira e `tabela[1][0]` é **a coluna 0 da linha 1**: \"Bia\". Para percorrer, desempacote: `for nome, valor in tabela:`.",
+   "exemplo": "tabela = [[\"AgroVale\", 320], [\"Sítio Sol\", 150], [\"Rio Azul\", 480]]\nprint(tabela[2][0])\nfor cliente, consumo in tabela:\n    print(f\"{cliente}: {consumo}\")",
+   "prever": {
+    "codigo": "m = [[1, 2], [3, 4]]\nprint(m[1][0] + m[0][1])",
+    "opcoes": [
+     "5",
+     "3",
+     "4",
+     "7"
+    ],
+    "certa": 0,
+    "explicacao": "m[1][0] é a linha 1, coluna 0: 3. m[0][1] é a linha 0, coluna 1: 2. **3 + 2 = 5.**",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "t = [[\"a\", 1], [\"b\", 2]]\nt[0][1] = 9\nprint(t)",
+    "opcoes": [
+     "[['a', 9], ['b', 2]]",
+     "[['a', 1], ['b', 9]]",
+     "[[9, 1], ['b', 2]]",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Primeiro escolhe a linha (0), depois a coluna (1). ==Só aquele valor muda.==",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A tabela `chamados` (nome, quantidade) está no editor. Mostre `Total de chamados: 9` e `Mais chamados: Bia`.",
+    "inicial": "chamados = [[\"Ana\", 3], [\"Bia\", 5], [\"Caio\", 1]]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Total de chamados: 9\nMais chamados: Bia"
+     }
+    ],
+    "deve": [
+     "for .+ in chamados"
+    ],
+    "nao": [],
+    "dicas": [
+     "for nome, qtd in chamados: some o total e guarde o maior que já viu (e o nome dele).",
+     "maior = 0 e quem = \"\" antes; se qtd > maior, atualize os dois."
+    ],
+    "solucao": "chamados = [[\"Ana\", 3], [\"Bia\", 5], [\"Caio\", 1]]\ntotal = 0\nmaior = 0\nquem = \"\"\nfor nome, qtd in chamados:\n    total += qtd\n    if qtd > maior:\n        maior = qtd\n        quem = nome\nprint(\"Total de chamados:\", total)\nprint(\"Mais chamados:\", quem)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte 3 clientes, cada um com nome e consumo (inteiro). Guarde numa lista de listas e mostre do maior para o menor consumo: `Rio Azul: 480`. Truque: listas se comparam pelo primeiro item, então guarde `[consumo, nome]`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "AgroVale",
+       "320",
+       "Sítio Sol",
+       "150",
+       "Rio Azul",
+       "480"
+      ],
+      "esperado": "Rio Azul: 480\nAgroVale: 320\nSítio Sol: 150"
+     }
+    ],
+    "deve": [
+     "append\\(\\s*\\["
+    ],
+    "nao": [],
+    "dicas": [
+     "tabela.append([consumo, nome]) para cada cliente.",
+     "for consumo, nome in sorted(tabela, reverse=True): print(...)"
+    ],
+    "solucao": "tabela = []\nfor i in range(3):\n    nome = input(\"Cliente? \")\n    consumo = int(input(\"Consumo? \"))\n    tabela.append([consumo, nome])\nfor consumo, nome in sorted(tabela, reverse=True):\n    print(f\"{nome}: {consumo}\")"
+   }
   }
  ],
  "testes": {
@@ -5102,6 +5952,73 @@
     "confere": true,
     "conceito": "5.8"
    }
+  ],
+  "6": [
+   {
+    "codigo": "l = [4, 8, 15]\nprint(l[-1] + l[0])",
+    "opcoes": [
+     "19",
+     "12",
+     "23",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O último (15) mais o primeiro (4).",
+    "confere": true,
+    "conceito": "6.1"
+   },
+   {
+    "codigo": "l = [1, 2, 3]\nl.pop()\nl.append(9)\nprint(l)",
+    "opcoes": [
+     "[1, 2, 9]",
+     "[1, 2, 3, 9]",
+     "[2, 3, 9]",
+     "[9, 1, 2]"
+    ],
+    "certa": 0,
+    "explicacao": "pop tira o 3; append põe o 9 no fim.",
+    "confere": true,
+    "conceito": "6.3"
+   },
+   {
+    "codigo": "print(sorted([3, 1, 2], reverse=True))",
+    "opcoes": [
+     "[3, 2, 1]",
+     "[1, 2, 3]",
+     "[2, 1, 3]",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "Do maior para o menor.",
+    "confere": true,
+    "conceito": "6.5"
+   },
+   {
+    "codigo": "print(len(\"a b c\".split()))",
+    "opcoes": [
+     "3",
+     "5",
+     "1",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O split dá ['a', 'b', 'c'].",
+    "confere": true,
+    "conceito": "6.6"
+   },
+   {
+    "codigo": "a = [1]\nb = a\nb.append(2)\nprint(len(a))",
+    "opcoes": [
+     "2",
+     "1",
+     "0",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "a e b são a mesma lista.",
+    "confere": true,
+    "conceito": "6.8"
+   }
   ]
  },
  "projetos": [
@@ -5438,6 +6355,55 @@
       "Menor: 50",
       "Média: 50.0",
       "Acima de 100: 0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "bloco": 6,
+   "pasta": "projeto-6-chamados",
+   "arquivo": "chamados.py",
+   "titulo": "Relatório de chamados",
+   "resumo": "Junta os chamados do dia, digitados como uma planilha, e monta o relatório que você mandaria para o gestor.",
+   "conceitos": [
+    "listas",
+    "split e join",
+    "sum, max e sorted",
+    "lista de listas"
+   ],
+   "pedido": [
+    "Pergunte chamados até a pessoa digitar `fim`. Cada chamado vem numa linha `cliente;categoria;horas` (horas com ponto).",
+    "Mostre o relatório abaixo: total de chamados, soma das horas, média por chamado (1 casa), o chamado mais demorado e os clientes, sem repetir e em ordem alfabética, separados por vírgula.",
+    "Sem nenhum chamado, mostre só `Nenhum chamado hoje`."
+   ],
+   "modelo_saida": "=== RELATÓRIO DE CHAMADOS ===\nTotal: 4\nHoras: 9.5\nMédia por chamado: 2.4 h\nMais demorado: AgroVale (4.0 h)\nClientes: AgroVale, Rio Azul, Sítio Sol",
+   "inicial": "# Projeto 6: Relatório de chamados\n# Mapa 5Qs\n# ENTRADA: linhas \"cliente;categoria;horas\" até digitar fim\n# FAZER: resumir os chamados do dia\n# RESTRIÇÕES: clientes sem repetir e em ordem; sem chamados, mensagem própria\n# RESULTADO: o relatório do LEIAME.md\n# PASSOS:\n# 1. listas vazias: horas e chamados (cada chamado = [horas, cliente])\n# 2. while True: ler a linha; fim -> break; senão split(\";\") e append\n# 3. clientes únicos: percorra e dê append só se ainda não estiver na lista\n# 4. o mais demorado: max() da lista de [horas, cliente]\n# 5. mostrar com f-strings e \", \".join(sorted(clientes))",
+   "solucao": "chamados = []\nhoras = []\nclientes = []\nwhile True:\n    linha = input(\"Chamado (cliente;categoria;horas) ou fim? \")\n    if linha == \"fim\":\n        break\n    partes = linha.split(\";\")\n    cliente = partes[0]\n    h = float(partes[2])\n    chamados.append([h, cliente])\n    horas.append(h)\n    if cliente not in clientes:\n        clientes.append(cliente)\nif len(chamados) == 0:\n    print(\"Nenhum chamado hoje\")\nelse:\n    maior = max(chamados)\n    print(\"=== RELATÓRIO DE CHAMADOS ===\")\n    print(\"Total:\", len(chamados))\n    print(\"Horas:\", sum(horas))\n    print(f\"Média por chamado: {sum(horas) / len(horas):.1f} h\")\n    print(f\"Mais demorado: {maior[1]} ({maior[0]} h)\")\n    print(\"Clientes:\", \", \".join(sorted(clientes)))",
+   "casos": [
+    {
+     "entradas": [
+      "AgroVale;vazamento;4",
+      "Sítio Sol;leitura;1.5",
+      "Rio Azul;vazamento;2",
+      "AgroVale;leitura;2",
+      "fim"
+     ],
+     "esperado": [
+      "=== RELATÓRIO DE CHAMADOS ===",
+      "Total: 4",
+      "Horas: 9.5",
+      "Média por chamado: 2.4 h",
+      "Mais demorado: AgroVale (4.0 h)",
+      "Clientes: AgroVale, Rio Azul, Sítio Sol"
+     ]
+    },
+    {
+     "entradas": [
+      "fim"
+     ],
+     "esperado": [
+      "Nenhum chamado hoje"
      ]
     }
    ]
@@ -6164,6 +7130,124 @@
     "A palavra pode vir de uma expressão condicional: `\"tentativa\" if tentativa == 1 else \"tentativas\"`."
    ],
    "solucao": "SECRETO = 37\nfor tentativa in range(1, 6):\n    palpite = int(input(\"Palpite? \"))\n    if palpite == SECRETO:\n        palavra = \"tentativa\" if tentativa == 1 else \"tentativas\"\n        print(f\"Acertou em {tentativa} {palavra}!\")\n        break\n    elif palpite < SECRETO:\n        print(\"Mais alto\")\n    else:\n        print(\"Mais baixo\")\nelse:\n    print(f\"Fim de jogo. O número era {SECRETO}\")"
+  },
+  {
+   "id": "m6-1",
+   "bloco": 6,
+   "nivel": 1,
+   "titulo": "Lista do almoxarifado",
+   "resumo": "Anote os itens que faltam e veja a lista pronta para mandar.",
+   "requer": "6.4",
+   "enunciado": "Pergunte itens até a pessoa digitar `fim`, guardando numa lista. Depois mostre `Itens: 3` e cada item numa linha começando com `- `.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "luva",
+      "cabo",
+      "sensor",
+      "fim"
+     ],
+     "esperado": "Itens: 3\n- luva\n- cabo\n- sensor"
+    },
+    {
+     "entradas": [
+      "fim"
+     ],
+     "esperado": "Itens: 0"
+    }
+   ],
+   "deve": [],
+   "nao": [],
+   "dicas": [
+    "while True com break no fim e append nos outros.",
+    "Depois: print(\"Itens:\", len(itens)) e for item in itens: print(\"-\", item)."
+   ],
+   "solucao": "itens = []\nwhile True:\n    item = input(\"Item (ou fim)? \")\n    if item == \"fim\":\n        break\n    itens.append(item)\nprint(\"Itens:\", len(itens))\nfor item in itens:\n    print(\"-\", item)"
+  },
+  {
+   "id": "m6-2",
+   "bloco": 6,
+   "nivel": 2,
+   "titulo": "Inventário: cadastrar, listar e remover",
+   "resumo": "Um mini-sistema de estoque com menu, do jeito que um sistema de verdade começa.",
+   "requer": "6.5",
+   "enunciado": "Repita o menu até a opção `0`: `1` pergunta um item e mostra `Adicionado: luva`; `2` pergunta um item e mostra `Removido: luva` ou `Item não existe`; `3` mostra os itens em ordem alfabética, um por linha com `- `, ou `Inventário vazio`. Com `0`, mostre `Até logo`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "1",
+      "sensor",
+      "1",
+      "cabo",
+      "3",
+      "2",
+      "cabo",
+      "2",
+      "luva",
+      "3",
+      "0"
+     ],
+     "esperado": "Adicionado: sensor\nAdicionado: cabo\n- cabo\n- sensor\nRemovido: cabo\nItem não existe\n- sensor\nAté logo"
+    },
+    {
+     "entradas": [
+      "3",
+      "0"
+     ],
+     "esperado": "Inventário vazio\nAté logo"
+    }
+   ],
+   "deve": [
+    "append\\(",
+    "remove\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "while True com o input da opção. Cada opção é um if/elif; a 0 faz break.",
+    "Na opção 3: `if len(itens) == 0:` mostra vazio; senão, `for item in sorted(itens):`."
+   ],
+   "solucao": "itens = []\nwhile True:\n    opcao = input(\"1 adicionar, 2 remover, 3 listar, 0 sair: \")\n    if opcao == \"0\":\n        break\n    elif opcao == \"1\":\n        item = input(\"Item? \")\n        itens.append(item)\n        print(\"Adicionado:\", item)\n    elif opcao == \"2\":\n        item = input(\"Item? \")\n        if item in itens:\n            itens.remove(item)\n            print(\"Removido:\", item)\n        else:\n            print(\"Item não existe\")\n    elif opcao == \"3\":\n        if len(itens) == 0:\n            print(\"Inventário vazio\")\n        for item in sorted(itens):\n            print(\"-\", item)\nprint(\"Até logo\")"
+  },
+  {
+   "id": "m6-3",
+   "bloco": 6,
+   "nivel": 3,
+   "titulo": "Chamados por cliente",
+   "resumo": "Filtrar uma tabela de chamados, como um relatório de CRM.",
+   "requer": "6.9",
+   "enunciado": "A tabela `chamados` (cliente, status) está no editor. Pergunte um cliente e mostre `Abertos: 2` e `Fechados: 0` dele. Por fim, mostre os clientes que têm algum chamado aberto, sem repetir, em ordem alfabética e separados por vírgula: `Com chamado aberto: AgroVale, Rio Azul, Sítio Sol`.",
+   "inicial": "chamados = [[\"AgroVale\", \"aberto\"], [\"Sítio Sol\", \"fechado\"], [\"AgroVale\", \"aberto\"],\n            [\"Rio Azul\", \"aberto\"], [\"Sítio Sol\", \"aberto\"]]\n",
+   "casos": [
+    {
+     "entradas": [
+      "AgroVale"
+     ],
+     "esperado": "Abertos: 2\nFechados: 0\nCom chamado aberto: AgroVale, Rio Azul, Sítio Sol"
+    },
+    {
+     "entradas": [
+      "Sítio Sol"
+     ],
+     "esperado": "Abertos: 1\nFechados: 1\nCom chamado aberto: AgroVale, Rio Azul, Sítio Sol"
+    },
+    {
+     "entradas": [
+      "Lago Verde"
+     ],
+     "esperado": "Abertos: 0\nFechados: 0\nCom chamado aberto: AgroVale, Rio Azul, Sítio Sol"
+    }
+   ],
+   "deve": [
+    "join\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "for cliente, status in chamados: conte os do cliente pedido e, nos abertos, junte o cliente numa lista se ainda não estiver nela.",
+    "No fim: \", \".join(sorted(abertos))."
+   ],
+   "solucao": "chamados = [[\"AgroVale\", \"aberto\"], [\"Sítio Sol\", \"fechado\"], [\"AgroVale\", \"aberto\"],\n            [\"Rio Azul\", \"aberto\"], [\"Sítio Sol\", \"aberto\"]]\npedido = input(\"Cliente? \")\nabertos = 0\nfechados = 0\ncom_aberto = []\nfor cliente, status in chamados:\n    if cliente == pedido:\n        if status == \"aberto\":\n            abertos += 1\n        else:\n            fechados += 1\n    if status == \"aberto\" and cliente not in com_aberto:\n        com_aberto.append(cliente)\nprint(\"Abertos:\", abertos)\nprint(\"Fechados:\", fechados)\nprint(\"Com chamado aberto:\", \", \".join(sorted(com_aberto)))"
   }
  ]
 }

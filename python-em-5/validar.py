@@ -29,6 +29,10 @@ ENSINA = {
     "in": "4.6", "bool": "4.8", "match": "4.10", "case": "4.10",
     # bloco 5
     "while": "5.1", "for": "5.3", "range": "5.3", "end": "5.4", "sep": "5.4", "break": "5.6", "continue": "5.7",
+    # bloco 6
+    "append": "6.2", "insert": "6.2", "remove": "6.3", "pop": "6.3", "del": "6.3", "index": "6.3",
+    "sum": "6.5", "sorted": "6.5", "sort": "6.5", "reverse": "6.5", "split": "6.6", "join": "6.6",
+    "enumerate": "6.7", "zip": "6.7", "copy": "6.8",
 }
 
 
