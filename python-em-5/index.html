@@ -298,12 +298,20 @@ function traduzir(e) {
 /* ---------- regras de avanço ---------- */
 const degrausDo = b => D.degraus.filter(d => d.bloco === b);
 const feito = id => !!S.feitos[id];
+/* Projeto obrigatório: quando você fez o degrau que o mini-projeto usa e nenhum degrau de que ele
+   depende está fraco (modelo do aluno), o app avalia que você consegue. A partir daí o próximo
+   degrau só abre depois do projeto. O teste do bloco exige todos os mini-projetos do bloco. */
+const ordem = id => D.degraus.findIndex(d => d.id === id);
+const miniFeito = id => !!(S.mini[id] && S.mini[id].ok);
+const miniPronto = m => feito(m.requer) && degrausDo(m.bloco).filter(d => ordem(d.id) <= ordem(m.requer)).every(d => !fraco(d.id));
+const obrigatorios = () => D.mini.filter(m => !miniFeito(m.id) && miniPronto(m));
 function liberado(d) {
   const lista = degrausDo(d.bloco), i = lista.indexOf(d);
+  if (D.mini.some(m => m.bloco === d.bloco && !miniFeito(m.id) && miniPronto(m) && ordem(m.requer) < ordem(d.id))) return false;
   if (i > 0) return feito(lista[i - 1].id);
   return d.bloco === 0 || !!(S.testes[d.bloco - 1] && S.testes[d.bloco - 1].ok);
 }
-const testeLiberado = b => degrausDo(b).every(d => feito(d.id));
+const testeLiberado = b => degrausDo(b).every(d => feito(d.id)) && D.mini.filter(m => m.bloco === b).every(m => miniFeito(m.id));
 const projetoDo = b => D.projetos.find(p => p.bloco === b);
 const atual = () => D.degraus.find(d => !feito(d.id) && liberado(d));
 const pendentesRevisao = () => D.degraus.filter(d => S.rev[d.id] && S.rev[d.id].p <= hoje());
@@ -440,7 +448,6 @@ const segDesde = t => Math.round((Date.now() - t) / 1000);
 const saudacao = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };
 const NIVEIS = {1: "fácil", 2: "médio", 3: "desafio"};
 const abas = ativa => `<div class="abas" role="tablist"><button class="aba" role="tab" data-inicio aria-selected="${ativa === "inicio"}">Trilha</button><button class="aba" role="tab" data-projetos aria-selected="${ativa === "projetos"}">Projetos</button></div>`;
-const miniFeito = id => !!(S.mini[id] && S.mini[id].ok);
 const proximoMini = () => D.mini.find(m => feito(m.requer) && !miniFeito(m.id));
 const MODOS = {3: "cartão, prever e exercício", 5: "+ uma pergunta para investigar", 10: "+ um desafio extra"};
 function telaInicio() {
@@ -448,7 +455,12 @@ function telaInicio() {
   const blocoTeste = D.blocos.find(b => testeLiberado(b.id) && !(S.testes[b.id] && S.testes[b.id].ok));
   const projeto = D.projetos.find(p => S.testes[p.bloco] && S.testes[p.bloco].ok && !(S.proj[p.id] && S.proj[p.id].ok));
   let principal;
-  if (blocoTeste) principal = `<div class="card destaque"><p class="rotulo">Teste do bloco ${blocoTeste.id}</p><h2>${esc(blocoTeste.titulo)}</h2><p class="sub">5 perguntas · acerte 4 para abrir o próximo bloco</p><div class="acoes"><button class="btn pri" data-teste="${blocoTeste.id}">Fazer o teste</button></div></div>`;
+  const obrig = obrigatorios()[0];
+  const espera = !obrig && D.blocos.map(b => b.id).find(b => degrausDo(b).every(x => feito(x.id)) && !testeLiberado(b) && !(S.testes[b] && S.testes[b].ok));
+  const mEspera = espera != null && D.mini.find(m => m.bloco === espera && !miniFeito(m.id));
+  if (obrig) principal = `<div class="card destaque"><p class="rotulo">Projeto obrigatório · ${"★".repeat(obrig.nivel)} ${NIVEIS[obrig.nivel]}</p><h2>${esc(obrig.titulo)}</h2><p class="sub">Pelas suas respostas, o app avaliou que você já sabe tudo o que este projeto pede. O próximo degrau abre quando ele estiver pronto.</p><div class="acoes"><button class="btn pri" data-mini="${obrig.id}">Fazer o projeto</button></div></div>`;
+  else if (mEspera) principal = `<div class="card destaque"><p class="rotulo">Antes do teste do bloco ${espera}</p><h2>${esc(mEspera.titulo)}</h2><p class="sub">Este projeto abre o teste, mas alguns conceitos de que ele depende ainda estão fracos: ${degrausDo(espera).filter(x => fraco(x.id)).map(x => esc(x.id + " " + x.titulo)).join(", ")}. Reforce primeiro; se quiser, já pode tentar.</p><div class="acoes"><button class="btn pri" data-revisao>Reforçar agora</button><button class="btn" data-mini="${mEspera.id}">Tentar o projeto</button></div></div>`;
+  else if (blocoTeste) principal = `<div class="card destaque"><p class="rotulo">Teste do bloco ${blocoTeste.id}</p><h2>${esc(blocoTeste.titulo)}</h2><p class="sub">5 perguntas · acerte 4 para abrir o próximo bloco</p><div class="acoes"><button class="btn pri" data-teste="${blocoTeste.id}">Fazer o teste</button></div></div>`;
   else if (d) principal = `<div class="card destaque"><p class="rotulo">Bloco ${d.bloco} · degrau ${d.id}</p><h2>${esc(d.titulo)}</h2><p class="sub">${fmt(semMarcas(d.cartao).split(". ")[0])}.</p><div class="acoes"><button class="btn pri" data-degrau="${d.id}">${feitos ? "Continuar" : "Começar"} · ${S.modo} min</button></div></div>`;
   else principal = `<div class="card destaque"><p class="rotulo">Tudo em dia</p><h2>Você terminou os blocos disponíveis</h2><p class="sub">Revise, faça os projetos no VS Code e aguarde os próximos blocos.</p></div>`;
   const revisao = rev.length ? `<div class="card"><p class="rotulo">Revisão espaçada</p><h3>${rev.length} ${rev.length > 1 ? "cartões para revisar" : "cartão para revisar"}</h3><p class="sub">${extras ? `${extras} ${extras > 1 ? "escolhidos" : "escolhido"} pelos seus pontos fracos. ` : ""}Relembrar no tempo certo é o que fixa o conteúdo. Cerca de 1 min.</p><div class="acoes"><button class="btn" data-revisao>Revisar agora</button></div></div>` : "";
@@ -476,7 +488,7 @@ function telaInicio() {
     return `<section class="bloco"><h3>${b.id}. ${esc(b.titulo)}<small>${ok} de ${ds.length}</small></h3><p class="sub" style="font-size:14px">${esc(b.resumo)}</p><ul class="lista">${linhas}${teste}${projLi}</ul></section>`;
   }).join("");
   const pm = proximoMini();
-  const desafio = pm ? `<div class="card"><p class="rotulo">Mini-projeto liberado · ${"★".repeat(pm.nivel)} ${NIVEIS[pm.nivel]}</p><h3>${esc(pm.titulo)}</h3><p class="sub">${esc(pm.resumo)}</p><div class="acoes"><button class="btn" data-mini="${pm.id}">Fazer o projeto</button></div></div>` : "";
+  const desafio = pm && pm !== obrig && pm !== mEspera ? `<div class="card"><p class="rotulo">Mini-projeto liberado · ${"★".repeat(pm.nivel)} ${NIVEIS[pm.nivel]}</p><h3>${esc(pm.titulo)}</h3><p class="sub">${esc(pm.resumo)}</p><div class="acoes"><button class="btn" data-mini="${pm.id}">Fazer o projeto</button></div></div>` : "";
   app.innerHTML = `${abas("inicio")}<h1>${saudacao()}.</h1><p class="sub">Um degrau de cada vez, nos intervalos do trabalho.</p>
 ${principal}${revisao}${desafio}${proj}${aprendizado}
 <div class="card"><p class="rotulo">Tempo de cada degrau</p><div class="pills">${modos}</div><p class="sub" style="font-size:14px">${S.modo} min: ${MODOS[S.modo]}.</p>${dicaModo}</div>
@@ -523,6 +535,7 @@ function passoHtml(d, p) {
   const prox = D.degraus[D.degraus.indexOf(d) + 1];
   const botao = lista[lista.length - 1] === d ? `<button class="btn pri" data-teste="${d.bloco}">Fazer o teste do bloco</button>` : prox ? `<button class="btn pri" data-degrau="${prox.id}">Próximo: ${esc(prox.titulo)}</button>` : "";
   const libera = D.mini.find(m => m.requer === d.id && !miniFeito(m.id));
+  if (libera && miniPronto(libera)) return `<div class="card destaque"><p class="rotulo">Degrau concluído · projeto liberado</p><h3>Hora de construir: ${esc(libera.titulo)}</h3><p class="sub">Você já tem tudo o que este projeto pede. O próximo degrau abre depois dele.</p><div class="acoes"><button class="btn pri" data-mini="${libera.id}">Fazer o projeto</button><button class="btn" data-inicio>Voltar à trilha</button></div></div>`;
   return `<div class="card destaque"><p class="rotulo">Degrau concluído</p><h3>${V.ajuda ? "Feito com ajuda. Ele volta na revisão amanhã." : "Muito bem. Ele volta na revisão amanhã."}</h3><div class="acoes">${botao}${libera ? `<button class="btn" data-mini="${libera.id}">Projeto liberado: ${esc(libera.titulo)}</button>` : ""}<button class="btn" data-inicio>Voltar à trilha</button></div></div>`;
 }
 function telaDegrau() {
@@ -793,7 +806,7 @@ function telaProjetos() {
   const blocos = D.blocos.map(b => {
     const linhas = D.mini.filter(m => m.bloco === b.id).map(m => {
       const lib = feito(m.requer), ok = miniFeito(m.id);
-      return `<li><button class="item" data-mini="${m.id}" ${lib ? "" : "disabled"}><span class="n estrelas" aria-label="${NIVEIS[m.nivel]}">${"★".repeat(m.nivel)}</span><span class="t">${esc(m.titulo)}${lib ? "" : `<br><small>abre no degrau ${m.requer}</small>`}</span><span class="st ${ok ? "ok" : ""}">${ok ? "✓" : ""}</span></button></li>`;
+      return `<li><button class="item" data-mini="${m.id}" ${lib ? "" : "disabled"}><span class="n estrelas" aria-label="${NIVEIS[m.nivel]}">${"★".repeat(m.nivel)}</span><span class="t">${esc(m.titulo)}${!lib ? `<br><small>abre no degrau ${m.requer}</small>` : !ok && miniPronto(m) ? "<br><small>obrigatório agora</small>" : ""}</span><span class="st ${ok ? "ok" : ""}">${ok ? "✓" : ""}</span></button></li>`;
     }).join("");
     const p = projetoDo(b.id), tOk = S.testes[b.id] && S.testes[b.id].ok, pOk = p && S.proj[p.id] && S.proj[p.id].ok;
     const vs = p ? `<li><button class="item" data-projeto="${p.id}" ${tOk ? "" : "disabled"}><span class="n estrelas">VS</span><span class="t">Projeto do bloco: ${esc(p.titulo)}${tOk ? "" : "<br><small>abre depois do teste do bloco</small>"}</span><span class="st ${pOk ? "ok" : ""}">${pOk ? "✓" : ""}</span></button></li>` : "";
