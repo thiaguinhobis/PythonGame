@@ -38,6 +38,8 @@ ENSINA = {
     # bloco 8
     "get": "8.2", "keys": "8.3", "values": "8.3", "items": "8.3", "set": "8.8", "&": "8.8",
     "setdefault": "8.9",
+    # bloco 9
+    "try": "9.2", "except": "9.2", "as": "9.3", "finally": "9.4", "raise": "9.6", "assert": "9.7",
 }
 
 

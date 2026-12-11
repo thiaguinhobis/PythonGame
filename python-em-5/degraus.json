@@ -46,6 +46,11 @@
    "id": 8,
    "titulo": "Dicionários, tuplas e sets",
    "resumo": "Dados com nome: chave e valor, registros, JSON, contagens, tuplas que não mudam e conjuntos sem repetição."
+  },
+  {
+   "id": 9,
+   "titulo": "Erros e exceções",
+   "resumo": "Programas que não quebram: entender o erro, tratar o que pode dar errado, recusar dados ruins e testar."
   }
  ],
  "degraus": [
@@ -7189,6 +7194,782 @@
     ],
     "solucao": "grupos = {}\nfor palavra in input(\"Palavras? \").split():\n    grupos.setdefault(palavra[0], []).append(palavra)\nfor letra in sorted(grupos):\n    print(f\"{letra}: {', '.join(sorted(grupos[letra]))}\")"
    }
+  },
+  {
+   "id": "9.1",
+   "bloco": 9,
+   "titulo": "Ler a mensagem de erro",
+   "exemplo_erro": true,
+   "termos": [
+    "traceback",
+    "exception",
+    "ValueError"
+   ],
+   "video": [
+    [
+     1,
+     10422,
+     "Exceptions"
+    ]
+   ],
+   "cartao": "A mensagem de erro (o **traceback**) se lê ==de baixo para cima==: a última linha diz **o tipo e o motivo**, e logo acima vem a linha que quebrou. Os tipos mais comuns: `ValueError` (valor errado: `int(\"abc\")`), `TypeError` (tipos que não combinam: `\"a\" + 1`), `IndexError` (posição que não existe), `KeyError` (chave que não existe) e `ZeroDivisionError`.",
+   "exemplo": "leituras = [120, 95]\nprint(leituras[0])\nprint(leituras[5])\nprint(\"esta linha nunca roda\")",
+   "prever": {
+    "codigo": "print(10 / 0)",
+    "opcoes": [
+     "Dá ZeroDivisionError",
+     "0",
+     "Dá ValueError",
+     "10"
+    ],
+    "certa": 0,
+    "explicacao": "Dividir por zero não existe na matemática nem no Python: **ZeroDivisionError**.",
+    "confere": true,
+    "erro": "ZeroDivisionError"
+   },
+   "investigar": {
+    "codigo": "codigo = \"12a\"\nprint(int(codigo) + 1)",
+    "opcoes": [
+     "13",
+     "Dá ValueError",
+     "Dá TypeError",
+     "12a1"
+    ],
+    "certa": 1,
+    "explicacao": "O tipo do dado está certo (é texto), mas ==o valor não vira número==: ValueError.",
+    "confere": true,
+    "erro": "ValueError"
+   },
+   "exercicio": {
+    "enunciado": "O código no editor quebra com TypeError. Conserte para mostrar `Total: 15` (para 10 e 5).",
+    "inicial": "a = input(\"Primeiro? \")\nb = input(\"Segundo? \")\nprint(\"Total: \" + int(a) + int(b))\n",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "5"
+      ],
+      "esperado": "Total: 15"
+     },
+     {
+      "entradas": [
+       "7",
+       "0"
+      ],
+      "esperado": "Total: 7"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Texto + número não combina. A soma precisa ser feita antes, só com números.",
+     "print(\"Total:\", int(a) + int(b))"
+    ],
+    "solucao": "a = input(\"Primeiro? \")\nb = input(\"Segundo? \")\nprint(\"Total:\", int(a) + int(b))"
+   },
+   "desafio": {
+    "enunciado": "O código no editor tem 2 erros, um de cada vez. Conserte para mostrar a média diária da AgroVale nos 30 dias da primeira posição: `Média: 10.67 m³/dia`.",
+    "inicial": "consumo = {\"AgroVale\": 320, \"Rio Azul\": 480}\ndias = [30, 31]\nprint(f\"Média: {consumo['Agrovale'] / dias[2]:.2f} m³/dia\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Média: 10.67 m³/dia"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode, leia a última linha do erro e conserte. Depois rode de novo para achar o próximo.",
+     "A chave certa é \"AgroVale\" (V maiúsculo) e a primeira posição da lista é 0."
+    ],
+    "solucao": "consumo = {\"AgroVale\": 320, \"Rio Azul\": 480}\ndias = [30, 31]\nprint(f\"Média: {consumo['AgroVale'] / dias[0]:.2f} m³/dia\")"
+   }
+  },
+  {
+   "id": "9.2",
+   "bloco": 9,
+   "titulo": "try e except",
+   "termos": [
+    "try",
+    "except",
+    "handle"
+   ],
+   "video": [
+    [
+     1,
+     10422,
+     "Exceptions"
+    ]
+   ],
+   "cartao": "Coloque o código que pode falhar dentro de `try:` e diga o que fazer se falhar em `except TipoDoErro:`. ==Se der erro, o Python pula para o except e o programa continua==, em vez de quebrar. Se não der erro, o except é ignorado.",
+   "exemplo": "texto = \"12a\"\ntry:\n    n = int(texto)\n    print(\"Número:\", n)\nexcept ValueError:\n    print(\"Isso não é um número inteiro\")\nprint(\"O programa continua\")",
+   "prever": {
+    "codigo": "try:\n    print(\"A\")\n    x = 1 / 0\n    print(\"B\")\nexcept ZeroDivisionError:\n    print(\"C\")",
+    "opcoes": [
+     "A\nC",
+     "A\nB\nC",
+     "C",
+     "A\nB"
+    ],
+    "certa": 0,
+    "explicacao": "O erro acontece na segunda linha: ==o resto do try é pulado== (B não aparece) e o except roda.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "try:\n    print(int(\"7\") + 1)\nexcept ValueError:\n    print(\"erro\")",
+    "opcoes": [
+     "8",
+     "erro",
+     "8\nerro",
+     "71"
+    ],
+    "certa": 0,
+    "explicacao": "Sem erro, **o except nem roda**. Ele só entra em cena quando algo falha.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte a leitura do hidrômetro. Se for um número inteiro, mostre `Leitura: 120`; senão, mostre `Leitura inválida`, sem o programa quebrar.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "120"
+      ],
+      "esperado": "Leitura: 120"
+     },
+     {
+      "entradas": [
+       "12O"
+      ],
+      "esperado": "Leitura inválida"
+     },
+     {
+      "entradas": [
+       "dez"
+      ],
+      "esperado": "Leitura inválida"
+     }
+    ],
+    "deve": [
+     "try\\s*:",
+     "except ValueError"
+    ],
+    "nao": [],
+    "dicas": [
+     "Coloque o int(input()) dentro do try.",
+     "except ValueError: print(\"Leitura inválida\")"
+    ],
+    "solucao": "try:\n    leitura = int(input(\"Leitura? \"))\n    print(\"Leitura:\", leitura)\nexcept ValueError:\n    print(\"Leitura inválida\")"
+   },
+   "desafio": {
+    "enunciado": "A lista `leituras` (textos vindos do sensor) está no editor. Some só os que viram número inteiro; para cada um que não vira, mostre `Ignorado: 12a`. No fim, `Soma: 225 (2 ignorados)`.",
+    "inicial": "leituras = [\"120\", \"12a\", \"95\", \"erro\", \"10\"]\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Ignorado: 12a\nIgnorado: erro\nSoma: 225 (2 ignorados)"
+     }
+    ],
+    "deve": [
+     "try\\s*:"
+    ],
+    "nao": [],
+    "dicas": [
+     "Um try dentro do for: cada item tem a sua chance.",
+     "No except, mostre o item e some 1 num contador de ignorados."
+    ],
+    "solucao": "leituras = [\"120\", \"12a\", \"95\", \"erro\", \"10\"]\nsoma = 0\nignorados = 0\nfor texto in leituras:\n    try:\n        soma += int(texto)\n    except ValueError:\n        print(\"Ignorado:\", texto)\n        ignorados += 1\nprint(f\"Soma: {soma} ({ignorados} ignorados)\")"
+   }
+  },
+  {
+   "id": "9.3",
+   "bloco": 9,
+   "titulo": "O erro certo e o `as e`",
+   "termos": [
+    "specific exception",
+    "as",
+    "message"
+   ],
+   "video": [
+    [
+     1,
+     10422,
+     "Exceptions"
+    ]
+   ],
+   "cartao": "Capture ==o tipo de erro que você espera==, com um except para cada: `except ValueError:` e depois `except ZeroDivisionError:`. Ou junte: `except (ValueError, KeyError):`. Com `except ValueError as e:`, a variável `e` guarda o erro, e `print(e)` mostra a mensagem. !!Um except que pega tudo esconde bugs!!: seja específico.",
+   "exemplo": "for texto in [\"10\", \"abc\", \"0\"]:\n    try:\n        print(100 / int(texto))\n    except ValueError:\n        print(\"Não é número:\", texto)\n    except ZeroDivisionError:\n        print(\"Não dá para dividir por zero\")",
+   "prever": {
+    "codigo": "try:\n    x = int(\"7\") + \"1\"\nexcept ValueError:\n    print(\"valor\")\nexcept TypeError:\n    print(\"tipo\")",
+    "opcoes": [
+     "tipo",
+     "valor",
+     "valor\ntipo",
+     "71"
+    ],
+    "certa": 0,
+    "explicacao": "O int(\"7\") funciona. O problema é **7 + \"1\"**: número com texto é TypeError.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "d = {\"a\": 1}\ntry:\n    print(d[\"b\"])\nexcept (KeyError, IndexError):\n    print(\"não achei\")",
+    "opcoes": [
+     "não achei",
+     "Dá KeyError",
+     "1",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "Com parênteses, ==um except só cobre vários tipos==. KeyError está na lista.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A lista `sensores` está no editor. Pergunte uma posição e mostre o sensor. Se a posição não existir, `Posição inválida`; se não for número, `Digite um número`.",
+    "inicial": "sensores = [\"S1\", \"S2\", \"S3\"]\n",
+    "casos": [
+     {
+      "entradas": [
+       "1"
+      ],
+      "esperado": "S2"
+     },
+     {
+      "entradas": [
+       "9"
+      ],
+      "esperado": "Posição inválida"
+     },
+     {
+      "entradas": [
+       "x"
+      ],
+      "esperado": "Digite um número"
+     }
+    ],
+    "deve": [
+     "except IndexError",
+     "except ValueError"
+    ],
+    "nao": [],
+    "dicas": [
+     "Dois except: um para IndexError e um para ValueError.",
+     "O try envolve o int(input()) e o print(sensores[pos])."
+    ],
+    "solucao": "sensores = [\"S1\", \"S2\", \"S3\"]\ntry:\n    pos = int(input(\"Posição? \"))\n    print(sensores[pos])\nexcept IndexError:\n    print(\"Posição inválida\")\nexcept ValueError:\n    print(\"Digite um número\")"
+   },
+   "desafio": {
+    "enunciado": "O `estoque` está no editor. Pergunte `item quantidade` (ex.: `cabo 3`) e mostre `Sobram 9 cabo`. Trate: item que não existe (`Item não existe`), quantidade que não é número (`Quantidade inválida`) e linha sem as duas partes (`Use: item quantidade`).",
+    "inicial": "estoque = {\"sensor\": 5, \"cabo\": 12}\n",
+    "casos": [
+     {
+      "entradas": [
+       "cabo 3"
+      ],
+      "esperado": "Sobram 9 cabo"
+     },
+     {
+      "entradas": [
+       "bomba 1"
+      ],
+      "esperado": "Item não existe"
+     },
+     {
+      "entradas": [
+       "cabo x"
+      ],
+      "esperado": "Quantidade inválida"
+     },
+     {
+      "entradas": [
+       "cabo"
+      ],
+      "esperado": "Use: item quantidade"
+     }
+    ],
+    "deve": [
+     "except KeyError"
+    ],
+    "nao": [],
+    "dicas": [
+     "partes[1] numa linha com uma palavra só dá IndexError; estoque[\"bomba\"] dá KeyError; int(\"x\") dá ValueError.",
+     "Um try com os três passos e três except, um para cada tipo."
+    ],
+    "solucao": "estoque = {\"sensor\": 5, \"cabo\": 12}\npartes = input(\"Item e quantidade? \").split()\ntry:\n    item = partes[0]\n    qtd = int(partes[1])\n    print(f\"Sobram {estoque[item] - qtd} {item}\")\nexcept IndexError:\n    print(\"Use: item quantidade\")\nexcept KeyError:\n    print(\"Item não existe\")\nexcept ValueError:\n    print(\"Quantidade inválida\")"
+   }
+  },
+  {
+   "id": "9.4",
+   "bloco": 9,
+   "titulo": "else e finally",
+   "termos": [
+    "else",
+    "finally",
+    "cleanup"
+   ],
+   "video": [],
+   "cartao": "Depois dos except, dois blocos opcionais. `else:` roda **só se o try não deu erro**: é o caminho feliz. `finally:` roda ==sempre, com erro ou sem==: serve para fechar uma conexão, salvar um log, encerrar o atendimento.",
+   "exemplo": "for texto in [\"8\", \"oito\"]:\n    try:\n        n = int(texto)\n    except ValueError:\n        print(texto, \"→ inválido\")\n    else:\n        print(texto, \"→ dobro:\", n * 2)\n    finally:\n        print(\"conferido\")",
+   "prever": {
+    "codigo": "try:\n    print(1)\nexcept ValueError:\n    print(2)\nelse:\n    print(3)\nfinally:\n    print(4)",
+    "opcoes": [
+     "1\n3\n4",
+     "1\n2\n3\n4",
+     "1\n4",
+     "1\n3"
+    ],
+    "certa": 0,
+    "explicacao": "Sem erro: o except é pulado, ==o else roda e o finally também==",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "try:\n    print(\"a\")\n    x = 1 / 0\nfinally:\n    print(\"b\")",
+    "opcoes": [
+     "a, b e depois ZeroDivisionError",
+     "a e depois ZeroDivisionError",
+     "a\nb",
+     "Só ZeroDivisionError"
+    ],
+    "certa": 0,
+    "explicacao": "Não há except, então o erro não é tratado. Mas **o finally roda antes de o programa parar**.",
+    "confere": true,
+    "erro": "ZeroDivisionError"
+   },
+   "exercicio": {
+    "enunciado": "Pergunte a leitura (inteiro). Se for inválida, `Leitura inválida`; se for válida, `Leitura registrada: 120` (no else). Sempre, no fim, `Fim do atendimento` (no finally).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "120"
+      ],
+      "esperado": "Leitura registrada: 120\nFim do atendimento"
+     },
+     {
+      "entradas": [
+       "abc"
+      ],
+      "esperado": "Leitura inválida\nFim do atendimento"
+     }
+    ],
+    "deve": [
+     "else\\s*:",
+     "finally\\s*:"
+    ],
+    "nao": [],
+    "dicas": [
+     "No try fica só o que pode falhar: o int(input()).",
+     "else: mostra a leitura; finally: mostra o fim."
+    ],
+    "solucao": "try:\n    leitura = int(input(\"Leitura? \"))\nexcept ValueError:\n    print(\"Leitura inválida\")\nelse:\n    print(\"Leitura registrada:\", leitura)\nfinally:\n    print(\"Fim do atendimento\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte litros e horas (decimais) e mostre `Vazão: 12.5 L/h`. Trate `Erro: digite números` e `Erro: horas não pode ser zero`. Sempre mostre `Registro salvo no log`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "25",
+       "2"
+      ],
+      "esperado": "Vazão: 12.5 L/h\nRegistro salvo no log"
+     },
+     {
+      "entradas": [
+       "25",
+       "0"
+      ],
+      "esperado": "Erro: horas não pode ser zero\nRegistro salvo no log"
+     },
+     {
+      "entradas": [
+       "vinte",
+       "2"
+      ],
+      "esperado": "Erro: digite números\nRegistro salvo no log"
+     }
+    ],
+    "deve": [
+     "finally\\s*:"
+    ],
+    "nao": [],
+    "dicas": [
+     "try com os dois float(input()) e a divisão; except ValueError e except ZeroDivisionError.",
+     "else mostra a vazão; finally mostra o log."
+    ],
+    "solucao": "try:\n    litros = float(input(\"Litros? \"))\n    horas = float(input(\"Horas? \"))\n    vazao = litros / horas\nexcept ValueError:\n    print(\"Erro: digite números\")\nexcept ZeroDivisionError:\n    print(\"Erro: horas não pode ser zero\")\nelse:\n    print(f\"Vazão: {vazao} L/h\")\nfinally:\n    print(\"Registro salvo no log\")"
+   }
+  },
+  {
+   "id": "9.5",
+   "bloco": 9,
+   "titulo": "Perguntar até vir certo",
+   "termos": [
+    "input validation",
+    "retry",
+    "loop"
+   ],
+   "video": [],
+   "cartao": "O padrão para entrada do usuário: `while True:` com um try dentro. Se a conversão funcionar, `break`; se não, o except avisa e ==o laço pergunta de novo==. **O break fica dentro do try, depois da conversão**: só chega nele quem digitou certo. Regras extras (faixa, positivo) entram com if.",
+   "exemplo": "while True:\n    try:\n        idade = int(input(\"Idade? \"))\n        break\n    except ValueError:\n        print(\"Digite um número inteiro\")\nprint(\"Ok:\", idade)",
+   "exemplo_entradas": [
+    "vinte",
+    "20"
+   ],
+   "prever": {
+    "codigo": "while True:\n    try:\n        n = int(input())\n        break\n    except ValueError:\n        print(\"de novo\")\nprint(n * 2)",
+    "opcoes": [
+     "de novo\nde novo\n8",
+     "de novo\n8",
+     "8",
+     "de novo\nde novo"
+    ],
+    "certa": 0,
+    "explicacao": "a e b falham: duas voltas com \"de novo\". O 4 converte, ==o break sai do laço== e mostra 8.",
+    "confere": true,
+    "entradas": [
+     "a",
+     "b",
+     "4"
+    ]
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Porque só chega no break quem passou pelo int() sem erro",
+     "Porque o break só funciona dentro de try",
+     "Para o except rodar depois",
+     "Tanto faz: fora do try daria o mesmo"
+    ],
+    "certa": 0,
+    "explicacao": "Se o int() falhar, ==o Python pula direto para o except== e o break nunca é alcançado: o laço continua.",
+    "confere": false,
+    "pergunta": "Por que o `break` fica dentro do `try`, logo depois do `int(input())`?"
+   },
+   "exercicio": {
+    "enunciado": "Pergunte uma leitura até ela ser um inteiro entre 0 e 1000. Mensagens: `Digite um número inteiro` e `Fora da faixa (0 a 1000)`. No fim, `Leitura aceita: 250`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "abc",
+       "5000",
+       "250"
+      ],
+      "esperado": "Digite um número inteiro\nFora da faixa (0 a 1000)\nLeitura aceita: 250"
+     },
+     {
+      "entradas": [
+       "0"
+      ],
+      "esperado": "Leitura aceita: 0"
+     }
+    ],
+    "deve": [
+     "while True",
+     "try\\s*:"
+    ],
+    "nao": [],
+    "dicas": [
+     "Depois do int(), um if confere a faixa: se estiver certa, break; senão, a mensagem de faixa.",
+     "if 0 <= leitura <= 1000: break"
+    ],
+    "solucao": "while True:\n    try:\n        leitura = int(input(\"Leitura? \"))\n        if 0 <= leitura <= 1000:\n            break\n        print(\"Fora da faixa (0 a 1000)\")\n    except ValueError:\n        print(\"Digite um número inteiro\")\nprint(\"Leitura aceita:\", leitura)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte 3 leituras decimais. Cada uma é perguntada de novo até ser válida, com a mensagem `Inválido, digite de novo`. No fim, `Média: 12.50`. (Dica de vida real: `12,5` com vírgula não vira float.)",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "12,5",
+       "12.5",
+       "x",
+       "15"
+      ],
+      "esperado": "Inválido, digite de novo\nInválido, digite de novo\nMédia: 12.50"
+     },
+     {
+      "entradas": [
+       "1",
+       "2",
+       "3"
+      ],
+      "esperado": "Média: 2.00"
+     }
+    ],
+    "deve": [
+     "while True",
+     "try\\s*:"
+    ],
+    "nao": [],
+    "dicas": [
+     "Um for de 3 voltas; dentro dele, o while True com try.",
+     "Some cada leitura válida e divida por 3 no fim."
+    ],
+    "solucao": "soma = 0\nfor i in range(3):\n    while True:\n        try:\n            soma += float(input(f\"Leitura {i + 1}? \"))\n            break\n        except ValueError:\n            print(\"Inválido, digite de novo\")\nprint(f\"Média: {soma / 3:.2f}\")"
+   }
+  },
+  {
+   "id": "9.6",
+   "bloco": 9,
+   "titulo": "raise: recusar dados ruins",
+   "termos": [
+    "raise",
+    "validation",
+    "guard"
+   ],
+   "video": [],
+   "cartao": "Você também pode **lançar** um erro: `raise ValueError(\"leitura negativa\")`. Use dentro de funções para ==recusar dados que não fazem sentido==; quem chamou decide o que fazer, com try. A mensagem que você escreveu aparece em `print(e)`. É melhor parar cedo do que gravar um dado errado.",
+   "exemplo": "def registrar(leitura):\n    if leitura < 0:\n        raise ValueError(\"leitura negativa não existe\")\n    return f\"Registrado: {leitura}\"\n\nfor valor in [120, -5]:\n    try:\n        print(registrar(valor))\n    except ValueError as e:\n        print(\"Recusado:\", e)",
+   "prever": {
+    "codigo": "def f(x):\n    if x > 10:\n        raise ValueError(\"grande demais\")\n    return x\n\ntry:\n    print(f(3))\n    print(f(30))\n    print(f(1))\nexcept ValueError as e:\n    print(e)",
+    "opcoes": [
+     "3\ngrande demais",
+     "3\ngrande demais\n1",
+     "3\n30\n1",
+     "grande demais"
+    ],
+    "certa": 0,
+    "explicacao": "f(30) lança o erro: ==o resto do try é pulado==, então f(1) nunca roda.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def carregar(dados):\n    if len(dados) == 0:\n        raise ValueError(\"sem dados\")\n    return dados[0]\n\nprint(carregar([]))",
+    "opcoes": [
+     "Dá ValueError: sem dados",
+     "None",
+     "Dá IndexError",
+     "[]"
+    ],
+    "certa": 0,
+    "explicacao": "Sem try em volta, o erro que você lançou ==para o programa==, com a sua mensagem.",
+    "confere": true,
+    "erro": "ValueError"
+   },
+   "exercicio": {
+    "enunciado": "Escreva `validar_codigo(codigo)`: se o código não tiver 6 caracteres, lance `ValueError(\"código precisa ter 6 caracteres\")`; senão, devolva o código em maiúsculas. Pergunte um código e mostre `Código: AB1234` ou `Erro: código precisa ter 6 caracteres`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "ab1234"
+      ],
+      "esperado": "Código: AB1234"
+     },
+     {
+      "entradas": [
+       "ab12"
+      ],
+      "esperado": "Erro: código precisa ter 6 caracteres"
+     }
+    ],
+    "deve": [
+     "raise ValueError",
+     "def validar_codigo"
+    ],
+    "nao": [],
+    "dicas": [
+     "Dentro da função: if len(codigo) != 6: raise ValueError(\"...\").",
+     "Fora: try: print(\"Código:\", validar_codigo(...)) except ValueError as e: print(\"Erro:\", e)."
+    ],
+    "solucao": "def validar_codigo(codigo):\n    if len(codigo) != 6:\n        raise ValueError(\"código precisa ter 6 caracteres\")\n    return codigo.upper()\n\ntry:\n    print(\"Código:\", validar_codigo(input(\"Código? \")))\nexcept ValueError as e:\n    print(\"Erro:\", e)"
+   },
+   "desafio": {
+    "enunciado": "Escreva `usar_creditos(saldo, valor)`, que devolve o saldo novo. Lance `ValueError` com `valor precisa ser positivo` (valor 0 ou menos) ou `saldo insuficiente` (valor maior que o saldo). Pergunte saldo e valor (inteiros) e mostre `Novo saldo: 70` ou `Erro: saldo insuficiente`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "100",
+       "30"
+      ],
+      "esperado": "Novo saldo: 70"
+     },
+     {
+      "entradas": [
+       "100",
+       "130"
+      ],
+      "esperado": "Erro: saldo insuficiente"
+     },
+     {
+      "entradas": [
+       "100",
+       "0"
+      ],
+      "esperado": "Erro: valor precisa ser positivo"
+     }
+    ],
+    "deve": [
+     "raise ValueError"
+    ],
+    "nao": [],
+    "dicas": [
+     "Dois if com raise antes do return saldo - valor.",
+     "Chame a função dentro do try e mostre o erro com as e."
+    ],
+    "solucao": "def usar_creditos(saldo, valor):\n    if valor <= 0:\n        raise ValueError(\"valor precisa ser positivo\")\n    if valor > saldo:\n        raise ValueError(\"saldo insuficiente\")\n    return saldo - valor\n\nsaldo = int(input(\"Saldo? \"))\nvalor = int(input(\"Valor? \"))\ntry:\n    print(\"Novo saldo:\", usar_creditos(saldo, valor))\nexcept ValueError as e:\n    print(\"Erro:\", e)"
+   }
+  },
+  {
+   "id": "9.7",
+   "bloco": 9,
+   "titulo": "assert: testes simples",
+   "termos": [
+    "assert",
+    "test",
+    "AssertionError"
+   ],
+   "video": [],
+   "cartao": "`assert condição, \"mensagem\"` ==para o programa com AssertionError se a condição for falsa==; se for verdadeira, não faz nada. Uso principal: **testar suas funções** com casos que você sabe a resposta, como `assert dobro(3) == 6`. Se nada aparecer, passou. É a ideia por trás do pytest. !!Não use assert para conferir o que o usuário digita!!: para isso há if e raise.",
+   "exemplo": "def media(valores):\n    return sum(valores) / len(valores)\n\nassert media([10, 20]) == 15\nassert media([5]) == 5\nprint(\"Todos os testes passaram\")",
+   "prever": {
+    "codigo": "assert 2 + 2 == 5, \"conta errada\"\nprint(\"ok\")",
+    "opcoes": [
+     "Dá AssertionError: conta errada",
+     "ok",
+     "False",
+     "Dá ValueError"
+    ],
+    "certa": 0,
+    "explicacao": "A condição é falsa: o assert ==para o programa== com a sua mensagem, e o print nunca roda.",
+    "confere": true,
+    "erro": "AssertionError"
+   },
+   "investigar": {
+    "codigo": "def maior(a, b):\n    if a > b:\n        return a\n    return b\n\nassert maior(3, 1) == 3\nassert maior(1, 3) == 3\nassert maior(2, 2) == 2\nprint(\"ok\")",
+    "opcoes": [
+     "ok",
+     "Dá AssertionError",
+     "3",
+     "Nada aparece"
+    ],
+    "certa": 0,
+    "explicacao": "Os três asserts são verdadeiros, ==então ficam em silêncio==, e o print roda. **Testar o empate** (2, 2) é um bom hábito.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "A função `com_desconto` no editor tem um bug, e os testes pegam. Conserte **a função** (não os asserts) para mostrar `Testes ok`.",
+    "inicial": "def com_desconto(valor, pct):\n    return valor - pct\n\nassert com_desconto(100, 10) == 90\nassert com_desconto(200, 10) == 180\nassert com_desconto(50, 0) == 50\nprint(\"Testes ok\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Testes ok"
+     }
+    ],
+    "deve": [
+     "assert com_desconto\\(100, 10\\) == 90",
+     "assert com_desconto\\(200, 10\\) == 180",
+     "assert com_desconto\\(50, 0\\) == 50"
+    ],
+    "nao": [],
+    "dicas": [
+     "Desconto de 10% em 100 é 10 reais: o pct é porcentagem, não reais.",
+     "return valor - valor * pct / 100"
+    ],
+    "solucao": "def com_desconto(valor, pct):\n    return valor - valor * pct / 100\n\nassert com_desconto(100, 10) == 90\nassert com_desconto(200, 10) == 180\nassert com_desconto(50, 0) == 50\nprint(\"Testes ok\")"
+   },
+   "desafio": {
+    "enunciado": "Escreva `classificar(litros)`, que devolve `baixo` (menos de 100), `normal` (100 a 500) ou `alto` (mais de 500). Escreva **pelo menos 4 asserts**, incluindo os limites 100 e 500, e no fim mostre `Testes ok`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Testes ok"
+     }
+    ],
+    "deve": [
+     "def classificar",
+     "(assert[\\s\\S]*){4}",
+     "classificar\\(100\\)",
+     "classificar\\(500\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Os limites são onde os bugs moram: teste 99, 100, 500 e 501.",
+     "`assert classificar(100) == \"normal\"`"
+    ],
+    "solucao": "def classificar(litros):\n    if litros < 100:\n        return \"baixo\"\n    elif litros <= 500:\n        return \"normal\"\n    return \"alto\"\n\nassert classificar(99) == \"baixo\"\nassert classificar(100) == \"normal\"\nassert classificar(500) == \"normal\"\nassert classificar(501) == \"alto\"\nprint(\"Testes ok\")"
+   }
+  },
+  {
+   "id": "9.8",
+   "bloco": 9,
+   "titulo": "Caça ao bug",
+   "termos": [
+    "bug",
+    "debugging",
+    "trace table"
+   ],
+   "video": [],
+   "cartao": "O pior bug não dá erro: ==o programa roda e o resultado sai errado==. O método: **1)** reproduza com um caso pequeno; **2)** mostre as variáveis no meio (`print(\"debug\", i, total)`); **3)** faça o teste de mesa; **4)** corrija e rode os testes. Suspeitos de sempre: range no lugar errado, acumulador zerado no laço, `=` no lugar de `+=`.",
+   "exemplo": "leituras = [10, 20, 30]\ntotal = 0\nfor i in range(1, len(leituras)):\n    total += leituras[i]\n    print(\"debug:\", i, leituras[i], total)\nprint(\"Total:\", total)",
+   "prever": {
+    "codigo": "for n in [1, 2, 3]:\n    total = 0\n    total += n\nprint(total)",
+    "opcoes": [
+     "3",
+     "6",
+     "0",
+     "1"
+    ],
+    "certa": 0,
+    "explicacao": "O acumulador está **dentro** do laço: ==é zerado a cada volta==. Sobra só o último, 3.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Rodar com um caso pequeno e mostrar as variáveis no meio",
+     "Reescrever o programa inteiro",
+     "Trocar todos os nomes das variáveis",
+     "Rodar de novo até dar certo"
+    ],
+    "certa": 0,
+    "explicacao": "Primeiro, ==veja o que o programa está fazendo de verdade==. O print de depuração mostra onde o valor começa a errar.",
+    "confere": false,
+    "pergunta": "O programa roda sem erro, mas a soma sai menor que a esperada. Qual é o primeiro passo?"
+   },
+   "exercicio": {
+    "enunciado": "A função `media` no editor roda, mas dá `10.0` para `[10, 20, 30]`. Ache o bug e conserte para mostrar `20.0`.",
+    "inicial": "def media(valores):\n    total = 0\n    for v in valores:\n        total = v\n    return total / len(valores)\n\nprint(media([10, 20, 30]))\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "20.0"
+     }
+    ],
+    "deve": [
+     "for v in valores"
+    ],
+    "nao": [
+     "sum\\("
+    ],
+    "dicas": [
+     "Ponha um print(\"debug\", v, total) dentro do for e veja o total.",
+     "O total está sendo trocado, não somado: total += v."
+    ],
+    "solucao": "def media(valores):\n    total = 0\n    for v in valores:\n        total += v\n    return total / len(valores)\n\nprint(media([10, 20, 30]))"
+   },
+   "desafio": {
+    "enunciado": "O código no editor devia mostrar o cliente de maior consumo, `Maior: Rio Azul (480 m³)`, mas mostra outro. Ache e conserte o bug.",
+    "inicial": "consumo = {\"AgroVale\": 320, \"Rio Azul\": 480, \"Sítio Sol\": 150}\nmaior = 0\nnome = \"\"\nfor cliente, m3 in consumo.items():\n    if m3 > maior:\n        nome = cliente\nprint(f\"Maior: {nome} ({maior} m³)\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Maior: Rio Azul (480 m³)"
+     }
+    ],
+    "deve": [],
+    "nao": [
+     "max\\("
+    ],
+    "dicas": [
+     "Mostre maior e nome em cada volta: o maior muda alguma vez?",
+     "Quando acha um consumo maior, é preciso guardar também o novo maior: maior = m3."
+    ],
+    "solucao": "consumo = {\"AgroVale\": 320, \"Rio Azul\": 480, \"Sítio Sol\": 150}\nmaior = 0\nnome = \"\"\nfor cliente, m3 in consumo.items():\n    if m3 > maior:\n        maior = m3\n        nome = cliente\nprint(f\"Maior: {nome} ({maior} m³)\")"
+   }
   }
  ],
  "testes": {
@@ -7799,6 +8580,73 @@
     "confere": true,
     "conceito": "8.8"
    }
+  ],
+  "9": [
+   {
+    "codigo": "try:\n    print(int(\"x\"))\nexcept ValueError:\n    print(\"ops\")",
+    "opcoes": [
+     "ops",
+     "Dá ValueError",
+     "x",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "int(\"x\") falha e o except trata.",
+    "confere": true,
+    "conceito": "9.2"
+   },
+   {
+    "codigo": "try:\n    print([1, 2][5])\nexcept KeyError:\n    print(\"chave\")\nexcept IndexError:\n    print(\"posição\")",
+    "opcoes": [
+     "posição",
+     "chave",
+     "Dá IndexError",
+     "chave\nposição"
+    ],
+    "certa": 0,
+    "explicacao": "Posição 5 numa lista de 2: IndexError.",
+    "confere": true,
+    "conceito": "9.3"
+   },
+   {
+    "codigo": "try:\n    n = 1\nexcept ValueError:\n    print(\"a\")\nelse:\n    print(\"b\")\nfinally:\n    print(\"c\")",
+    "opcoes": [
+     "b\nc",
+     "a\nc",
+     "c",
+     "a\nb\nc"
+    ],
+    "certa": 0,
+    "explicacao": "Sem erro: else e finally.",
+    "confere": true,
+    "conceito": "9.4"
+   },
+   {
+    "codigo": "def f(x):\n    if x < 0:\n        raise ValueError(\"negativo\")\n    return x\ntry:\n    f(-1)\nexcept ValueError as e:\n    print(e)",
+    "opcoes": [
+     "negativo",
+     "-1",
+     "Dá ValueError",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "O raise manda a mensagem para o e.",
+    "confere": true,
+    "conceito": "9.6"
+   },
+   {
+    "codigo": "assert 1 < 2\nprint(\"passou\")",
+    "opcoes": [
+     "passou",
+     "Dá AssertionError",
+     "True",
+     "Nada aparece"
+    ],
+    "certa": 0,
+    "explicacao": "Condição verdadeira: o assert fica em silêncio.",
+    "confere": true,
+    "conceito": "9.7"
+   }
   ]
  },
  "projetos": [
@@ -8303,6 +9151,62 @@
       "Comando inválido",
       "luva: 4",
       "Repor: nada"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p9",
+   "bloco": 9,
+   "pasta": "projeto-9-validador",
+   "arquivo": "validador.py",
+   "titulo": "Validador de cadastros de sensores",
+   "resumo": "Confere linha por linha um lote de cadastros e diz exatamente o que está errado em cada uma, sem nunca quebrar.",
+   "conceitos": [
+    "funções",
+    "raise",
+    "try/except",
+    "split"
+   ],
+   "pedido": [
+    "Leia linhas no formato `codigo;cliente;vazao` até `fim`.",
+    "Escreva `validar(linha)` que devolve `(codigo, cliente, vazao)` ou lança `ValueError` com a primeira regra quebrada: `esperava 3 campos`; `código deve ser S + número` (ex.: `S12`); `cliente vazio`; `vazão não é número`; `vazão negativa`.",
+    "Para cada linha, mostre `Linha 1 ok: S12 (AgroVale) 130.0 L/h` ou `Linha 2 com erro: vazão negativa`. No fim, `Válidas: 2 | Com erro: 3`."
+   ],
+   "modelo_saida": "Linha 1 ok: S12 (AgroVale) 130.0 L/h\nLinha 2 com erro: vazão negativa\nLinha 3 com erro: código deve ser S + número\nLinha 4 com erro: esperava 3 campos\nLinha 5 ok: S7 (Rio Azul) 88.5 L/h\nVálidas: 2 | Com erro: 3",
+   "inicial": "# Projeto 9: Validador de cadastros de sensores\n# Mapa 5Qs\n# ENTRADA: linhas \"codigo;cliente;vazao\" até fim\n# FAZER: validar cada linha e explicar o primeiro problema\n# RESTRIÇÕES: nunca quebrar; uma mensagem clara por linha\n# RESULTADO: as linhas e o resumo do LEIAME.md\n# PASSOS:\n# 1. def validar(linha): split(\";\"), uma regra por vez, raise ValueError(\"...\")\n# 2. para o código: começa com \"S\" e int(codigo[1:]) funciona (try/except dentro)\n# 3. while True: ler; fim -> break; contar a linha\n# 4. try: validar(...) / except ValueError as e: mostrar o erro\n# 5. no fim, mostrar os totais",
+   "solucao": "def validar(linha):\n    partes = linha.split(\";\")\n    if len(partes) != 3:\n        raise ValueError(\"esperava 3 campos\")\n    codigo = partes[0].strip()\n    cliente = partes[1].strip()\n    if not codigo.startswith(\"S\"):\n        raise ValueError(\"código deve ser S + número\")\n    try:\n        int(codigo[1:])\n    except ValueError:\n        raise ValueError(\"código deve ser S + número\")\n    if cliente == \"\":\n        raise ValueError(\"cliente vazio\")\n    try:\n        vazao = float(partes[2])\n    except ValueError:\n        raise ValueError(\"vazão não é número\")\n    if vazao < 0:\n        raise ValueError(\"vazão negativa\")\n    return codigo, cliente, vazao\n\n\nn = 0\nvalidas = 0\nerros = 0\nwhile True:\n    linha = input(\"Cadastro (ou fim)? \")\n    if linha == \"fim\":\n        break\n    n += 1\n    try:\n        codigo, cliente, vazao = validar(linha)\n    except ValueError as e:\n        print(f\"Linha {n} com erro: {e}\")\n        erros += 1\n    else:\n        print(f\"Linha {n} ok: {codigo} ({cliente}) {vazao:.1f} L/h\")\n        validas += 1\nprint(f\"Válidas: {validas} | Com erro: {erros}\")",
+   "casos": [
+    {
+     "entradas": [
+      "S12;AgroVale;130",
+      "S3;Sítio Sol;-2",
+      "X9;Lago;10",
+      "S4;Lago",
+      "S7;Rio Azul;88.5",
+      "fim"
+     ],
+     "esperado": [
+      "Linha 1 ok: S12 (AgroVale) 130.0 L/h",
+      "Linha 2 com erro: vazão negativa",
+      "Linha 3 com erro: código deve ser S + número",
+      "Linha 4 com erro: esperava 3 campos",
+      "Linha 5 ok: S7 (Rio Azul) 88.5 L/h",
+      "Válidas: 2 | Com erro: 3"
+     ]
+    },
+    {
+     "entradas": [
+      "Sx;Lago;1",
+      "S1; ;5",
+      "S2;Lago;dez",
+      "fim"
+     ],
+     "esperado": [
+      "Linha 1 com erro: código deve ser S + número",
+      "Linha 2 com erro: cliente vazio",
+      "Linha 3 com erro: vazão não é número",
+      "Válidas: 0 | Com erro: 3"
      ]
     }
    ]
@@ -9399,6 +10303,144 @@
     "Percorrendo as categorias em ordem e trocando o mais comum só quando len(...) for MAIOR, o empate fica com a primeira."
    ],
    "solucao": "grupos = {}\nwhile True:\n    linha = input(\"Chamado (ou fim)? \")\n    if linha == \"fim\":\n        break\n    partes = linha.split(\";\")\n    grupos.setdefault(partes[1], []).append(partes[0])\nif len(grupos) == 0:\n    print(\"Nenhum chamado\")\nelse:\n    mais = \"\"\n    maior = 0\n    for categoria in sorted(grupos):\n        clientes = grupos[categoria]\n        print(f\"{categoria} ({len(clientes)}): {', '.join(sorted(set(clientes)))}\")\n        if len(clientes) > maior:\n            maior = len(clientes)\n            mais = categoria\n    print(\"Mais comum:\", mais)"
+  },
+  {
+   "id": "m9-1",
+   "bloco": 9,
+   "nivel": 1,
+   "titulo": "Média segura",
+   "resumo": "A média de consumo que não quebra com vírgula, letra ou zero dias.",
+   "requer": "9.3",
+   "enunciado": "Pergunte clientes até `fim`. Para cada um, pergunte consumo (m³) e dias (decimais) e mostre `AgroVale: 10.67 m³/dia`. Com texto inválido, `AgroVale: digite números (use ponto)`; com dias 0, `AgroVale: dias não pode ser zero`. No fim, `Calculados: 1 | Com erro: 2`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "AgroVale",
+      "320",
+      "30",
+      "Rio Azul",
+      "480",
+      "0",
+      "Lago",
+      "12,5",
+      "3",
+      "fim"
+     ],
+     "esperado": "AgroVale: 10.67 m³/dia\nRio Azul: dias não pode ser zero\nLago: digite números (use ponto)\nCalculados: 1 | Com erro: 2"
+    },
+    {
+     "entradas": [
+      "fim"
+     ],
+     "esperado": "Calculados: 0 | Com erro: 0"
+    }
+   ],
+   "deve": [
+    "except ValueError",
+    "except ZeroDivisionError"
+   ],
+   "nao": [],
+   "dicas": [
+    "Leia o consumo e os dias como texto primeiro (para não bagunçar as perguntas) e converta com float() dentro do try.",
+    "Dois except (ValueError e ZeroDivisionError), cada um somando 1 nos erros."
+   ],
+   "solucao": "ok = 0\nerros = 0\nwhile True:\n    cliente = input(\"Cliente (ou fim)? \")\n    if cliente == \"fim\":\n        break\n    consumo = input(\"Consumo? \")\n    dias = input(\"Dias? \")\n    try:\n        print(f\"{cliente}: {float(consumo) / float(dias):.2f} m³/dia\")\n        ok += 1\n    except ValueError:\n        print(f\"{cliente}: digite números (use ponto)\")\n        erros += 1\n    except ZeroDivisionError:\n        print(f\"{cliente}: dias não pode ser zero\")\n        erros += 1\nprint(f\"Calculados: {ok} | Com erro: {erros}\")"
+  },
+  {
+   "id": "m9-2",
+   "bloco": 9,
+   "nivel": 2,
+   "titulo": "Coletor de leituras à prova de erro",
+   "resumo": "Pergunta de novo até o dado fazer sentido: o atendente que nunca desiste.",
+   "requer": "9.5",
+   "enunciado": "Pergunte quantas leituras serão digitadas (repita até ser inteiro maior que zero, com `Digite um inteiro maior que zero`). Depois pergunte cada leitura (repita até ser decimal maior ou igual a zero, com `Leitura inválida, digite de novo`). No fim, `Total: 230.5 | Maior: 130.0`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "dois",
+      "0",
+      "2",
+      "130",
+      "-5",
+      "abc",
+      "100.5"
+     ],
+     "esperado": "Digite um inteiro maior que zero\nDigite um inteiro maior que zero\nLeitura inválida, digite de novo\nLeitura inválida, digite de novo\nTotal: 230.5 | Maior: 130.0"
+    },
+    {
+     "entradas": [
+      "1",
+      "7"
+     ],
+     "esperado": "Total: 7.0 | Maior: 7.0"
+    }
+   ],
+   "deve": [
+    "while True",
+    "try\\s*:"
+   ],
+   "nao": [],
+   "dicas": [
+    "Dois laços while True com try: um para a quantidade e outro, dentro de um for, para cada leitura.",
+    "Na leitura, se valor < 0, mostre a mensagem e continue; senão, break."
+   ],
+   "solucao": "while True:\n    try:\n        qtd = int(input(\"Quantas leituras? \"))\n        if qtd > 0:\n            break\n        print(\"Digite um inteiro maior que zero\")\n    except ValueError:\n        print(\"Digite um inteiro maior que zero\")\ntotal = 0\nmaior = 0\nfor i in range(qtd):\n    while True:\n        try:\n            valor = float(input(f\"Leitura {i + 1}? \"))\n            if valor >= 0:\n                break\n            print(\"Leitura inválida, digite de novo\")\n        except ValueError:\n            print(\"Leitura inválida, digite de novo\")\n    total += valor\n    if valor > maior:\n        maior = valor\nprint(f\"Total: {total} | Maior: {maior}\")"
+  },
+  {
+   "id": "m9-3",
+   "bloco": 9,
+   "nivel": 3,
+   "titulo": "Validador de cadastro",
+   "resumo": "Cada campo com sua função de validação, e a lista completa do que corrigir.",
+   "requer": "9.6",
+   "enunciado": "Escreva 3 funções que lançam `ValueError`: `validar_nome` (`nome curto demais`, menos de 3 letras), `validar_email` (`e-mail inválido`: precisa de um `@` só, com `.` depois dele) e `validar_telefone` (`telefone só com números` ou `telefone precisa de 10 ou 11 dígitos`). Pergunte nome, e-mail e telefone. Se tudo estiver certo, `Cadastro aceito: Ana`; senão, `Problemas: 2` e cada um numa linha começando com `- `.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "Ana",
+      "ana@agro.com",
+      "15999990000"
+     ],
+     "esperado": "Cadastro aceito: Ana"
+    },
+    {
+     "entradas": [
+      "Al",
+      "al.agro.com",
+      "15999990000"
+     ],
+     "esperado": "Problemas: 2\n- nome curto demais\n- e-mail inválido"
+    },
+    {
+     "entradas": [
+      "Bia",
+      "bia@agro",
+      "15 9999"
+     ],
+     "esperado": "Problemas: 2\n- e-mail inválido\n- telefone só com números"
+    },
+    {
+     "entradas": [
+      "Caio",
+      "c@x.io",
+      "159999"
+     ],
+     "esperado": "Problemas: 1\n- telefone precisa de 10 ou 11 dígitos"
+    }
+   ],
+   "deve": [
+    "raise ValueError",
+    "def validar_email"
+   ],
+   "nao": [],
+   "dicas": [
+    "E-mail: partes = email.split(\"@\"); precisa de len(partes) igual a 2 e \".\" in partes[1]. Telefone: int(tel) dentro de um try.",
+    "Chame cada função no seu próprio try e guarde as mensagens numa lista de problemas."
+   ],
+   "solucao": "def validar_nome(nome):\n    if len(nome.strip()) < 3:\n        raise ValueError(\"nome curto demais\")\n\n\ndef validar_email(email):\n    partes = email.split(\"@\")\n    if len(partes) != 2 or \".\" not in partes[1]:\n        raise ValueError(\"e-mail inválido\")\n\n\ndef validar_telefone(tel):\n    try:\n        int(tel)\n    except ValueError:\n        raise ValueError(\"telefone só com números\")\n    if len(tel) not in (10, 11):\n        raise ValueError(\"telefone precisa de 10 ou 11 dígitos\")\n\n\nnome = input(\"Nome? \")\nemail = input(\"E-mail? \")\ntel = input(\"Telefone? \")\nproblemas = []\ntry:\n    validar_nome(nome)\nexcept ValueError as e:\n    problemas.append(str(e))\ntry:\n    validar_email(email)\nexcept ValueError as e:\n    problemas.append(str(e))\ntry:\n    validar_telefone(tel)\nexcept ValueError as e:\n    problemas.append(str(e))\nif len(problemas) == 0:\n    print(\"Cadastro aceito:\", nome)\nelse:\n    print(\"Problemas:\", len(problemas))\n    for p in problemas:\n        print(\"-\", p)"
   }
  ]
 }
