@@ -23,6 +23,10 @@ ENSINA = {
     # bloco 3
     "*": "3.1", "/": "3.1", "//": "3.2", "%": "3.2", "**": "3.3", "+=": "3.4", "-=": "3.4", "*=": "3.4", "/=": "3.4",
     "round": "3.5", "abs": "3.5", "min": "3.6", "max": "3.6", "import": "3.7", "math": "3.7",
+    # bloco 4
+    "==": "4.1", "!=": "4.1", "<": "4.1", ">": "4.1", "<=": "4.1", ">=": "4.1",
+    "if": "4.2", "else": "4.3", "elif": "4.4", "and": "4.5", "or": "4.5", "not": "4.5",
+    "in": "4.6", "bool": "4.8", "match": "4.10", "case": "4.10",
 }
 
 
@@ -47,6 +51,10 @@ def conferir_marcas(onde, texto):
             for m in ("**", "==", "!!"):
                 if parte.count(m) % 2:
                     falha(onde, f"marca {m} sem par em: {parte[:50]!r}")
+                # código fora da crase vira marca sem querer (ex.: if a == b or c == d)
+                for dentro in re.findall(re.escape(m) + "(.+?)" + re.escape(m), parte):
+                    if dentro != dentro.strip():
+                        falha(onde, f"parece código fora da crase: {m}{dentro}{m}")
     if texto.count("`") % 2:
         falha(onde, "crase sem par")
 
