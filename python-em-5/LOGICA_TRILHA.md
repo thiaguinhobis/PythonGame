@@ -17,15 +17,17 @@ O seu sênior tem razão: a lógica é o que se transfere para qualquer linguage
 | L3 Entrada → processamento → saída | todo programa recebe, transforma e mostra | Bloco 1 | 1.6 e os mini-projetos com input() |
 | L4 Variáveis e teste de mesa | caixinhas que mudam a cada linha | Bloco 1 | 1.2 (mudar o valor) |
 | L5 Tipos | texto × número | Blocos 0 e 1 | 0.3, 1.4 e 1.7 |
-| L6 Operadores aritméticos | `+ - * / // % **` | **Bloco 3** (a construir) | — |
-| L7 Relacionais e lógicos, tabela-verdade | `> == and or not` | **Bloco 4** | — |
-| L8–L9 Decisão e fluxograma | o losango divide o caminho | **Bloco 4** | — |
-| L10–L11 Repetição e teste de mesa de laço | while, for, a coluna "volta" | **Bloco 5** | — |
-| L12 Padrões clássicos | acumulador, contador, flag, validação | **Blocos 5 e 6** | — |
-| L13 Listas | vários valores, índice 0 | **Bloco 6** | (índice já em 2.7) |
-| L14 Funções e decomposição | dar nome a um bloco de passos | **Bloco 7** | — |
+| L6 Operadores aritméticos | `+ - * / // % **` | Bloco 3 | 3.1 a 3.4 (contas, resto, ordem) |
+| L7 Relacionais e lógicos, tabela-verdade | `> == and or not` | Bloco 4 | 4.1, 4.5 e 4.8 |
+| L8–L9 Decisão e fluxograma | o losango divide o caminho | Bloco 4 | 4.2 a 4.7 e 4.10 |
+| L10–L11 Repetição e teste de mesa de laço | while, for, a coluna "volta" | Bloco 5 | 5.1 a 5.8 |
+| L12 Padrões clássicos | acumulador, contador, flag, validação | Blocos 5, 6 e 9 | 5.2, 5.9, 6.5 e 9.5 (perguntar até vir certo) |
+| L13 Listas | vários valores, índice 0 | Bloco 6 | 6.1 a 6.9 (índice já em 2.7) |
+| L14 Funções e decomposição | dar nome a um bloco de passos | Bloco 7 | 7.1 a 7.3 e 7.9 (decompor) |
 | L15 Depuração | ler o erro, achar a linha | Todos | tradutor de erros + mini-projeto m0-3 |
-| L16 Pedir ajuda à IA do jeito certo | erro + código + esperado × obtido | **Bloco 7** | tutor que dá pistas sem a resposta |
+| L16 Pedir ajuda à IA do jeito certo | erro + código + esperado × obtido | Todos | tutor que dá pistas sem a resposta; 9.1 ensina a ler o erro |
+
+Depois do bloco 7 a lógica segue nos dados e na organização: dicionários e agrupamento (bloco 8), erros previstos com try/raise/assert (bloco 9), objetos que guardam estado (bloco 10), testes automáticos e Git (bloco 15).
 
 **Missão integradora "4 camadas"** (depois do bloco 7): 5Qs → pseudocódigo → fluxograma → Python, num problema só.
 
