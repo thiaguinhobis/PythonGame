@@ -151,6 +151,14 @@ def main():
         "projetos": conteudo.PROJETOS,
     }
     (AQUI / "degraus.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
+    # Também embute os dados no index.html (o app do iPhone não baixa arquivos separados).
+    # "<" vira \\u003c para o texto nunca fechar a tag <script> antes da hora.
+    pagina = (AQUI / "index.html").read_text(encoding="utf-8")
+    abre, fecha = '<script type="application/json" id="dados">', "</script>"
+    ini = pagina.index(abre) + len(abre)
+    fim = pagina.index(fecha, ini)
+    embutido = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    (AQUI / "index.html").write_text(pagina[:ini] + embutido + pagina[fim:], encoding="utf-8")
     n = len(conteudo.DEGRAUS)
     print(f"[OK] {n} degraus, {sum(len(q) for q in conteudo.TESTES.values())} perguntas de teste, "
           f"{len(conteudo.PROJETOS)} projetos. degraus.json gerado.")
