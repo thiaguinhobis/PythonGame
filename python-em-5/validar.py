@@ -20,8 +20,8 @@ def falha(onde, msg):
     erros.append(f"{onde}: {msg}")
 
 
-def rodar(codigo, entradas=()):
-    r = json.loads(_run(codigo, list(entradas)))
+def rodar(codigo, entradas=(), arquivos=None):
+    r = json.loads(_run(codigo, list(entradas), json.dumps(arquivos or {})))
     saida = "".join(t for k, t in r["partes"] if k == "o")
     return saida, r["erro"]
 
@@ -49,7 +49,7 @@ def conferir_pergunta(onde, q):
         falha(onde, "opções repetidas")
     if not q["confere"]:
         return
-    saida, erro = rodar(q["codigo"], q.get("entradas", []))
+    saida, erro = rodar(q["codigo"], q.get("entradas", []), q.get("arquivos"))
     if q.get("erro"):
         if not erro or erro["tipo"] != q["erro"]:
             falha(onde, f"esperava {q['erro']}, veio {erro and erro['tipo']}")
@@ -66,7 +66,7 @@ def passa(ex, codigo):
     """Devolve a lista de problemas do código num exercício (vazia = passou)."""
     probs = []
     for i, caso in enumerate(ex["casos"], 1):
-        saida, erro = rodar(codigo, caso["entradas"])
+        saida, erro = rodar(codigo, caso["entradas"], ex.get("arquivos"))
         if erro:
             probs.append(f"caso {i}: {erro['tipo']}")
         elif norm(saida) != norm(caso["esperado"]):
@@ -106,8 +106,8 @@ def main():
         palavras = len(re.sub(r"`[^`]*`", "x", d["cartao"]).replace("**", "").replace("==", "").replace("!!", "").split())
         if palavras > 60:
             falha(onde, f"cartão com {palavras} palavras (máx. 60)")
-        saida, erro = rodar(d["exemplo"], d.get("exemplo_entradas", []))
-        if erro and d["id"] != "0.5":
+        saida, erro = rodar(d["exemplo"], d.get("exemplo_entradas", []), d.get("exemplo_arquivos"))
+        if erro and not d.get("exemplo_erro"):
             falha(onde, f"exemplo deu erro: {erro['texto']}")
         for v, seg, _ in d["video"]:
             if v not in (1, 2) or not isinstance(seg, int):
@@ -125,7 +125,7 @@ def main():
                 falha(f"teste {b} q{i}", f"conceito {q.get('conceito')!r} não é um degrau do bloco {b}")
     for p in conteudo.PROJETOS:
         for i, caso in enumerate(p["casos"], 1):
-            saida, erro = rodar(p["solucao"], caso["entradas"])
+            saida, erro = rodar(p["solucao"], caso["entradas"], p.get("arquivos"))
             linhas = [l.rstrip() for l in saida.split("\n")]
             if erro:
                 falha(f"projeto {p['id']}", f"solução deu {erro['texto']}")

@@ -1,4 +1,4 @@
-# Conteúdo do app "Python em 5": blocos 0 a 2.
+# Conteúdo do app "Python em 5". Blocos 0 a 2 aqui; do 3 em diante, um arquivo por bloco em blocos/.
 # Este arquivo é a fonte da verdade. Rode `python validar.py` para conferir
 # tudo e gerar o degraus.json que o app lê.
 #
@@ -14,27 +14,7 @@
 #                2 = Mosh, Learn Python Programming
 
 
-def C(s):
-    """Tira a quebra de linha do começo e do fim de um bloco de código."""
-    return s.strip("\n")
-
-
-def P(codigo, opcoes, certa, explicacao, entradas=None, erro=None, confere=True, pergunta=None):
-    q = {"codigo": C(codigo) if codigo else "", "opcoes": opcoes, "certa": certa,
-         "explicacao": explicacao, "confere": confere}
-    if entradas:
-        q["entradas"] = entradas
-    if erro:
-        q["erro"] = erro
-    if pergunta:
-        q["pergunta"] = pergunta
-    return q
-
-
-def E(enunciado, casos, dicas, solucao, inicial="", deve=None, nao=None):
-    return {"enunciado": enunciado, "inicial": C(inicial) + ("\n" if inicial else ""),
-            "casos": [{"entradas": c[0], "esperado": c[1]} for c in casos],
-            "deve": deve or [], "nao": nao or [], "dicas": dicas, "solucao": C(solucao)}
+from base import C, E, M, P  # noqa: F401
 
 
 BLOCOS = [
@@ -199,7 +179,7 @@ print("Relatório diário")
 ''', deve=[r"^\s*#"]),
     },
     {
-        "id": "0.5", "bloco": 0, "titulo": "Erros fazem parte",
+        "id": "0.5", "bloco": 0, "titulo": "Erros fazem parte", "exemplo_erro": True,
         "termos": ["error", "SyntaxError", "NameError"],
         "video": [(2, 1215, "Running Python Code")],
         "cartao": "Quando algo está errado, o Python **para e mostra um erro** com ==a linha e o tipo==. `SyntaxError`: escreveu fora das regras (ex.: aspas sem fechar). `NameError`: usou um nome que não existe (ex.: `prnt`). **Ler o erro é metade da solução.**",
@@ -1053,10 +1033,6 @@ print(f"Hi, {nome}! Your sensor {codigo} used {consumo:.2f} liters.")
 
 # Mini-projetos: desafios aplicados que rodam no próprio app. Cada um abre quando o
 # degrau "requer" estiver feito e só usa o que foi ensinado até ali.
-def M(id, bloco, nivel, titulo, resumo, requer, ex):
-    return {"id": id, "bloco": bloco, "nivel": nivel, "titulo": titulo, "resumo": resumo, "requer": requer, **ex}
-
-
 MINI = [
     M("m0-1", 0, 1, "Aviso no quadro da empresa", "Um aviso de 4 linhas para a TV da recepção.", "0.2", E(
         "Mostre exatamente estas 4 linhas, nesta ordem:\n`================`\n`MANUTENÇÃO HOJE`\n`================`\n`Sistema volta às 14h`",
@@ -1173,3 +1149,20 @@ print(f"Código limpo: {codigo.replace('-', '')}")
 print(f"Hífens: {codigo.count('-')}")
 ''', deve=[r"\[\s*\d*\s*:\s*\d*\s*\]"])),
 ]
+
+
+# ---------------------------------------------------------------- blocos 3 em diante
+# Cada arquivo blocos/bNN.py traz BLOCO, DEGRAUS, TESTE (5 perguntas com conceito),
+# PROJETO (VS Code) e MINI. Entram aqui na ordem.
+import importlib  # noqa: E402
+import pkgutil  # noqa: E402
+
+import blocos  # noqa: E402
+
+for _mod in sorted(m.name for m in pkgutil.iter_modules(blocos.__path__) if m.name.startswith("b")):
+    _b = importlib.import_module(f"blocos.{_mod}")
+    BLOCOS.append(_b.BLOCO)
+    DEGRAUS.extend(_b.DEGRAUS)
+    TESTES[_b.BLOCO["id"]] = _b.TESTE
+    PROJETOS.append(_b.PROJETO)
+    MINI.extend(_b.MINI)
