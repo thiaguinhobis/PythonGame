@@ -16,6 +16,11 @@
    "id": 2,
    "titulo": "Textos",
    "resumo": "Aspas, f-strings, casas decimais, métodos, índice e fatiamento."
+  },
+  {
+   "id": 3,
+   "titulo": "Números",
+   "resumo": "Contas, divisão inteira e resto, potência, ordem das operações, arredondar e o módulo math."
   }
  ],
  "degraus": [
@@ -1798,6 +1803,804 @@
     ],
     "solucao": "codigo = input(\"Código? \")\nprint(codigo[3:])"
    }
+  },
+  {
+   "id": "3.1",
+   "bloco": 3,
+   "titulo": "Contas básicas",
+   "termos": [
+    "operator",
+    "division",
+    "float"
+   ],
+   "video": [
+    [
+     1,
+     2913,
+     "Arithmetic Operations"
+    ]
+   ],
+   "cartao": "O Python faz contas: `+` soma, `-` subtrai, `*` multiplica e `/` divide. !!A divisão sempre dá float!!: `10 / 2` mostra 5.0. ==Guarde o resultado numa variável== para usar depois: `total = 350 * 30`.",
+   "exemplo": "litros_dia = 350\ndias = 30\nprint(litros_dia * dias)\nprint(litros_dia / 2)",
+   "prever": {
+    "codigo": "print(9 - 4)\nprint(10 / 4)",
+    "opcoes": [
+     "5\n2.5",
+     "5\n2",
+     "5.0\n2.5",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "9 - 4 é 5 (inteiro menos inteiro dá inteiro). ==A divisão sempre devolve float==: 2.5.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(8 / 2)",
+    "opcoes": [
+     "4",
+     "4.0",
+     "8/2",
+     "Dá erro"
+    ],
+    "certa": 1,
+    "explicacao": "Mesmo quando a divisão é exata, `/` devolve float: **4.0**, com ponto.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Um sensor mede 45 litros por hora. Pergunte quantas horas ele ficou ligado (número inteiro) e mostre `Litros: 360` (para 8 horas).",
+    "inicial": "# o sensor mede 45 litros por hora\n",
+    "casos": [
+     {
+      "entradas": [
+       "8"
+      ],
+      "esperado": "Litros: 360"
+     },
+     {
+      "entradas": [
+       "3"
+      ],
+      "esperado": "Litros: 135"
+     }
+    ],
+    "deve": [
+     "\\*"
+    ],
+    "nao": [],
+    "dicas": [
+     "Converta o que foi digitado com int() antes de fazer a conta.",
+     "Multiplique 45 pelas horas e mostre com print(\"Litros:\", ...)."
+    ],
+    "solucao": "horas = int(input(\"Horas ligado? \"))\nprint(\"Litros:\", 45 * horas)"
+   },
+   "desafio": {
+    "enunciado": "A água custa R$ 12.50 por metro cúbico. Pergunte o consumo em m³ (pode ter ponto) e mostre `Valor: R$ 125.00` (para 10 m³), com 2 casas.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10"
+      ],
+      "esperado": "Valor: R$ 125.00"
+     },
+     {
+      "entradas": [
+       "3.2"
+      ],
+      "esperado": "Valor: R$ 40.00"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "O consumo pode ter ponto: use float().",
+     "Faça a conta dentro da f-string: {consumo * 12.50:.2f}."
+    ],
+    "solucao": "consumo = float(input(\"Consumo em m³? \"))\nprint(f\"Valor: R$ {consumo * 12.50:.2f}\")"
+   }
+  },
+  {
+   "id": "3.2",
+   "bloco": 3,
+   "titulo": "Divisão inteira e resto",
+   "termos": [
+    "floor division",
+    "modulo",
+    "remainder"
+   ],
+   "video": [
+    [
+     1,
+     2913,
+     "Arithmetic Operations"
+    ]
+   ],
+   "cartao": "`//` faz a ==divisão inteira== (joga fora a parte decimal) e `%` dá o ==resto== da divisão: `17 // 5` é 3 e `17 % 5` é 2. **Ótimos para converter unidades**: 135 minutos são `135 // 60` horas e `135 % 60` minutos. Resto de dividir por 2: 0 é par, 1 é ímpar.",
+   "exemplo": "minutos = 135\nprint(minutos // 60, \"h\")\nprint(minutos % 60, \"min\")",
+   "prever": {
+    "codigo": "print(20 // 6)\nprint(20 % 6)",
+    "opcoes": [
+     "3\n2",
+     "3.33\n2",
+     "2\n3",
+     "3\n0"
+    ],
+    "certa": 0,
+    "explicacao": "6 cabe **3 vezes** em 20 (18) e ==sobram 2==. `//` dá o 3; `%` dá o 2.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(7 % 2, 8 % 2)",
+    "opcoes": [
+     "1 0",
+     "0 1",
+     "3.5 4",
+     "1 1"
+    ],
+    "certa": 0,
+    "explicacao": "7 dividido por 2 sobra 1 (ímpar); 8 dividido por 2 sobra 0 (par). ==Resto 0 = divisão exata.==",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Os sensores vão em caixas de 6. Pergunte a quantidade de sensores e mostre quantas caixas ficam completas e quantos sobram: `Caixas: 3` e `Sobram: 2` (para 20).",
+    "inicial": "sensores = int(input(\"Sensores? \"))\n",
+    "casos": [
+     {
+      "entradas": [
+       "20"
+      ],
+      "esperado": "Caixas: 3\nSobram: 2"
+     },
+     {
+      "entradas": [
+       "12"
+      ],
+      "esperado": "Caixas: 2\nSobram: 0"
+     }
+    ],
+    "deve": [
+     "//",
+     "%"
+    ],
+    "nao": [],
+    "dicas": [
+     "Caixas completas é a divisão inteira por 6; o que sobra é o resto.",
+     "Use sensores // 6 e sensores % 6, cada um no seu print."
+    ],
+    "solucao": "sensores = int(input(\"Sensores? \"))\nprint(\"Caixas:\", sensores // 6)\nprint(\"Sobram:\", sensores % 6)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte um tempo em segundos e mostre no formato `2 min e 5 s` (para 125).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "125"
+      ],
+      "esperado": "2 min e 5 s"
+     },
+     {
+      "entradas": [
+       "59"
+      ],
+      "esperado": "0 min e 59 s"
+     }
+    ],
+    "deve": [
+     "//",
+     "%"
+    ],
+    "nao": [],
+    "dicas": [
+     "Um minuto tem 60 segundos: divisão inteira por 60 e resto da divisão por 60.",
+     "Numa f-string: f\"{s // 60} min e {s % 60} s\"."
+    ],
+    "solucao": "s = int(input(\"Segundos? \"))\nprint(f\"{s // 60} min e {s % 60} s\")"
+   }
+  },
+  {
+   "id": "3.3",
+   "bloco": 3,
+   "titulo": "Potência e ordem das contas",
+   "termos": [
+    "power",
+    "precedence",
+    "parentheses"
+   ],
+   "video": [
+    [
+     1,
+     3093,
+     "Operator Precedence"
+    ]
+   ],
+   "cartao": "`**` é potência: `2 ** 3` é 8. O Python segue a ==ordem da matemática==: primeiro `**`, depois `*`, `/`, `//` e `%`, e por último `+` e `-`. **Parênteses vêm antes de tudo**: `(2 + 3) * 4` é 20. !!Na dúvida, use parênteses!!.",
+   "exemplo": "print(2 + 3 * 4)\nprint((2 + 3) * 4)\nprint(10 ** 2)",
+   "prever": {
+    "codigo": "print(1 + 2 * 3)",
+    "opcoes": [
+     "9",
+     "7",
+     "6",
+     "123"
+    ],
+    "certa": 1,
+    "explicacao": "A multiplicação vem antes: 2 * 3 = 6, depois 1 + 6 = **7**. Para dar 9, seria `(1 + 2) * 3`.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(2 * 3 ** 2)",
+    "opcoes": [
+     "36",
+     "18",
+     "12",
+     "Dá erro"
+    ],
+    "certa": 1,
+    "explicacao": "A potência vem antes da multiplicação: `3 ** 2` = 9, depois `2 * 9` = **18**.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte 3 leituras inteiras e mostre a média com 1 casa: `Média: 20.0` (para 10, 20 e 30). A média é a soma dividida por 3.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "20",
+       "30"
+      ],
+      "esperado": "Média: 20.0"
+     },
+     {
+      "entradas": [
+       "1",
+       "2",
+       "2"
+      ],
+      "esperado": "Média: 1.7"
+     }
+    ],
+    "deve": [
+     "\\(.*\\+.*\\)\\s*/\\s*3"
+    ],
+    "nao": [],
+    "dicas": [
+     "Sem parênteses, só a última leitura seria dividida por 3.",
+     "Some entre parênteses e depois divida: (a + b + c) / 3, mostrando com :.1f."
+    ],
+    "solucao": "a = int(input(\"Leitura 1? \"))\nb = int(input(\"Leitura 2? \"))\nc = int(input(\"Leitura 3? \"))\nprint(f\"Média: {(a + b + c) / 3:.1f}\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte o raio de um reservatório redondo, em metros, e mostre `Área: 28.26 m²` (para 3), com 2 casas. Use 3.14 como pi e `**` para o raio ao quadrado.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "3"
+      ],
+      "esperado": "Área: 28.26 m²"
+     },
+     {
+      "entradas": [
+       "10"
+      ],
+      "esperado": "Área: 314.00 m²"
+     }
+    ],
+    "deve": [
+     "\\*\\*"
+    ],
+    "nao": [],
+    "dicas": [
+     "A área do círculo é pi vezes o raio ao quadrado.",
+     "`3.14 * raio ** 2` (a potência acontece primeiro)."
+    ],
+    "solucao": "raio = float(input(\"Raio em metros? \"))\nprint(f\"Área: {3.14 * raio ** 2:.2f} m²\")"
+   }
+  },
+  {
+   "id": "3.4",
+   "bloco": 3,
+   "titulo": "Somar aos poucos: +=",
+   "termos": [
+    "augmented assignment",
+    "accumulate",
+    "update"
+   ],
+   "video": [
+    [
+     1,
+     2913,
+     "Arithmetic Operations"
+    ]
+   ],
+   "cartao": "`total += 50` é o mesmo que `total = total + 50`: ==pega o valor atual e soma==. Também existem `-=`, `*=` e `/=`. **Muito usado para acumular aos poucos**, como um hidrômetro que vai somando a água que passa.",
+   "exemplo": "total = 0\ntotal += 120\ntotal += 85\nprint(total)",
+   "prever": {
+    "codigo": "x = 10\nx -= 3\nx *= 2\nprint(x)",
+    "opcoes": [
+     "14",
+     "4",
+     "17",
+     "10"
+    ],
+    "certa": 0,
+    "explicacao": "Linha por linha: x começa em 10, `-= 3` deixa 7, `*= 2` deixa **14**.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Soma 5 ao valor que estoque já tinha",
+     "Troca o valor de estoque por 5",
+     "Compara estoque com 5",
+     "Dá erro se estoque não valer 5"
+    ],
+    "certa": 0,
+    "explicacao": "`estoque += 5` é `estoque = estoque + 5`: ==o novo valor depende do antigo==. Por isso a variável precisa existir antes.",
+    "confere": false,
+    "pergunta": "O que a linha `estoque += 5` faz?"
+   },
+   "exercicio": {
+    "enunciado": "O estoque começa com 40 sensores. Pergunte quantos chegaram e quantos saíram (inteiros) e mostre `Estoque: 45` (chegaram 10, saíram 5). Use `+=` e `-=`.",
+    "inicial": "estoque = 40\n",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "5"
+      ],
+      "esperado": "Estoque: 45"
+     },
+     {
+      "entradas": [
+       "0",
+       "40"
+      ],
+      "esperado": "Estoque: 0"
+     }
+    ],
+    "deve": [
+     "\\+=",
+     "-="
+    ],
+    "nao": [],
+    "dicas": [
+     "Leia os dois números com int(input()) e atualize a variável estoque.",
+     "estoque += chegaram, depois estoque -= sairam, e por fim o print."
+    ],
+    "solucao": "estoque = 40\nchegaram = int(input(\"Chegaram? \"))\nsairam = int(input(\"Saíram? \"))\nestoque += chegaram\nestoque -= sairam\nprint(\"Estoque:\", estoque)"
+   },
+   "desafio": {
+    "enunciado": "Uma tarifa de R$ 80.00 sobe 10% (multiplique por 1.1) e depois ganha R$ 5.00 de desconto. Mostre `Tarifa: R$ 83.00` usando `*=` e `-=`.",
+    "inicial": "tarifa = 80.00\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Tarifa: R$ 83.00"
+     }
+    ],
+    "deve": [
+     "\\*=",
+     "-="
+    ],
+    "nao": [],
+    "dicas": [
+     "Comece com tarifa = 80.00 e atualize a mesma variável duas vezes.",
+     "tarifa *= 1.1, depois tarifa -= 5, e mostre com :.2f."
+    ],
+    "solucao": "tarifa = 80.00\ntarifa *= 1.1\ntarifa -= 5\nprint(f\"Tarifa: R$ {tarifa:.2f}\")"
+   }
+  },
+  {
+   "id": "3.5",
+   "bloco": 3,
+   "titulo": "Arredondar: round() e abs()",
+   "termos": [
+    "round",
+    "absolute value",
+    "built-in function"
+   ],
+   "video": [
+    [
+     1,
+     3304,
+     "Math Functions"
+    ]
+   ],
+   "cartao": "`round(3.14159, 2)` arredonda para 3.14 (o segundo número é a quantidade de casas). `round(2.7)` dá 3. `abs(-5)` dá ==a distância até o zero==: 5. !!O round muda o número!!; o `:.2f` da f-string só muda como ele aparece.",
+   "exemplo": "leitura = 12.3456\nprint(round(leitura, 1))\nprint(round(leitura))\nprint(abs(-8))",
+   "prever": {
+    "codigo": "print(round(7.86, 1))\nprint(abs(-2.5))",
+    "opcoes": [
+     "7.9\n2.5",
+     "7.8\n-2.5",
+     "8\n2.5",
+     "7.86\n2.5"
+    ],
+    "certa": 0,
+    "explicacao": "Com 1 casa, 7.86 vira **7.9** (arredonda para cima). `abs` tira o sinal: 2.5.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(abs(100 - 130))",
+    "opcoes": [
+     "30",
+     "-30",
+     "230",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "100 - 130 é -30, e `abs` tira o sinal: **30**. ==abs é ótimo para medir diferença sem se importar com quem é maior.==",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte a leitura esperada e a medida (podem ter ponto) e mostre a diferença sem sinal, arredondada a 1 casa: `Diferença: 2.5` (para 100 e 97.53).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "100",
+       "97.53"
+      ],
+      "esperado": "Diferença: 2.5"
+     },
+     {
+      "entradas": [
+       "50",
+       "52.04"
+      ],
+      "esperado": "Diferença: 2.0"
+     }
+    ],
+    "deve": [
+     "abs\\(",
+     "round\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Diferença sem sinal é abs(a - b). Depois arredonde com round(..., 1).",
+     "print(\"Diferença:\", round(abs(esperada - medida), 1))"
+    ],
+    "solucao": "esperada = float(input(\"Esperada? \"))\nmedida = float(input(\"Medida? \"))\nprint(\"Diferença:\", round(abs(esperada - medida), 1))"
+   },
+   "desafio": {
+    "enunciado": "Pergunte um valor em reais e a cotação do dólar (com ponto) e mostre `US$ 18.18` (para 100 e 5.5), arredondando com round() a 2 casas.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "100",
+       "5.5"
+      ],
+      "esperado": "US$ 18.18"
+     },
+     {
+      "entradas": [
+       "250",
+       "4.8"
+      ],
+      "esperado": "US$ 52.08"
+     }
+    ],
+    "deve": [
+     "round\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Em dólares é o valor em reais dividido pela cotação.",
+     "print(\"US$\", round(reais / cotacao, 2))"
+    ],
+    "solucao": "reais = float(input(\"Reais? \"))\ncotacao = float(input(\"Cotação do dólar? \"))\nprint(\"US$\", round(reais / cotacao, 2))"
+   }
+  },
+  {
+   "id": "3.6",
+   "bloco": 3,
+   "titulo": "Maior e menor: max() e min()",
+   "termos": [
+    "maximum",
+    "minimum",
+    "argument"
+   ],
+   "video": [
+    [
+     1,
+     3304,
+     "Math Functions"
+    ]
+   ],
+   "cartao": "`max(12, 40, 7)` devolve o ==maior== (40) e `min(12, 40, 7)` o ==menor== (7). **Funcionam com quantos valores você quiser**, separados por vírgula. Com textos, comparam em ordem alfabética: `max(\"ana\", \"bia\")` é bia.",
+   "exemplo": "print(max(120, 85, 210))\nprint(min(120, 85, 210))",
+   "prever": {
+    "codigo": "print(max(3, 9, 9, 1))\nprint(min(-2, 0, 5))",
+    "opcoes": [
+     "9\n-2",
+     "9\n0",
+     "22\n3",
+     "1\n5"
+    ],
+    "certa": 0,
+    "explicacao": "O maior é **9** (repetido não importa) e o menor é **-2**: negativo é menor que zero.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(max(4, 2.5) + min(4, 2.5))",
+    "opcoes": [
+     "6.5",
+     "6",
+     "4",
+     "2.5"
+    ],
+    "certa": 0,
+    "explicacao": "max dá 4, min dá 2.5, e a soma é **6.5**. ==O resultado de uma função pode entrar direto numa conta.==",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte as leituras de 3 sensores (inteiros) e mostre `Maior: 40` e `Menor: 12` (para 40, 12 e 33).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "40",
+       "12",
+       "33"
+      ],
+      "esperado": "Maior: 40\nMenor: 12"
+     },
+     {
+      "entradas": [
+       "5",
+       "5",
+       "9"
+      ],
+      "esperado": "Maior: 9\nMenor: 5"
+     }
+    ],
+    "deve": [
+     "max\\(",
+     "min\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Leia as 3 leituras com int(input()).",
+     "print(\"Maior:\", max(a, b, c)) e o mesmo com min."
+    ],
+    "solucao": "a = int(input(\"Sensor 1? \"))\nb = int(input(\"Sensor 2? \"))\nc = int(input(\"Sensor 3? \"))\nprint(\"Maior:\", max(a, b, c))\nprint(\"Menor:\", min(a, b, c))"
+   },
+   "desafio": {
+    "enunciado": "Pergunte 4 temperaturas (podem ter ponto) e mostre a amplitude, que é a maior menos a menor, com 1 casa: `Amplitude: 7.5` (para 21.5, 18, 25.5 e 19).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "21.5",
+       "18",
+       "25.5",
+       "19"
+      ],
+      "esperado": "Amplitude: 7.5"
+     },
+     {
+      "entradas": [
+       "10",
+       "10",
+       "10",
+       "12.4"
+      ],
+      "esperado": "Amplitude: 2.4"
+     }
+    ],
+    "deve": [
+     "max\\(",
+     "min\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Calcule max(...) - min(...) com as 4 temperaturas.",
+     "Mostre com f\"Amplitude: {valor:.1f}\"."
+    ],
+    "solucao": "a = float(input(\"T1? \"))\nb = float(input(\"T2? \"))\nc = float(input(\"T3? \"))\nd = float(input(\"T4? \"))\nprint(f\"Amplitude: {max(a, b, c, d) - min(a, b, c, d):.1f}\")"
+   }
+  },
+  {
+   "id": "3.7",
+   "bloco": 3,
+   "titulo": "O módulo math",
+   "termos": [
+    "module",
+    "import",
+    "square root"
+   ],
+   "video": [
+    [
+     1,
+     3304,
+     "Math Functions"
+    ]
+   ],
+   "cartao": "Algumas funções ficam guardadas em **módulos**. `import math` ==traz o módulo para o programa==, e aí você usa com ponto: `math.sqrt(16)` é a raiz quadrada (4.0), `math.ceil(2.1)` arredonda **para cima** (3), `math.floor(2.9)` **para baixo** (2) e `math.pi` vale 3.14159…",
+   "exemplo": "import math\nprint(math.sqrt(81))\nprint(math.ceil(4.2))\nprint(math.floor(4.8))",
+   "prever": {
+    "codigo": "import math\nprint(math.ceil(7.01))\nprint(math.floor(7.99))",
+    "opcoes": [
+     "8\n7",
+     "7\n8",
+     "7\n7",
+     "8\n8"
+    ],
+    "certa": 0,
+    "explicacao": "`ceil` (teto) sempre sobe: **8**. `floor` (chão) sempre desce: **7**. Não importa se está perto.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "math.ceil(23 / 10)",
+     "math.floor(23 / 10)",
+     "round(23 / 10)",
+     "23 // 10"
+    ],
+    "certa": 0,
+    "explicacao": "23 / 10 = 2.3 caminhões. Não dá para mandar 0.3 de caminhão: ==sobra também precisa de transporte==, então arredonda para cima: 3.",
+    "confere": false,
+    "pergunta": "Cada caminhão leva 10 m³. Qual conta diz quantos caminhões levam 23 m³?"
+   },
+   "exercicio": {
+    "enunciado": "Cada caixa leva 8 sensores. Pergunte quantos sensores serão enviados e mostre `Caixas: 3` (para 20), arredondando para cima.",
+    "inicial": "import math\n",
+    "casos": [
+     {
+      "entradas": [
+       "20"
+      ],
+      "esperado": "Caixas: 3"
+     },
+     {
+      "entradas": [
+       "16"
+      ],
+      "esperado": "Caixas: 2"
+     }
+    ],
+    "deve": [
+     "math\\.ceil"
+    ],
+    "nao": [],
+    "dicas": [
+     "Divida os sensores por 8 e arredonde para cima.",
+     "print(\"Caixas:\", math.ceil(sensores / 8)), com import math no topo."
+    ],
+    "solucao": "import math\nsensores = int(input(\"Sensores? \"))\nprint(\"Caixas:\", math.ceil(sensores / 8))"
+   },
+   "desafio": {
+    "enunciado": "Um terreno quadrado tem a área informada em m². Pergunte a área e mostre o lado com 1 casa: `Lado: 7.1 m` (para 50). O lado é a raiz quadrada da área.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "50"
+      ],
+      "esperado": "Lado: 7.1 m"
+     },
+     {
+      "entradas": [
+       "144"
+      ],
+      "esperado": "Lado: 12.0 m"
+     }
+    ],
+    "deve": [
+     "math\\.sqrt"
+    ],
+    "nao": [],
+    "dicas": [
+     "Raiz quadrada é math.sqrt().",
+     "print(f\"Lado: {math.sqrt(area):.1f} m\")"
+    ],
+    "solucao": "import math\narea = float(input(\"Área em m²? \"))\nprint(f\"Lado: {math.sqrt(area):.1f} m\")"
+   }
+  },
+  {
+   "id": "3.8",
+   "bloco": 3,
+   "titulo": "Texto vezes número e o float que erra",
+   "termos": [
+    "repetition",
+    "truncate",
+    "floating point"
+   ],
+   "video": [
+    [
+     1,
+     2913,
+     "Arithmetic Operations"
+    ]
+   ],
+   "cartao": "`\"-\" * 20` ==repete o texto== 20 vezes. `int(7.9)` !!corta a parte decimal!! (vira 7, não arredonda). E o float às vezes erra na última casa: `0.1 + 0.2` dá 0.30000000000000004. **Para mostrar, formate** com `:.2f`; para dinheiro, conte em centavos.",
+   "exemplo": "print(\"=\" * 15)\nprint(int(7.9))\nprint(0.1 + 0.2)\nprint(f\"{0.1 + 0.2:.2f}\")",
+   "prever": {
+    "codigo": "print(\"ab\" * 3)\nprint(int(9.99))",
+    "opcoes": [
+     "ababab\n9",
+     "ab3\n10",
+     "ababab\n10",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Texto vezes número repete: **ababab**. `int` corta, não arredonda: 9.99 vira **9**.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "print(\"5\" * 2)",
+    "opcoes": [
+     "10",
+     "55",
+     "5 5",
+     "Dá erro"
+    ],
+    "certa": 1,
+    "explicacao": "\"5\" tem aspas: é texto. ==Texto vezes número repete o texto==: **55**. Para dar 10, seria `5 * 2`.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte um título e mostre-o entre duas linhas de `=` do mesmo tamanho. Para `Junho`: `=====`, `Junho` e `=====`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Junho"
+      ],
+      "esperado": "=====\nJunho\n====="
+     },
+     {
+      "entradas": [
+       "Relatório"
+      ],
+      "esperado": "=========\nRelatório\n========="
+     }
+    ],
+    "deve": [
+     "\\*\\s*len\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "len(titulo) diz quantos caracteres o título tem.",
+     "linha = \"=\" * len(titulo); depois mostre linha, titulo, linha."
+    ],
+    "solucao": "titulo = input(\"Título? \")\nlinha = \"=\" * len(titulo)\nprint(linha)\nprint(titulo)\nprint(linha)"
+   },
+   "desafio": {
+    "enunciado": "Pergunte o valor de uma conta (com ponto) e o número de pessoas. Trabalhe em centavos (`round(valor * 100)`) e mostre `Cada um: R$ 33.33` e `Centavos que sobram: 1` (para 100 e 3).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "100",
+       "3"
+      ],
+      "esperado": "Cada um: R$ 33.33\nCentavos que sobram: 1"
+     },
+     {
+      "entradas": [
+       "10.50",
+       "2"
+      ],
+      "esperado": "Cada um: R$ 5.25\nCentavos que sobram: 0"
+     }
+    ],
+    "deve": [
+     "//",
+     "%"
+    ],
+    "nao": [],
+    "dicas": [
+     "centavos = round(valor * 100). Divida os centavos com // e veja o resto com %.",
+     "cada = centavos // pessoas; mostre cada / 100 com :.2f e centavos % pessoas."
+    ],
+    "solucao": "valor = float(input(\"Valor da conta? \"))\npessoas = int(input(\"Pessoas? \"))\ncentavos = round(valor * 100)\nprint(f\"Cada um: R$ {centavos // pessoas / 100:.2f}\")\nprint(f\"Centavos que sobram: {centavos % pessoas}\")"
+   }
   }
  ],
  "testes": {
@@ -2006,6 +2809,73 @@
     "confere": true,
     "conceito": "2.7"
    }
+  ],
+  "3": [
+   {
+    "codigo": "print(17 // 5, 17 % 5)",
+    "opcoes": [
+     "3 2",
+     "3.4 2",
+     "2 3",
+     "3 0"
+    ],
+    "certa": 0,
+    "explicacao": "5 cabe 3 vezes em 17 e sobram 2.",
+    "confere": true,
+    "conceito": "3.2"
+   },
+   {
+    "codigo": "print(2 + 3 * 2 ** 2)",
+    "opcoes": [
+     "14",
+     "100",
+     "22",
+     "50"
+    ],
+    "certa": 0,
+    "explicacao": "Primeiro `2 ** 2` = 4, depois `3 * 4` = 12, por fim `2 + 12`.",
+    "confere": true,
+    "conceito": "3.3"
+   },
+   {
+    "codigo": "x = 5\nx += 2\nx *= 3\nprint(x)",
+    "opcoes": [
+     "21",
+     "11",
+     "15",
+     "17"
+    ],
+    "certa": 0,
+    "explicacao": "5 + 2 = 7, e 7 * 3 = 21.",
+    "confere": true,
+    "conceito": "3.4"
+   },
+   {
+    "codigo": "print(round(4.567, 1), abs(-3))",
+    "opcoes": [
+     "4.6 3",
+     "4.5 3",
+     "4.6 -3",
+     "5 3"
+    ],
+    "certa": 0,
+    "explicacao": "Uma casa: 4.6. abs tira o sinal.",
+    "confere": true,
+    "conceito": "3.5"
+   },
+   {
+    "codigo": "import math\nprint(math.ceil(9.1) + math.floor(9.9))",
+    "opcoes": [
+     "19",
+     "20",
+     "18",
+     "19.0"
+    ],
+    "certa": 0,
+    "explicacao": "ceil sobe para 10, floor desce para 9.",
+    "confere": true,
+    "conceito": "3.7"
+   }
   ]
  },
  "projetos": [
@@ -2152,6 +3022,60 @@
       "Estado: MG",
       "Consumo: 80.00 litros",
       "Hi, Bruno Lima! Your sensor MG9900A used 80.00 liters."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "bloco": 3,
+   "pasta": "projeto-3-conta-agua",
+   "arquivo": "conta_agua.py",
+   "titulo": "Calculadora de conta de água",
+   "resumo": "Calcula o consumo e o valor da conta a partir das leituras do hidrômetro, como no atendimento de verdade.",
+   "conceitos": [
+    "operadores",
+    "ordem das contas",
+    "f-string com casas decimais",
+    "conversão de tipos"
+   ],
+   "pedido": [
+    "Pergunte, nesta ordem: leitura anterior (m³, inteiro), leitura atual (m³, inteiro), dias do período e tarifa por m³ (com ponto).",
+    "Consumo = atual - anterior. Em litros = consumo * 1000.",
+    "Média por dia = litros / dias, com 1 casa. Valor = consumo * tarifa, com 2 casas.",
+    "Mostre exatamente as linhas abaixo."
+   ],
+   "modelo_saida": "=== CONTA DE ÁGUA ===\nConsumo: 18 m³\nEm litros: 18000\nMédia por dia: 600.0 litros\nValor: R$ 81.00",
+   "inicial": "# Projeto 3: Calculadora de conta de água\n# Mapa 5Qs\n# ENTRADA: leitura anterior, leitura atual, dias, tarifa por m³\n# FAZER: calcular consumo, litros, média diária e valor\n# RESTRIÇÕES: média com 1 casa, valor com 2 casas\n# RESULTADO: as 5 linhas do LEIAME.md\n# PASSOS:\n# 1. ler os 4 dados e converter (int para leituras e dias, float para tarifa)\n# 2. consumo = atual - anterior; litros = consumo * 1000\n# 3. média = litros / dias; valor = consumo * tarifa\n# 4. mostrar com f-strings",
+   "solucao": "anterior = int(input(\"Leitura anterior (m³)? \"))\natual = int(input(\"Leitura atual (m³)? \"))\ndias = int(input(\"Dias do período? \"))\ntarifa = float(input(\"Tarifa por m³? \"))\nconsumo = atual - anterior\nlitros = consumo * 1000\nprint(\"=== CONTA DE ÁGUA ===\")\nprint(f\"Consumo: {consumo} m³\")\nprint(f\"Em litros: {litros}\")\nprint(f\"Média por dia: {litros / dias:.1f} litros\")\nprint(f\"Valor: R$ {consumo * tarifa:.2f}\")",
+   "casos": [
+    {
+     "entradas": [
+      "1520",
+      "1538",
+      "30",
+      "4.50"
+     ],
+     "esperado": [
+      "=== CONTA DE ÁGUA ===",
+      "Consumo: 18 m³",
+      "Em litros: 18000",
+      "Média por dia: 600.0 litros",
+      "Valor: R$ 81.00"
+     ]
+    },
+    {
+     "entradas": [
+      "300",
+      "307",
+      "31",
+      "5.25"
+     ],
+     "esperado": [
+      "Consumo: 7 m³",
+      "Em litros: 7000",
+      "Média por dia: 225.8 litros",
+      "Valor: R$ 36.75"
      ]
     }
    ]
@@ -2447,6 +3371,111 @@
     "Fatias: `[:2]`, `[3:7]`, `[8:11]`, `[12:]`. Depois `.replace(\"-\", \"\")` e `.count(\"-\")`."
    ],
    "solucao": "codigo = input(\"Código? \")\nprint(f\"País: {codigo[:2]}\")\nprint(f\"Ano: {codigo[3:7]}\")\nprint(f\"Cidade: {codigo[8:11]}\")\nprint(f\"Número: {codigo[12:]}\")\nprint(f\"Código limpo: {codigo.replace('-', '')}\")\nprint(f\"Hífens: {codigo.count('-')}\")"
+  },
+  {
+   "id": "m3-1",
+   "bloco": 3,
+   "nivel": 1,
+   "titulo": "Calculadora de conta de água",
+   "resumo": "Do hidrômetro para o valor da conta, em poucas linhas.",
+   "requer": "3.4",
+   "enunciado": "Pergunte a leitura anterior e a atual do hidrômetro (inteiros, em m³). O consumo é atual menos anterior e cada m³ custa R$ 4.50. Mostre:\n`Consumo: 12 m³`\n`Valor: R$ 54.00`",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "1520",
+      "1532"
+     ],
+     "esperado": "Consumo: 12 m³\nValor: R$ 54.00"
+    },
+    {
+     "entradas": [
+      "300",
+      "300"
+     ],
+     "esperado": "Consumo: 0 m³\nValor: R$ 0.00"
+    }
+   ],
+   "deve": [],
+   "nao": [],
+   "dicas": [
+    "Leia as duas leituras com int(input()) e calcule consumo = atual - anterior.",
+    "O valor é consumo * 4.50; mostre com f\"Valor: R$ {valor:.2f}\"."
+   ],
+   "solucao": "anterior = int(input(\"Leitura anterior? \"))\natual = int(input(\"Leitura atual? \"))\nconsumo = atual - anterior\nprint(f\"Consumo: {consumo} m³\")\nprint(f\"Valor: R$ {consumo * 4.50:.2f}\")"
+  },
+  {
+   "id": "m3-2",
+   "bloco": 3,
+   "nivel": 2,
+   "titulo": "Conversor de real para dólar e euro",
+   "resumo": "O conversor que você usaria com clientes da América Latina.",
+   "requer": "3.5",
+   "enunciado": "Pergunte o valor em reais, a cotação do dólar e a do euro (com ponto). Mostre, com 2 casas:\n`Dólar: US$ 181.82`\n`Euro: € 166.67`\n(para 1000, 5.5 e 6)",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "1000",
+      "5.5",
+      "6"
+     ],
+     "esperado": "Dólar: US$ 181.82\nEuro: € 166.67"
+    },
+    {
+     "entradas": [
+      "550",
+      "5.5",
+      "5"
+     ],
+     "esperado": "Dólar: US$ 100.00\nEuro: € 110.00"
+    }
+   ],
+   "deve": [],
+   "nao": [],
+   "dicas": [
+    "Em cada moeda, divida os reais pela cotação.",
+    "Use f-strings com :.2f, uma linha para cada moeda."
+   ],
+   "solucao": "reais = float(input(\"Reais? \"))\ndolar = float(input(\"Cotação do dólar? \"))\neuro = float(input(\"Cotação do euro? \"))\nprint(f\"Dólar: US$ {reais / dolar:.2f}\")\nprint(f\"Euro: € {reais / euro:.2f}\")"
+  },
+  {
+   "id": "m3-3",
+   "bloco": 3,
+   "nivel": 3,
+   "titulo": "Relatório de vazamento",
+   "resumo": "Quanto vazou, por quanto tempo e quantos caminhões-pipa para repor.",
+   "requer": "3.8",
+   "enunciado": "Pergunte quantos litros vazam por minuto e por quantos minutos o vazamento durou (inteiros). Cada caminhão-pipa leva 1000 litros. Mostre:\n`Total: 1620 litros`\n`Duração: 2 h 15 min`\n`Caminhões: 2`\n(para 12 e 135; os caminhões arredondam para cima)",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "12",
+      "135"
+     ],
+     "esperado": "Total: 1620 litros\nDuração: 2 h 15 min\nCaminhões: 2"
+    },
+    {
+     "entradas": [
+      "5",
+      "60"
+     ],
+     "esperado": "Total: 300 litros\nDuração: 1 h 0 min\nCaminhões: 1"
+    }
+   ],
+   "deve": [
+    "//",
+    "%",
+    "math\\.ceil"
+   ],
+   "nao": [],
+   "dicas": [
+    "Total é litros por minuto vezes minutos. Horas e minutos saem de // 60 e % 60.",
+    "Caminhões: math.ceil(total / 1000), com import math no topo."
+   ],
+   "solucao": "import math\npor_minuto = int(input(\"Litros por minuto? \"))\nminutos = int(input(\"Minutos? \"))\ntotal = por_minuto * minutos\nprint(f\"Total: {total} litros\")\nprint(f\"Duração: {minutos // 60} h {minutos % 60} min\")\nprint(f\"Caminhões: {math.ceil(total / 1000)}\")"
   }
  ]
 }

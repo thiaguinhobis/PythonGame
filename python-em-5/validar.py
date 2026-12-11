@@ -15,6 +15,16 @@ from harness import _run  # noqa: E402
 
 erros = []
 
+# Regra do CLAUDE.md: nenhuma missão cobra algo que ainda não foi ensinado.
+# Cada recurso do Python aparece aqui com o degrau que o ensina. O validador lê o
+# código (sem textos e comentários) de cada degrau, teste, mini e projeto e acusa
+# qualquer recurso usado antes do degrau dele.
+ENSINA = {
+    # bloco 3
+    "*": "3.1", "/": "3.1", "//": "3.2", "%": "3.2", "**": "3.3", "+=": "3.4", "-=": "3.4", "*=": "3.4", "/=": "3.4",
+    "round": "3.5", "abs": "3.5", "min": "3.6", "max": "3.6", "import": "3.7", "math": "3.7",
+}
+
 
 def falha(onde, msg):
     erros.append(f"{onde}: {msg}")
@@ -93,6 +103,48 @@ def conferir_exercicio(onde, ex):
         falha(onde, "o código inicial já passa sozinho")
 
 
+def recursos(codigo):
+    """Nomes e operadores usados no código, sem contar textos e comentários."""
+    import io
+    import tokenize
+    achados = set()
+    try:
+        for t in tokenize.generate_tokens(io.StringIO(codigo).readline):
+            if t.type in (tokenize.NAME, tokenize.OP):
+                achados.add(t.string)
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        pass  # código quebrado de propósito (ex.: exercício de achar o erro)
+    return achados
+
+
+def conferir_ordem():
+    pos = {d["id"]: i for i, d in enumerate(conteudo.DEGRAUS)}
+    for r, deg in ENSINA.items():
+        if deg not in pos:
+            falha("ENSINA", f"{r!r} aponta para o degrau {deg}, que não existe")
+    ultimo = {}
+    for d in conteudo.DEGRAUS:
+        ultimo[d["bloco"]] = d["id"]
+
+    def checar(onde, limite, *codigos):
+        for codigo in codigos:
+            for r in recursos(codigo or ""):
+                if r in ENSINA and ENSINA[r] in pos and pos[ENSINA[r]] > pos[limite]:
+                    falha(onde, f"usa {r!r}, que só é ensinado no degrau {ENSINA[r]}")
+
+    for d in conteudo.DEGRAUS:
+        qs = [d["prever"], d["investigar"]]
+        checar(f"degrau {d['id']}", d["id"], d["exemplo"], *(q["codigo"] for q in qs),
+               d["exercicio"]["solucao"], d["desafio"]["solucao"])
+    for b, qs in conteudo.TESTES.items():
+        for i, q in enumerate(qs, 1):
+            checar(f"teste {b} q{i}", ultimo[b], q["codigo"])
+    for m in conteudo.MINI:
+        checar(f"mini {m['id']}", m["requer"], m["solucao"])
+    for p in conteudo.PROJETOS:
+        checar(f"projeto {p['id']}", ultimo[p["bloco"]], p["solucao"])
+
+
 def main():
     ids = [d["id"] for d in conteudo.DEGRAUS]
     if len(ids) != len(set(ids)):
@@ -109,7 +161,7 @@ def main():
         saida, erro = rodar(d["exemplo"], d.get("exemplo_entradas", []), d.get("exemplo_arquivos"))
         if erro and not d.get("exemplo_erro"):
             falha(onde, f"exemplo deu erro: {erro['texto']}")
-        for v, seg, _ in d["video"]:
+        for v, seg, _ in d.get("video", []):
             if v not in (1, 2) or not isinstance(seg, int):
                 falha(onde, "vídeo inválido")
         conferir_pergunta(onde + " prever", d["prever"])
@@ -136,6 +188,9 @@ def main():
         if modelo != p["casos"][0]["esperado"]:
             falha(f"projeto {p['id']}", "modelo_saida diferente do caso 1")
 
+    conferir_ordem()
+    if [b["id"] for b in conteudo.BLOCOS] != list(range(len(conteudo.BLOCOS))):
+        falha("geral", "os blocos precisam ser 0, 1, 2... sem buracos")
     mids = [m["id"] for m in conteudo.MINI]
     if len(mids) != len(set(mids)):
         falha("mini", "ids repetidos")
