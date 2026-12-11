@@ -136,6 +136,23 @@ def main():
         if modelo != p["casos"][0]["esperado"]:
             falha(f"projeto {p['id']}", "modelo_saida diferente do caso 1")
 
+    mids = [m["id"] for m in conteudo.MINI]
+    if len(mids) != len(set(mids)):
+        falha("mini", "ids repetidos")
+    por_id = {d["id"]: d for d in conteudo.DEGRAUS}
+    for m in conteudo.MINI:
+        onde = f"mini {m['id']}"
+        if m["requer"] not in por_id or por_id[m["requer"]]["bloco"] != m["bloco"]:
+            falha(onde, f"requer {m['requer']!r} não é um degrau do bloco {m['bloco']}")
+        if m["nivel"] not in (1, 2, 3):
+            falha(onde, "nível precisa ser 1, 2 ou 3")
+        conferir_exercicio(onde, m)
+    for b in blocos:
+        if not any(p["bloco"] == b for p in conteudo.PROJETOS):
+            falha(f"bloco {b}", "precisa de um projeto de VS Code")
+        if not any(m["bloco"] == b for m in conteudo.MINI):
+            falha(f"bloco {b}", "precisa de pelo menos um mini-projeto")
+
     if erros:
         print(f"[FALHOU] {len(erros)} problema(s):")
         for e in erros:
@@ -149,6 +166,7 @@ def main():
         "degraus": [{**d, "video": [list(v) for v in d["video"]]} for d in conteudo.DEGRAUS],
         "testes": {str(k): v for k, v in conteudo.TESTES.items()},
         "projetos": conteudo.PROJETOS,
+        "mini": conteudo.MINI,
     }
     (AQUI / "degraus.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     # Também embute os dados no index.html (o app do iPhone não baixa arquivos separados).
@@ -161,7 +179,7 @@ def main():
     (AQUI / "index.html").write_text(pagina[:ini] + embutido + pagina[fim:], encoding="utf-8")
     n = len(conteudo.DEGRAUS)
     print(f"[OK] {n} degraus, {sum(len(q) for q in conteudo.TESTES.values())} perguntas de teste, "
-          f"{len(conteudo.PROJETOS)} projetos. degraus.json gerado.")
+          f"{len(conteudo.PROJETOS)} projetos, {len(conteudo.MINI)} mini-projetos. degraus.json gerado.")
 
 
 main()

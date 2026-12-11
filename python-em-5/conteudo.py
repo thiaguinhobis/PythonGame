@@ -897,6 +897,51 @@ for _b, _ids in CONCEITO_TESTE.items():
 # aparece na saída do programa.
 PROJETOS = [
     {
+        "id": "p0", "bloco": 0, "pasta": "projeto-0-aviso", "arquivo": "aviso.py",
+        "titulo": "Aviso de manutenção",
+        "resumo": "Seu primeiro script fora do app: um aviso para os clientes, rodando no terminal do VS Code.",
+        "conceitos": ["print", "ordem das linhas", "texto × número", "comentários"],
+        "pedido": [
+            "Mostre o aviso exatamente com as linhas abaixo, na mesma ordem.",
+            "O total de horas (2 + 3) precisa ser calculado pelo Python: não escreva o 5.",
+            "Coloque um comentário no topo dizendo o que o programa faz.",
+        ],
+        "modelo_saida": C('''
+*** AVISO DE MANUTENÇÃO ***
+Sábado: 2 horas sem leitura
+Domingo: 3 horas sem leitura
+Total de horas paradas:
+5
+Obrigado pela paciência!
+'''),
+        "inicial": C('''
+# Projeto 0: Aviso de manutenção
+# Mapa 5Qs
+# ENTRADA: nenhuma (o texto já é conhecido)
+# FAZER: mostrar o aviso para os clientes
+# RESTRIÇÕES: o total de horas é calculado pelo Python
+# RESULTADO: as 6 linhas do LEIAME.md
+# PASSOS:
+# 1. um print para cada linha, na ordem
+# 2. na linha do total, use uma conta sem aspas
+
+'''),
+        "solucao": C('''
+# Mostra o aviso de manutenção do fim de semana
+print("*** AVISO DE MANUTENÇÃO ***")
+print("Sábado: 2 horas sem leitura")
+print("Domingo: 3 horas sem leitura")
+print("Total de horas paradas:")
+print(2 + 3)
+print("Obrigado pela paciência!")
+'''),
+        "casos": [
+            {"entradas": [],
+             "esperado": ["*** AVISO DE MANUTENÇÃO ***", "Sábado: 2 horas sem leitura", "Domingo: 3 horas sem leitura",
+                          "Total de horas paradas:", "5", "Obrigado pela paciência!"]},
+        ],
+    },
+    {
         "id": "p1", "bloco": 1, "pasta": "projeto-1-ficha", "arquivo": "ficha.py",
         "titulo": "Ficha de cliente",
         "resumo": "Um programa que pergunta os dados de um cliente e monta uma ficha organizada.",
@@ -1003,4 +1048,128 @@ print(f"Hi, {nome}! Your sensor {codigo} used {consumo:.2f} liters.")
                           "Hi, Bruno Lima! Your sensor MG9900A used 80.00 liters."]},
         ],
     },
+]
+
+
+# Mini-projetos: desafios aplicados que rodam no próprio app. Cada um abre quando o
+# degrau "requer" estiver feito e só usa o que foi ensinado até ali.
+def M(id, bloco, nivel, titulo, resumo, requer, ex):
+    return {"id": id, "bloco": bloco, "nivel": nivel, "titulo": titulo, "resumo": resumo, "requer": requer, **ex}
+
+
+MINI = [
+    M("m0-1", 0, 1, "Aviso no quadro da empresa", "Um aviso de 4 linhas para a TV da recepção.", "0.2", E(
+        "Mostre exatamente estas 4 linhas, nesta ordem:\n`================`\n`MANUTENÇÃO HOJE`\n`================`\n`Sistema volta às 14h`",
+        [([], "================\nMANUTENÇÃO HOJE\n================\nSistema volta às 14h")],
+        ["Um **print** para cada linha, de cima para baixo.", "A primeira e a terceira linha são iguais: `print(\"================\")`."],
+        '''
+print("================")
+print("MANUTENÇÃO HOJE")
+print("================")
+print("Sistema volta às 14h")
+''')),
+    M("m0-2", 0, 2, "Relatório rápido de consumo", "Um mini-relatório em que o Python faz a conta do total.", "0.3", E(
+        "O cliente gastou 120 litros de manhã e 85 à tarde. Mostre:\n`Relatório do dia`\n`Manhã: 120 litros`\n`Tarde: 85 litros`\n`Total em litros:`\n`205`\n!!O 205 precisa ser calculado pelo Python!!: escreva a conta, não o resultado.",
+        [([], "Relatório do dia\nManhã: 120 litros\nTarde: 85 litros\nTotal em litros:\n205")],
+        ["As 4 primeiras linhas são texto: vão **entre aspas**.", "Na última, a conta vai **sem aspas**: `print(120 + 85)`."],
+        '''
+print("Relatório do dia")
+print("Manhã: 120 litros")
+print("Tarde: 85 litros")
+print("Total em litros:")
+print(120 + 85)
+''', deve=[r"120\s*\+\s*85"], nao=[r"print\(\s*205"])),
+    M("m0-3", 0, 3, "Conserte o script do estagiário", "Um script de atendimento com erros. Seu trabalho: fazer funcionar.", "0.5", E(
+        "O script tem **2 erros** e uma linha de teste que não pode aparecer. Conserte os erros e ==desligue a linha de DEBUG com # sem apagá-la==. A saída deve ser:\n`Bem-vindo ao suporte`\n`Escolha uma opção:`\n`1 - Consultar consumo`\n`2 - Falar com atendente`",
+        [([], "Bem-vindo ao suporte\nEscolha uma opção:\n1 - Consultar consumo\n2 - Falar com atendente")],
+        ["Rode e leia o erro: ele diz a linha. Um texto ficou **sem fechar as aspas**.", "O segundo erro é um nome escrito errado (**NameError**). Para desligar uma linha, ponha `#` no começo dela."],
+        '''
+print("Bem-vindo ao suporte")
+print("Escolha uma opção:")
+# print("DEBUG: teste do estagiário")
+print("1 - Consultar consumo")
+print("2 - Falar com atendente")
+''', inicial='''
+print("Bem-vindo ao suporte)
+prnt("Escolha uma opção:")
+print("DEBUG: teste do estagiário")
+print("1 - Consultar consumo")
+print("2 - Falar com atendente")
+''', deve=[r"^\s*#.*DEBUG"])),
+    M("m1-1", 1, 1, "Crachá de visitante", "Pergunta nome e empresa e monta o crachá da portaria.", "1.6", E(
+        "Pergunte o **nome** e depois a **empresa** do visitante e mostre:\n`=== VISITANTE ===`\n`Nome: Ana Souza`\n`Empresa: AgroVale`",
+        [(["Ana Souza", "AgroVale"], "=== VISITANTE ===\nNome: Ana Souza\nEmpresa: AgroVale"),
+         (["Rui Prado", "Hidro Sul"], "=== VISITANTE ===\nNome: Rui Prado\nEmpresa: Hidro Sul")],
+        ["Dois `input()`, cada um guardado numa variável: `nome = input(\"Nome? \")`.", "Use a vírgula no print: `print(\"Nome:\", nome)`."],
+        '''
+nome = input("Nome? ")
+empresa = input("Empresa? ")
+print("=== VISITANTE ===")
+print("Nome:", nome)
+print("Empresa:", empresa)
+''', deve=[r"input\("])),
+    M("m1-2", 1, 2, "Somador de turnos", "A primeira calculadora: soma as leituras de três turnos.", "1.7", E(
+        "Pergunte os litros de **3 turnos** (números inteiros) e mostre a soma: `Total do dia: 600 litros`.",
+        [(["200", "150", "250"], "Total do dia: 600 litros"), (["10", "0", "5"], "Total do dia: 15 litros")],
+        ["`input()` devolve texto: \"200\" + \"150\" daria **200150**. Converta cada um com `int()`.", "`total = a + b + c` com os três já convertidos, e depois `print(\"Total do dia:\", total, \"litros\")`."],
+        '''
+a = int(input("Turno 1? "))
+b = int(input("Turno 2? "))
+c = int(input("Turno 3? "))
+total = a + b + c
+print("Total do dia:", total, "litros")
+''', deve=[r"int\("])),
+    M("m1-3", 1, 3, "Mini-inventário", "Atualiza o estoque de um item quando chega uma remessa.", "1.7", E(
+        "Pergunte o **nome do item**, a **quantidade em estoque** e a **quantidade chegando**. Mostre:\n`Item: Sensor de vazão`\n`Em estoque: 7`\n`Chegando: 5`\n`Novo estoque: 12`\n`Tipo do estoque: <class 'int'>`",
+        [(["Sensor de vazão", "7", "5"], "Item: Sensor de vazão\nEm estoque: 7\nChegando: 5\nNovo estoque: 12\nTipo do estoque: <class 'int'>"),
+         (["Válvula", "0", "20"], "Item: Válvula\nEm estoque: 0\nChegando: 20\nNovo estoque: 20\nTipo do estoque: <class 'int'>")],
+        ["O nome fica texto; as quantidades precisam de `int()` para a conta dar certo.", "`novo = estoque + chegando`. A última linha usa `type(novo)`."],
+        '''
+item = input("Item? ")
+estoque = int(input("Em estoque? "))
+chegando = int(input("Chegando? "))
+novo = estoque + chegando
+print("Item:", item)
+print("Em estoque:", estoque)
+print("Chegando:", chegando)
+print("Novo estoque:", novo)
+print("Tipo do estoque:", type(novo))
+''', deve=[r"int\(", r"type\("])),
+    M("m2-1", 2, 1, "Mensagem de boas-vindas", "A mensagem automática que o cliente recebe ao contratar um plano.", "2.3", E(
+        "Pergunte o **nome** e o **plano** e mostre, ==usando f-string==:\n`Olá, Ana! Seu plano Pro já está ativo.`\n`Qualquer dúvida, responda este e-mail.`",
+        [(["Ana", "Pro"], "Olá, Ana! Seu plano Pro já está ativo.\nQualquer dúvida, responda este e-mail."),
+         (["Carlos", "Básico"], "Olá, Carlos! Seu plano Básico já está ativo.\nQualquer dúvida, responda este e-mail.")],
+        ["f-string: `f\"Olá, {nome}!\"` troca `{nome}` pelo valor.", "A segunda linha é um texto fixo, sem variáveis."],
+        '''
+nome = input("Nome? ")
+plano = input("Plano? ")
+print(f"Olá, {nome}! Seu plano {plano} já está ativo.")
+print("Qualquer dúvida, responda este e-mail.")
+''', deve=[r"f[\"']"])),
+    M("m2-2", 2, 2, "Recibo formatado", "Arruma um nome digitado de qualquer jeito e mostra o valor com centavos.", "2.5", E(
+        "Pergunte o **cliente** (pode vir com espaços e letras bagunçadas) e o **valor** (com ponto). Mostre:\n`RECIBO`\n`Cliente: Agrovale Ltda`\n`Valor: R$ 1234.50`",
+        [(["   agroVALE ltda ", "1234.5"], "RECIBO\nCliente: Agrovale Ltda\nValor: R$ 1234.50"),
+         (["sítio DA serra", "80"], "RECIBO\nCliente: Sítio Da Serra\nValor: R$ 80.00")],
+        ["Limpe o nome com `.strip()` e arrume as iniciais com `.title()`, um depois do outro.", "O valor vira número com `float()` e aparece com `{valor:.2f}`."],
+        '''
+cliente = input("Cliente? ").strip().title()
+valor = float(input("Valor? "))
+print("RECIBO")
+print(f"Cliente: {cliente}")
+print(f"Valor: R$ {valor:.2f}")
+''', deve=[r"\.strip\(", r"\.title\(", r":\.2f"])),
+    M("m2-3", 2, 3, "Leitor de código de rastreio", "Quebra um código de rastreio em partes, como um sistema de logística.", "2.8", E(
+        "O código tem sempre o formato `BR-2026-SOR-0042`. Pergunte o código e mostre:\n`País: BR`\n`Ano: 2026`\n`Cidade: SOR`\n`Número: 0042`\n`Código limpo: BR2026SOR0042`\n`Hífens: 3`",
+        [(["BR-2026-SOR-0042"], "País: BR\nAno: 2026\nCidade: SOR\nNúmero: 0042\nCódigo limpo: BR2026SOR0042\nHífens: 3"),
+         (["AR-2027-BUE-9001"], "País: AR\nAno: 2027\nCidade: BUE\nNúmero: 9001\nCódigo limpo: AR2027BUE9001\nHífens: 3")],
+        ["Escreva os índices embaixo do código: B=0, R=1, -=2, 2=3… O ano vai do **3 até antes do 7**.", "Fatias: `[:2]`, `[3:7]`, `[8:11]`, `[12:]`. Depois `.replace(\"-\", \"\")` e `.count(\"-\")`."],
+        '''
+codigo = input("Código? ")
+print(f"País: {codigo[:2]}")
+print(f"Ano: {codigo[3:7]}")
+print(f"Cidade: {codigo[8:11]}")
+print(f"Número: {codigo[12:]}")
+print(f"Código limpo: {codigo.replace('-', '')}")
+print(f"Hífens: {codigo.count('-')}")
+''', deve=[r"\[\s*\d*\s*:\s*\d*\s*\]"])),
 ]
