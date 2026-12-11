@@ -33,6 +33,8 @@ ENSINA = {
     "append": "6.2", "insert": "6.2", "remove": "6.3", "pop": "6.3", "del": "6.3", "index": "6.3",
     "sum": "6.5", "sorted": "6.5", "sort": "6.5", "reverse": "6.5", "split": "6.6", "join": "6.6",
     "enumerate": "6.7", "zip": "6.7", "copy": "6.8",
+    # bloco 7
+    "def": "7.1", "return": "7.3", "None": "7.4", "global": "7.7", "->": "7.8",
 }
 
 

@@ -36,6 +36,11 @@
    "id": 6,
    "titulo": "Listas",
    "resumo": "Guardar muitos valores numa variável só: criar, mudar, remover, percorrer, ordenar e montar tabelas."
+  },
+  {
+   "id": 7,
+   "titulo": "Funções",
+   "resumo": "Dar nome a um bloco de passos: def, parâmetros, return, escopo, documentação e decomposição."
   }
  ],
  "degraus": [
@@ -5543,6 +5548,847 @@
     ],
     "solucao": "tabela = []\nfor i in range(3):\n    nome = input(\"Cliente? \")\n    consumo = int(input(\"Consumo? \"))\n    tabela.append([consumo, nome])\nfor consumo, nome in sorted(tabela, reverse=True):\n    print(f\"{nome}: {consumo}\")"
    }
+  },
+  {
+   "id": "7.1",
+   "bloco": 7,
+   "titulo": "Criar e chamar uma função",
+   "termos": [
+    "function",
+    "define",
+    "call"
+   ],
+   "video": [
+    [
+     1,
+     9031,
+     "Functions"
+    ]
+   ],
+   "cartao": "Uma ==função é um bloco de código com nome==, criado com `def`: `def saudar():`, com as linhas de dentro recuadas. **Criar não executa**: o bloco só roda quando você chama, `saudar()`. Chame quantas vezes quiser: escreva uma vez, use sempre.",
+   "exemplo": "def cabecalho():\n    print(\"=\" * 20)\n    print(\"RELATÓRIO DE CONSUMO\")\n    print(\"=\" * 20)\n\ncabecalho()\nprint(\"Cliente: AgroVale\")",
+   "prever": {
+    "codigo": "def oi():\n    print(\"oi\")\n\nprint(\"antes\")\noi()\noi()",
+    "opcoes": [
+     "antes\noi\noi",
+     "oi\nantes\noi\noi",
+     "antes\noi",
+     "oi\noi\nantes"
+    ],
+    "certa": 0,
+    "explicacao": "O def só ==ensina o Python o que fazer==. O print(\"antes\") roda primeiro; depois cada oi() roda o bloco.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def f():\n    print(\"A\")\n\nprint(\"B\")",
+    "opcoes": [
+     "A\nB",
+     "B",
+     "A",
+     "Dá erro"
+    ],
+    "certa": 1,
+    "explicacao": "A função foi criada, mas **ninguém chamou** f(). Por isso o A nunca aparece.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Crie a função `linha()` que mostra `----------` (10 hífens). Depois use a função para mostrar: uma linha, `Resumo do dia` e outra linha.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "----------\nResumo do dia\n----------"
+     }
+    ],
+    "deve": [
+     "def linha\\(\\):",
+     "(?s)def linha.*\\blinha\\(\\).*\\blinha\\(\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "def linha(): e, recuado, print(\"-\" * 10).",
+     "Fora da função: linha(), print(\"Resumo do dia\") e linha() de novo."
+    ],
+    "solucao": "def linha():\n    print(\"-\" * 10)\n\nlinha()\nprint(\"Resumo do dia\")\nlinha()"
+   },
+   "desafio": {
+    "enunciado": "Crie a função `menu()` que mostra 3 linhas: `1. Consumo`, `2. Segunda via` e `3. Atendente`. Pergunte quantas vezes mostrar o menu e chame a função dentro de um for.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "1. Consumo\n2. Segunda via\n3. Atendente\n1. Consumo\n2. Segunda via\n3. Atendente"
+     },
+     {
+      "entradas": [
+       "1"
+      ],
+      "esperado": "1. Consumo\n2. Segunda via\n3. Atendente"
+     }
+    ],
+    "deve": [
+     "def menu\\(\\):"
+    ],
+    "nao": [],
+    "dicas": [
+     "Os 3 prints ficam dentro do def menu():.",
+     "for i in range(vezes): menu()"
+    ],
+    "solucao": "def menu():\n    print(\"1. Consumo\")\n    print(\"2. Segunda via\")\n    print(\"3. Atendente\")\n\nvezes = int(input(\"Quantas vezes? \"))\nfor i in range(vezes):\n    menu()"
+   }
+  },
+  {
+   "id": "7.2",
+   "bloco": 7,
+   "titulo": "Parâmetros: a função recebe valores",
+   "termos": [
+    "parameter",
+    "argument",
+    "positional"
+   ],
+   "video": [
+    [
+     1,
+     9321,
+     "Parameters"
+    ]
+   ],
+   "cartao": "Funções podem receber valores: `def saudar(nome):`. `nome` é o ==parâmetro==, uma variável que **só existe dentro da função**. Na chamada `saudar(\"Ana\")`, o valor passado é o argumento. Com vários, separe por vírgula, e ==a ordem importa==.",
+   "exemplo": "def alerta(sensor, leitura):\n    print(f\"Sensor {sensor}: {leitura} L/h\")\n\nalerta(\"S1\", 130)\nalerta(\"S7\", 95)",
+   "prever": {
+    "codigo": "def dobro(n):\n    print(n * 2)\n\ndobro(4)\ndobro(\"ab\")",
+    "opcoes": [
+     "8\nabab",
+     "8\nDá erro",
+     "8\nab2",
+     "4\nab"
+    ],
+    "certa": 0,
+    "explicacao": "Na primeira chamada n vale 4; na segunda, \"ab\". ==O mesmo código funciona com valores diferentes.==",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def f(a, b):\n    print(a - b)\n\nf(10, 3)\nf(3, 10)",
+    "opcoes": [
+     "7\n-7",
+     "7\n7",
+     "-7\n7",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O primeiro argumento vai para a, o segundo para b. **Trocar a ordem troca o resultado.**",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Crie `def recibo(cliente, valor):` que mostra `Cliente: Ana | Valor: R$ 50.00` (valor com 2 casas). Pergunte o cliente e o valor (com ponto) e chame a função.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Ana",
+       "50"
+      ],
+      "esperado": "Cliente: Ana | Valor: R$ 50.00"
+     },
+     {
+      "entradas": [
+       "AgroVale",
+       "1234.5"
+      ],
+      "esperado": "Cliente: AgroVale | Valor: R$ 1234.50"
+     }
+    ],
+    "deve": [
+     "def recibo\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Dentro da função, um print com f-string usando os dois parâmetros.",
+     "Fora: leia cliente e valor (float) e chame recibo(cliente, valor)."
+    ],
+    "solucao": "def recibo(cliente, valor):\n    print(f\"Cliente: {cliente} | Valor: R$ {valor:.2f}\")\n\ncliente = input(\"Cliente? \")\nvalor = float(input(\"Valor? \"))\nrecibo(cliente, valor)"
+   },
+   "desafio": {
+    "enunciado": "Crie `def barra(rotulo, n):` que mostra o rótulo e n caracteres `#`: `Seg ####`. Use a função para mostrar `Seg` com 4, `Ter` com 7 e `Qua` com 2.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Seg ####\nTer #######\nQua ##"
+     }
+    ],
+    "deve": [
+     "def barra\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Texto vezes número repete: \"#\" * n.",
+     "print(rotulo, \"#\" * n) dentro da função; três chamadas fora."
+    ],
+    "solucao": "def barra(rotulo, n):\n    print(rotulo, \"#\" * n)\n\nbarra(\"Seg\", 4)\nbarra(\"Ter\", 7)\nbarra(\"Qua\", 2)"
+   }
+  },
+  {
+   "id": "7.3",
+   "bloco": 7,
+   "titulo": "return: devolver o resultado",
+   "termos": [
+    "return value",
+    "output",
+    "reuse"
+   ],
+   "video": [
+    [
+     1,
+     9885,
+     "Return Statement"
+    ]
+   ],
+   "cartao": "`return` ==devolve um valor para quem chamou== e encerra a função. Aí dá para guardar, somar, comparar: `total = calcular(10)`. !!print só mostra; return entrega!!. **Funções úteis quase sempre usam return**, e quem chamou decide se mostra.",
+   "exemplo": "def em_litros(m3):\n    return m3 * 1000\n\nconsumo = em_litros(18)\nprint(consumo)\nprint(em_litros(2) + em_litros(3))",
+   "prever": {
+    "codigo": "def soma(a, b):\n    return a + b\n\nx = soma(2, 3)\nprint(x * 10)",
+    "opcoes": [
+     "50",
+     "5",
+     "2310",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "soma(2, 3) ==vira o valor 5==, que fica em x. Depois 5 * 10 = 50.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def f():\n    return 1\n    print(\"depois\")\n\nprint(f())",
+    "opcoes": [
+     "1",
+     "depois\n1",
+     "1\ndepois",
+     "Nada aparece"
+    ],
+    "certa": 0,
+    "explicacao": "O return ==encerra a função na hora==. A linha depois dele nunca roda.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Crie `def media(a, b, c):` que **devolve** a média dos três, sem mostrar nada. Pergunte 3 notas (com ponto) e mostre `Média: 7.0` (1 casa), usando o valor devolvido.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "6",
+       "7",
+       "8"
+      ],
+      "esperado": "Média: 7.0"
+     },
+     {
+      "entradas": [
+       "10",
+       "9.5",
+       "9"
+      ],
+      "esperado": "Média: 9.5"
+     }
+    ],
+    "deve": [
+     "def media\\(",
+     "\\breturn\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Dentro da função: return (a + b + c) / 3.",
+     "Fora: m = media(n1, n2, n3) e o print com :.1f."
+    ],
+    "solucao": "def media(a, b, c):\n    return (a + b + c) / 3\n\nn1 = float(input(\"Nota 1? \"))\nn2 = float(input(\"Nota 2? \"))\nn3 = float(input(\"Nota 3? \"))\nprint(f\"Média: {media(n1, n2, n3):.1f}\")"
+   },
+   "desafio": {
+    "enunciado": "Crie `def tarifa(consumo):` que devolve o valor da conta: até 10 m³ o m³ custa R$ 3.00; acima disso, R$ 4.50 (para todo o consumo). Pergunte dois consumos (inteiros) e mostre `Total: R$ 91.50` com a soma das duas contas.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "8",
+       "15"
+      ],
+      "esperado": "Total: R$ 91.50"
+     },
+     {
+      "entradas": [
+       "10",
+       "10"
+      ],
+      "esperado": "Total: R$ 60.00"
+     }
+    ],
+    "deve": [
+     "\\breturn\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Um if dentro da função, com um return em cada caminho.",
+     "print(f\"Total: R$ {tarifa(a) + tarifa(b):.2f}\")"
+    ],
+    "solucao": "def tarifa(consumo):\n    if consumo <= 10:\n        return consumo * 3.00\n    return consumo * 4.50\n\na = int(input(\"Consumo 1? \"))\nb = int(input(\"Consumo 2? \"))\nprint(f\"Total: R$ {tarifa(a) + tarifa(b):.2f}\")"
+   }
+  },
+  {
+   "id": "7.4",
+   "bloco": 7,
+   "titulo": "None: quando a função não devolve nada",
+   "termos": [
+    "None",
+    "no return",
+    "bug"
+   ],
+   "video": [
+    [
+     1,
+     9885,
+     "Return Statement"
+    ]
+   ],
+   "cartao": "Uma função sem `return` ==devolve None==, o valor que significa \"nada\". Por isso `x = print(\"oi\")` deixa x valendo None. !!Erro clássico!!: a função mostra o resultado com print, mas quem chamou tenta usar o valor e recebe None.",
+   "exemplo": "def mostra_dobro(n):\n    print(n * 2)\n\nr = mostra_dobro(5)\nprint(r)\nprint(type(r))",
+   "prever": {
+    "codigo": "def f(x):\n    x * 2\n\nprint(f(3))",
+    "opcoes": [
+     "6",
+     "None",
+     "3",
+     "Dá erro"
+    ],
+    "certa": 1,
+    "explicacao": "A conta é feita e ==jogada fora==: sem return, a função devolve None.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def area(lado):\n    print(lado * lado)\n\ntotal = area(3) + 1",
+    "opcoes": [
+     "10",
+     "Mostra 9 e depois dá TypeError",
+     "Dá NameError",
+     "9"
+    ],
+    "certa": 1,
+    "explicacao": "A função mostra 9, mas devolve None. **None + 1 não existe**: TypeError.",
+    "confere": true,
+    "erro": "TypeError"
+   },
+   "exercicio": {
+    "enunciado": "O código no editor tem um bug: `desconto` mostra o valor em vez de devolver, e o total quebra. Conserte para mostrar `Total: R$ 90.00`.",
+    "inicial": "def desconto(valor):\n    print(valor * 0.9)\n\ntotal = desconto(100)\nprint(f\"Total: R$ {total:.2f}\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Total: R$ 90.00"
+     }
+    ],
+    "deve": [
+     "\\breturn\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "Quem chama precisa receber o valor: troque o print por return.",
+     "def desconto(valor): return valor * 0.9"
+    ],
+    "solucao": "def desconto(valor):\n    return valor * 0.9\n\ntotal = desconto(100)\nprint(f\"Total: R$ {total:.2f}\")"
+   },
+   "desafio": {
+    "enunciado": "Crie `def maior_leitura(leituras):` que devolve o maior valor da lista **sem usar max()**, e devolve `None` quando a lista está vazia. Mostre o resultado para `[12, 40, 7]` e para `[]`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "40\nNone"
+     }
+    ],
+    "deve": [
+     "return None"
+    ],
+    "nao": [
+     "max\\("
+    ],
+    "dicas": [
+     "Primeiro: `if len(leituras) == 0: return None`.",
+     "Depois, maior = leituras[0] e um for que atualiza quando acha um maior."
+    ],
+    "solucao": "def maior_leitura(leituras):\n    if len(leituras) == 0:\n        return None\n    maior = leituras[0]\n    for l in leituras:\n        if l > maior:\n            maior = l\n    return maior\n\nprint(maior_leitura([12, 40, 7]))\nprint(maior_leitura([]))"
+   }
+  },
+  {
+   "id": "7.5",
+   "bloco": 7,
+   "titulo": "Valor padrão e argumento nomeado",
+   "termos": [
+    "default value",
+    "keyword argument",
+    "readability"
+   ],
+   "video": [
+    [
+     1,
+     9564,
+     "Keyword Arguments"
+    ]
+   ],
+   "cartao": "Um parâmetro pode ter ==valor padrão==: `def saudar(nome, idioma=\"pt\"):`. Se a chamada não passar nada, vale o padrão. E dá para ==chamar pelo nome==: `saudar(\"Ana\", idioma=\"en\")`. **Nomeados deixam a chamada clara** e podem vir em qualquer ordem, mas sempre depois dos normais.",
+   "exemplo": "def preco_final(valor, desconto=0, frete=15):\n    return valor - desconto + frete\n\nprint(preco_final(100))\nprint(preco_final(100, frete=0))\nprint(preco_final(valor=200, desconto=20))",
+   "prever": {
+    "codigo": "def f(a, b=10):\n    return a + b\n\nprint(f(1), f(1, 2))",
+    "opcoes": [
+     "11 3",
+     "11 12",
+     "1 3",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Na primeira chamada b usa o padrão (10). Na segunda, ==o 2 substitui o padrão==.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def g(x, y):\n    print(x, y)\n\ng(y=1, x=2)",
+    "opcoes": [
+     "2 1",
+     "1 2",
+     "Dá erro",
+     "x y"
+    ],
+    "certa": 0,
+    "explicacao": "Pelo nome, ==a ordem da chamada não importa==: x recebe 2 e y recebe 1.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Crie `def formatar(valor, moeda=\"R$\"):` que devolve o texto `R$ 10.00` (2 casas). Mostre o resultado de `formatar(10)`, de `formatar(5.5, \"US$\")` e de `formatar(moeda=\"€\", valor=3)`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "R$ 10.00\nUS$ 5.50\n€ 3.00"
+     }
+    ],
+    "deve": [
+     "moeda\\s*=\\s*[\\\"']R\\$[\\\"']",
+     "\\breturn\\b"
+    ],
+    "nao": [],
+    "dicas": [
+     "return f\"{moeda} {valor:.2f}\"",
+     "Três prints, cada um com uma das chamadas do enunciado."
+    ],
+    "solucao": "def formatar(valor, moeda=\"R$\"):\n    return f\"{moeda} {valor:.2f}\"\n\nprint(formatar(10))\nprint(formatar(5.5, \"US$\"))\nprint(formatar(moeda=\"€\", valor=3))"
+   },
+   "desafio": {
+    "enunciado": "Crie `def aviso(cliente, dias=7, urgente=False):` que devolve `Aviso para Ana: vence em 7 dias` e, com urgente True, acrescenta ` (URGENTE)` no fim. Pergunte o cliente e os dias e mostre o aviso normal e depois o urgente (com `urgente=True`).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Ana",
+       "3"
+      ],
+      "esperado": "Aviso para Ana: vence em 3 dias\nAviso para Ana: vence em 3 dias (URGENTE)"
+     }
+    ],
+    "deve": [
+     "urgente\\s*=\\s*True"
+    ],
+    "nao": [],
+    "dicas": [
+     "Monte o texto numa variável e, if urgente:, acrescente com +=.",
+     "aviso(cliente, dias) e aviso(cliente, dias, urgente=True)."
+    ],
+    "solucao": "def aviso(cliente, dias=7, urgente=False):\n    texto = f\"Aviso para {cliente}: vence em {dias} dias\"\n    if urgente:\n        texto += \" (URGENTE)\"\n    return texto\n\ncliente = input(\"Cliente? \")\ndias = int(input(\"Dias? \"))\nprint(aviso(cliente, dias))\nprint(aviso(cliente, dias, urgente=True))"
+   }
+  },
+  {
+   "id": "7.6",
+   "bloco": 7,
+   "titulo": "Devolver vários valores",
+   "termos": [
+    "multiple return",
+    "unpacking",
+    "tuple"
+   ],
+   "video": [
+    [
+     1,
+     8134,
+     "Unpacking"
+    ]
+   ],
+   "cartao": "`return menor, maior` ==devolve os dois de uma vez== (eles viajam juntos numa tupla, que você conhece melhor no bloco 8). Quem chama ==desempacota== em duas variáveis: `menor, maior = extremos(lista)`. !!A quantidade de variáveis precisa bater com a de valores!!.",
+   "exemplo": "def extremos(leituras):\n    return min(leituras), max(leituras)\n\nmenor, maior = extremos([120, 85, 210])\nprint(\"Menor:\", menor)\nprint(\"Maior:\", maior)",
+   "prever": {
+    "codigo": "def f():\n    return 1, 2\n\na, b = f()\nprint(b, a)",
+    "opcoes": [
+     "2 1",
+     "1 2",
+     "(1, 2)",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O primeiro valor vai para a e o segundo para b. ==O print mostra b primeiro==.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "def f():\n    return 1, 2\n\nprint(f())",
+    "opcoes": [
+     "(1, 2)",
+     "1 2",
+     "[1, 2]",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Sem desempacotar, você vê ==a tupla inteira==, entre parênteses.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Crie `def horas_minutos(total):` que devolve as horas e os minutos de um total de minutos. Pergunte os minutos e mostre `2 h 15 min` (para 135).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "135"
+      ],
+      "esperado": "2 h 15 min"
+     },
+     {
+      "entradas": [
+       "59"
+      ],
+      "esperado": "0 h 59 min"
+     }
+    ],
+    "deve": [
+     "return\\s+.+,",
+     "\\w+\\s*,\\s*\\w+\\s*=\\s*horas_minutos\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "return total // 60, total % 60",
+     "h, m = horas_minutos(minutos) e depois o print."
+    ],
+    "solucao": "def horas_minutos(total):\n    return total // 60, total % 60\n\nminutos = int(input(\"Minutos? \"))\nh, m = horas_minutos(minutos)\nprint(f\"{h} h {m} min\")"
+   },
+   "desafio": {
+    "enunciado": "Crie `def estatisticas(lista):` que devolve a soma, a média e a quantidade. Pergunte uma linha de leituras separadas por espaço e mostre `Soma: 60 | Média: 20.0 | Qtd: 3`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "10 20 30"
+      ],
+      "esperado": "Soma: 60 | Média: 20.0 | Qtd: 3"
+     },
+     {
+      "entradas": [
+       "5 6"
+      ],
+      "esperado": "Soma: 11 | Média: 5.5 | Qtd: 2"
+     }
+    ],
+    "deve": [
+     "return\\s+.+,"
+    ],
+    "nao": [],
+    "dicas": [
+     "Converta cada pedaço do split com int() e monte a lista.",
+     "soma, media, qtd = estatisticas(leituras)"
+    ],
+    "solucao": "def estatisticas(lista):\n    return sum(lista), sum(lista) / len(lista), len(lista)\n\nleituras = []\nfor p in input(\"Leituras? \").split():\n    leituras.append(int(p))\nsoma, media, qtd = estatisticas(leituras)\nprint(f\"Soma: {soma} | Média: {media:.1f} | Qtd: {qtd}\")"
+   }
+  },
+  {
+   "id": "7.7",
+   "bloco": 7,
+   "titulo": "Escopo: o que fica dentro da função",
+   "termos": [
+    "scope",
+    "local variable",
+    "global"
+   ],
+   "video": [
+    [
+     1,
+     10135,
+     "Creating a Reusable Function"
+    ]
+   ],
+   "cartao": "Variáveis criadas dentro da função ==são locais==: **nascem e morrem lá dentro**, e fora ninguém as vê. A função consegue ler uma variável de fora, mas mudar exige `global`, !!o que quase sempre é má ideia!!. O jeito profissional: o valor entra por parâmetro e sai por return.",
+   "exemplo": "taxa = 4.5\n\ndef valor(consumo):\n    total = consumo * taxa\n    return total\n\nprint(valor(10))\nprint(taxa)",
+   "prever": {
+    "codigo": "def f():\n    x = 5\n\nf()\nprint(x)",
+    "opcoes": [
+     "5",
+     "Dá NameError",
+     "None",
+     "0"
+    ],
+    "certa": 1,
+    "explicacao": "x foi criado dentro de f e ==morreu quando a função terminou==. Fora, ele não existe.",
+    "confere": true,
+    "erro": "NameError"
+   },
+   "investigar": {
+    "codigo": "x = 1\n\ndef muda():\n    x = 99\n\nmuda()\nprint(x)",
+    "opcoes": [
+     "1",
+     "99",
+     "Dá erro",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "O x = 99 cria **outro x, local**, que some no fim da função. O x de fora continua 1.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "O código no editor tenta mudar o contador de fora dentro da função e quebra. Reescreva do jeito profissional: `def registrar(contador):` recebe o valor e devolve ele + 1. Chame 3 vezes e mostre `Registros: 3`.",
+    "inicial": "contador = 0\n\ndef registrar():\n    contador += 1\n\nregistrar()\nregistrar()\nregistrar()\nprint(\"Registros:\", contador)\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Registros: 3"
+     }
+    ],
+    "deve": [
+     "def registrar\\(\\s*\\w+\\s*\\)",
+     "\\breturn\\b"
+    ],
+    "nao": [
+     "\\bglobal\\b"
+    ],
+    "dicas": [
+     "A função não mexe em nada de fora: return contador + 1.",
+     "Fora: contador = registrar(contador), três vezes."
+    ],
+    "solucao": "def registrar(contador):\n    return contador + 1\n\ncontador = 0\ncontador = registrar(contador)\ncontador = registrar(contador)\ncontador = registrar(contador)\nprint(\"Registros:\", contador)"
+   },
+   "desafio": {
+    "enunciado": "Sem `global`, crie `def aplicar_reajuste(precos, pct):` que devolve uma **lista nova** com cada preço aumentado pct por cento (arredondado a 2 casas), sem mudar a original. Mostre a original `[10.0, 20.0]` e a nova `[11.0, 22.0]` (para 10%).",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "[10.0, 20.0]\n[11.0, 22.0]"
+     }
+    ],
+    "deve": [
+     "\\breturn\\b"
+    ],
+    "nao": [
+     "\\bglobal\\b"
+    ],
+    "dicas": [
+     "Crie nova = [] dentro da função e dê append em round(p * (1 + pct / 100), 2).",
+     "Devolva a lista nova; a original não é tocada."
+    ],
+    "solucao": "def aplicar_reajuste(precos, pct):\n    nova = []\n    for p in precos:\n        nova.append(round(p * (1 + pct / 100), 2))\n    return nova\n\nprecos = [10.0, 20.0]\nnovos = aplicar_reajuste(precos, 10)\nprint(precos)\nprint(novos)"
+   }
+  },
+  {
+   "id": "7.8",
+   "bloco": 7,
+   "titulo": "Documentar: docstring e tipos",
+   "termos": [
+    "docstring",
+    "type hint",
+    "annotation"
+   ],
+   "video": [],
+   "cartao": "Profissionais documentam funções. A ==docstring== é um texto entre três aspas logo na primeira linha: diz o que a função faz. As ==dicas de tipo== mostram o que entra e o que sai: `def litros(m3: float) -> float:`. **O Python não confere os tipos**, mas o VS Code e os colegas agradecem.",
+   "exemplo": "def litros(m3: float) -> float:\n    \"\"\"Converte metros cúbicos em litros.\"\"\"\n    return m3 * 1000\n\nprint(litros(2.5))\nprint(litros.__doc__)",
+   "prever": {
+    "codigo": "def f(n: int) -> int:\n    return n * 2\n\nprint(f(\"a\"))",
+    "opcoes": [
+     "aa",
+     "Dá TypeError",
+     "2",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "As dicas de tipo ==são só informação==: o Python roda com \"a\" mesmo assim. Quem avisa é o editor, não o Python.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Diz que a função devolve um texto",
+     "Converte o retorno em texto",
+     "Obriga o parâmetro a ser texto",
+     "Mostra o retorno na tela"
+    ],
+    "certa": 0,
+    "explicacao": "A seta indica ==o tipo do que sai==. Os tipos depois dos dois-pontos indicam o que entra.",
+    "confere": false,
+    "pergunta": "Em `def nome(cliente: list) -> str:`, o que o `-> str` diz?"
+   },
+   "exercicio": {
+    "enunciado": "Crie `def iniciais(nome: str) -> str:` com uma docstring, que devolve as iniciais em maiúsculo: `Ana Souza` vira `AS`. Pergunte o nome e mostre o resultado.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "Ana Souza"
+      ],
+      "esperado": "AS"
+     },
+     {
+      "entradas": [
+       "maria da silva"
+      ],
+      "esperado": "MDS"
+     }
+    ],
+    "deve": [
+     "->\\s*str",
+     "\"\"\""
+    ],
+    "nao": [],
+    "dicas": [
+     "Percorra nome.split() e junte a primeira letra de cada parte.",
+     "resultado += parte[0].upper(); no fim, return resultado."
+    ],
+    "solucao": "def iniciais(nome: str) -> str:\n    \"\"\"Devolve as iniciais do nome, em maiúsculo.\"\"\"\n    resultado = \"\"\n    for parte in nome.split():\n        resultado += parte[0].upper()\n    return resultado\n\nprint(iniciais(input(\"Nome? \")))"
+   },
+   "desafio": {
+    "enunciado": "Crie `def classificar(nivel: int) -> str:` com docstring, que devolve `Normal` (70 ou mais), `Atenção` (30 a 69) ou `Crítico`. Pergunte 3 níveis numa linha (`80 45 10`) e mostre a classificação de cada um, separadas por `, `.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "80 45 10"
+      ],
+      "esperado": "Normal, Atenção, Crítico"
+     },
+     {
+      "entradas": [
+       "70 30 29"
+      ],
+      "esperado": "Normal, Atenção, Crítico"
+     }
+    ],
+    "deve": [
+     "->\\s*str",
+     "\"\"\""
+    ],
+    "nao": [],
+    "dicas": [
+     "Monte uma lista com classificar(int(p)) para cada pedaço do split.",
+     "\", \".join(resultados)"
+    ],
+    "solucao": "def classificar(nivel: int) -> str:\n    \"\"\"Classifica o nível do reservatório, em %.\"\"\"\n    if nivel >= 70:\n        return \"Normal\"\n    if nivel >= 30:\n        return \"Atenção\"\n    return \"Crítico\"\n\nresultados = []\nfor p in input(\"Níveis? \").split():\n    resultados.append(classificar(int(p)))\nprint(\", \".join(resultados))"
+   }
+  },
+  {
+   "id": "7.9",
+   "bloco": 7,
+   "titulo": "Decompor: funções que usam funções",
+   "termos": [
+    "decomposition",
+    "main function",
+    "single responsibility"
+   ],
+   "video": [
+    [
+     1,
+     10135,
+     "Creating a Reusable Function"
+    ]
+   ],
+   "cartao": "Programa grande se resolve ==quebrando em funções pequenas==, cada uma com uma tarefa: ler, calcular, mostrar. Uma `main()` chama as outras na ordem. **Cada função cabe na cabeça e pode ser testada sozinha.** É a decomposição, o primeiro pilar da lógica.",
+   "exemplo": "def ler_consumo():\n    return int(input(\"Consumo (m³)? \"))\n\ndef calcular(consumo):\n    return consumo * 4.5\n\ndef mostrar(valor):\n    print(f\"Valor: R$ {valor:.2f}\")\n\ndef main():\n    mostrar(calcular(ler_consumo()))\n\nmain()",
+   "exemplo_entradas": [
+    "12"
+   ],
+   "prever": {
+    "codigo": "def a():\n    return 2\n\ndef b():\n    return a() * 3\n\nprint(b() + a())",
+    "opcoes": [
+     "8",
+     "6",
+     "5",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "b() chama a() (2) e devolve 6. Depois ==6 + a()== = 6 + 2 = 8.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Cada parte fica fácil de entender, testar e reaproveitar",
+     "O programa roda mais rápido",
+     "O Python exige no máximo 10 linhas por função",
+     "Para usar menos variáveis"
+    ],
+    "certa": 0,
+    "explicacao": "Decompor é sobre ==pensar e manter==, não sobre velocidade. Um bug numa função pequena é muito mais fácil de achar.",
+    "confere": false,
+    "pergunta": "Por que dividir um programa em funções pequenas?"
+   },
+   "exercicio": {
+    "enunciado": "Complete as 3 funções do editor (`ler_leituras`, `media` e `relatorio`). A `main()` já usa as três. Para a entrada `10 20 30`, a saída é `Média: 20.0 | Situação: normal` (a situação é alta acima de 100).",
+    "inicial": "def ler_leituras():\n    # leia uma linha e devolva a lista de inteiros\n    return []\n\ndef media(leituras):\n    # devolva a média\n    return 0\n\ndef relatorio(m):\n    # devolva o texto \"Média: X | Situação: Y\"\n    return \"\"\n\ndef main():\n    print(relatorio(media(ler_leituras())))\n\nmain()\n",
+    "casos": [
+     {
+      "entradas": [
+       "10 20 30"
+      ],
+      "esperado": "Média: 20.0 | Situação: normal"
+     },
+     {
+      "entradas": [
+       "150 90"
+      ],
+      "esperado": "Média: 120.0 | Situação: alta"
+     }
+    ],
+    "deve": [
+     "def ler_leituras",
+     "def media",
+     "def relatorio"
+    ],
+    "nao": [],
+    "dicas": [
+     "ler_leituras: leia a linha, converta cada pedaço com int() e devolva a lista.",
+     "relatorio(m): escolha a situação com uma expressão condicional e devolva a f-string."
+    ],
+    "solucao": "def ler_leituras():\n    leituras = []\n    for p in input(\"Leituras? \").split():\n        leituras.append(int(p))\n    return leituras\n\ndef media(leituras):\n    return sum(leituras) / len(leituras)\n\ndef relatorio(m):\n    situacao = \"alta\" if m > 100 else \"normal\"\n    return f\"Média: {m:.1f} | Situação: {situacao}\"\n\ndef main():\n    print(relatorio(media(ler_leituras())))\n\nmain()"
+   },
+   "desafio": {
+    "enunciado": "Monte do zero, com funções: `ler_clientes()` pergunta nomes até `fim` e devolve a lista; `formatar(lista)` devolve os nomes em ordem alfabética, com `.title()`, separados por `, `; e `main()` mostra `Clientes (3): Ana, Bia, Caio`.",
+    "inicial": "",
+    "casos": [
+     {
+      "entradas": [
+       "bia",
+       "ana",
+       "caio",
+       "fim"
+      ],
+      "esperado": "Clientes (3): Ana, Bia, Caio"
+     },
+     {
+      "entradas": [
+       "fim"
+      ],
+      "esperado": "Clientes (0):"
+     }
+    ],
+    "deve": [
+     "def ler_clientes",
+     "def formatar",
+     "def main"
+    ],
+    "nao": [],
+    "dicas": [
+     "formatar: percorra sorted(lista) e dê append em nome.title() numa lista nova; devolva o join.",
+     "main: clientes = ler_clientes() e print(f\"Clientes ({len(clientes)}): {formatar(clientes)}\")."
+    ],
+    "solucao": "def ler_clientes():\n    clientes = []\n    while True:\n        nome = input(\"Cliente (ou fim)? \")\n        if nome == \"fim\":\n            break\n        clientes.append(nome)\n    return clientes\n\ndef formatar(lista):\n    nomes = []\n    for nome in sorted(lista):\n        nomes.append(nome.title())\n    return \", \".join(nomes)\n\ndef main():\n    clientes = ler_clientes()\n    print(f\"Clientes ({len(clientes)}): {formatar(clientes)}\")\n\nmain()"
+   }
   }
  ],
  "testes": {
@@ -6019,6 +6865,73 @@
     "confere": true,
     "conceito": "6.8"
    }
+  ],
+  "7": [
+   {
+    "codigo": "def f(x):\n    return x + 1\n\nprint(f(f(1)))",
+    "opcoes": [
+     "3",
+     "2",
+     "1",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "f(1) é 2; f(2) é 3.",
+    "confere": true,
+    "conceito": "7.3"
+   },
+   {
+    "codigo": "def f():\n    print(\"a\")\n\nprint(f())",
+    "opcoes": [
+     "a\nNone",
+     "a",
+     "None",
+     "a\na"
+    ],
+    "certa": 0,
+    "explicacao": "Mostra a; depois o retorno, que é None.",
+    "confere": true,
+    "conceito": "7.4"
+   },
+   {
+    "codigo": "def f(a, b=2):\n    return a * b\n\nprint(f(3), f(3, b=3))",
+    "opcoes": [
+     "6 9",
+     "6 6",
+     "5 6",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Padrão 2 na primeira; 3 na segunda.",
+    "confere": true,
+    "conceito": "7.5"
+   },
+   {
+    "codigo": "def f():\n    return 3, 4\n\na, b = f()\nprint(a + b)",
+    "opcoes": [
+     "7",
+     "34",
+     "(3, 4)",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "a = 3, b = 4.",
+    "confere": true,
+    "conceito": "7.6"
+   },
+   {
+    "codigo": "x = 5\n\ndef f():\n    x = 1\n    return x\n\nprint(f(), x)",
+    "opcoes": [
+     "1 5",
+     "1 1",
+     "5 5",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O x de dentro é outro, local.",
+    "confere": true,
+    "conceito": "7.7"
+   }
   ]
  },
  "projetos": [
@@ -6404,6 +7317,67 @@
      ],
      "esperado": [
       "Nenhum chamado hoje"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p7",
+   "bloco": 7,
+   "pasta": "projeto-7-sensores",
+   "arquivo": "sensores.py",
+   "titulo": "Biblioteca de funções de sensores",
+   "resumo": "Um arquivo de funções pequenas e documentadas para analisar leituras, do jeito que um time de dados organiza código.",
+   "conceitos": [
+    "def e return",
+    "parâmetro com valor padrão",
+    "docstring e tipos",
+    "main()"
+   ],
+   "pedido": [
+    "Crie as funções, cada uma com docstring e tipos: media(leituras), variacao(leituras) (maior menos menor), acima(leituras, limite=100) (devolve a lista dos que passam do limite) e situacao(leitura) (`crítica` acima de 150, `alta` acima de 100, senão `normal`).",
+    "A main() pergunta uma linha de leituras separadas por espaço e o limite, e mostra o relatório abaixo usando as funções.",
+    "Em `Acima de 100`, mostre os valores separados por `, ` (ou `nenhuma`)."
+   ],
+   "modelo_saida": "=== SENSOR ===\nLeituras: 4\nMédia: 127.5\nVariação: 125\nAcima de 100: 120, 210\nÚltima: 95 (normal)",
+   "inicial": "# Projeto 7: Biblioteca de funções de sensores\n# Mapa 5Qs\n# ENTRADA: uma linha de leituras e o limite\n# FAZER: analisar as leituras com funções pequenas\n# RESTRIÇÕES: cada função faz uma coisa, tem docstring e tipos\n# RESULTADO: o relatório do LEIAME.md\n# PASSOS:\n# 1. def media(leituras: list) -> float:  \"\"\"...\"\"\"  return ...\n# 2. def variacao, def acima (com limite=100), def situacao\n# 3. def main(): ler, chamar as funções e mostrar\n# 4. no fim do arquivo: main()",
+   "solucao": "def media(leituras: list) -> float:\n    \"\"\"Média das leituras.\"\"\"\n    return sum(leituras) / len(leituras)\n\n\ndef variacao(leituras: list) -> int:\n    \"\"\"Diferença entre a maior e a menor leitura.\"\"\"\n    return max(leituras) - min(leituras)\n\n\ndef acima(leituras: list, limite: int = 100) -> list:\n    \"\"\"Leituras que passam do limite.\"\"\"\n    resultado = []\n    for l in leituras:\n        if l > limite:\n            resultado.append(l)\n    return resultado\n\n\ndef situacao(leitura: int) -> str:\n    \"\"\"Classifica uma leitura.\"\"\"\n    if leitura > 150:\n        return \"crítica\"\n    if leitura > 100:\n        return \"alta\"\n    return \"normal\"\n\n\ndef main():\n    leituras = []\n    for p in input(\"Leituras? \").split():\n        leituras.append(int(p))\n    limite = int(input(\"Limite? \"))\n    altas = []\n    for l in acima(leituras, limite):\n        altas.append(str(l))\n    print(\"=== SENSOR ===\")\n    print(\"Leituras:\", len(leituras))\n    print(\"Média:\", media(leituras))\n    print(\"Variação:\", variacao(leituras))\n    print(f\"Acima de {limite}:\", \", \".join(altas) if len(altas) > 0 else \"nenhuma\")\n    print(f\"Última: {leituras[-1]} ({situacao(leituras[-1])})\")\n\n\nmain()",
+   "casos": [
+    {
+     "entradas": [
+      "120 85 210 95",
+      "100"
+     ],
+     "esperado": [
+      "=== SENSOR ===",
+      "Leituras: 4",
+      "Média: 127.5",
+      "Variação: 125",
+      "Acima de 100: 120, 210",
+      "Última: 95 (normal)"
+     ]
+    },
+    {
+     "entradas": [
+      "50 60",
+      "55"
+     ],
+     "esperado": [
+      "Leituras: 2",
+      "Média: 55.0",
+      "Variação: 10",
+      "Acima de 55: 60",
+      "Última: 60 (normal)"
+     ]
+    },
+    {
+     "entradas": [
+      "300",
+      "500"
+     ],
+     "esperado": [
+      "Acima de 500: nenhuma",
+      "Última: 300 (crítica)"
      ]
     }
    ]
@@ -7248,6 +8222,131 @@
     "No fim: \", \".join(sorted(abertos))."
    ],
    "solucao": "chamados = [[\"AgroVale\", \"aberto\"], [\"Sítio Sol\", \"fechado\"], [\"AgroVale\", \"aberto\"],\n            [\"Rio Azul\", \"aberto\"], [\"Sítio Sol\", \"aberto\"]]\npedido = input(\"Cliente? \")\nabertos = 0\nfechados = 0\ncom_aberto = []\nfor cliente, status in chamados:\n    if cliente == pedido:\n        if status == \"aberto\":\n            abertos += 1\n        else:\n            fechados += 1\n    if status == \"aberto\" and cliente not in com_aberto:\n        com_aberto.append(cliente)\nprint(\"Abertos:\", abertos)\nprint(\"Fechados:\", fechados)\nprint(\"Com chamado aberto:\", \", \".join(sorted(com_aberto)))"
+  },
+  {
+   "id": "m7-1",
+   "bloco": 7,
+   "nivel": 1,
+   "titulo": "Conversor de moedas em funções",
+   "resumo": "O conversor do bloco 3, agora organizado em funções que você pode reaproveitar.",
+   "requer": "7.3",
+   "enunciado": "Crie `para_dolar(reais, cotacao)` e `para_reais(dolares, cotacao)`, as duas com return. Pergunte a direção (`1` real→dólar, `2` dólar→real), o valor e a cotação (com ponto) e mostre `US$ 18.18` ou `R$ 55.00`, com 2 casas.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "1",
+      "100",
+      "5.5"
+     ],
+     "esperado": "US$ 18.18"
+    },
+    {
+     "entradas": [
+      "2",
+      "10",
+      "5.5"
+     ],
+     "esperado": "R$ 55.00"
+    }
+   ],
+   "deve": [
+    "def para_dolar\\(",
+    "def para_reais\\(",
+    "\\breturn\\b"
+   ],
+   "nao": [],
+   "dicas": [
+    "Cada função tem uma linha só: return reais / cotacao (ou dolares * cotacao).",
+    "Fora das funções, um if na direção escolhe qual chamar."
+   ],
+   "solucao": "def para_dolar(reais, cotacao):\n    return reais / cotacao\n\ndef para_reais(dolares, cotacao):\n    return dolares * cotacao\n\ndirecao = input(\"1 real→dólar, 2 dólar→real: \")\nvalor = float(input(\"Valor? \"))\ncotacao = float(input(\"Cotação? \"))\nif direcao == \"1\":\n    print(f\"US$ {para_dolar(valor, cotacao):.2f}\")\nelse:\n    print(f\"R$ {para_reais(valor, cotacao):.2f}\")"
+  },
+  {
+   "id": "m7-2",
+   "bloco": 7,
+   "nivel": 2,
+   "titulo": "Validador de código de cliente",
+   "resumo": "A função que impede código errado de entrar no sistema.",
+   "requer": "7.6",
+   "enunciado": "Crie `def validar(codigo):` que devolve dois valores: se é válido e o motivo. O formato certo é `AB-1234`: 7 caracteres, 2 letras maiúsculas, um hífen e 4 dígitos. Confira nesta ordem e devolva o primeiro problema: `tamanho`, `letras`, `hífen` ou `números`. Pergunte códigos até `fim` e mostre `AB-1234: válido` ou `ab-1234: inválido (letras)`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "AB-1234",
+      "ab-1234",
+      "AB1234",
+      "AB_1234",
+      "AB-12X4",
+      "fim"
+     ],
+     "esperado": "AB-1234: válido\nab-1234: inválido (letras)\nAB1234: inválido (tamanho)\nAB_1234: inválido (hífen)\nAB-12X4: inválido (números)"
+    },
+    {
+     "entradas": [
+      "fim"
+     ],
+     "esperado": ""
+    }
+   ],
+   "deve": [
+    "def validar\\(",
+    "return\\s+False\\s*,"
+   ],
+   "nao": [],
+   "dicas": [
+    "Dentro da função, um if para cada regra, cada um com return False, \"motivo\". No fim, return True, \"\".",
+    "Para as letras: confira codigo[0] e codigo[1] in \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\". Para os números, um for em codigo[3:]."
+   ],
+   "solucao": "LETRAS = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n\ndef validar(codigo):\n    if len(codigo) != 7:\n        return False, \"tamanho\"\n    if codigo[0] not in LETRAS or codigo[1] not in LETRAS:\n        return False, \"letras\"\n    if codigo[2] != \"-\":\n        return False, \"hífen\"\n    for c in codigo[3:]:\n        if c not in \"0123456789\":\n            return False, \"números\"\n    return True, \"\"\n\nwhile True:\n    codigo = input(\"Código (ou fim)? \")\n    if codigo == \"fim\":\n        break\n    ok, motivo = validar(codigo)\n    if ok:\n        print(f\"{codigo}: válido\")\n    else:\n        print(f\"{codigo}: inválido ({motivo})\")"
+  },
+  {
+   "id": "m7-3",
+   "bloco": 7,
+   "nivel": 3,
+   "titulo": "Mini-app de tarefas",
+   "resumo": "Um aplicativo de terminal de verdade: menu, funções e uma lista que guarda o estado.",
+   "requer": "7.9",
+   "enunciado": "Crie as funções `adicionar(tarefas)`, `listar(tarefas)`, `concluir(tarefas)` e `main()`. O menu repete até `0`: `1` pergunta a tarefa e mostra `Tarefa adicionada`; `2` mostra as tarefas numeradas (`1. Ligar`) ou `Nenhuma tarefa`; `3` pergunta o número e mostra `Concluída: Ligar` (e tira da lista) ou `Número inválido`. Com `0`, mostre `Até logo`.",
+   "inicial": "",
+   "casos": [
+    {
+     "entradas": [
+      "1",
+      "Ligar",
+      "1",
+      "Enviar relatório",
+      "2",
+      "3",
+      "1",
+      "2",
+      "3",
+      "5",
+      "0"
+     ],
+     "esperado": "Tarefa adicionada\nTarefa adicionada\n1. Ligar\n2. Enviar relatório\nConcluída: Ligar\n1. Enviar relatório\nNúmero inválido\nAté logo"
+    },
+    {
+     "entradas": [
+      "2",
+      "0"
+     ],
+     "esperado": "Nenhuma tarefa\nAté logo"
+    }
+   ],
+   "deve": [
+    "def adicionar\\(",
+    "def listar\\(",
+    "def concluir\\(",
+    "def main\\("
+   ],
+   "nao": [],
+   "dicas": [
+    "A lista é criada na main() e passada para as outras funções: como listas mudam, o append feito dentro da função aparece fora.",
+    "concluir: n = int(input()); if 1 <= n <= len(tarefas): print(\"Concluída:\", tarefas.pop(n - 1))."
+   ],
+   "solucao": "def adicionar(tarefas):\n    tarefas.append(input(\"Tarefa? \"))\n    print(\"Tarefa adicionada\")\n\ndef listar(tarefas):\n    if len(tarefas) == 0:\n        print(\"Nenhuma tarefa\")\n    for n, t in enumerate(tarefas, 1):\n        print(f\"{n}. {t}\")\n\ndef concluir(tarefas):\n    n = int(input(\"Número? \"))\n    if 1 <= n <= len(tarefas):\n        print(\"Concluída:\", tarefas.pop(n - 1))\n    else:\n        print(\"Número inválido\")\n\ndef main():\n    tarefas = []\n    while True:\n        opcao = input(\"1 adicionar, 2 listar, 3 concluir, 0 sair: \")\n        if opcao == \"0\":\n            break\n        elif opcao == \"1\":\n            adicionar(tarefas)\n        elif opcao == \"2\":\n            listar(tarefas)\n        elif opcao == \"3\":\n            concluir(tarefas)\n    print(\"Até logo\")\n\nmain()"
   }
  ]
 }
