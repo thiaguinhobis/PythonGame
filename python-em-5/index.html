@@ -867,7 +867,7 @@ function telaTeste() {
     const ok = V.acertos >= 4;
     if (ok) { S.testes[V.b] = {ok: true, nota: V.acertos, d: hoje()}; marcarDia(); salvar(); }
     const p = projetoDo(V.b), prox = D.degraus.find(d => d.bloco === V.b + 1);
-    app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><h1>${ok ? "Bloco concluído" : "Quase lá"}</h1><p class="sub">${V.acertos} de 5 certas. ${ok ? "Próximo bloco aberto." : "Precisa de 4. Revise os degraus do bloco e tente de novo."}</p>
+    app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button><h1>${ok ? "Bloco concluído" : "Quase lá"}</h1><p class="sub">${V.acertos} de 5 certas. ${ok ? (D.blocos.some(b => b.id === V.b + 1) ? "Próximo bloco aberto." : "Você terminou a trilha inteira!") : "Precisa de 4. Revise os degraus do bloco e tente de novo."}</p>
 <div class="acoes">${ok && p ? `<button class="btn pri" data-projeto="${p.id}">Abrir o projeto no VS Code</button>` : ""}${ok && prox ? `<button class="btn ${p ? "" : "pri"}" data-degrau="${prox.id}">Começar o bloco ${V.b + 1}</button>` : ""}${ok ? "" : `<button class="btn pri" data-teste="${V.b}">Tentar de novo</button>`}<button class="btn" data-inicio>Voltar à trilha</button></div>`;
     return;
   }

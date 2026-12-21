@@ -1,5 +1,7 @@
 # Projeto: CORREIO DA TRAMA, o jogo-curso de Python do Thiago
 
+> **Foco atual (dez/2026):** o app principal é o **Python em 5** (pasta `python-em-5/`, publicado como artifact no claude.ai). O jogo Correio da Trama está pausado: não construa nada novo nele sem o Thiago pedir. No app, o conteúdo fica em `python-em-5/blocos/`, e o `python validar.py` mais o `node ferramentas/validar_brython.cjs` substituem o validador da seção 13.
+
 ## Documentos do projeto (leia nesta ordem)
 1. **CLAUDE.md** (este): quem sou eu, objetivo, como trabalhar comigo.
 2. **GAME_DESIGN.md**: o design completo do jogo (história, mecânicas, pedagogia, arquitetura técnica, fases de entrega). **Fonte principal do que construir.**
