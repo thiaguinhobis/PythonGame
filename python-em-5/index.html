@@ -142,6 +142,30 @@ mark{background:var(--accent-soft);color:inherit;padding:1px 4px;border-radius:4
 .lin code{background:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:inherit}
 .lin.certa{background:var(--ok-soft)}.lin.errada{background:var(--bad-soft)}
 .btn.certa{background:var(--ok-soft);border-color:var(--ok)}.btn.errada{background:var(--bad-soft);border-color:var(--bad)}
+.xp{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;text-align:left;font-size:14px}
+.xp:hover{background:var(--soft)}
+.xp-nivel{font-weight:650;white-space:nowrap}
+.xp-num,.xp-fogo{color:var(--muted);white-space:nowrap}
+.barra{flex:1;height:8px;min-width:50px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.escada{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.escada span{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.escada span.ja{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.dias{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:12px;max-width:420px}
+.dias i{aspect-ratio:1;border-radius:4px;background:var(--soft);border:1px solid var(--line)}
+.dias i.sim{background:var(--accent);border-color:var(--accent)}
+.medalhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.medalha{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.medalha .ic{font-size:22px;line-height:1;width:28px;text-align:center;flex:none}
+.medalha.nao .ic{filter:grayscale(1);opacity:.35}
+.medalha small{display:block;color:var(--muted);font-size:12.5px}
+.especiais{display:grid;gap:8px;margin-top:12px}
+.especiais .medalha .txt{flex:1}
+.especiais .barra{display:block;flex:none;width:100%;height:6px;margin-top:6px}
+.tabela-xp{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}
+#toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;z-index:20;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 8px 24px -10px #000;animation:entra .3s ease both;white-space:nowrap}
+.toast.grande{background:var(--accent);color:#fff;font-size:15px}
 @media(max-width:600px){main{padding-top:20px}.card{padding:15px}.editor{font-size:16px}}
 </style>
 </head>
@@ -193,6 +217,7 @@ let ref = null, dbPronto = false, salvando = false, pendente = false, tSalvar = 
 const sync = (txt, ok) => { const el = $("#sync"); el.textContent = txt; el.classList.toggle("ok", !!ok); };
 function salvar() {
   S.upd = Date.now();
+  avisarConquistas();
   try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {}
   if (ref && dbPronto) { clearTimeout(tSalvar); tSalvar = setTimeout(enviarDb, 700); }
 }
@@ -221,6 +246,7 @@ function adotar(r) {
   const antes = JSON.stringify(S);
   S = mesclar(S, r);
   S.upd = Math.max(S.upd || 0, r.upd || 0);
+  if (D) jogo = estadoJogo();
   try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {}
   if (JSON.stringify(mesclar(r, r)) !== JSON.stringify(S)) enviarDb(); // a conta não tinha algo deste aparelho
   if (antes !== JSON.stringify(S) && V.tela === "inicio") render();
@@ -530,7 +556,7 @@ const segDesde = t => Math.round((Date.now() - t) / 1000);
 /* ---------- tela inicial ---------- */
 const saudacao = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };
 const NIVEIS = {1: "fácil", 2: "médio", 3: "desafio"};
-const abas = ativa => `<div class="abas" role="tablist"><button class="aba" role="tab" data-inicio aria-selected="${ativa === "inicio"}">Trilha</button><button class="aba" role="tab" data-projetos aria-selected="${ativa === "projetos"}">Projetos</button></div>`;
+const abas = ativa => `<div class="abas" role="tablist"><button class="aba" role="tab" data-inicio aria-selected="${ativa === "inicio"}">Trilha</button><button class="aba" role="tab" data-projetos aria-selected="${ativa === "projetos"}">Projetos</button><button class="aba" role="tab" data-conquistas aria-selected="${ativa === "conquistas"}">Conquistas</button></div>`;
 const proximoMini = () => D.mini.find(m => feito(m.requer) && !miniFeito(m.id));
 const MODOS = {3: "cartão, prever e exercício", 5: "+ uma pergunta para investigar", 10: "+ um desafio extra"};
 function telaInicio() {
@@ -578,10 +604,105 @@ function telaInicio() {
   const pm = proximoMini();
   const desafio = pm && pm !== obrig && pm !== mEspera ? `<div class="card"><p class="rotulo">Mini-projeto liberado · ${"★".repeat(pm.nivel)} ${NIVEIS[pm.nivel]}</p><h3>${esc(pm.titulo)}</h3><p class="sub">${esc(pm.resumo)}</p><div class="acoes"><button class="btn" data-mini="${pm.id}">Fazer o projeto</button></div></div>` : "";
   app.innerHTML = `${abas("inicio")}<h1>${saudacao()}.</h1><p class="sub">Um degrau de cada vez, nos intervalos do trabalho.</p>
-${principal}${revisao}${desafio}${proj}${aprendizado}
+${faixaXp()}${principal}${revisao}${desafio}${proj}${aprendizado}
 <div class="card"><p class="rotulo">Tempo de cada degrau</p><div class="pills">${modos}</div><p class="sub" style="font-size:14px">${S.modo} min: ${MODOS[S.modo]}.</p>${dicaModo}</div>
 <div class="stats"><span>Sequência: <b>${sequencia()} ${sequencia() === 1 ? "dia" : "dias"}</b></span><span>Degraus: <b>${feitos} de ${total}</b></span><span>Hoje: <b>${S.dias[hoje()] || 0}</b></span>${memoriaHoje() != null ? `<span title="Chance média de lembrar hoje dos degraus que você já revisou">Memória: <b>${pct(memoriaHoje())}</b></span>` : ""}</div>
 ${blocos}`;
+}
+
+/* ---------- gamificação ----------
+   XP, nível, sequência e medalhas são calculados do progresso salvo, sem contador à parte:
+   nada se perde nem conta em dobro quando o celular e o PC juntam o progresso.
+   Os níveis são a escada de uma carreira, até o objetivo: trabalhar com Python. */
+const NIVEIS_XP = [[0, "Curioso"], [100, "Aprendiz"], [250, "Estagiário"], [500, "Júnior I"], [850, "Júnior II"], [1300, "Júnior III"],
+  [1900, "Pleno I"], [2700, "Pleno II"], [3700, "Sênior"], [5000, "Especialista"]];
+const XP = {degrau: 15, degrauAjuda: 10, revLinha: 5, revMotivo: 5, revConserto: 5, revMinimo: 5, revSemErro: 15, teste: 50, teste5: 60, projeto: 100, cartao: 2};
+function xpTotal() {
+  let xp = 0;
+  for (const f of Object.values(S.feitos)) xp += f.ajuda ? XP.degrauAjuda : XP.degrau;
+  for (const t of Object.values(S.testes)) if (t.ok) xp += t.nota === 5 ? XP.teste5 : XP.teste;
+  for (const [id, m] of Object.entries(S.mini)) if (m.ok) { const mm = D.mini.find(x => x.id === id); xp += 10 + 10 * (mm ? mm.nivel : 1); }
+  for (const p of Object.values(S.proj)) if (p.ok) xp += XP.projeto;
+  for (const r of Object.values(S.revia)) xp += r.sem ? (r.lin ? XP.revSemErro : 0) : (r.lin ? XP.revLinha : 0) + (r.mot ? XP.revMotivo : 0) + (r.ok ? XP.revConserto : 0) + (r.min ? XP.revMinimo : 0);
+  for (const r of Object.values(S.rev)) xp += XP.cartao * (r.c || 0);
+  return xp;
+}
+const nivelDe = xp => { let i = 0; while (i + 1 < NIVEIS_XP.length && xp >= NIVEIS_XP[i + 1][0]) i++; return i; };
+function recorde() {
+  const dias = Object.keys(S.dias).filter(d => S.dias[d]).sort();
+  let melhor = 0, seguidos = 0, ant = null;
+  for (const d of dias) { seguidos = ant && somaDias(ant, 1) === d ? seguidos + 1 : 1; melhor = Math.max(melhor, seguidos); ant = d; }
+  return melhor;
+}
+/* medalha do bloco: 1 bronze (passou no teste), 2 prata (+ projeto do VS Code), 3 ouro (+ 5 de 5 no teste) */
+function medalhaBloco(b) {
+  const t = S.testes[b], p = projetoDo(b);
+  if (!t || !t.ok) return 0;
+  if (!p || !(S.proj[p.id] && S.proj[p.id].ok)) return 1;
+  return t.nota === 5 ? 3 : 2;
+}
+const MEDALHA = ["", "🥉", "🥈", "🥇"], NOME_MEDALHA = ["", "bronze", "prata", "ouro"];
+const contar = (obj, f) => Object.values(obj).filter(f).length;
+const ESPECIAIS = [
+  {id: "inicio", ic: "🌱", nome: "Primeiro programa", desc: "Termine o primeiro degrau.", meta: 1, valor: () => Object.keys(S.feitos).length},
+  {id: "semana", ic: "🔥", nome: "Uma semana", desc: "Estude 7 dias seguidos.", meta: 7, valor: recorde},
+  {id: "mes", ic: "🌋", nome: "Um mês", desc: "Estude 30 dias seguidos.", meta: 30, valor: recorde},
+  {id: "revisor", ic: "🔍", nome: "Revisor de IA", desc: "Ache a linha e o motivo certos em 5 códigos da IA.", meta: 5, valor: () => contar(S.revia, r => !r.sem && r.lin && r.mot)},
+  {id: "cirurgia", ic: "✂️", nome: "Correção cirúrgica", desc: "Conserte 5 códigos da IA mexendo só no necessário.", meta: 5, valor: () => contar(S.revia, r => r.min)},
+  {id: "alarme", ic: "🧯", nome: "Sem alarme falso", desc: "Acerte \"não tem erro\" em 3 códigos que estavam certos.", meta: 3, valor: () => contar(S.revia, r => r.sem && r.lin)},
+  {id: "solo", ic: "🚲", nome: "Sem rodinhas", desc: "Faça 20 degraus sem ver a solução.", meta: 20, valor: () => contar(S.feitos, f => !f.ajuda)},
+  {id: "memoria", ic: "🧠", nome: "Memória de elefante", desc: "Faça 50 revisões espaçadas.", meta: 50, valor: () => Object.values(S.rev).reduce((a, r) => a + (r.c || 0), 0)},
+  {id: "gabarito", ic: "🎯", nome: "Gabarito", desc: "Tire 5 de 5 em 3 testes de bloco.", meta: 3, valor: () => contar(S.testes, t => t.ok && t.nota === 5)},
+  {id: "portfolio", ic: "💼", nome: "Portfólio", desc: "Termine 3 projetos do VS Code: a meta do GitHub.", meta: 3, valor: () => contar(S.proj, p => p.ok)},
+  {id: "pcep", ic: "🎓", nome: "Pronto para o PCEP", desc: "Passe nos testes dos blocos 0 a 14, o conteúdo da prova.", meta: 15, valor: () => D.blocos.filter(b => b.id <= 14 && S.testes[b.id] && S.testes[b.id].ok).length},
+];
+function estadoJogo() {
+  const xp = xpTotal();
+  const med = new Set([...ESPECIAIS.filter(m => m.valor() >= m.meta).map(m => m.id), ...D.blocos.filter(b => medalhaBloco(b.id)).map(b => `b${b.id}-${medalhaBloco(b.id)}`)]);
+  return {xp, nivel: nivelDe(xp), med};
+}
+let jogo = null; // o que já foi mostrado ao aluno, para avisar só do que é novo
+function toast(txt, grande) {
+  let caixa = $("#toasts");
+  if (!caixa) { document.body.insertAdjacentHTML("beforeend", '<div id="toasts" role="status" aria-live="polite"></div>'); caixa = $("#toasts"); }
+  const el = document.createElement("div");
+  el.className = "toast" + (grande ? " grande" : "");
+  el.textContent = txt;
+  caixa.appendChild(el);
+  setTimeout(() => el.remove(), grande ? 4500 : 2200);
+}
+function avisarConquistas() {
+  if (!D) return;
+  const agora = estadoJogo();
+  if (jogo) {
+    if (agora.xp > jogo.xp) toast(`+${agora.xp - jogo.xp} XP`);
+    if (agora.nivel > jogo.nivel) toast(`Subiu de nível: ${NIVEIS_XP[agora.nivel][1]}!`, true);
+    for (const k of agora.med) {
+      if (jogo.med.has(k)) continue;
+      const esp = ESPECIAIS.find(m => m.id === k), [, b, n] = k.match(/^b(\d+)-(\d)$/) || [];
+      toast(esp ? `${esp.ic} Medalha: ${esp.nome}` : `${MEDALHA[n]} Bloco ${b}: medalha de ${NOME_MEDALHA[n]}`, true);
+    }
+  }
+  jogo = agora;
+}
+function faixaXp() {
+  const xp = xpTotal(), n = nivelDe(xp), prox = NIVEIS_XP[n + 1], base = NIVEIS_XP[n][0];
+  const pc = prox ? Math.round(100 * (xp - base) / (prox[0] - base)) : 100;
+  return `<button class="xp" data-conquistas aria-label="Ver conquistas: ${esc(NIVEIS_XP[n][1])}, ${xp} XP, ${sequencia()} dias seguidos"><span class="xp-nivel">${esc(NIVEIS_XP[n][1])}</span><span class="barra"><i style="width:${pc}%"></i></span><span class="xp-num">${xp} XP</span><span class="xp-fogo" title="Dias seguidos">🔥 ${sequencia()}</span></button>`;
+}
+function telaConquistas() {
+  const xp = xpTotal(), n = nivelDe(xp), prox = NIVEIS_XP[n + 1], base = NIVEIS_XP[n][0];
+  const pc = prox ? Math.round(100 * (xp - base) / (prox[0] - base)) : 100;
+  const escada = NIVEIS_XP.map(([min, nome], i) => `<span class="${i <= n ? "ja" : ""}" title="${min} XP">${esc(nome)}</span>`).join("");
+  const ultimos = Array.from({length: 28}, (_, i) => somaDias(hoje(), i - 27)).map(d => `<i class="${S.dias[d] ? "sim" : ""}" title="${d}"></i>`).join("");
+  const blocos = D.blocos.map(b => { const m = medalhaBloco(b.id); return `<div class="medalha ${m ? "" : "nao"}"><span class="ic">${m ? MEDALHA[m] : "🥉"}</span><span>Bloco ${b.id}<small>${m ? `${NOME_MEDALHA[m]}` : "ainda não"}</small></span></div>`; }).join("");
+  const esp = ESPECIAIS.map(m => { const v = Math.min(m.valor(), m.meta), ok = v >= m.meta; return `<div class="medalha ${ok ? "" : "nao"}"><span class="ic">${m.ic}</span><span class="txt"><b>${esc(m.nome)}</b><small>${esc(m.desc)}</small>${ok ? "" : `<span class="barra"><i style="width:${Math.round(100 * v / m.meta)}%"></i></span><small>${v} de ${m.meta}</small>`}</span></div>`; }).join("");
+  app.innerHTML = `${abas("conquistas")}<h1>Conquistas</h1><p class="sub">Tudo aqui vem do que você já fez: estudar é o único jeito de subir.</p>
+<div class="card destaque"><p class="rotulo">Nível ${n + 1} de ${NIVEIS_XP.length}</p><h2>${esc(NIVEIS_XP[n][1])}</h2><div class="xp" style="cursor:default"><span class="barra"><i style="width:${pc}%"></i></span><span class="xp-num">${xp} XP</span></div><p class="sub" style="font-size:14px">${prox ? `Faltam ${prox[0] - xp} XP para ${esc(prox[1])}.` : "Topo da escada. Agora é portfólio e vaga."}</p><div class="escada">${escada}</div>
+<details class="arq"><summary>Como ganhar XP</summary><ul class="tabela-xp"><li>Degrau: ${XP.degrau} XP (${XP.degrauAjuda} se viu a solução)</li><li>Revise a IA: até ${XP.revLinha + XP.revMotivo + XP.revConserto + XP.revMinimo} XP (linha, motivo, conserto e correção mínima); ${XP.revSemErro} XP ao acertar que não tem erro</li><li>Mini-projeto: 20, 30 ou 40 XP, pela dificuldade</li><li>Teste do bloco: ${XP.teste} XP (${XP.teste5} com 5 de 5)</li><li>Projeto do VS Code: ${XP.projeto} XP</li><li>Cada revisão espaçada: ${XP.cartao} XP</li></ul></details></div>
+<div class="card"><p class="rotulo">Sequência</p><h3>🔥 ${sequencia()} ${sequencia() === 1 ? "dia seguido" : "dias seguidos"}</h3><p class="sub" style="font-size:14px">Recorde: ${recorde()} · Dias de estudo: ${Object.keys(S.dias).filter(d => S.dias[d]).length}. Um degrau por dia já conta.</p><div class="dias" aria-label="Últimos 28 dias">${ultimos}</div></div>
+<div class="card"><p class="rotulo">Medalhas dos blocos</p><p class="sub" style="font-size:14px">🥉 passou no teste · 🥈 + projeto do VS Code · 🥇 + 5 de 5 no teste</p><div class="medalhas">${blocos}</div></div>
+<div class="card"><p class="rotulo">Medalhas especiais</p><div class="especiais">${esp}</div></div>`;
 }
 
 /* ---------- degrau ---------- */
@@ -1205,6 +1326,7 @@ function render() {
   else if (V.tela === "projeto") telaProjeto();
   else if (V.tela === "projetos") telaProjetos();
   else if (V.tela === "mini") telaMini();
+  else if (V.tela === "conquistas") telaConquistas();
   else telaInicio();
 }
 function irPara(v) { V = v; render(); scrollTo(0, 0); }
@@ -1217,6 +1339,7 @@ app.addEventListener("click", async ev => {
   else if (ds.teste) { abrirTeste(ds.teste); scrollTo(0, 0); }
   else if (ds.projeto) irPara({tela: "projeto", id: ds.projeto});
   else if ("projetos" in ds) irPara({tela: "projetos"});
+  else if ("conquistas" in ds) irPara({tela: "conquistas"});
   else if (ds.mini) abrirMini(ds.mini);
   else if ("revisao" in ds) { abrirRevisao(); scrollTo(0, 0); }
   else if (ds.modo) { S.modo = +ds.modo; salvar(); render(); }
@@ -1335,6 +1458,7 @@ document.addEventListener("keydown", ev => { if (ev.key === "Escape") $("#tutor"
     app.innerHTML = '<p class="vazio">Não consegui carregar os degraus. Recarregue a página.</p>';
     return;
   }
+  jogo = estadoJogo();
   render();
   iniciarDb();
 })();
