@@ -1,8 +1,10 @@
 # Confere todo o conteúdo do app e gera o degraus.json.
 # Uso: python validar.py   (sai com código 1 se algo estiver errado)
 import json
+import os
 import re
 import sys
+import tempfile
 import warnings
 from pathlib import Path
 
@@ -62,7 +64,17 @@ ENSINA = {
     "isalnum": "14.9", "isupper": "14.9", "islower": "14.9", "isspace": "14.9",
     # bloco 15
     "nonlocal": "15.6",
+    # bloco 16 (Python)
+    "sqlite3": "16.1", "connect": "16.1", "execute": "16.1", "fetchall": "16.1", "executemany": "16.2",
+    "fetchone": "16.4", "rowcount": "16.8", "commit": "16.8", "rollback": "16.8", "IntegrityError": "16.9",
+    # bloco 16 (palavras do SQL, dentro dos textos; só contam em MAIÚSCULAS)
+    "SQL:CREATE": "16.1", "SQL:INSERT": "16.1", "SQL:SELECT": "16.1", "SQL:WHERE": "16.3", "SQL:AND": "16.3",
+    "SQL:OR": "16.3", "SQL:ORDER": "16.4", "SQL:DESC": "16.4", "SQL:LIMIT": "16.4", "SQL:COUNT": "16.5",
+    "SQL:SUM": "16.5", "SQL:AVG": "16.5", "SQL:MIN": "16.5", "SQL:MAX": "16.5", "SQL:AS": "16.5",
+    "SQL:GROUP": "16.6", "SQL:HAVING": "16.6", "SQL:JOIN": "16.7", "SQL:ON": "16.7", "SQL:UPDATE": "16.8",
+    "SQL:DELETE": "16.8", "SQL:PRIMARY": "16.9", "SQL:DROP": "16.9",
 }
+PALAVRAS_SQL = {k[4:] for k in ENSINA if k.startswith("SQL:")}
 
 
 def falha(onde, msg):
@@ -70,7 +82,14 @@ def falha(onde, msg):
 
 
 def rodar(codigo, entradas=(), arquivos=None):
-    r = json.loads(_run(codigo, list(entradas), json.dumps(arquivos or {})))
+    # cada execução numa pasta vazia, como no navegador (um banco .db não sobra de uma para outra)
+    antes = os.getcwd()
+    with tempfile.TemporaryDirectory() as pasta:
+        os.chdir(pasta)
+        try:
+            r = json.loads(_run(codigo, list(entradas), json.dumps(arquivos or {})))
+        finally:
+            os.chdir(antes)
     saida = "".join(t for k, t in r["partes"] if k == "o")
     return saida, r["erro"]
 
@@ -155,6 +174,8 @@ def recursos(codigo):
         for t in tokenize.generate_tokens(io.StringIO(codigo).readline):
             if t.type in (tokenize.NAME, tokenize.OP):
                 achados.add(t.string)
+            elif t.type == tokenize.STRING and "sqlite3" in codigo:  # só textos de quem usa banco
+                achados.update("SQL:" + p for p in re.findall(r"\b[A-Z]+\b", t.string) if p in PALAVRAS_SQL)
     except (tokenize.TokenError, IndentationError, SyntaxError):
         pass  # código quebrado de propósito (ex.: exercício de achar o erro)
     return achados
@@ -174,6 +195,21 @@ def conferir_ordem():
             for r in recursos(codigo or ""):
                 if r in ENSINA and ENSINA[r] in pos and pos[ENSINA[r]] > pos[limite]:
                     falha(onde, f"usa {r!r}, que só é ensinado no degrau {ENSINA[r]}")
+
+    def so_memoria(onde, *codigos):
+        """Fora dos projetos, o banco é sempre ":memory:" (o app não tem disco)."""
+        for codigo in codigos:
+            for arg in re.findall(r"sqlite3\.connect\(([^)]*)\)", codigo or ""):
+                if arg.strip() not in ('":memory:"', "':memory:'"):
+                    falha(onde, f"sqlite3.connect({arg}): fora dos projetos, use \":memory:\"")
+
+    for d in conteudo.DEGRAUS:
+        so_memoria(f"degrau {d['id']}", d["exemplo"], d["prever"]["codigo"], d["investigar"]["codigo"],
+                   d["exercicio"]["solucao"], d["exercicio"]["inicial"], d["desafio"]["solucao"], d["desafio"]["inicial"])
+    for m in conteudo.MINI:
+        so_memoria(f"mini {m['id']}", m["solucao"], m["inicial"])
+    for b, qs in conteudo.TESTES.items():
+        so_memoria(f"teste {b}", *(q["codigo"] for q in qs))
 
     for d in conteudo.DEGRAUS:
         qs = [d["prever"], d["investigar"]]

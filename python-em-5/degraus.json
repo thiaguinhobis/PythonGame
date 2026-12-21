@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "harness": "# Roda o código do aluno e devolve a saída separada da entrada digitada.\n# O mesmo arquivo roda no app (Brython) e no validar.py (CPython), para os\n# dois conferirem do mesmo jeito.\n#\n# Arquivos: o navegador não tem disco, então open() usa arquivos de mentira\n# guardados na memória. O exercício diz quais arquivos já existem.\nimport io\nimport json\nimport sys\nimport traceback\n\n\n# Consertos do Brython 3.14.3 (só valem lá; no CPython nada muda):\n# - re.fullmatch acha o texto, mas perde os grupos: vira re.match com \\Z no fim.\n# - deque(maxlen=...) dá TypeError: troca por uma deque simples, em Python puro.\n# - Sem conserto: \"\".split() e \"  \".split() devolvem [''] (no CPython: []). Evite no conteúdo.\nclass _Deque:\n    def __init__(self, iterable=(), maxlen=None):\n        self.maxlen = maxlen\n        self._itens = []\n        self.extend(iterable)\n\n    def _cortar(self, do_comeco):\n        while self.maxlen is not None and len(self._itens) > self.maxlen:\n            self._itens.pop(0 if do_comeco else -1)\n\n    def append(self, x):\n        self._itens.append(x)\n        self._cortar(True)\n\n    def appendleft(self, x):\n        self._itens.insert(0, x)\n        self._cortar(False)\n\n    def extend(self, iterable):\n        for x in iterable:\n            self.append(x)\n\n    def extendleft(self, iterable):\n        for x in iterable:\n            self.appendleft(x)\n\n    def pop(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop()\n\n    def popleft(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop(0)\n\n    def clear(self):\n        self._itens.clear()\n\n    def rotate(self, n=1):\n        if self._itens:\n            n %= len(self._itens)\n            self._itens[:] = self._itens[-n:] + self._itens[:-n]\n\n    def count(self, x):\n        return self._itens.count(x)\n\n    def index(self, x):\n        return self._itens.index(x)\n\n    def remove(self, x):\n        self._itens.remove(x)\n\n    def reverse(self):\n        self._itens.reverse()\n\n    def __len__(self):\n        return len(self._itens)\n\n    def __iter__(self):\n        return iter(self._itens)\n\n    def __reversed__(self):\n        return reversed(self._itens)\n\n    def __getitem__(self, i):\n        return self._itens[i]\n\n    def __setitem__(self, i, x):\n        self._itens[i] = x\n\n    def __contains__(self, x):\n        return x in self._itens\n\n    def __eq__(self, outro):\n        return isinstance(outro, _Deque) and self._itens == outro._itens\n\n    def __repr__(self):\n        if self.maxlen is None:\n            return f\"deque({self._itens!r})\"\n        return f\"deque({self._itens!r}, maxlen={self.maxlen})\"\n\n\ndef _consertar_brython(codigo):\n    \"\"\"Só importa re e collections quando o código usa, para o app abrir rápido.\"\"\"\n    if sys.implementation.name.lower() != \"brython\":\n        return\n    if \"fullmatch\" in codigo:\n        import re\n        if not getattr(re.fullmatch, \"_consertado\", False):\n            original = re.fullmatch\n\n            def _fullmatch(pattern, string, flags=0):\n                if isinstance(pattern, str):\n                    return re.match(\"(?:\" + pattern + r\")\\Z\", string, flags)\n                return original(pattern, string, flags)\n\n            _fullmatch._consertado = True\n            re.fullmatch = _fullmatch\n    if \"deque\" in codigo:\n        import collections\n        collections.deque = _Deque\n    if \"DictWriter\" in codigo:\n        # o writer do Brython não aceita a linha como gerador: vira lista.\n        import csv\n        if not getattr(csv.DictWriter._dict_to_list, \"_consertado\", False):\n            original_csv = csv.DictWriter._dict_to_list\n\n            def _dict_to_list(self, rowdict):\n                return list(original_csv(self, rowdict))\n\n            _dict_to_list._consertado = True\n            csv.DictWriter._dict_to_list = _dict_to_list\n    if \"sort_keys\" in codigo:\n        # o json do Brython ignora sort_keys: ordenamos antes.\n        import json as _json\n        if not getattr(_json.dumps, \"_consertado\", False):\n            dumps_original = _json.dumps\n\n            def _ordenar(o):\n                if isinstance(o, dict):\n                    return {k: _ordenar(o[k]) for k in sorted(o)}\n                if isinstance(o, (list, tuple)):\n                    return [_ordenar(x) for x in o]\n                return o\n\n            def _dumps(obj, *args, sort_keys=False, **kwargs):\n                return dumps_original(_ordenar(obj) if sort_keys else obj, *args, **kwargs)\n\n            def _dump(obj, fp, *args, **kwargs):\n                fp.write(_dumps(obj, *args, **kwargs))\n\n            _dumps._consertado = True\n            _json.dumps, _json.dump = _dumps, _dump\n\nclass _Saida:\n    def __init__(self, partes):\n        self.partes = partes\n\n    def write(self, texto):\n        if texto:\n            self.partes.append([\"o\", texto])\n        return len(texto)\n\n    def flush(self):\n        pass\n\n\nclass _Arquivo:\n    \"\"\"Um arquivo de texto que vive na memória; ao fechar, grava no disco de mentira.\n    (Não herda de io.StringIO porque, no Brython, a herança quebra.)\"\"\"\n\n    def __init__(self, disco, nome, modo, texto):\n        self._disco, self._nome, self._modo = disco, nome, modo\n        self._texto, self._pos, self.closed = texto, 0, False\n        self.name, self.mode = nome, modo\n        if \"a\" in modo:\n            self._pos = len(texto)\n\n    def _aberto(self):\n        if self.closed:\n            raise ValueError(\"I/O operation on closed file.\")\n\n    def read(self, n=-1):\n        self._aberto()\n        fim = len(self._texto) if n is None or n < 0 else self._pos + n\n        pedaco = self._texto[self._pos:fim]\n        self._pos += len(pedaco)\n        return pedaco\n\n    def readline(self):\n        self._aberto()\n        i = self._texto.find(\"\\n\", self._pos)\n        fim = len(self._texto) if i < 0 else i + 1\n        linha = self._texto[self._pos:fim]\n        self._pos = fim\n        return linha\n\n    def readlines(self):\n        return list(self)\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        linha = self.readline()\n        if not linha:\n            raise StopIteration\n        return linha\n\n    def write(self, texto):\n        self._aberto()\n        if \"r\" in self._modo and \"+\" not in self._modo:\n            raise io.UnsupportedOperation(\"not writable\")\n        texto = str(texto)\n        self._texto = self._texto[:self._pos] + texto + self._texto[self._pos + len(texto):]\n        self._pos += len(texto)\n        return len(texto)\n\n    def writelines(self, linhas):\n        for linha in linhas:\n            self.write(linha)\n\n    def seek(self, pos, de=0):\n        self._pos = pos if de == 0 else len(self._texto) + pos if de == 2 else self._pos + pos\n        return self._pos\n\n    def flush(self):\n        pass\n\n    def close(self):\n        if not self.closed and (\"w\" in self._modo or \"a\" in self._modo):\n            self._disco[self._nome] = self._texto\n        self.closed = True\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *erro):\n        self.close()\n        return False\n\n\ndef _abridor(disco):\n    def _open(nome, modo=\"r\", encoding=None, newline=None):\n        nome = str(nome)\n        if \"b\" in modo:\n            raise ValueError(\"aqui no app só há arquivos de texto (sem 'b' no modo)\")\n        if \"r\" in modo:\n            if nome not in disco:\n                raise FileNotFoundError(f\"[Errno 2] No such file or directory: '{nome}'\")\n            texto = disco[nome] if newline is not None else disco[nome].replace(\"\\r\\n\", \"\\n\")\n            return _Arquivo(disco, nome, modo, texto)\n        if \"a\" in modo:\n            return _Arquivo(disco, nome, modo, disco.get(nome, \"\"))\n        if \"w\" in modo or \"x\" in modo:\n            return _Arquivo(disco, nome, \"w\", \"\")\n        raise ValueError(f\"invalid mode: '{modo}'\")\n    return _open\n\n\ndef _run(codigo, entradas, arquivos=\"{}\"):\n    partes = []\n    fila = list(entradas)\n    disco = dict(json.loads(arquivos) if isinstance(arquivos, str) else (arquivos or {}))\n\n    def _input(pergunta=\"\"):\n        if not fila:\n            raise EOFError(\"o programa pediu mais input() do que o exercício fornece\")\n        valor = fila.pop(0)\n        partes.append([\"i\", str(pergunta) + valor + \"\\n\"])\n        return valor\n\n    _consertar_brython(codigo)\n    ambiente = {\"__name__\": \"__main__\", \"input\": _input, \"open\": _abridor(disco)}\n    antigo = sys.stdout\n    sys.stdout = _Saida(partes)\n    erro = None\n    try:\n        # exec direto do texto: no Brython, compile() quebra funções com anotação de tipo\n        exec(codigo, ambiente)\n    except BaseException as e:  # o aluno pode errar de qualquer jeito\n        linha = None\n        for quadro in traceback.extract_tb(e.__traceback__):\n            if quadro.filename in (\"<string>\", \"<seu código>\"):\n                linha = quadro.lineno\n        if linha is None:\n            linha = getattr(e, \"lineno\", None)\n        texto = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        tipo, msg = type(e).__name__, str(e)\n        if tipo == \"JavascriptError\" and \"XMLHttpRequest\" in msg:\n            # no Brython, importar um módulo que não existe vira um erro de rede\n            tipo = \"ModuleNotFoundError\"\n            msg = texto = \"ModuleNotFoundError: esse módulo não existe (confira o nome no import)\"\n        erro = {\"tipo\": tipo, \"msg\": msg, \"linha\": linha, \"texto\": texto}\n    finally:\n        sys.stdout = antigo\n    return json.dumps({\"partes\": partes, \"erro\": erro})\n",
+ "harness": "# Roda o código do aluno e devolve a saída separada da entrada digitada.\n# O mesmo arquivo roda no app (Brython) e no validar.py (CPython), para os\n# dois conferirem do mesmo jeito.\n#\n# Arquivos: o navegador não tem disco, então open() usa arquivos de mentira\n# guardados na memória. O exercício diz quais arquivos já existem.\nimport io\nimport json\nimport sys\nimport traceback\n\n\n# Consertos do Brython 3.14.3 (só valem lá; no CPython nada muda):\n# - re.fullmatch acha o texto, mas perde os grupos: vira re.match com \\Z no fim.\n# - deque(maxlen=...) dá TypeError: troca por uma deque simples, em Python puro.\n# - Sem conserto: \"\".split() e \"  \".split() devolvem [''] (no CPython: []). Evite no conteúdo.\nclass _Deque:\n    def __init__(self, iterable=(), maxlen=None):\n        self.maxlen = maxlen\n        self._itens = []\n        self.extend(iterable)\n\n    def _cortar(self, do_comeco):\n        while self.maxlen is not None and len(self._itens) > self.maxlen:\n            self._itens.pop(0 if do_comeco else -1)\n\n    def append(self, x):\n        self._itens.append(x)\n        self._cortar(True)\n\n    def appendleft(self, x):\n        self._itens.insert(0, x)\n        self._cortar(False)\n\n    def extend(self, iterable):\n        for x in iterable:\n            self.append(x)\n\n    def extendleft(self, iterable):\n        for x in iterable:\n            self.appendleft(x)\n\n    def pop(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop()\n\n    def popleft(self):\n        if not self._itens:\n            raise IndexError(\"pop from an empty deque\")\n        return self._itens.pop(0)\n\n    def clear(self):\n        self._itens.clear()\n\n    def rotate(self, n=1):\n        if self._itens:\n            n %= len(self._itens)\n            self._itens[:] = self._itens[-n:] + self._itens[:-n]\n\n    def count(self, x):\n        return self._itens.count(x)\n\n    def index(self, x):\n        return self._itens.index(x)\n\n    def remove(self, x):\n        self._itens.remove(x)\n\n    def reverse(self):\n        self._itens.reverse()\n\n    def __len__(self):\n        return len(self._itens)\n\n    def __iter__(self):\n        return iter(self._itens)\n\n    def __reversed__(self):\n        return reversed(self._itens)\n\n    def __getitem__(self, i):\n        return self._itens[i]\n\n    def __setitem__(self, i, x):\n        self._itens[i] = x\n\n    def __contains__(self, x):\n        return x in self._itens\n\n    def __eq__(self, outro):\n        return isinstance(outro, _Deque) and self._itens == outro._itens\n\n    def __repr__(self):\n        if self.maxlen is None:\n            return f\"deque({self._itens!r})\"\n        return f\"deque({self._itens!r}, maxlen={self.maxlen})\"\n\n\ndef _sqlite3_do_navegador():\n    \"\"\"O Brython não tem sqlite3. Este módulo imita o pedaço que o app ensina,\n    usando o SQLite de verdade compilado para JavaScript (sql.js, que o worker\n    carrega antes de rodar um código que usa sqlite3).\"\"\"\n    import types\n    from browser import self as _w\n\n    mod = types.ModuleType(\"sqlite3\")\n\n    class Error(Exception):\n        pass\n\n    class DatabaseError(Error):\n        pass\n\n    class OperationalError(DatabaseError):\n        pass\n\n    class IntegrityError(DatabaseError):\n        pass\n\n    class ProgrammingError(DatabaseError):\n        pass\n\n    for _classe in (Error, DatabaseError, OperationalError, IntegrityError, ProgrammingError):\n        _classe.__module__ = \"sqlite3\"\n        _classe.__qualname__ = _classe.__name__\n\n    def _erro(e):\n        msg = str(e)\n        if \"Error: \" in msg:\n            msg = msg.split(\"Error: \", 1)[1]\n        msg = msg.strip()\n        if \"constraint failed\" in msg:\n            return IntegrityError(msg)\n        return OperationalError(msg)\n\n    def _ler_sql(sql):\n        \"\"\"Conta os ? e os :nome fora de textos e diz se há mais de um comando.\"\"\"\n        posicionais, nomes, i, n, varios = 0, [], 0, len(sql), False\n        while i < n:\n            c = sql[i]\n            if c in \"'\\\"\":\n                fim = sql.find(c, i + 1)\n                i = n if fim < 0 else fim + 1\n                continue\n            if sql.startswith(\"--\", i):\n                fim = sql.find(\"\\n\", i)\n                i = n if fim < 0 else fim + 1\n                continue\n            if c == \"?\":\n                posicionais += 1\n            elif c == \":\" and i + 1 < n and (sql[i + 1].isalpha() or sql[i + 1] == \"_\"):\n                j = i + 1\n                while j < n and (sql[j].isalnum() or sql[j] == \"_\"):\n                    j += 1\n                nomes.append(sql[i + 1:j])\n                i = j\n                continue\n            elif c == \";\" and sql[i + 1:].strip():\n                varios = True\n            i += 1\n        return posicionais, nomes, varios\n\n    def _conferir_parametros(sql, params):\n        posicionais, nomes, varios = _ler_sql(sql)\n        if varios:\n            raise ProgrammingError(\"You can only execute one statement at a time.\")\n        if isinstance(params, dict):\n            if posicionais:\n                raise ProgrammingError(\"Binding 1 has no name, but you supplied a dictionary (which has only names).\")\n            for nome in nomes:\n                if nome not in params:\n                    raise ProgrammingError(f\"You did not supply a value for binding parameter :{nome}.\")\n            return {k: params[k] for k in nomes}\n        if not isinstance(params, (tuple, list, str)):\n            raise ProgrammingError(\"parameters are of unsupported type\")\n        params = list(params)\n        usados = posicionais + len(nomes)\n        if len(params) != usados:\n            raise ProgrammingError(f\"Incorrect number of bindings supplied. The current statement uses {usados}, and there are {len(params)} supplied.\")\n        return params\n\n    def _js(params):\n        # via JSON, para virar um objeto JS puro (o float do Brython não passa direto)\n        if isinstance(params, dict):\n            return _w.JSON.parse(json.dumps({\":\" + k: _valor_js(v) for k, v in params.items()}))\n        return _w.JSON.parse(json.dumps([_valor_js(v) for v in params]))\n\n    def _valor_js(v):\n        if isinstance(v, bool):\n            return int(v)\n        if v is None or isinstance(v, (int, float, str)):\n            return v\n        raise ProgrammingError(f\"Error binding parameter: type '{type(v).__name__}' is not supported\")\n\n    def _ponteiro(stmt):\n        # o endereço do comando no SQLite: a maior propriedade numérica do objeto\n        nums = [getattr(stmt, k) for k in _w.Object.keys(stmt)]\n        nums = [n for n in nums if isinstance(n, int)]\n        return max(nums) if nums else 0\n\n    def _linha(stmt, n):\n        # via JSON para virar Python puro; a coluna REAL (tipo 2) volta como float,\n        # senão 20.0 viraria 20 (o JavaScript não separa um do outro)\n        valores = json.loads(_w.JSON.stringify(stmt.get()))\n        p = _ponteiro(stmt)\n        if p and hasattr(_w.SQL, \"_sqlite3_column_type\"):\n            for i in range(n):\n                if isinstance(valores[i], int) and _w.SQL._sqlite3_column_type(p, i) == 2:\n                    valores[i] = float(valores[i])\n        return tuple(valores)\n\n    bancos = {}\n\n    class Cursor:\n        def __init__(self, con):\n            self.connection = con\n            self._linhas, self.description = [], None\n            self.rowcount, self.lastrowid, self.arraysize = -1, None, 1\n\n        def execute(self, sql, params=()):\n            con = self.connection\n            con._conferir()\n            comando = sql.lstrip().split(None, 1)[0].upper() if sql.strip() else \"\"\n            if comando in (\"INSERT\", \"UPDATE\", \"DELETE\", \"REPLACE\") and not con._em_transacao:\n                con._db.run(\"BEGIN\")\n                con._em_transacao = True\n            if comando in (\"BEGIN\",):\n                con._em_transacao = True\n            if comando in (\"COMMIT\", \"END\", \"ROLLBACK\"):\n                con._em_transacao = False\n            params = _conferir_parametros(sql, params)\n            try:\n                # (stmt.bind não serve: no Brython, .bind de um objeto JS vira addEventListener)\n                stmt = con._db.prepare(sql, _js(params)) if params else con._db.prepare(sql)\n            except Exception as e:\n                raise _erro(e) from None\n            linhas = []\n            try:\n                nomes = list(stmt.getColumnNames())\n                while stmt.step():\n                    linhas.append(_linha(stmt, len(nomes)))\n            except Exception as e:\n                stmt.free()\n                raise _erro(e) from None\n            stmt.free()\n            self._linhas = linhas\n            self.description = tuple((n, None, None, None, None, None, None) for n in nomes) if nomes else None\n            if comando in (\"INSERT\", \"UPDATE\", \"DELETE\", \"REPLACE\"):\n                self.rowcount = con._db.getRowsModified()\n                if comando in (\"INSERT\", \"REPLACE\"):\n                    self.lastrowid = con._db.exec(\"SELECT last_insert_rowid()\")[0].values[0][0]\n            else:\n                self.rowcount = -1\n            con.total_changes = con._db.exec(\"SELECT total_changes()\")[0].values[0][0]\n            return self\n\n        def executemany(self, sql, seq):\n            total = 0\n            for params in seq:\n                self.execute(sql, params)\n                total += max(self.rowcount, 0)\n            self.rowcount = total\n            return self\n\n        def executescript(self, script):\n            con = self.connection\n            con._conferir()\n            if con._em_transacao:\n                con._db.run(\"COMMIT\")\n                con._em_transacao = False\n            try:\n                con._db.exec(script)\n            except Exception as e:\n                raise _erro(e) from None\n            return self\n\n        def fetchone(self):\n            return self._linhas.pop(0) if self._linhas else None\n\n        def fetchall(self):\n            linhas, self._linhas = self._linhas, []\n            return linhas\n\n        def fetchmany(self, size=None):\n            n = self.arraysize if size is None else size\n            linhas, self._linhas = self._linhas[:n], self._linhas[n:]\n            return linhas\n\n        def __iter__(self):\n            return self\n\n        def __next__(self):\n            if not self._linhas:\n                raise StopIteration\n            return self._linhas.pop(0)\n\n        def close(self):\n            self._linhas = []\n\n    class Connection:\n        def __init__(self, nome):\n            if nome == \":memory:\" or nome not in bancos:\n                db = _w.SQL.Database.new()\n                if nome != \":memory:\":\n                    bancos[nome] = db\n            else:\n                db = bancos[nome]\n            self._db, self._em_transacao, self._fechada = db, False, False\n            self.total_changes = 0\n            self.row_factory = None\n\n        def _conferir(self):\n            if self._fechada:\n                raise ProgrammingError(\"Cannot operate on a closed database.\")\n\n        def cursor(self):\n            self._conferir()\n            return Cursor(self)\n\n        def execute(self, sql, params=()):\n            return Cursor(self).execute(sql, params)\n\n        def executemany(self, sql, seq):\n            return Cursor(self).executemany(sql, seq)\n\n        def executescript(self, script):\n            return Cursor(self).executescript(script)\n\n        def commit(self):\n            self._conferir()\n            if self._em_transacao:\n                self._db.run(\"COMMIT\")\n                self._em_transacao = False\n\n        def rollback(self):\n            self._conferir()\n            if self._em_transacao:\n                self._db.run(\"ROLLBACK\")\n                self._em_transacao = False\n\n        def close(self):\n            if not self._fechada:\n                self.rollback()\n                self._fechada = True\n\n        def __enter__(self):\n            return self\n\n        def __exit__(self, tipo, valor, tb):\n            if tipo is None:\n                self.commit()\n            else:\n                self.rollback()\n            return False\n\n    def connect(nome, *args, **kwargs):\n        return Connection(str(nome))\n\n    for nome, obj in list(locals().items()):\n        if not nome.startswith(\"_\") and nome not in (\"mod\", \"types\", \"bancos\", \"nome\", \"obj\", \"args\", \"kwargs\"):\n            setattr(mod, nome, obj)\n    mod.sqlite_version = str(_w.SQL_VERSAO) if hasattr(_w, \"SQL_VERSAO\") else \"3\"\n    mod.PARSE_DECLTYPES = 1\n    return mod\n\n\ndef _consertar_brython(codigo):\n    \"\"\"Só importa re e collections quando o código usa, para o app abrir rápido.\"\"\"\n    if sys.implementation.name.lower() != \"brython\":\n        return\n    if \"fullmatch\" in codigo:\n        import re\n        if not getattr(re.fullmatch, \"_consertado\", False):\n            original = re.fullmatch\n\n            def _fullmatch(pattern, string, flags=0):\n                if isinstance(pattern, str):\n                    return re.match(\"(?:\" + pattern + r\")\\Z\", string, flags)\n                return original(pattern, string, flags)\n\n            _fullmatch._consertado = True\n            re.fullmatch = _fullmatch\n    if \"sqlite3\" in codigo:\n        # um banco novo a cada execução, como um programa que acabou de abrir\n        sys.modules[\"sqlite3\"] = _sqlite3_do_navegador()\n    if \"deque\" in codigo:\n        import collections\n        collections.deque = _Deque\n    if \"DictWriter\" in codigo:\n        # o writer do Brython não aceita a linha como gerador: vira lista.\n        import csv\n        if not getattr(csv.DictWriter._dict_to_list, \"_consertado\", False):\n            original_csv = csv.DictWriter._dict_to_list\n\n            def _dict_to_list(self, rowdict):\n                return list(original_csv(self, rowdict))\n\n            _dict_to_list._consertado = True\n            csv.DictWriter._dict_to_list = _dict_to_list\n    if \"sort_keys\" in codigo:\n        # o json do Brython ignora sort_keys: ordenamos antes.\n        import json as _json\n        if not getattr(_json.dumps, \"_consertado\", False):\n            dumps_original = _json.dumps\n\n            def _ordenar(o):\n                if isinstance(o, dict):\n                    return {k: _ordenar(o[k]) for k in sorted(o)}\n                if isinstance(o, (list, tuple)):\n                    return [_ordenar(x) for x in o]\n                return o\n\n            def _dumps(obj, *args, sort_keys=False, **kwargs):\n                return dumps_original(_ordenar(obj) if sort_keys else obj, *args, **kwargs)\n\n            def _dump(obj, fp, *args, **kwargs):\n                fp.write(_dumps(obj, *args, **kwargs))\n\n            _dumps._consertado = True\n            _json.dumps, _json.dump = _dumps, _dump\n\nclass _Saida:\n    def __init__(self, partes):\n        self.partes = partes\n\n    def write(self, texto):\n        if texto:\n            self.partes.append([\"o\", texto])\n        return len(texto)\n\n    def flush(self):\n        pass\n\n\nclass _Arquivo:\n    \"\"\"Um arquivo de texto que vive na memória; ao fechar, grava no disco de mentira.\n    (Não herda de io.StringIO porque, no Brython, a herança quebra.)\"\"\"\n\n    def __init__(self, disco, nome, modo, texto):\n        self._disco, self._nome, self._modo = disco, nome, modo\n        self._texto, self._pos, self.closed = texto, 0, False\n        self.name, self.mode = nome, modo\n        if \"a\" in modo:\n            self._pos = len(texto)\n\n    def _aberto(self):\n        if self.closed:\n            raise ValueError(\"I/O operation on closed file.\")\n\n    def read(self, n=-1):\n        self._aberto()\n        fim = len(self._texto) if n is None or n < 0 else self._pos + n\n        pedaco = self._texto[self._pos:fim]\n        self._pos += len(pedaco)\n        return pedaco\n\n    def readline(self):\n        self._aberto()\n        i = self._texto.find(\"\\n\", self._pos)\n        fim = len(self._texto) if i < 0 else i + 1\n        linha = self._texto[self._pos:fim]\n        self._pos = fim\n        return linha\n\n    def readlines(self):\n        return list(self)\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        linha = self.readline()\n        if not linha:\n            raise StopIteration\n        return linha\n\n    def write(self, texto):\n        self._aberto()\n        if \"r\" in self._modo and \"+\" not in self._modo:\n            raise io.UnsupportedOperation(\"not writable\")\n        texto = str(texto)\n        self._texto = self._texto[:self._pos] + texto + self._texto[self._pos + len(texto):]\n        self._pos += len(texto)\n        return len(texto)\n\n    def writelines(self, linhas):\n        for linha in linhas:\n            self.write(linha)\n\n    def seek(self, pos, de=0):\n        self._pos = pos if de == 0 else len(self._texto) + pos if de == 2 else self._pos + pos\n        return self._pos\n\n    def flush(self):\n        pass\n\n    def close(self):\n        if not self.closed and (\"w\" in self._modo or \"a\" in self._modo):\n            self._disco[self._nome] = self._texto\n        self.closed = True\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, *erro):\n        self.close()\n        return False\n\n\ndef _abridor(disco):\n    def _open(nome, modo=\"r\", encoding=None, newline=None):\n        nome = str(nome)\n        if \"b\" in modo:\n            raise ValueError(\"aqui no app só há arquivos de texto (sem 'b' no modo)\")\n        if \"r\" in modo:\n            if nome not in disco:\n                raise FileNotFoundError(f\"[Errno 2] No such file or directory: '{nome}'\")\n            texto = disco[nome] if newline is not None else disco[nome].replace(\"\\r\\n\", \"\\n\")\n            return _Arquivo(disco, nome, modo, texto)\n        if \"a\" in modo:\n            return _Arquivo(disco, nome, modo, disco.get(nome, \"\"))\n        if \"w\" in modo or \"x\" in modo:\n            return _Arquivo(disco, nome, \"w\", \"\")\n        raise ValueError(f\"invalid mode: '{modo}'\")\n    return _open\n\n\ndef _run(codigo, entradas, arquivos=\"{}\"):\n    partes = []\n    fila = list(entradas)\n    disco = dict(json.loads(arquivos) if isinstance(arquivos, str) else (arquivos or {}))\n\n    def _input(pergunta=\"\"):\n        if not fila:\n            raise EOFError(\"o programa pediu mais input() do que o exercício fornece\")\n        valor = fila.pop(0)\n        partes.append([\"i\", str(pergunta) + valor + \"\\n\"])\n        return valor\n\n    _consertar_brython(codigo)\n    ambiente = {\"__name__\": \"__main__\", \"input\": _input, \"open\": _abridor(disco)}\n    antigo = sys.stdout\n    sys.stdout = _Saida(partes)\n    erro = None\n    try:\n        # exec direto do texto: no Brython, compile() quebra funções com anotação de tipo\n        exec(codigo, ambiente)\n    except BaseException as e:  # o aluno pode errar de qualquer jeito\n        linha = None\n        for quadro in traceback.extract_tb(e.__traceback__):\n            if quadro.filename in (\"<string>\", \"<seu código>\"):\n                linha = quadro.lineno\n        if linha is None:\n            linha = getattr(e, \"lineno\", None)\n        texto = \"\".join(traceback.format_exception_only(type(e), e)).strip()\n        tipo, msg = type(e).__name__, str(e)\n        if type(e).__module__ == \"sqlite3\":\n            texto = f\"sqlite3.{tipo}: {msg}\"\n        if tipo == \"JavascriptError\" and \"XMLHttpRequest\" in msg:\n            # no Brython, importar um módulo que não existe vira um erro de rede\n            tipo = \"ModuleNotFoundError\"\n            msg = texto = \"ModuleNotFoundError: esse módulo não existe (confira o nome no import)\"\n        erro = {\"tipo\": tipo, \"msg\": msg, \"linha\": linha, \"texto\": texto}\n    finally:\n        sys.stdout = antigo\n    return json.dumps({\"partes\": partes, \"erro\": erro})\n",
  "blocos": [
   {
    "id": 0,
@@ -81,6 +81,11 @@
    "id": 15,
    "titulo": "Ferramentas profissionais",
    "resumo": "O que separa quem programa de quem trabalha com programação: testes, estilo, algoritmos, decorators, revisão de código de IA e APIs."
+  },
+  {
+   "id": 16,
+   "titulo": "Bancos de dados com SQL",
+   "resumo": "Guardar e consultar dados como as empresas fazem: tabelas, SQL, filtros, rankings, totais por grupo e junção de tabelas, tudo pelo Python."
   }
  ],
  "degraus": [
@@ -12900,6 +12905,820 @@
     ],
     "solucao": "import json\n\nrespostas = [(503, \"\"), (503, \"\"), (200, '{\"ok\": true}')]\n\ndef api_instavel():\n    return respostas.pop(0)\n\ndef buscar_com_retry(func, tentativas=3):\n    for i in range(1, tentativas + 1):\n        status, corpo = func()\n        print(f\"Tentativa {i}: {status}\")\n        if status == 200:\n            return json.loads(corpo)\n    return None\n\nprint(\"Dados:\", buscar_com_retry(api_instavel))"
    }
+  },
+  {
+   "id": "16.1",
+   "bloco": 16,
+   "titulo": "Banco de dados, tabela e SQL",
+   "termos": [
+    "database",
+    "table",
+    "row",
+    "column",
+    "query"
+   ],
+   "video": [],
+   "cartao": "Um **banco de dados** guarda tabelas: ==linhas são registros, colunas são campos==. Com ele se fala em **SQL**, que no Python vai dentro de um texto. O Python já traz o SQLite: `sqlite3.connect(\":memory:\")` abre um banco, `con.execute(\"...\")` manda um comando e `.fetchall()` traz as linhas como **lista de tuplas**.",
+   "exemplo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (nome TEXT, cidade TEXT)\")\ncon.execute(\"INSERT INTO clientes VALUES ('AgroVale', 'Sorocaba')\")\ncon.execute(\"INSERT INTO clientes VALUES ('Rio Azul', 'Itu')\")\nlinhas = con.execute(\"SELECT * FROM clientes\").fetchall()\nprint(linhas)\nfor nome, cidade in linhas:\n    print(nome, \"fica em\", cidade)",
+   "prever": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (sensor TEXT, litros INTEGER)\")\ncon.execute(\"INSERT INTO t VALUES ('S1', 120)\")\nprint(con.execute(\"SELECT * FROM t\").fetchall())",
+    "opcoes": [
+     "[('S1', 120)]",
+     "S1 120",
+     "('S1', 120)",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "`fetchall()` devolve ==uma lista de tuplas==, uma tupla por linha, mesmo quando só existe uma linha.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Para o Python é só um texto; quem entende o SQL é o SQLite",
+     "Porque SQL é um tipo de comentário",
+     "Porque as aspas traduzem o SQL para Python",
+     "Não precisa de aspas"
+    ],
+    "certa": 0,
+    "explicacao": "O Python não lê SQL: ele ==entrega o texto ao SQLite==, que executa. Por isso um erro no SQL só aparece quando a linha roda.",
+    "confere": false,
+    "pergunta": "Por que o comando `SELECT * FROM clientes` vai entre aspas no código Python?"
+   },
+   "exercicio": {
+    "enunciado": "Crie a tabela `sensores` com as colunas `codigo` e `cliente` (as duas TEXT), grave `S1` da `AgroVale` e `S2` da `Rio Azul` e mostre cada linha no formato `S1 -> AgroVale`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S1 -> AgroVale\nS2 -> Rio Azul"
+     }
+    ],
+    "deve": [
+     "CREATE TABLE",
+     "INSERT INTO",
+     "SELECT"
+    ],
+    "nao": [],
+    "dicas": [
+     "CREATE TABLE sensores (codigo TEXT, cliente TEXT) e depois um INSERT INTO para cada sensor, com os textos entre aspas simples.",
+     "Depois do SELECT * FROM sensores, use for codigo, cliente in linhas: e uma f-string."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE sensores (codigo TEXT, cliente TEXT)\")\ncon.execute(\"INSERT INTO sensores VALUES ('S1', 'AgroVale')\")\ncon.execute(\"INSERT INTO sensores VALUES ('S2', 'Rio Azul')\")\nfor codigo, cliente in con.execute(\"SELECT * FROM sensores\").fetchall():\n    print(f\"{codigo} -> {cliente}\")"
+   },
+   "desafio": {
+    "enunciado": "Crie a tabela `metas` (cliente TEXT, litros INTEGER) com AgroVale 200, Rio Azul 350 e Fazenda Sol 50. Mostre cada meta como `AgroVale: 200 L` e, no fim, `Total: 600 L`, somando no Python.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "AgroVale: 200 L\nRio Azul: 350 L\nFazenda Sol: 50 L\nTotal: 600 L"
+     }
+    ],
+    "deve": [
+     "CREATE TABLE metas",
+     "SELECT"
+    ],
+    "nao": [],
+    "dicas": [
+     "Três INSERT INTO metas VALUES (...). Números vão sem aspas.",
+     "Comece total = 0 e some litros dentro do for que mostra as linhas."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE metas (cliente TEXT, litros INTEGER)\")\ncon.execute(\"INSERT INTO metas VALUES ('AgroVale', 200)\")\ncon.execute(\"INSERT INTO metas VALUES ('Rio Azul', 350)\")\ncon.execute(\"INSERT INTO metas VALUES ('Fazenda Sol', 50)\")\ntotal = 0\nfor cliente, litros in con.execute(\"SELECT * FROM metas\").fetchall():\n    print(f\"{cliente}: {litros} L\")\n    total += litros\nprint(f\"Total: {total} L\")"
+   }
+  },
+  {
+   "id": "16.2",
+   "bloco": 16,
+   "titulo": "Gravar valores com ? (e por que nunca f-string)",
+   "termos": [
+    "parameter",
+    "placeholder",
+    "SQL injection"
+   ],
+   "video": [],
+   "cartao": "Para gravar valores de variáveis, ==nunca monte o SQL com f-string==: um texto malicioso vira comando (é a **injeção de SQL**). Ponha um `?` no lugar de cada valor e passe uma tupla: `con.execute(\"INSERT INTO t VALUES (?, ?)\", (nome, litros))`. Para várias linhas, `executemany(sql, lista_de_tuplas)`. !!Um valor só ainda precisa de tupla!!: `(nome,)`.",
+   "exemplo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\nsensor, litros = \"S1\", 120\ncon.execute(\"INSERT INTO leituras VALUES (?, ?)\", (sensor, litros))\nnovas = [(\"S2\", 95), (\"S3\", 300)]\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", novas)\nfor sensor, litros in con.execute(\"SELECT * FROM leituras\"):\n    print(sensor, litros)",
+   "prever": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (nome TEXT)\")\ncon.execute(\"INSERT INTO t VALUES (?)\", (\"AgroVale\"))\nprint(con.execute(\"SELECT * FROM t\").fetchall())",
+    "opcoes": [
+     "Dá ProgrammingError",
+     "[('AgroVale',)]",
+     "[('A',)]",
+     "Dá NameError"
+    ],
+    "certa": 0,
+    "explicacao": "`(\"AgroVale\")` sem vírgula é só um texto entre parênteses: o SQLite vê ==8 letras para 1 interrogação==. Com a vírgula, `(\"AgroVale\",)`, vira uma tupla de 1 item.",
+    "confere": true,
+    "erro": "ProgrammingError"
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "Passar o nome com ? e uma tupla",
+     "Montar o comando com f-string",
+     "Pôr o nome entre aspas simples dentro da f-string",
+     "Mostrar o nome com print antes de gravar"
+    ],
+    "certa": 0,
+    "explicacao": "Com `?`, o SQLite trata o que veio ==sempre como dado, nunca como comando==. Aspas na f-string não protegem: o próprio texto pode fechar as aspas.",
+    "confere": false,
+    "pergunta": "Um usuário digita como nome: `x'); DROP TABLE clientes; --`. O que protege o banco?"
+   },
+   "exercicio": {
+    "enunciado": "Leia leituras no formato `S1 120` até `fim` e grave cada uma na tabela `leituras` usando `?`. No fim, mostre cada linha como `S1: 120 L` e a quantidade: `3 leituras gravadas`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\n",
+    "casos": [
+     {
+      "entradas": [
+       "S1 120",
+       "S2 95",
+       "S3 300",
+       "fim"
+      ],
+      "esperado": "S1: 120 L\nS2: 95 L\nS3: 300 L\n3 leituras gravadas"
+     },
+     {
+      "entradas": [
+       "S7 40",
+       "S8 15",
+       "fim"
+      ],
+      "esperado": "S7: 40 L\nS8: 15 L\n2 leituras gravadas"
+     }
+    ],
+    "deve": [
+     "\\?"
+    ],
+    "nao": [
+     "f[\\\"']INSERT"
+    ],
+    "dicas": [
+     "sensor, litros = texto.split() e depois int(litros). O INSERT leva (?, ?) e a tupla (sensor, litros).",
+     "Guarde o fetchall() numa variável: o for mostra as linhas e len() dá a quantidade."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\nwhile True:\n    texto = input(\"Leitura (ou fim)? \")\n    if texto == \"fim\":\n        break\n    sensor, litros = texto.split()\n    con.execute(\"INSERT INTO leituras VALUES (?, ?)\", (sensor, int(litros)))\nlinhas = con.execute(\"SELECT * FROM leituras\").fetchall()\nfor sensor, litros in linhas:\n    print(f\"{sensor}: {litros} L\")\nprint(f\"{len(linhas)} leituras gravadas\")"
+   },
+   "desafio": {
+    "enunciado": "A lista `CLIENTES` do editor tem tuplas (nome, cidade). Grave todas com **um** `executemany`. Depois pergunte o nome e a cidade de um cliente novo e grave com `execute`. Mostre todos numerados: `1. AgroVale (Sorocaba)`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\nCLIENTES = [(\"AgroVale\", \"Sorocaba\"), (\"Rio Azul\", \"Itu\")]\ncon.execute(\"CREATE TABLE clientes (nome TEXT, cidade TEXT)\")\n",
+    "casos": [
+     {
+      "entradas": [
+       "Fazenda Sol",
+       "Tatuí"
+      ],
+      "esperado": "1. AgroVale (Sorocaba)\n2. Rio Azul (Itu)\n3. Fazenda Sol (Tatuí)"
+     }
+    ],
+    "deve": [
+     "executemany\\(",
+     "\\?"
+    ],
+    "nao": [
+     "f[\\\"']INSERT"
+    ],
+    "dicas": [
+     "con.executemany(\"INSERT INTO clientes VALUES (?, ?)\", CLIENTES) grava a lista de uma vez.",
+     "Para numerar, enumerate(linhas, 1) no for."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\nCLIENTES = [(\"AgroVale\", \"Sorocaba\"), (\"Rio Azul\", \"Itu\")]\ncon.execute(\"CREATE TABLE clientes (nome TEXT, cidade TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?)\", CLIENTES)\nnome = input(\"Nome? \")\ncidade = input(\"Cidade? \")\ncon.execute(\"INSERT INTO clientes VALUES (?, ?)\", (nome, cidade))\nfor n, (nome, cidade) in enumerate(con.execute(\"SELECT * FROM clientes\").fetchall(), 1):\n    print(f\"{n}. {nome} ({cidade})\")"
+   }
+  },
+  {
+   "id": "16.3",
+   "bloco": 16,
+   "titulo": "Escolher colunas e filtrar com WHERE",
+   "termos": [
+    "SELECT",
+    "WHERE",
+    "filter",
+    "condition"
+   ],
+   "video": [],
+   "cartao": "`SELECT sensor, litros FROM leituras` traz ==só as colunas pedidas==, na ordem pedida. `WHERE` filtra as linhas: `WHERE litros > 100` ou `WHERE cliente = ?`. No SQL, **igual é um sinal só** e as condições se juntam com `AND` e `OR`. Com `?`, você nem precisa de aspas no texto.",
+   "exemplo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nprint(con.execute(\"SELECT sensor, litros FROM leituras WHERE cliente = ?\", (\"Rio Azul\",)).fetchall())\ngrandes = con.execute(\"SELECT sensor FROM leituras WHERE litros >= ? AND cliente = ?\", (100, \"AgroVale\"))\nfor (sensor,) in grandes:\n    print(\"AgroVale gastou muito no\", sensor)",
+   "prever": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO t VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 95), (\"S3\", 300)])\nprint(con.execute(\"SELECT litros FROM t WHERE litros > 100\").fetchall())",
+    "opcoes": [
+     "[(120,), (300,)]",
+     "[120, 300]",
+     "[(95,), (120,), (300,)]",
+     "[('S1', 120), ('S3', 300)]"
+    ],
+    "certa": 0,
+    "explicacao": "Cada linha continua sendo uma tupla, ==mesmo com uma coluna só==: por isso a vírgula em `(120,)`.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (cliente TEXT)\")\ncon.execute(\"INSERT INTO t VALUES (?)\", (\"AgroVale\",))\nprint(len(con.execute(\"SELECT * FROM t WHERE cliente = ?\", (\"agrovale\",)).fetchall()))",
+    "opcoes": [
+     "0",
+     "1",
+     "Dá erro",
+     "agrovale"
+    ],
+    "certa": 0,
+    "explicacao": "O `=` do SQLite compara o texto letra por letra: ==maiúsculas contam==. AgroVale e agrovale são textos diferentes.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Pergunte um cliente e mostre os sensores dele com **mais de 100 L**, como `S3: 300 L`. Se não houver nenhum, mostre `Nada acima de 100 L`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [
+       "Rio Azul"
+      ],
+      "esperado": "S3: 300 L"
+     },
+     {
+      "entradas": [
+       "AgroVale"
+      ],
+      "esperado": "S1: 120 L"
+     },
+     {
+      "entradas": [
+       "Ninguém"
+      ],
+      "esperado": "Nada acima de 100 L"
+     }
+    ],
+    "deve": [
+     "WHERE",
+     "\\?"
+    ],
+    "nao": [],
+    "dicas": [
+     "WHERE cliente = ? AND litros > 100, com a tupla (cliente,).",
+     "Lista vazia é falsa: if not linhas: mostra o aviso."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\ncliente = input(\"Cliente? \")\nlinhas = con.execute(\"SELECT sensor, litros FROM leituras WHERE cliente = ? AND litros > 100\", (cliente,)).fetchall()\nif not linhas:\n    print(\"Nada acima de 100 L\")\nfor sensor, litros in linhas:\n    print(f\"{sensor}: {litros} L\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte um mínimo e um máximo de litros e mostre os sensores dentro da faixa (os limites contam), como `S1 (AgroVale): 120 L`. No fim, `Na faixa: 2`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [
+       "90",
+       "200"
+      ],
+      "esperado": "S1 (AgroVale): 120 L\nS2 (Rio Azul): 95 L\nNa faixa: 2"
+     },
+     {
+      "entradas": [
+       "235",
+       "300"
+      ],
+      "esperado": "S3 (Rio Azul): 300 L\nS5 (Fazenda Sol): 235 L\nNa faixa: 2"
+     },
+     {
+      "entradas": [
+       "500",
+       "900"
+      ],
+      "esperado": "Na faixa: 0"
+     }
+    ],
+    "deve": [
+     "WHERE",
+     "\\?"
+    ],
+    "nao": [],
+    "dicas": [
+     "WHERE litros >= ? AND litros <= ?, com os dois números convertidos com int().",
+     "SELECT sensor, cliente, litros traz as três colunas na ordem que você vai mostrar."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nminimo = int(input(\"Mínimo? \"))\nmaximo = int(input(\"Máximo? \"))\nlinhas = con.execute(\"SELECT sensor, cliente, litros FROM leituras WHERE litros >= ? AND litros <= ?\", (minimo, maximo)).fetchall()\nfor sensor, cliente, litros in linhas:\n    print(f\"{sensor} ({cliente}): {litros} L\")\nprint(\"Na faixa:\", len(linhas))"
+   }
+  },
+  {
+   "id": "16.4",
+   "bloco": 16,
+   "titulo": "Ordenar, limitar e buscar uma linha",
+   "termos": [
+    "ORDER BY",
+    "DESC",
+    "LIMIT",
+    "ranking"
+   ],
+   "video": [],
+   "cartao": "`ORDER BY litros` ordena do menor para o maior; `ORDER BY litros DESC`, do maior para o menor. `LIMIT 3` corta nas 3 primeiras: ==juntos, fazem um ranking==. Quando você espera uma linha só, `fetchone()` devolve **uma tupla, ou None** se nada foi achado.",
+   "exemplo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nprint(con.execute(\"SELECT sensor, litros FROM leituras ORDER BY litros DESC LIMIT 2\").fetchall())\nlinha = con.execute(\"SELECT cliente, litros FROM leituras WHERE sensor = ?\", (\"S4\",)).fetchone()\nprint(linha)\nif con.execute(\"SELECT * FROM leituras WHERE sensor = ?\", (\"S9\",)).fetchone() is None:\n    print(\"S9 não existe\")",
+   "prever": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO t VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 95), (\"S3\", 300)])\nprint(con.execute(\"SELECT * FROM t ORDER BY litros DESC LIMIT 1\").fetchone())",
+    "opcoes": [
+     "('S3', 300)",
+     "[('S3', 300)]",
+     "('S2', 95)",
+     "300"
+    ],
+    "certa": 0,
+    "explicacao": "DESC põe o maior primeiro, LIMIT 1 deixa uma linha e `fetchone()` traz ==a tupla, sem a lista em volta==.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (sensor TEXT)\")\ncon.execute(\"INSERT INTO t VALUES (?)\", (\"S1\",))\nprint(con.execute(\"SELECT * FROM t WHERE sensor = ?\", (\"S9\",)).fetchone())",
+    "opcoes": [
+     "None",
+     "[]",
+     "()",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Sem linha para devolver, `fetchone()` dá ==None, e não erro==. Por isso a busca se confere com `if linha is None`.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Mostre o ranking dos 3 maiores consumos da tabela, assim: `1º S3 - 300 L`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "1º S3 - 300 L\n2º S5 - 235 L\n3º S1 - 120 L"
+     }
+    ],
+    "deve": [
+     "ORDER BY",
+     "LIMIT"
+    ],
+    "nao": [],
+    "dicas": [
+     "ORDER BY litros DESC LIMIT 3 faz o ranking inteiro no SQL.",
+     "for posicao, (sensor, litros) in enumerate(linhas, 1): e f\"{posicao}º ...\"."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nlinhas = con.execute(\"SELECT sensor, litros FROM leituras ORDER BY litros DESC LIMIT 3\").fetchall()\nfor posicao, (sensor, litros) in enumerate(linhas, 1):\n    print(f\"{posicao}º {sensor} - {litros} L\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte códigos de sensor até `fim`. Para cada um, mostre `S2: Rio Azul, 95 L` ou, se não existir, `S9: não encontrado`. Use `fetchone()`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [
+       "S2",
+       "S9",
+       "S5",
+       "fim"
+      ],
+      "esperado": "S2: Rio Azul, 95 L\nS9: não encontrado\nS5: Fazenda Sol, 235 L"
+     }
+    ],
+    "deve": [
+     "fetchone\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "linha = con.execute(\"SELECT cliente, litros FROM leituras WHERE sensor = ?\", (codigo,)).fetchone()",
+     "if linha is None: avisa; senão, cliente, litros = linha."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nwhile True:\n    codigo = input(\"Sensor (ou fim)? \")\n    if codigo == \"fim\":\n        break\n    linha = con.execute(\"SELECT cliente, litros FROM leituras WHERE sensor = ?\", (codigo,)).fetchone()\n    if linha is None:\n        print(f\"{codigo}: não encontrado\")\n    else:\n        cliente, litros = linha\n        print(f\"{codigo}: {cliente}, {litros} L\")"
+   }
+  },
+  {
+   "id": "16.5",
+   "bloco": 16,
+   "titulo": "Contas no banco: COUNT, SUM e AVG",
+   "termos": [
+    "aggregate",
+    "COUNT",
+    "SUM",
+    "AVG"
+   ],
+   "video": [],
+   "cartao": "O SQL também ==calcula sobre várias linhas==: `COUNT(*)` conta, `SUM(litros)` soma, `AVG(litros)` tira a média, `MIN` e `MAX` acham os extremos. O resultado é **uma linha só**, então use `fetchone()`. Com `WHERE`, a conta vale só para as linhas filtradas. !!Sem nenhuma linha, SUM e AVG dão None!!.",
+   "exemplo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nn, total, media = con.execute(\"SELECT COUNT(*), SUM(litros), AVG(litros) FROM leituras\").fetchone()\nprint(n, total, media)\nmenor, maior = con.execute(\"SELECT MIN(litros), MAX(litros) FROM leituras\").fetchone()\nprint(f\"De {menor} a {maior} L\")\n(media_rio,) = con.execute(\"SELECT AVG(litros) AS media FROM leituras WHERE cliente = ?\", (\"Rio Azul\",)).fetchone()\nprint(f\"Média do Rio Azul: {media_rio:.1f} L\")",
+   "prever": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (litros INTEGER)\")\ncon.executemany(\"INSERT INTO t VALUES (?)\", [(120,), (95,), (300,)])\nprint(con.execute(\"SELECT COUNT(*), SUM(litros) FROM t\").fetchone())",
+    "opcoes": [
+     "(3, 515)",
+     "[(3, 515)]",
+     "3 515",
+     "(515, 3)"
+    ],
+    "certa": 0,
+    "explicacao": "As duas contas vêm ==numa tupla só, na ordem do SELECT==: primeiro COUNT, depois SUM.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (cliente TEXT, litros INTEGER)\")\ncon.execute(\"INSERT INTO t VALUES (?, ?)\", (\"AgroVale\", 120))\nprint(con.execute(\"SELECT SUM(litros) FROM t WHERE cliente = ?\", (\"Ninguém\",)).fetchone())",
+    "opcoes": [
+     "(None,)",
+     "(0,)",
+     "None",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Sem linhas, SUM devolve NULL, que no Python vira None. A linha existe: é ==uma tupla com None dentro==. Para mostrar 0, use `total or 0`.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Mostre o resumo da tabela com uma consulta só: `Leituras: 5`, `Total: 830 L`, `Média: 166.0 L`, `Maior: 300 L` e `Menor: 80 L` (uma informação por linha).",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Leituras: 5\nTotal: 830 L\nMédia: 166.0 L\nMaior: 300 L\nMenor: 80 L"
+     }
+    ],
+    "deve": [
+     "COUNT",
+     "SUM",
+     "AVG"
+    ],
+    "nao": [],
+    "dicas": [
+     "SELECT COUNT(*), SUM(litros), AVG(litros), MAX(litros), MIN(litros) FROM leituras, e desempacote o fetchone() em 5 variáveis.",
+     "A média sai com f\"{media:.1f}\"."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nn, total, media, maior, menor = con.execute(\n    \"SELECT COUNT(*), SUM(litros), AVG(litros), MAX(litros), MIN(litros) FROM leituras\").fetchone()\nprint(\"Leituras:\", n)\nprint(f\"Total: {total} L\")\nprint(f\"Média: {media:.1f} L\")\nprint(f\"Maior: {maior} L\")\nprint(f\"Menor: {menor} L\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte um cliente e mostre `Rio Azul: 2 leitura(s), 395 L no total`. Um cliente sem leituras mostra `Ninguém: 0 leitura(s), 0 L no total`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [
+       "Rio Azul"
+      ],
+      "esperado": "Rio Azul: 2 leitura(s), 395 L no total"
+     },
+     {
+      "entradas": [
+       "Ninguém"
+      ],
+      "esperado": "Ninguém: 0 leitura(s), 0 L no total"
+     }
+    ],
+    "deve": [
+     "COUNT",
+     "SUM",
+     "\\?"
+    ],
+    "nao": [],
+    "dicas": [
+     "SELECT COUNT(*), SUM(litros) ... WHERE cliente = ?. COUNT dá 0 sozinho; SUM dá None.",
+     "total = total or 0 troca o None por 0."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\ncliente = input(\"Cliente? \")\nn, total = con.execute(\"SELECT COUNT(*), SUM(litros) FROM leituras WHERE cliente = ?\", (cliente,)).fetchone()\ntotal = total or 0\nprint(f\"{cliente}: {n} leitura(s), {total} L no total\")"
+   }
+  },
+  {
+   "id": "16.6",
+   "bloco": 16,
+   "titulo": "Totais por grupo: GROUP BY",
+   "termos": [
+    "GROUP BY",
+    "HAVING",
+    "pivot table"
+   ],
+   "video": [],
+   "cartao": "`GROUP BY cliente` junta as linhas ==de cada cliente num grupo só==, e as contas valem por grupo: é a **tabela dinâmica** do Excel numa linha de SQL. No SELECT, peça a coluna do grupo e as contas. `HAVING` filtra **depois** de agrupar, por exemplo `HAVING SUM(litros) > 200`.",
+   "exemplo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nfor cliente, n, total in con.execute(\n        \"SELECT cliente, COUNT(*), SUM(litros) FROM leituras GROUP BY cliente ORDER BY cliente\"):\n    print(f\"{cliente}: {n} leitura(s), {total} L\")\nprint(con.execute(\"SELECT cliente FROM leituras GROUP BY cliente HAVING SUM(litros) > 300\").fetchall())",
+   "prever": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO t VALUES (?, ?)\", [(\"A\", 10), (\"B\", 5), (\"A\", 20)])\nprint(con.execute(\"SELECT cliente, SUM(litros) FROM t GROUP BY cliente ORDER BY cliente\").fetchall())",
+    "opcoes": [
+     "[('A', 30), ('B', 5)]",
+     "[('A', 10), ('B', 5), ('A', 20)]",
+     "[('A', 30)]",
+     "[(35,)]"
+    ],
+    "certa": 0,
+    "explicacao": "As duas linhas do A viram ==um grupo só, com a soma 30==. O B fica sozinho no grupo dele.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "",
+    "opcoes": [
+     "HAVING SUM(litros) > 200, depois do GROUP BY",
+     "WHERE SUM(litros) > 200, antes do GROUP BY",
+     "ORDER BY SUM(litros) > 200",
+     "LIMIT 200"
+    ],
+    "certa": 0,
+    "explicacao": "WHERE filtra ==linha por linha, antes== de agrupar, quando o total ainda não existe. HAVING filtra os grupos prontos.",
+    "confere": false,
+    "pergunta": "Para mostrar só os clientes que gastaram mais de 200 L no total, onde vai a condição?"
+   },
+   "exercicio": {
+    "enunciado": "Mostre, por cliente e em ordem alfabética, a quantidade de leituras e o total: `AgroVale | leituras: 2 | total: 200 L`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "AgroVale | leituras: 2 | total: 200 L\nFazenda Sol | leituras: 1 | total: 235 L\nRio Azul | leituras: 2 | total: 395 L"
+     }
+    ],
+    "deve": [
+     "GROUP BY"
+    ],
+    "nao": [],
+    "dicas": [
+     "SELECT cliente, COUNT(*), SUM(litros) FROM leituras GROUP BY cliente ORDER BY cliente",
+     "O for desempacota três valores: cliente, n, total."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nlinhas = con.execute(\"SELECT cliente, COUNT(*), SUM(litros) FROM leituras GROUP BY cliente ORDER BY cliente\").fetchall()\nfor cliente, n, total in linhas:\n    print(f\"{cliente} | leituras: {n} | total: {total} L\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte um valor e mostre só os clientes com **média** acima dele, da maior média para a menor: `Fazenda Sol: média 235.0 L`. Se nenhum passar, `Nenhum cliente acima de 300 L`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [
+       "150"
+      ],
+      "esperado": "Fazenda Sol: média 235.0 L\nRio Azul: média 197.5 L"
+     },
+     {
+      "entradas": [
+       "90"
+      ],
+      "esperado": "Fazenda Sol: média 235.0 L\nRio Azul: média 197.5 L\nAgroVale: média 100.0 L"
+     },
+     {
+      "entradas": [
+       "300"
+      ],
+      "esperado": "Nenhum cliente acima de 300 L"
+     }
+    ],
+    "deve": [
+     "GROUP BY",
+     "HAVING"
+    ],
+    "nao": [],
+    "dicas": [
+     "GROUP BY cliente HAVING AVG(litros) > ? ORDER BY AVG(litros) DESC",
+     "A média sai com f\"{media:.1f}\"; o valor digitado vira número com float()."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nlimite = float(input(\"Média mínima? \"))\nlinhas = con.execute(\n    \"SELECT cliente, AVG(litros) FROM leituras GROUP BY cliente HAVING AVG(litros) > ? ORDER BY AVG(litros) DESC\",\n    (limite,)).fetchall()\nif not linhas:\n    print(f\"Nenhum cliente acima de {limite:.0f} L\")\nfor cliente, media in linhas:\n    print(f\"{cliente}: média {media:.1f} L\")"
+   }
+  },
+  {
+   "id": "16.7",
+   "bloco": 16,
+   "titulo": "Juntar tabelas com JOIN",
+   "termos": [
+    "JOIN",
+    "foreign key",
+    "relational"
+   ],
+   "video": [],
+   "cartao": "Bancos guardam cada coisa ==numa tabela só==: clientes numa, leituras noutra, ligadas por um código. `JOIN` junta as duas na consulta: `FROM leituras JOIN clientes ON leituras.cliente_id = clientes.id`. Use `tabela.coluna` quando o nome existe nas duas. !!Linha sem par na outra tabela some do resultado!!.",
+   "exemplo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (id INTEGER, nome TEXT, cidade TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?, ?)\", [\n    (1, \"AgroVale\", \"Sorocaba\"),\n    (2, \"Rio Azul\", \"Itu\"),\n    (3, \"Fazenda Sol\", \"Sorocaba\"),\n])\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", 1, 120),\n    (\"S2\", 2, 95),\n    (\"S3\", 2, 300),\n    (\"S4\", 1, 80),\n    (\"S5\", 3, 235),\n    (\"S6\", 9, 50),\n])\nconsulta = \"\"\"\nSELECT clientes.nome, leituras.sensor, leituras.litros\nFROM leituras JOIN clientes ON leituras.cliente_id = clientes.id\nORDER BY leituras.sensor\n\"\"\"\nfor nome, sensor, litros in con.execute(consulta):\n    print(sensor, nome, litros)\nprint(\"O S6 (cliente 9) sumiu: não existe cliente 9.\")",
+   "prever": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE a (codigo TEXT)\")\ncon.execute(\"CREATE TABLE b (codigo TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO a VALUES (?)\", [(\"S1\",), (\"S2\",)])\ncon.executemany(\"INSERT INTO b VALUES (?, ?)\", [(\"S1\", 10), (\"S2\", 20), (\"S9\", 30)])\nprint(con.execute(\"SELECT COUNT(*) FROM b JOIN a ON b.codigo = a.codigo\").fetchone()[0])",
+    "opcoes": [
+     "2",
+     "3",
+     "5",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "O S9 não tem par na tabela a, então ==fica de fora do JOIN==. Sobram S1 e S2.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE a (codigo TEXT)\")\ncon.execute(\"CREATE TABLE b (codigo TEXT)\")\nprint(con.execute(\"SELECT codigo FROM a JOIN b ON a.codigo = b.codigo\").fetchall())",
+    "opcoes": [
+     "Dá OperationalError",
+     "[]",
+     "Mostra duas colunas codigo",
+     "Dá NameError"
+    ],
+    "certa": 0,
+    "explicacao": "As duas tabelas têm `codigo`, e o SQLite não sabe ==de qual delas você quer== (ambiguous column name). Escreva `a.codigo`.",
+    "confere": true,
+    "erro": "OperationalError"
+   },
+   "exercicio": {
+    "enunciado": "Com as tabelas `clientes (id, nome, cidade)` e `leituras (sensor, cliente_id, litros)` do editor, mostre o total de cada cliente em ordem alfabética: `AgroVale: 200 L`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (id INTEGER, nome TEXT, cidade TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?, ?)\", [\n    (1, \"AgroVale\", \"Sorocaba\"),\n    (2, \"Rio Azul\", \"Itu\"),\n    (3, \"Fazenda Sol\", \"Sorocaba\"),\n])\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", 1, 120),\n    (\"S2\", 2, 95),\n    (\"S3\", 2, 300),\n    (\"S4\", 1, 80),\n    (\"S5\", 3, 235),\n    (\"S6\", 9, 50),\n])\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "AgroVale: 200 L\nFazenda Sol: 235 L\nRio Azul: 395 L"
+     }
+    ],
+    "deve": [
+     "JOIN",
+     "ON"
+    ],
+    "nao": [],
+    "dicas": [
+     "FROM leituras JOIN clientes ON leituras.cliente_id = clientes.id",
+     "Depois do JOIN, é um GROUP BY clientes.nome ORDER BY clientes.nome com SUM(leituras.litros)."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (id INTEGER, nome TEXT, cidade TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?, ?)\", [\n    (1, \"AgroVale\", \"Sorocaba\"),\n    (2, \"Rio Azul\", \"Itu\"),\n    (3, \"Fazenda Sol\", \"Sorocaba\"),\n])\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", 1, 120),\n    (\"S2\", 2, 95),\n    (\"S3\", 2, 300),\n    (\"S4\", 1, 80),\n    (\"S5\", 3, 235),\n    (\"S6\", 9, 50),\n])\nconsulta = \"\"\"\nSELECT clientes.nome, SUM(leituras.litros)\nFROM leituras JOIN clientes ON leituras.cliente_id = clientes.id\nGROUP BY clientes.nome\nORDER BY clientes.nome\n\"\"\"\nfor nome, total in con.execute(consulta):\n    print(f\"{nome}: {total} L\")"
+   },
+   "desafio": {
+    "enunciado": "Pergunte uma cidade e mostre as leituras dos clientes de lá, em ordem de sensor: `AgroVale - S1: 120 L`. Se não houver nenhuma, `Nenhuma leitura em Tatuí`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (id INTEGER, nome TEXT, cidade TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?, ?)\", [\n    (1, \"AgroVale\", \"Sorocaba\"),\n    (2, \"Rio Azul\", \"Itu\"),\n    (3, \"Fazenda Sol\", \"Sorocaba\"),\n])\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", 1, 120),\n    (\"S2\", 2, 95),\n    (\"S3\", 2, 300),\n    (\"S4\", 1, 80),\n    (\"S5\", 3, 235),\n    (\"S6\", 9, 50),\n])\n",
+    "casos": [
+     {
+      "entradas": [
+       "Sorocaba"
+      ],
+      "esperado": "AgroVale - S1: 120 L\nAgroVale - S4: 80 L\nFazenda Sol - S5: 235 L"
+     },
+     {
+      "entradas": [
+       "Itu"
+      ],
+      "esperado": "Rio Azul - S2: 95 L\nRio Azul - S3: 300 L"
+     },
+     {
+      "entradas": [
+       "Tatuí"
+      ],
+      "esperado": "Nenhuma leitura em Tatuí"
+     }
+    ],
+    "deve": [
+     "JOIN",
+     "\\?"
+    ],
+    "nao": [],
+    "dicas": [
+     "O JOIN é o mesmo do exercício; o filtro é WHERE clientes.cidade = ?.",
+     "ORDER BY leituras.sensor no fim da consulta."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (id INTEGER, nome TEXT, cidade TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?, ?)\", [\n    (1, \"AgroVale\", \"Sorocaba\"),\n    (2, \"Rio Azul\", \"Itu\"),\n    (3, \"Fazenda Sol\", \"Sorocaba\"),\n])\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", 1, 120),\n    (\"S2\", 2, 95),\n    (\"S3\", 2, 300),\n    (\"S4\", 1, 80),\n    (\"S5\", 3, 235),\n    (\"S6\", 9, 50),\n])\ncidade = input(\"Cidade? \")\nconsulta = \"\"\"\nSELECT clientes.nome, leituras.sensor, leituras.litros\nFROM leituras JOIN clientes ON leituras.cliente_id = clientes.id\nWHERE clientes.cidade = ?\nORDER BY leituras.sensor\n\"\"\"\nlinhas = con.execute(consulta, (cidade,)).fetchall()\nif not linhas:\n    print(\"Nenhuma leitura em\", cidade)\nfor nome, sensor, litros in linhas:\n    print(f\"{nome} - {sensor}: {litros} L\")"
+   }
+  },
+  {
+   "id": "16.8",
+   "bloco": 16,
+   "titulo": "Mudar e apagar: UPDATE, DELETE e commit",
+   "termos": [
+    "UPDATE",
+    "DELETE",
+    "commit",
+    "transaction"
+   ],
+   "video": [],
+   "cartao": "`UPDATE leituras SET litros = ? WHERE sensor = ?` muda linhas e `DELETE FROM leituras WHERE litros < 0` apaga. !!Sem WHERE, muda ou apaga a tabela inteira!!. `cur.rowcount` diz quantas linhas mudaram. As mudanças ficam pendentes até `con.commit()`: ==sem commit, fechar o programa desfaz tudo==.",
+   "exemplo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\ncur = con.execute(\"UPDATE leituras SET litros = ? WHERE sensor = ?\", (100, \"S2\"))\nprint(\"Corrigidas:\", cur.rowcount)\ncur = con.execute(\"DELETE FROM leituras WHERE cliente = ?\", (\"AgroVale\",))\nprint(\"Apagadas:\", cur.rowcount)\ncon.commit()\nprint(con.execute(\"SELECT sensor, litros FROM leituras\").fetchall())",
+   "prever": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (sensor TEXT)\")\ncon.executemany(\"INSERT INTO t VALUES (?)\", [(\"S1\",), (\"S2\",), (\"S3\",)])\ncur = con.execute(\"DELETE FROM t\")\nprint(cur.rowcount)\nprint(con.execute(\"SELECT COUNT(*) FROM t\").fetchone()[0])",
+    "opcoes": [
+     "3\n0",
+     "0\n3",
+     "1\n2",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "Sem WHERE, o DELETE ==apaga todas as linhas== (rowcount 3) e a tabela fica vazia. O SQLite não pergunta se você tem certeza.",
+    "confere": true
+   },
+   "investigar": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (sensor TEXT)\")\ncon.execute(\"INSERT INTO t VALUES (?)\", (\"S1\",))\ncon.commit()\ncon.execute(\"INSERT INTO t VALUES (?)\", (\"S2\",))\ncon.rollback()\nprint(con.execute(\"SELECT COUNT(*) FROM t\").fetchone()[0])",
+    "opcoes": [
+     "1",
+     "2",
+     "0",
+     "Dá erro"
+    ],
+    "certa": 0,
+    "explicacao": "`rollback()` desfaz o que veio ==depois do último commit==: o S2 some, o S1 fica. É o que acontece se o programa fecha sem commit.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "O sensor S2 foi lido errado: pergunte o valor certo e corrija com UPDATE. Depois apague as leituras negativas com DELETE e faça o commit. Mostre `S2 corrigido: 1 linha`, `Negativas apagadas: 2` e as leituras que sobraram, como `S1: 120 L`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 9999), (\"S3\", -5), (\"S4\", 80), (\"S5\", -1)])\n",
+    "casos": [
+     {
+      "entradas": [
+       "95"
+      ],
+      "esperado": "S2 corrigido: 1 linha\nNegativas apagadas: 2\nS1: 120 L\nS2: 95 L\nS4: 80 L"
+     }
+    ],
+    "deve": [
+     "UPDATE",
+     "DELETE",
+     "commit\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "cur = con.execute(\"UPDATE leituras SET litros = ? WHERE sensor = ?\", (novo, \"S2\")) e depois cur.rowcount.",
+     "DELETE FROM leituras WHERE litros < 0 apaga as duas negativas; não esqueça con.commit()."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 9999), (\"S3\", -5), (\"S4\", 80), (\"S5\", -1)])\nnovo = int(input(\"Valor certo do S2? \"))\ncur = con.execute(\"UPDATE leituras SET litros = ? WHERE sensor = ?\", (novo, \"S2\"))\nprint(f\"S2 corrigido: {cur.rowcount} linha\")\ncur = con.execute(\"DELETE FROM leituras WHERE litros < 0\")\nprint(\"Negativas apagadas:\", cur.rowcount)\ncon.commit()\nfor sensor, litros in con.execute(\"SELECT * FROM leituras\"):\n    print(f\"{sensor}: {litros} L\")"
+   },
+   "desafio": {
+    "enunciado": "Leia comandos até `fim`: `zerar S1` (UPDATE para 0) e `apagar S3` (DELETE). Para cada um, mostre `zerar S1: 1 linha(s)` (0 se o sensor não existir). No fim, faça o commit e mostre `Total final: 410 L`.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [
+       "zerar S1",
+       "apagar S3",
+       "apagar S9",
+       "fim"
+      ],
+      "esperado": "zerar S1: 1 linha(s)\napagar S3: 1 linha(s)\napagar S9: 0 linha(s)\nTotal final: 410 L"
+     }
+    ],
+    "deve": [
+     "UPDATE",
+     "DELETE",
+     "rowcount",
+     "commit\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "acao, sensor = comando.split(); um if para zerar e outro para apagar, cada um com seu execute.",
+     "SELECT SUM(litros) no fim, com fetchone()[0]."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nwhile True:\n    comando = input(\"Comando (ou fim)? \")\n    if comando == \"fim\":\n        break\n    acao, sensor = comando.split()\n    if acao == \"zerar\":\n        cur = con.execute(\"UPDATE leituras SET litros = 0 WHERE sensor = ?\", (sensor,))\n    else:\n        cur = con.execute(\"DELETE FROM leituras WHERE sensor = ?\", (sensor,))\n    print(f\"{comando}: {cur.rowcount} linha(s)\")\ncon.commit()\ntotal = con.execute(\"SELECT SUM(litros) FROM leituras\").fetchone()[0]\nprint(f\"Total final: {total} L\")"
+   }
+  },
+  {
+   "id": "16.9",
+   "bloco": 16,
+   "titulo": "Do CSV para o banco (e de volta)",
+   "termos": [
+    "import",
+    "primary key",
+    "data pipeline"
+   ],
+   "video": [],
+   "cartao": "Um fluxo comum nas vagas: ==ler um CSV, limpar, gravar no banco e consultar==. Uma coluna `PRIMARY KEY` não aceita repetidos: gravar o mesmo código duas vezes dá `sqlite3.IntegrityError`, que se pega com try/except. Para importar, `csv.DictReader` e um INSERT com `?` dentro do for bastam.",
+   "exemplo": "import csv\nimport sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (codigo TEXT PRIMARY KEY, nome TEXT, cidade TEXT)\")\nrepetidos = 0\nwith open(\"clientes.csv\", encoding=\"utf-8\") as arquivo:\n    for linha in csv.DictReader(arquivo):\n        try:\n            con.execute(\"INSERT INTO clientes VALUES (?, ?, ?)\", (linha[\"codigo\"], linha[\"nome\"], linha[\"cidade\"]))\n        except sqlite3.IntegrityError:\n            repetidos += 1\ncon.commit()\nprint(con.execute(\"SELECT * FROM clientes\").fetchall())\nprint(\"Repetidos pulados:\", repetidos)",
+   "exemplo_arquivos": {
+    "clientes.csv": "codigo,nome,cidade\nC1,AgroVale,Sorocaba\nC2,Rio Azul,Itu\nC1,AgroVale,Sorocaba\n"
+   },
+   "prever": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (codigo TEXT PRIMARY KEY)\")\ncon.execute(\"INSERT INTO t VALUES (?)\", (\"C1\",))\ncon.execute(\"INSERT INTO t VALUES (?)\", (\"C1\",))\nprint(\"gravou as duas\")",
+    "opcoes": [
+     "Dá IntegrityError",
+     "gravou as duas",
+     "Grava uma e mostra gravou as duas",
+     "Dá ValueError"
+    ],
+    "certa": 0,
+    "explicacao": "PRIMARY KEY é ==a identidade da linha==: o segundo C1 quebra a regra e o SQLite recusa com IntegrityError.",
+    "confere": true,
+    "erro": "IntegrityError"
+   },
+   "investigar": {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (codigo TEXT PRIMARY KEY)\")\nfor codigo in [\"C1\", \"C2\", \"C1\", \"C3\", \"C2\"]:\n    try:\n        con.execute(\"INSERT INTO t VALUES (?)\", (codigo,))\n    except sqlite3.IntegrityError:\n        print(\"repetido:\", codigo)\nprint(con.execute(\"SELECT COUNT(*) FROM t\").fetchone()[0])",
+    "opcoes": [
+     "repetido: C1\nrepetido: C2\n3",
+     "repetido: C1\nrepetido: C2\n5",
+     "3",
+     "Dá IntegrityError"
+    ],
+    "certa": 0,
+    "explicacao": "Cada repetido cai no except e ==o laço continua==. Ficam 3 códigos únicos na tabela.",
+    "confere": true
+   },
+   "exercicio": {
+    "enunciado": "Importe o `leituras.csv` para a tabela `leituras` (sensor TEXT PRIMARY KEY, cliente TEXT, litros INTEGER): tire os espaços dos textos, pule a linha sem litros e conte os repetidos com try/except. Mostre `Importadas: 3`, `Sem litros: 1`, `Repetidas: 1` e o total por cliente em ordem alfabética: `AgroVale: 200 L`.",
+    "inicial": "import csv\nimport sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT PRIMARY KEY, cliente TEXT, litros INTEGER)\")\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Importadas: 3\nSem litros: 1\nRepetidas: 1\nAgroVale: 200 L\nRio Azul: 300 L"
+     }
+    ],
+    "deve": [
+     "PRIMARY KEY",
+     "IntegrityError",
+     "GROUP BY"
+    ],
+    "nao": [],
+    "dicas": [
+     "Para cada linha do DictReader: litros = linha[\"litros\"].strip(); se for vazio, conte e continue.",
+     "O INSERT vai no try; except sqlite3.IntegrityError conta o repetido. O total é um GROUP BY cliente."
+    ],
+    "solucao": "import csv\nimport sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT PRIMARY KEY, cliente TEXT, litros INTEGER)\")\nimportadas = sem_litros = repetidas = 0\nwith open(\"leituras.csv\", encoding=\"utf-8\") as arquivo:\n    for linha in csv.DictReader(arquivo):\n        litros = linha[\"litros\"].strip()\n        if litros == \"\":\n            sem_litros += 1\n            continue\n        try:\n            con.execute(\"INSERT INTO leituras VALUES (?, ?, ?)\",\n                        (linha[\"sensor\"].strip(), linha[\"cliente\"].strip(), int(litros)))\n            importadas += 1\n        except sqlite3.IntegrityError:\n            repetidas += 1\ncon.commit()\nprint(\"Importadas:\", importadas)\nprint(\"Sem litros:\", sem_litros)\nprint(\"Repetidas:\", repetidas)\nfor cliente, total in con.execute(\"SELECT cliente, SUM(litros) FROM leituras GROUP BY cliente ORDER BY cliente\"):\n    print(f\"{cliente}: {total} L\")",
+    "arquivos": {
+     "leituras.csv": "sensor,cliente,litros\nS1, AgroVale ,120\nS2,Rio Azul,\nS3,Rio Azul,300\nS1,AgroVale,120\nS4,AgroVale,80\n"
+    }
+   },
+   "desafio": {
+    "enunciado": "Agora o caminho de volta: grave o `resumo.csv` com o cabeçalho `cliente,total` e uma linha por cliente (GROUP BY, em ordem alfabética). Depois abra o arquivo e mostre o conteúdo dele.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\n",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "cliente,total\nAgroVale,200\nFazenda Sol,235\nRio Azul,395"
+     }
+    ],
+    "deve": [
+     "GROUP BY",
+     "writerow"
+    ],
+    "nao": [],
+    "dicas": [
+     "with open(\"resumo.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f: e escritor = csv.writer(f).",
+     "writerow([\"cliente\", \"total\"]) e depois um writerow por linha da consulta. Para mostrar, abra de novo e print(f.read())."
+    ],
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nimport csv\n\nlinhas = con.execute(\"SELECT cliente, SUM(litros) FROM leituras GROUP BY cliente ORDER BY cliente\").fetchall()\nwith open(\"resumo.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    escritor = csv.writer(f)\n    escritor.writerow([\"cliente\", \"total\"])\n    for linha in linhas:\n        escritor.writerow(linha)\nwith open(\"resumo.csv\", encoding=\"utf-8\") as f:\n    print(f.read())"
+   }
   }
  ],
  "testes": {
@@ -13985,6 +14804,74 @@
     "confere": true,
     "conceito": "15.7"
    }
+  ],
+  "16": [
+   {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (sensor TEXT)\")\ncon.execute(\"INSERT INTO t VALUES (?)\", (\"S1\"))\nprint(\"gravou\")",
+    "opcoes": [
+     "Dá ProgrammingError",
+     "gravou",
+     "Dá NameError",
+     "Nada aparece"
+    ],
+    "certa": 0,
+    "explicacao": "Sem vírgula, `(\"S1\")` é um texto de 2 letras: 2 valores para 1 interrogação.",
+    "confere": true,
+    "erro": "ProgrammingError",
+    "conceito": "16.2"
+   },
+   {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (litros INTEGER)\")\ncon.executemany(\"INSERT INTO t VALUES (?)\", [(50,), (100,), (150,)])\nprint(len(con.execute(\"SELECT * FROM t WHERE litros >= 100\").fetchall()))",
+    "opcoes": [
+     "2",
+     "1",
+     "3",
+     "[(100,), (150,)]"
+    ],
+    "certa": 0,
+    "explicacao": "100 e 150 passam no >=.",
+    "confere": true,
+    "conceito": "16.3"
+   },
+   {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (s TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO t VALUES (?, ?)\", [(\"A\", 5), (\"B\", 9), (\"C\", 7)])\nprint(con.execute(\"SELECT s FROM t ORDER BY litros DESC LIMIT 2\").fetchall())",
+    "opcoes": [
+     "[('B',), ('C',)]",
+     "[('A',), ('C',)]",
+     "[('B',)]",
+     "[('C',), ('B',)]"
+    ],
+    "certa": 0,
+    "explicacao": "Do maior para o menor, os 2 primeiros.",
+    "confere": true,
+    "conceito": "16.4"
+   },
+   {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (c TEXT)\")\ncon.executemany(\"INSERT INTO t VALUES (?)\", [(\"x\",), (\"y\",), (\"x\",)])\nprint(con.execute(\"SELECT c, COUNT(*) FROM t GROUP BY c ORDER BY c\").fetchall())",
+    "opcoes": [
+     "[('x', 2), ('y', 1)]",
+     "[('x', 1), ('y', 1), ('x', 1)]",
+     "[(3,)]",
+     "[('x', 2)]"
+    ],
+    "certa": 0,
+    "explicacao": "Um grupo por valor de c.",
+    "confere": true,
+    "conceito": "16.6"
+   },
+   {
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE t (s TEXT, litros INTEGER)\")\ncon.execute(\"INSERT INTO t VALUES (?, ?)\", (\"S1\", 10))\ncur = con.execute(\"UPDATE t SET litros = 0 WHERE s = ?\", (\"S9\",))\nprint(cur.rowcount)",
+    "opcoes": [
+     "0",
+     "1",
+     "Dá erro",
+     "None"
+    ],
+    "certa": 0,
+    "explicacao": "Nenhuma linha tem S9: nada muda, e não é erro.",
+    "confere": true,
+    "conceito": "16.8"
+   }
   ]
  },
  "projetos": [
@@ -14866,6 +15753,65 @@
       "Valor inválido: -3",
       "300 m³: R$ 2.269,00",
       "Total: R$ 2.269,00"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p16",
+   "bloco": 16,
+   "pasta": "projeto-16-banco-sensores",
+   "arquivo": "sensores.py",
+   "titulo": "Banco de leituras dos sensores (projeto de portfólio)",
+   "resumo": "O fluxo de um analista de dados júnior: importar um CSV sujo para um banco SQLite de verdade e responder perguntas com SQL.",
+   "conceitos": [
+    "sqlite3",
+    "importar CSV",
+    "GROUP BY",
+    "consultas com ?"
+   ],
+   "arquivos": {
+    "leituras.csv": "data,sensor,cliente,litros\n2026-12-01,S1,AgroVale,120.5\n2026-12-01,S2,Rio Azul,95\n2026-12-01,S3,Rio Azul,abc\n2026-12-02,S1,AgroVale,130\n2026-12-02,S2, Rio Azul ,-4\n2026-12-02,S4,Fazenda Sol,235\n2026-12-03,S3,Rio Azul,300\n"
+   },
+   "pedido": [
+    "Crie o banco `sensores.db` com a tabela `leituras (data, sensor, cliente, litros REAL)`. Comece com `DROP TABLE IF EXISTS leituras`, para o programa poder rodar de novo sem duplicar nada.",
+    "Importe o `leituras.csv`: tire os espaços, recuse litros que não são número ou são negativos e mostre `Importadas: 5, recusadas: 2`. Faça o commit.",
+    "Depois, leia comandos até `fim`: `resumo` (total e leituras por cliente), `cliente Rio Azul` (total e média), `top` (os 3 sensores que mais gastaram). Outro texto mostra `Comando desconhecido: xyz`.",
+    "Use `?` em toda consulta que recebe um valor digitado."
+   ],
+   "modelo_saida": "Importadas: 5, recusadas: 2\nAgroVale: 250.5 L em 2 leitura(s)\nFazenda Sol: 235.0 L em 1 leitura(s)\nRio Azul: 395.0 L em 2 leitura(s)\n1. S3: 300.0 L\n2. S1: 250.5 L\n3. S4: 235.0 L\nRio Azul: total 395.0 L, média 197.5 L",
+   "extra": "1. Rode o programa duas vezes: o `sensores.db` é recriado e os números não dobram (é o `DROP TABLE IF EXISTS`).\n2. Olhe dentro do banco: no VS Code, instale a extensão **SQLite Viewer** e clique no `sensores.db`.\n3. Treine SQL direto no banco, sem input. Crie um arquivo `consultas.py` com perguntas novas, por exemplo o total por dia:\n```\nSELECT data, SUM(litros) FROM leituras GROUP BY data ORDER BY data\n```\n4. Guarde no Git sem o banco (ele é gerado pelo programa):\n```\ngit init\n\"sensores.db`n.venv/\" | Out-File -Encoding utf8 .gitignore\ngit add .\ngit commit -m \"Banco de leituras com SQLite\"\n```\n5. No README em inglês, explique o fluxo (CSV -> limpeza -> SQLite -> relatórios): é exatamente o que vagas de Data/Ops Analyst pedem.",
+   "inicial": "# Projeto 16: Banco de leituras dos sensores\n# Mapa 5Qs\n# ENTRADA: leituras.csv e comandos digitados até fim\n# FAZER: importar o CSV para o SQLite e responder consultas\n# RESTRIÇÕES: recusar litros inválidos ou negativos; consultas com ?; poder rodar de novo\n# RESULTADO: as linhas do LEIAME.md\n# PASSOS:\n# 1. con = sqlite3.connect(\"sensores.db\"); DROP TABLE IF EXISTS; CREATE TABLE\n# 2. Ler o CSV com DictReader, limpar e gravar (contando importadas e recusadas); commit\n# 3. Funções resumo(con), cliente(con, nome), top(con)\n# 4. Laço de comandos até fim; no fim, con.close()",
+   "solucao": "import csv\nimport sqlite3\n\n\ndef importar(con, caminho):\n    con.execute(\"DROP TABLE IF EXISTS leituras\")\n    con.execute(\"CREATE TABLE leituras (data TEXT, sensor TEXT, cliente TEXT, litros REAL)\")\n    importadas = recusadas = 0\n    with open(caminho, encoding=\"utf-8\") as arquivo:\n        for linha in csv.DictReader(arquivo):\n            try:\n                litros = float(linha[\"litros\"].strip())\n            except ValueError:\n                recusadas += 1\n                continue\n            if litros < 0:\n                recusadas += 1\n                continue\n            con.execute(\"INSERT INTO leituras VALUES (?, ?, ?, ?)\",\n                        (linha[\"data\"].strip(), linha[\"sensor\"].strip(), linha[\"cliente\"].strip(), litros))\n            importadas += 1\n    con.commit()\n    return importadas, recusadas\n\n\ndef resumo(con):\n    consulta = \"SELECT cliente, SUM(litros), COUNT(*) FROM leituras GROUP BY cliente ORDER BY cliente\"\n    for cliente, total, n in con.execute(consulta):\n        print(f\"{cliente}: {total:.1f} L em {n} leitura(s)\")\n\n\ndef cliente(con, nome):\n    n, total, media = con.execute(\n        \"SELECT COUNT(*), SUM(litros), AVG(litros) FROM leituras WHERE cliente = ?\", (nome,)).fetchone()\n    if n == 0:\n        print(\"Sem leituras para\", nome)\n    else:\n        print(f\"{nome}: total {total:.1f} L, média {media:.1f} L\")\n\n\ndef top(con):\n    consulta = \"SELECT sensor, SUM(litros) AS total FROM leituras GROUP BY sensor ORDER BY total DESC LIMIT 3\"\n    for posicao, (sensor, total) in enumerate(con.execute(consulta), 1):\n        print(f\"{posicao}. {sensor}: {total:.1f} L\")\n\n\ndef main():\n    con = sqlite3.connect(\"sensores.db\")\n    importadas, recusadas = importar(con, \"leituras.csv\")\n    print(f\"Importadas: {importadas}, recusadas: {recusadas}\")\n    while True:\n        comando = input(\"Comando (resumo, cliente NOME, top ou fim)? \").strip()\n        if comando == \"fim\":\n            break\n        if comando == \"resumo\":\n            resumo(con)\n        elif comando == \"top\":\n            top(con)\n        elif comando.startswith(\"cliente \"):\n            cliente(con, comando[len(\"cliente \"):])\n        else:\n            print(\"Comando desconhecido:\", comando)\n    con.close()\n\n\nif __name__ == \"__main__\":\n    main()",
+   "casos": [
+    {
+     "entradas": [
+      "resumo",
+      "top",
+      "cliente Rio Azul",
+      "fim"
+     ],
+     "esperado": [
+      "Importadas: 5, recusadas: 2",
+      "AgroVale: 250.5 L em 2 leitura(s)",
+      "Fazenda Sol: 235.0 L em 1 leitura(s)",
+      "Rio Azul: 395.0 L em 2 leitura(s)",
+      "1. S3: 300.0 L",
+      "2. S1: 250.5 L",
+      "3. S4: 235.0 L",
+      "Rio Azul: total 395.0 L, média 197.5 L"
+     ]
+    },
+    {
+     "entradas": [
+      "cliente Ninguém",
+      "xyz",
+      "fim"
+     ],
+     "esperado": [
+      "Importadas: 5, recusadas: 2",
+      "Sem leituras para Ninguém",
+      "Comando desconhecido: xyz"
      ]
     }
    ]
@@ -16732,6 +17678,112 @@
     "Some por cliente num dicionário e mostre em ordem alfabética."
    ],
    "solucao": "import json\n\nPAGINAS = {\n    1: {\"dados\": [{\"cliente\": \"AgroVale\", \"valor\": 120}, {\"cliente\": \"Rio Azul\", \"valor\": 300}], \"proxima\": 2},\n    2: {\"dados\": [{\"cliente\": \"AgroVale\", \"valor\": 95}, {\"cliente\": \"Rio Azul\", \"valor\": 180}], \"proxima\": 3},\n    3: {\"dados\": [{\"cliente\": \"AgroVale\", \"valor\": 0}], \"proxima\": None},\n}\nfalhas = {2: 1}\n\ndef api_pagina(n):\n    if falhas.get(n, 0) > 0:\n        falhas[n] -= 1\n        return 503, \"\"\n    return 200, json.dumps(PAGINAS[n])\n\nleituras = []\npagina = 1\nwhile pagina is not None:\n    for tentativa in range(3):\n        status, corpo = api_pagina(pagina)\n        if status == 200:\n            break\n        print(f\"Página {pagina}: {status}, tentando de novo\")\n    resposta = json.loads(corpo)\n    for item in resposta[\"dados\"]:\n        leituras.append(item)\n    pagina = resposta[\"proxima\"]\ntotais = {}\nfor l in leituras:\n    totais[l[\"cliente\"]] = totais.get(l[\"cliente\"], 0) + l[\"valor\"]\nprint(\"Leituras:\", len(leituras))\nprint(\"Total por cliente:\", \", \".join(f\"{c}={totais[c]}\" for c in sorted(totais)))"
+  },
+  {
+   "id": "m16-1",
+   "bloco": 16,
+   "nivel": 1,
+   "titulo": "Fila de chamados do suporte",
+   "resumo": "Todo time de suporte tem uma fila de chamados num banco. Aqui você monta a sua.",
+   "requer": "16.4",
+   "enunciado": "Leia chamados no formato `cliente;assunto` até `fim` e grave na tabela `chamados` com `?`. Depois mostre `Chamados: 3` e a fila em ordem alfabética de cliente: `AgroVale: Sensor offline`.",
+   "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\n",
+   "casos": [
+    {
+     "entradas": [
+      "Rio Azul;Fatura errada",
+      "AgroVale;Sensor offline",
+      "Fazenda Sol;Esqueci a senha",
+      "fim"
+     ],
+     "esperado": "Chamados: 3\nAgroVale: Sensor offline\nFazenda Sol: Esqueci a senha\nRio Azul: Fatura errada"
+    }
+   ],
+   "deve": [
+    "\\?",
+    "ORDER BY"
+   ],
+   "nao": [
+    "f[\\\"']INSERT"
+   ],
+   "dicas": [
+    "cliente, assunto = texto.split(\";\") e um INSERT com (?, ?).",
+    "SELECT * FROM chamados ORDER BY cliente; a quantidade é o len() da lista."
+   ],
+   "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE chamados (cliente TEXT, assunto TEXT)\")\nwhile True:\n    texto = input(\"Chamado (ou fim)? \")\n    if texto == \"fim\":\n        break\n    cliente, assunto = texto.split(\";\")\n    con.execute(\"INSERT INTO chamados VALUES (?, ?)\", (cliente, assunto))\nfila = con.execute(\"SELECT cliente, assunto FROM chamados ORDER BY cliente\").fetchall()\nprint(\"Chamados:\", len(fila))\nfor cliente, assunto in fila:\n    print(f\"{cliente}: {assunto}\")"
+  },
+  {
+   "id": "m16-2",
+   "bloco": 16,
+   "nivel": 2,
+   "titulo": "Relatório mensal de consumo",
+   "resumo": "O relatório que o gerente pede todo começo de mês, saindo direto do banco.",
+   "requer": "16.6",
+   "enunciado": "A tabela `consumo (mes, cliente, litros)` está no editor. Para cada mês, em ordem, mostre o total e o cliente que mais gastou: `2026-10: 420 L (maior: Rio Azul, 300 L)`. No fim, `Mês com mais consumo: 2026-11`.",
+   "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE consumo (mes TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO consumo VALUES (?, ?, ?)\", [\n    (\"2026-10\", \"AgroVale\", 120), (\"2026-10\", \"Rio Azul\", 300),\n    (\"2026-11\", \"AgroVale\", 150), (\"2026-11\", \"Rio Azul\", 90), (\"2026-11\", \"Fazenda Sol\", 200),\n    (\"2026-12\", \"Rio Azul\", 310),\n])\n",
+   "casos": [
+    {
+     "entradas": [],
+     "esperado": "2026-10: 420 L (maior: Rio Azul, 300 L)\n2026-11: 440 L (maior: Fazenda Sol, 200 L)\n2026-12: 310 L (maior: Rio Azul, 310 L)\nMês com mais consumo: 2026-11"
+    }
+   ],
+   "deve": [
+    "GROUP BY",
+    "LIMIT 1"
+   ],
+   "nao": [],
+   "dicas": [
+    "Uma consulta com GROUP BY mes ORDER BY mes dá os totais. Para o maior de cada mês: WHERE mes = ? ORDER BY litros DESC LIMIT 1.",
+    "Guarde o mês campeão enquanto percorre os totais (ou faça outra consulta com ORDER BY SUM(litros) DESC LIMIT 1)."
+   ],
+   "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE consumo (mes TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO consumo VALUES (?, ?, ?)\", [\n    (\"2026-10\", \"AgroVale\", 120), (\"2026-10\", \"Rio Azul\", 300),\n    (\"2026-11\", \"AgroVale\", 150), (\"2026-11\", \"Rio Azul\", 90), (\"2026-11\", \"Fazenda Sol\", 200),\n    (\"2026-12\", \"Rio Azul\", 310),\n])\ncampeao, maior_total = None, 0\nfor mes, total in con.execute(\"SELECT mes, SUM(litros) FROM consumo GROUP BY mes ORDER BY mes\").fetchall():\n    cliente, litros = con.execute(\n        \"SELECT cliente, litros FROM consumo WHERE mes = ? ORDER BY litros DESC LIMIT 1\", (mes,)).fetchone()\n    print(f\"{mes}: {total} L (maior: {cliente}, {litros} L)\")\n    if total > maior_total:\n        campeao, maior_total = mes, total\nprint(\"Mês com mais consumo:\", campeao)"
+  },
+  {
+   "id": "m16-3",
+   "bloco": 16,
+   "nivel": 3,
+   "titulo": "Caçador de vagas",
+   "resumo": "As vagas que você quer, filtradas como um analista faria: CSV sujo, banco, consulta com filtro e ranking.",
+   "requer": "16.9",
+   "enunciado": "Importe o `vagas.csv` para a tabela `vagas` (id INTEGER PRIMARY KEY, titulo, idioma, salario_usd INTEGER), pulando repetidas e vagas sem salário, e mostre `Importadas: 4 (repetidas: 1, sem salário: 1)`. Depois pergunte o idioma e o salário mínimo e mostre as vagas, da que paga mais para a que paga menos: `US$ 2500 - Technical Support Engineer`. No fim, `Vagas: 1`.",
+   "inicial": "import csv\nimport sqlite3\n\ncon = sqlite3.connect(\":memory:\")\n",
+   "casos": [
+    {
+     "entradas": [
+      "inglês",
+      "2000"
+     ],
+     "esperado": "Importadas: 4 (repetidas: 1, sem salário: 1)\nUS$ 2500 - Technical Support Engineer\nVagas: 1"
+    },
+    {
+     "entradas": [
+      "inglês",
+      "0"
+     ],
+     "esperado": "Importadas: 4 (repetidas: 1, sem salário: 1)\nUS$ 2500 - Technical Support Engineer\nUS$ 1800 - Data Analyst Jr\nVagas: 2"
+    },
+    {
+     "entradas": [
+      "alemão",
+      "0"
+     ],
+     "esperado": "Importadas: 4 (repetidas: 1, sem salário: 1)\nVagas: 0"
+    }
+   ],
+   "deve": [
+    "PRIMARY KEY",
+    "IntegrityError",
+    "\\?"
+   ],
+   "nao": [],
+   "dicas": [
+    "Mesmo esquema do 16.9: strip(), if vazio: conta e continue, INSERT no try com except sqlite3.IntegrityError.",
+    "WHERE idioma = ? AND salario_usd >= ? ORDER BY salario_usd DESC."
+   ],
+   "solucao": "import csv\nimport sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE vagas (id INTEGER PRIMARY KEY, titulo TEXT, idioma TEXT, salario_usd INTEGER)\")\nimportadas = repetidas = sem_salario = 0\nwith open(\"vagas.csv\", encoding=\"utf-8\") as arquivo:\n    for linha in csv.DictReader(arquivo):\n        salario = linha[\"salario_usd\"].strip()\n        if salario == \"\":\n            sem_salario += 1\n            continue\n        try:\n            con.execute(\"INSERT INTO vagas VALUES (?, ?, ?, ?)\",\n                        (int(linha[\"id\"]), linha[\"titulo\"].strip(), linha[\"idioma\"].strip(), int(salario)))\n            importadas += 1\n        except sqlite3.IntegrityError:\n            repetidas += 1\ncon.commit()\nprint(f\"Importadas: {importadas} (repetidas: {repetidas}, sem salário: {sem_salario})\")\nidioma = input(\"Idioma? \")\nminimo = int(input(\"Salário mínimo em dólar? \"))\nachadas = con.execute(\n    \"SELECT titulo, salario_usd FROM vagas WHERE idioma = ? AND salario_usd >= ? ORDER BY salario_usd DESC\",\n    (idioma, minimo)).fetchall()\nfor titulo, salario in achadas:\n    print(f\"US$ {salario} - {titulo}\")\nprint(\"Vagas:\", len(achadas))",
+   "arquivos": {
+    "vagas.csv": "id,titulo,idioma,salario_usd\n1,Technical Support Engineer,inglês,2500\n2,Data Analyst Jr,inglês,1800\n3,AI Code Reviewer,português,3000\n4,Customer Success,espanhol,2000\n2,Data Analyst Jr,inglês,1800\n5,Python Trainer,português,\n"
+   }
   }
  ]
 }

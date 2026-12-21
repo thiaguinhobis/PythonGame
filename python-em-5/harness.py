@@ -97,6 +97,274 @@ class _Deque:
         return f"deque({self._itens!r}, maxlen={self.maxlen})"
 
 
+def _sqlite3_do_navegador():
+    """O Brython não tem sqlite3. Este módulo imita o pedaço que o app ensina,
+    usando o SQLite de verdade compilado para JavaScript (sql.js, que o worker
+    carrega antes de rodar um código que usa sqlite3)."""
+    import types
+    from browser import self as _w
+
+    mod = types.ModuleType("sqlite3")
+
+    class Error(Exception):
+        pass
+
+    class DatabaseError(Error):
+        pass
+
+    class OperationalError(DatabaseError):
+        pass
+
+    class IntegrityError(DatabaseError):
+        pass
+
+    class ProgrammingError(DatabaseError):
+        pass
+
+    for _classe in (Error, DatabaseError, OperationalError, IntegrityError, ProgrammingError):
+        _classe.__module__ = "sqlite3"
+        _classe.__qualname__ = _classe.__name__
+
+    def _erro(e):
+        msg = str(e)
+        if "Error: " in msg:
+            msg = msg.split("Error: ", 1)[1]
+        msg = msg.strip()
+        if "constraint failed" in msg:
+            return IntegrityError(msg)
+        return OperationalError(msg)
+
+    def _ler_sql(sql):
+        """Conta os ? e os :nome fora de textos e diz se há mais de um comando."""
+        posicionais, nomes, i, n, varios = 0, [], 0, len(sql), False
+        while i < n:
+            c = sql[i]
+            if c in "'\"":
+                fim = sql.find(c, i + 1)
+                i = n if fim < 0 else fim + 1
+                continue
+            if sql.startswith("--", i):
+                fim = sql.find("\n", i)
+                i = n if fim < 0 else fim + 1
+                continue
+            if c == "?":
+                posicionais += 1
+            elif c == ":" and i + 1 < n and (sql[i + 1].isalpha() or sql[i + 1] == "_"):
+                j = i + 1
+                while j < n and (sql[j].isalnum() or sql[j] == "_"):
+                    j += 1
+                nomes.append(sql[i + 1:j])
+                i = j
+                continue
+            elif c == ";" and sql[i + 1:].strip():
+                varios = True
+            i += 1
+        return posicionais, nomes, varios
+
+    def _conferir_parametros(sql, params):
+        posicionais, nomes, varios = _ler_sql(sql)
+        if varios:
+            raise ProgrammingError("You can only execute one statement at a time.")
+        if isinstance(params, dict):
+            if posicionais:
+                raise ProgrammingError("Binding 1 has no name, but you supplied a dictionary (which has only names).")
+            for nome in nomes:
+                if nome not in params:
+                    raise ProgrammingError(f"You did not supply a value for binding parameter :{nome}.")
+            return {k: params[k] for k in nomes}
+        if not isinstance(params, (tuple, list, str)):
+            raise ProgrammingError("parameters are of unsupported type")
+        params = list(params)
+        usados = posicionais + len(nomes)
+        if len(params) != usados:
+            raise ProgrammingError(f"Incorrect number of bindings supplied. The current statement uses {usados}, and there are {len(params)} supplied.")
+        return params
+
+    def _js(params):
+        # via JSON, para virar um objeto JS puro (o float do Brython não passa direto)
+        if isinstance(params, dict):
+            return _w.JSON.parse(json.dumps({":" + k: _valor_js(v) for k, v in params.items()}))
+        return _w.JSON.parse(json.dumps([_valor_js(v) for v in params]))
+
+    def _valor_js(v):
+        if isinstance(v, bool):
+            return int(v)
+        if v is None or isinstance(v, (int, float, str)):
+            return v
+        raise ProgrammingError(f"Error binding parameter: type '{type(v).__name__}' is not supported")
+
+    def _ponteiro(stmt):
+        # o endereço do comando no SQLite: a maior propriedade numérica do objeto
+        nums = [getattr(stmt, k) for k in _w.Object.keys(stmt)]
+        nums = [n for n in nums if isinstance(n, int)]
+        return max(nums) if nums else 0
+
+    def _linha(stmt, n):
+        # via JSON para virar Python puro; a coluna REAL (tipo 2) volta como float,
+        # senão 20.0 viraria 20 (o JavaScript não separa um do outro)
+        valores = json.loads(_w.JSON.stringify(stmt.get()))
+        p = _ponteiro(stmt)
+        if p and hasattr(_w.SQL, "_sqlite3_column_type"):
+            for i in range(n):
+                if isinstance(valores[i], int) and _w.SQL._sqlite3_column_type(p, i) == 2:
+                    valores[i] = float(valores[i])
+        return tuple(valores)
+
+    bancos = {}
+
+    class Cursor:
+        def __init__(self, con):
+            self.connection = con
+            self._linhas, self.description = [], None
+            self.rowcount, self.lastrowid, self.arraysize = -1, None, 1
+
+        def execute(self, sql, params=()):
+            con = self.connection
+            con._conferir()
+            comando = sql.lstrip().split(None, 1)[0].upper() if sql.strip() else ""
+            if comando in ("INSERT", "UPDATE", "DELETE", "REPLACE") and not con._em_transacao:
+                con._db.run("BEGIN")
+                con._em_transacao = True
+            if comando in ("BEGIN",):
+                con._em_transacao = True
+            if comando in ("COMMIT", "END", "ROLLBACK"):
+                con._em_transacao = False
+            params = _conferir_parametros(sql, params)
+            try:
+                # (stmt.bind não serve: no Brython, .bind de um objeto JS vira addEventListener)
+                stmt = con._db.prepare(sql, _js(params)) if params else con._db.prepare(sql)
+            except Exception as e:
+                raise _erro(e) from None
+            linhas = []
+            try:
+                nomes = list(stmt.getColumnNames())
+                while stmt.step():
+                    linhas.append(_linha(stmt, len(nomes)))
+            except Exception as e:
+                stmt.free()
+                raise _erro(e) from None
+            stmt.free()
+            self._linhas = linhas
+            self.description = tuple((n, None, None, None, None, None, None) for n in nomes) if nomes else None
+            if comando in ("INSERT", "UPDATE", "DELETE", "REPLACE"):
+                self.rowcount = con._db.getRowsModified()
+                if comando in ("INSERT", "REPLACE"):
+                    self.lastrowid = con._db.exec("SELECT last_insert_rowid()")[0].values[0][0]
+            else:
+                self.rowcount = -1
+            con.total_changes = con._db.exec("SELECT total_changes()")[0].values[0][0]
+            return self
+
+        def executemany(self, sql, seq):
+            total = 0
+            for params in seq:
+                self.execute(sql, params)
+                total += max(self.rowcount, 0)
+            self.rowcount = total
+            return self
+
+        def executescript(self, script):
+            con = self.connection
+            con._conferir()
+            if con._em_transacao:
+                con._db.run("COMMIT")
+                con._em_transacao = False
+            try:
+                con._db.exec(script)
+            except Exception as e:
+                raise _erro(e) from None
+            return self
+
+        def fetchone(self):
+            return self._linhas.pop(0) if self._linhas else None
+
+        def fetchall(self):
+            linhas, self._linhas = self._linhas, []
+            return linhas
+
+        def fetchmany(self, size=None):
+            n = self.arraysize if size is None else size
+            linhas, self._linhas = self._linhas[:n], self._linhas[n:]
+            return linhas
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if not self._linhas:
+                raise StopIteration
+            return self._linhas.pop(0)
+
+        def close(self):
+            self._linhas = []
+
+    class Connection:
+        def __init__(self, nome):
+            if nome == ":memory:" or nome not in bancos:
+                db = _w.SQL.Database.new()
+                if nome != ":memory:":
+                    bancos[nome] = db
+            else:
+                db = bancos[nome]
+            self._db, self._em_transacao, self._fechada = db, False, False
+            self.total_changes = 0
+            self.row_factory = None
+
+        def _conferir(self):
+            if self._fechada:
+                raise ProgrammingError("Cannot operate on a closed database.")
+
+        def cursor(self):
+            self._conferir()
+            return Cursor(self)
+
+        def execute(self, sql, params=()):
+            return Cursor(self).execute(sql, params)
+
+        def executemany(self, sql, seq):
+            return Cursor(self).executemany(sql, seq)
+
+        def executescript(self, script):
+            return Cursor(self).executescript(script)
+
+        def commit(self):
+            self._conferir()
+            if self._em_transacao:
+                self._db.run("COMMIT")
+                self._em_transacao = False
+
+        def rollback(self):
+            self._conferir()
+            if self._em_transacao:
+                self._db.run("ROLLBACK")
+                self._em_transacao = False
+
+        def close(self):
+            if not self._fechada:
+                self.rollback()
+                self._fechada = True
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, tipo, valor, tb):
+            if tipo is None:
+                self.commit()
+            else:
+                self.rollback()
+            return False
+
+    def connect(nome, *args, **kwargs):
+        return Connection(str(nome))
+
+    for nome, obj in list(locals().items()):
+        if not nome.startswith("_") and nome not in ("mod", "types", "bancos", "nome", "obj", "args", "kwargs"):
+            setattr(mod, nome, obj)
+    mod.sqlite_version = str(_w.SQL_VERSAO) if hasattr(_w, "SQL_VERSAO") else "3"
+    mod.PARSE_DECLTYPES = 1
+    return mod
+
+
 def _consertar_brython(codigo):
     """Só importa re e collections quando o código usa, para o app abrir rápido."""
     if sys.implementation.name.lower() != "brython":
@@ -113,6 +381,9 @@ def _consertar_brython(codigo):
 
             _fullmatch._consertado = True
             re.fullmatch = _fullmatch
+    if "sqlite3" in codigo:
+        # um banco novo a cada execução, como um programa que acabou de abrir
+        sys.modules["sqlite3"] = _sqlite3_do_navegador()
     if "deque" in codigo:
         import collections
         collections.deque = _Deque
@@ -284,6 +555,8 @@ def _run(codigo, entradas, arquivos="{}"):
             linha = getattr(e, "lineno", None)
         texto = "".join(traceback.format_exception_only(type(e), e)).strip()
         tipo, msg = type(e).__name__, str(e)
+        if type(e).__module__ == "sqlite3":
+            texto = f"sqlite3.{tipo}: {msg}"
         if tipo == "JavascriptError" and "XMLHttpRequest" in msg:
             # no Brython, importar um módulo que não existe vira um erro de rede
             tipo = "ModuleNotFoundError"

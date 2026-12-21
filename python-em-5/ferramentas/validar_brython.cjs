@@ -56,9 +56,9 @@ for (const p of D.projetos) p.casos.forEach((c, i) => job(`projeto ${p.id} caso 
   const resultados = await page.evaluate(async ({ harness, jobs }) => {
     const B = 'https://cdnjs.cloudflare.com/ajax/libs/brython/3.14.3/';
     const src = `importScripts("${B}brython.min.js", "${B}brython_stdlib.min.js");
-self.onmessage = (e) => { const m = e.data;
+self.onmessage = async (e) => { const m = e.data;
   if (m.t === "init") { __BRYTHON__.runPythonSource(m.harness + "\\nfrom browser import self as _w\\n_w.pyRun = _run\\n", {name: "harness"}); self.postMessage({t: "ready"}); }
-  else { let r; try { r = self.pyRun(m.codigo, m.entradas, m.arquivos); } catch (err) { r = JSON.stringify({partes: [], erro: {tipo: "ErroInterno", texto: String(err)}}); } self.postMessage({t: "res", id: m.id, r}); } };`;
+  else { let r; try { if (m.codigo.includes("sqlite3") && !self.SQL) { importScripts("https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/sql-asm.min.js"); self.SQL = await initSqlJs(); } r = self.pyRun(m.codigo, m.entradas, m.arquivos); } catch (err) { r = JSON.stringify({partes: [], erro: {tipo: "ErroInterno", texto: String(err)}}); } self.postMessage({t: "res", id: m.id, r}); } };`;
     const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
     const pend = new Map();
     let ok;
