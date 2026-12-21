@@ -50,6 +50,8 @@ main{max-width:720px;margin:0 auto;padding:28px max(4vw,16px) 120px}
 .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 .pill{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.aparelho{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--muted)}
+.aparelho .pill{min-height:34px;font-size:14px;color:var(--ink)}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .stats{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:14px;margin-top:14px}
 .stats b{color:var(--ink);font-weight:600}
@@ -559,6 +561,19 @@ const NIVEIS = {1: "fácil", 2: "médio", 3: "desafio"};
 const abas = ativa => `<div class="abas" role="tablist"><button class="aba" role="tab" data-inicio aria-selected="${ativa === "inicio"}">Trilha</button><button class="aba" role="tab" data-projetos aria-selected="${ativa === "projetos"}">Projetos</button><button class="aba" role="tab" data-conquistas aria-selected="${ativa === "conquistas"}">Conquistas</button></div>`;
 const proximoMini = () => D.mini.find(m => feito(m.requer) && !miniFeito(m.id));
 const MODOS = {3: "cartão, prever e exercício", 5: "+ uma pergunta para investigar", 10: "+ um desafio extra"};
+/* PC ou celular: fica só neste aparelho (não vai junto com o progresso), porque o celular
+   continua sendo celular mesmo depois de juntar com o PC. Na primeira vez, adivinha pela tela. */
+const CHAVE_AP = "pe5-aparelho-v1";
+let AP = null;
+try { AP = JSON.parse(localStorage.getItem(CHAVE_AP)); } catch (e) {}
+if (!AP || !AP.modo) {
+  const toque = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  AP = {onde: toque || innerWidth < 700 ? "celular" : "pc", modo: {celular: 3, pc: 10}};
+}
+const salvarAparelho = () => { try { localStorage.setItem(CHAVE_AP, JSON.stringify(AP)); } catch (e) {} };
+const MODO = () => AP.modo[AP.onde] || 5;
+const noCelular = () => AP.onde === "celular";
+const seletorAparelho = () => `<div class="aparelho" role="group" aria-label="Onde você está estudando"><span>Estou no</span><button class="pill" data-aparelho="celular" aria-pressed="${noCelular()}">📱 Celular</button><button class="pill" data-aparelho="pc" aria-pressed="${!noCelular()}">💻 PC</button></div>`;
 function telaInicio() {
   const d = atual(), rev = filaRevisao(), extras = rev.filter(x => !pendentesRevisao().includes(x)).length, total = D.degraus.length, feitos = D.degraus.filter(x => feito(x.id)).length;
   const blocoTeste = D.blocos.find(b => testeLiberado(b.id) && !(S.testes[b.id] && S.testes[b.id].ok));
@@ -570,12 +585,12 @@ function telaInicio() {
   if (obrig) principal = `<div class="card destaque"><p class="rotulo">Projeto obrigatório · ${"★".repeat(obrig.nivel)} ${NIVEIS[obrig.nivel]}</p><h2>${esc(obrig.titulo)}</h2><p class="sub">Pelas suas respostas, o app avaliou que você já sabe tudo o que este projeto pede. O próximo degrau abre quando ele estiver pronto.</p><div class="acoes"><button class="btn pri" data-mini="${obrig.id}">Fazer o projeto</button></div></div>`;
   else if (mEspera) principal = `<div class="card destaque"><p class="rotulo">Antes do teste do bloco ${espera}</p><h2>${esc(mEspera.titulo)}</h2><p class="sub">Este projeto abre o teste, mas alguns conceitos de que ele depende ainda estão fracos: ${degrausDo(espera).filter(x => fraco(x.id)).map(x => esc(x.id + " " + x.titulo)).join(", ")}. Reforce primeiro; se quiser, já pode tentar.</p><div class="acoes"><button class="btn pri" data-revisao>Reforçar agora</button><button class="btn" data-mini="${mEspera.id}">Tentar o projeto</button></div></div>`;
   else if (blocoTeste) principal = `<div class="card destaque"><p class="rotulo">Teste do bloco ${blocoTeste.id}</p><h2>${esc(blocoTeste.titulo)}</h2><p class="sub">5 perguntas · acerte 4 para abrir o próximo bloco</p><div class="acoes"><button class="btn pri" data-teste="${blocoTeste.id}">Fazer o teste</button></div></div>`;
-  else if (d) principal = `<div class="card destaque"><p class="rotulo">Bloco ${d.bloco} · degrau ${d.id}</p><h2>${esc(d.titulo)}</h2><p class="sub">${fmt(semMarcas(d.cartao).split(". ")[0])}.</p><div class="acoes"><button class="btn pri" data-degrau="${d.id}">${feitos ? "Continuar" : "Começar"} · ${S.modo} min</button></div></div>`;
+  else if (d) principal = `<div class="card destaque"><p class="rotulo">Bloco ${d.bloco} · degrau ${d.id}</p><h2>${esc(d.titulo)}</h2><p class="sub">${fmt(semMarcas(d.cartao).split(". ")[0])}.</p><div class="acoes"><button class="btn pri" data-degrau="${d.id}">${feitos ? "Continuar" : "Começar"} · ${MODO()} min</button></div></div>`;
   else principal = D.blocos.every(b => S.testes[b.id] && S.testes[b.id].ok)
     ? `<div class="card destaque"><p class="rotulo">Curso concluído</p><h2>Você terminou todos os blocos</h2><p class="sub">Agora é manter: faça a revisão do dia, termine os projetos no VS Code e publique os melhores no GitHub, com README em inglês.</p></div>`
     : `<div class="card destaque"><p class="rotulo">Tudo em dia</p><h2>Nada novo para abrir agora</h2><p class="sub">Faça a revisão e os projetos pendentes: eles liberam o próximo passo.</p></div>`;
   const revisao = rev.length ? `<div class="card"><p class="rotulo">Revisão espaçada</p><h3>${rev.length} ${rev.length > 1 ? "cartões para revisar" : "cartão para revisar"}</h3><p class="sub">${extras ? `${extras} ${extras > 1 ? "escolhidos" : "escolhido"} pelos seus pontos fracos. ` : ""}Relembrar no tempo certo é o que fixa o conteúdo. Cerca de 1 min.</p><div class="acoes"><button class="btn" data-revisao>Revisar agora</button></div></div>` : "";
-  const proj = projeto ? `<div class="card"><p class="rotulo">Projeto no VS Code</p><h3>${esc(projeto.titulo)}</h3><p class="sub">${esc(projeto.resumo)}</p><div class="acoes"><button class="btn" data-projeto="${projeto.id}">Abrir o projeto</button></div></div>` : "";
+  const proj = projeto && !noCelular() ? `<div class="card"><p class="rotulo">Projeto no VS Code</p><h3>${esc(projeto.titulo)}</h3><p class="sub">${esc(projeto.resumo)}</p><div class="acoes"><button class="btn" data-projeto="${projeto.id}">Abrir o projeto</button></div></div>` : "";
   const fracos = pontosFracos().slice(0, 3);
   const atencao = fracos.map(x => {
     const e = errosComuns([x.id])[0];
@@ -584,8 +599,8 @@ function telaInicio() {
   const aprendizado = Object.keys(S.bkt).length ? `<div class="card"><p class="rotulo">Seu aprendizado</p>${fracos.length ? `<h3>Pontos de atenção</h3><ul class="atencao">${atencao}</ul>` : `<h3>Nenhum ponto fraco agora</h3><p class="sub" style="font-size:14px">O app acompanha cada resposta. Quando um conceito ficar fraco, ele aparece aqui e entra na revisão.</p>`}
 <div class="acoes">${fracos.length ? '<button class="btn" data-revisao>Reforçar agora</button>' : ""}<button class="btn" data-analise>Analisar meu aprendizado</button><button class="btn ghost" data-exportar>Exportar dados (CSV)</button></div><div id="analise"></div></div>` : "";
   const med = mediana(S.dur);
-  const dicaModo = S.dur.length >= 4 && S.modo > 3 && med > S.modo * 1.6 ? `<p class="sub" style="font-size:14px">Seus últimos degraus levaram cerca de ${Math.round(med)} min. Se o intervalo for curto, o modo 3 min cabe melhor.</p>` : "";
-  const modos = [3, 5, 10].map(m => `<button class="pill" data-modo="${m}" aria-pressed="${S.modo === m}">${m} min</button>`).join("");
+  const dicaModo = S.dur.length >= 4 && MODO() > 3 && med > MODO() * 1.6 ? `<p class="sub" style="font-size:14px">Seus últimos degraus levaram cerca de ${Math.round(med)} min. Se o intervalo for curto, o modo 3 min cabe melhor.</p>` : "";
+  const modos = [3, 5, 10].map(m => `<button class="pill" data-modo="${m}" aria-pressed="${MODO() === m}">${m} min</button>`).join("");
   // só o bloco em que você está fica aberto; os outros abrem com um toque
   const blocoAberto = obrig ? obrig.bloco : mEspera ? mEspera.bloco : blocoTeste ? blocoTeste.id : d ? d.bloco : null;
   const blocos = D.blocos.map(b => {
@@ -602,10 +617,17 @@ function telaInicio() {
     return `<details class="bloco"${aberto ? " open" : ""}><summary><h3>${b.id}. ${esc(b.titulo)}<small>${ok === ds.length && tOk ? "✓ " : ""}${ok} de ${ds.length}</small></h3></summary><p class="sub" style="font-size:14px">${esc(b.resumo)}</p><ul class="lista">${linhas}${teste}${projLi}</ul></details>`;
   }).join("");
   const pm = proximoMini();
-  const desafio = pm && pm !== obrig && pm !== mEspera ? `<div class="card"><p class="rotulo">Mini-projeto liberado · ${"★".repeat(pm.nivel)} ${NIVEIS[pm.nivel]}</p><h3>${esc(pm.titulo)}</h3><p class="sub">${esc(pm.resumo)}</p><div class="acoes"><button class="btn" data-mini="${pm.id}">Fazer o projeto</button></div></div>` : "";
+  const paraPc = [];
+  if (noCelular()) {
+    if (principal.includes("data-mini=") && obrig && obrig.nivel >= 2) { paraPc.push(`<li><button class="item" data-mini="${obrig.id}"><span class="n estrelas">${"★".repeat(obrig.nivel)}</span><span class="t">${esc(obrig.titulo)}<br><small>obrigatório para seguir</small></span></button></li>`); principal = `<div class="card destaque"><p class="rotulo">No celular</p><h2>O próximo passo é um projeto</h2><p class="sub">O projeto <b>${esc(obrig.titulo)}</b> abre o próximo degrau e rende mais no PC. Por aqui, aproveite para revisar.</p></div>`; }
+    if (projeto) paraPc.push(`<li><button class="item" data-projeto="${projeto.id}"><span class="n estrelas">VS</span><span class="t">Projeto do VS Code: ${esc(projeto.titulo)}</span></button></li>`);
+    if (pm && pm !== obrig && pm !== mEspera && pm.nivel >= 2) paraPc.push(`<li><button class="item" data-mini="${pm.id}"><span class="n estrelas">${"★".repeat(pm.nivel)}</span><span class="t">Mini-projeto: ${esc(pm.titulo)}</span></button></li>`);
+  }
+  const pcCard = paraPc.length ? `<div class="card"><p class="rotulo">Para quando estiver no PC</p><ul class="lista">${paraPc.join("")}</ul></div>` : "";
+  const desafio = pm && pm !== obrig && pm !== mEspera && !(noCelular() && pm.nivel >= 2) ? `<div class="card"><p class="rotulo">Mini-projeto liberado · ${"★".repeat(pm.nivel)} ${NIVEIS[pm.nivel]}</p><h3>${esc(pm.titulo)}</h3><p class="sub">${esc(pm.resumo)}</p><div class="acoes"><button class="btn" data-mini="${pm.id}">Fazer o projeto</button></div></div>` : "";
   app.innerHTML = `${abas("inicio")}<h1>${saudacao()}.</h1><p class="sub">Um degrau de cada vez, nos intervalos do trabalho.</p>
-${faixaXp()}${principal}${revisao}${desafio}${proj}${aprendizado}
-<div class="card"><p class="rotulo">Tempo de cada degrau</p><div class="pills">${modos}</div><p class="sub" style="font-size:14px">${S.modo} min: ${MODOS[S.modo]}.</p>${dicaModo}</div>
+${seletorAparelho()}${faixaXp()}${noCelular() ? revisao + principal : principal + revisao}${desafio}${proj}${pcCard}${aprendizado}
+<div class="card"><p class="rotulo">Tempo de cada degrau ${noCelular() ? "no celular" : "no PC"}</p><div class="pills">${modos}</div><p class="sub" style="font-size:14px">${MODO()} min: ${MODOS[MODO()]}.</p>${dicaModo}</div>
 <div class="stats"><span>Sequência: <b>${sequencia()} ${sequencia() === 1 ? "dia" : "dias"}</b></span><span>Degraus: <b>${feitos} de ${total}</b></span><span>Hoje: <b>${S.dias[hoje()] || 0}</b></span>${memoriaHoje() != null ? `<span title="Chance média de lembrar hoje dos degraus que você já revisou">Memória: <b>${pct(memoriaHoje())}</b></span>` : ""}</div>
 ${blocos}`;
 }
@@ -706,7 +728,7 @@ function telaConquistas() {
 }
 
 /* ---------- degrau ---------- */
-function passosDo(d) { return ["cartao", "prever", ...(S.modo >= 5 ? ["investigar"] : []), "exercicio", ...(d.revisar ? ["revisar"] : []), ...(S.modo >= 10 ? ["desafio"] : []), "fim"]; }
+function passosDo(d) { return ["cartao", "prever", ...(MODO() >= 5 ? ["investigar"] : []), "exercicio", ...(d.revisar ? ["revisar"] : []), ...(MODO() >= 10 ? ["desafio"] : []), "fim"]; }
 function abrirDegrau(id) {
   const alvo = D.degraus.find(x => x.id === id);
   if (!alvo || (!feito(id) && !liberado(alvo))) return irPara({tela: "inicio"}); // degrau ainda travado
@@ -795,7 +817,7 @@ function passoHtml(d, p) {
 function telaDegrau() {
   const d = D.degraus.find(x => x.id === V.id), lista = degrausDo(d.bloco);
   app.innerHTML = `<button class="btn ghost voltar" data-inicio>← Trilha</button>
-<p class="rotulo">Bloco ${d.bloco} · degrau ${lista.indexOf(d) + 1} de ${lista.length} · ${S.modo} min</p><h1>${esc(d.titulo)}</h1>
+<p class="rotulo">Bloco ${d.bloco} · degrau ${lista.indexOf(d) + 1} de ${lista.length} · ${MODO()} min</p><h1>${esc(d.titulo)}</h1>
 <div class="chips">${d.termos.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
 <div class="passo" id="passo-0">${passoHtml(d, V.passos[0])}</div>`;
 }
@@ -964,7 +986,7 @@ async function analisar() {
     if (!sample) throw {code: "indisponivel"};
     const pedido = `Você é o tutor do app "Python em 5" (iniciante absoluto em Python, estuda em intervalos curtos no trabalho).
 Dados dos últimos 7 dias, por tipo de atividade (tentativas, acertos): ${JSON.stringify(porTipo)}.
-Dias com estudo: ${Object.keys(S.dias).filter(x => x > somaDias(hoje(), -7)).length} de 7. Tempo típico por degrau: ${Math.round(mediana(S.dur)) || "?"} min (modo escolhido: ${S.modo} min).
+Dias com estudo: ${Object.keys(S.dias).filter(x => x > somaDias(hoje(), -7)).length} de 7. Tempo típico por degrau: ${Math.round(mediana(S.dur)) || "?"} min (modo escolhido: ${MODO()} min).
 Domínio estimado por degrau (Knowledge Tracing Bayesiano): ${dom || "ainda sem dados"}.
 ${perfil()}
 Escreva em português do Brasil, no máximo 170 palavras, nesta ordem:
@@ -1005,8 +1027,8 @@ function embaralhar(q) {
 function abrirRevisao() {
   // cartões bem guardados (estabilidade de 4+ dias) alternam com "escreva de memória": lembrar sem ver opções fortalece mais
   let nCod = 0;
-  const fila = filaRevisao().slice(0, LIMITE_REV[S.modo]).map(d => {
-    const r = S.rev[d.id], codigo = (r.s ?? INTERVALOS[r.c] ?? 1) >= 4 && r.c % 2 === 1 && nCod < (S.modo === 3 ? 1 : 3);
+  const fila = filaRevisao().slice(0, LIMITE_REV[MODO()]).map(d => {
+    const r = S.rev[d.id], codigo = (r.s ?? INTERVALOS[r.c] ?? 1) >= 4 && r.c % 2 === 1 && nCod < (MODO() === 3 ? 1 : 3);
     if (codigo) nCod++;
     return {d, tipo: codigo ? "codigo" : "opcao", q: embaralhar(r.c % 2 ? d.investigar : d.prever)};
   });
@@ -1063,7 +1085,7 @@ function telaProjetos() {
     const doBloco = D.mini.filter(m => m.bloco === b.id), aberto = doBloco.some(m => feito(m.requer) && !miniFeito(m.id)) || (tOk && !pOk);
     return `<details class="bloco"${aberto ? " open" : ""}><summary><h3>${b.id}. ${esc(b.titulo)}<small>${doBloco.filter(m => miniFeito(m.id)).length} de ${doBloco.length}</small></h3></summary><ul class="lista">${linhas}${vs}</ul></details>`;
   }).join("");
-  app.innerHTML = `${abas("projetos")}<h1>Projetos</h1><p class="sub">Programar se aprende construindo. Os mini-projetos rodam aqui no app; o projeto de cada bloco é feito no VS Code, como no trabalho de verdade.</p>
+  app.innerHTML = `${abas("projetos")}<h1>Projetos</h1><p class="sub">Programar se aprende construindo. Os mini-projetos rodam aqui no app; o projeto de cada bloco é feito no VS Code, como no trabalho de verdade.</p>${noCelular() ? '<div class="feedback"><b>Você está no celular.</b>Os mini-projetos de ★ cabem aqui. Os de ★★ e ★★★ e os projetos do VS Code rendem mais no PC.</div>' : ""}
 <div class="stats"><span>Mini-projetos: <b>${feitos} de ${total}</b></span><span>★ fácil · ★★ médio · ★★★ desafio</span></div>
 ${blocos}`;
 }
@@ -1342,7 +1364,8 @@ app.addEventListener("click", async ev => {
   else if ("conquistas" in ds) irPara({tela: "conquistas"});
   else if (ds.mini) abrirMini(ds.mini);
   else if ("revisao" in ds) { abrirRevisao(); scrollTo(0, 0); }
-  else if (ds.modo) { S.modo = +ds.modo; salvar(); render(); }
+  else if (ds.modo) { AP.modo[AP.onde] = +ds.modo; salvarAparelho(); render(); }
+  else if (ds.aparelho) { AP.onde = ds.aparelho; salvarAparelho(); render(); }
   else if ("avancar" in ds || "pular" in ds) avancar(b);
   else if ("exemplo" in ds) {
     const d = D.degraus.find(x => x.id === V.id), alvo = $("#res-exemplo");
