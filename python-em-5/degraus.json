@@ -3595,6 +3595,56 @@
      "Depois, fora do if, mostre consumo * tarifa com :.2f."
     ],
     "solucao": "consumo = int(input(\"Consumo (m³)? \"))\nif consumo <= 10:\n    tarifa = 3.00\nelif consumo <= 20:\n    tarifa = 4.50\nelse:\n    tarifa = 6.00\nprint(f\"Valor: R$ {consumo * tarifa:.2f}\")"
+   },
+   "revisar": {
+    "pedido": "Classifique a pressão (inteiro): 60 ou mais é `Alta`, de 20 a 59 é `Normal` e abaixo de 20 é `Baixa`.",
+    "codigo": "pressao = int(input(\"Pressão? \"))\nif pressao > 60:\n    print(\"Alta\")\nelif pressao >= 20:\n    print(\"Normal\")\nelse:\n    print(\"Baixa\")",
+    "linhas": [
+     2
+    ],
+    "explicacao": "O pedido diz ==60 ou mais==, e `> 60` deixa o 60 de fora: ele cai em Normal. Erro de limite é o bug mais comum de IA em faixas. Teste sempre o valor da borda.",
+    "casos": [
+     {
+      "entradas": [
+       "75"
+      ],
+      "esperado": "Alta"
+     },
+     {
+      "entradas": [
+       "60"
+      ],
+      "esperado": "Alta"
+     },
+     {
+      "entradas": [
+       "20"
+      ],
+      "esperado": "Normal"
+     },
+     {
+      "entradas": [
+       "10"
+      ],
+      "esperado": "Baixa"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 60: o que deveria aparecer?",
+     "Troque um sinal na linha do primeiro if."
+    ],
+    "motivos": [
+     "Com > o 60 fica de fora; o pedido diz 60 ou mais",
+     "O elif deveria ser outro if",
+     "Falta converter com int()",
+     "O else nunca roda"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "pressao = int(input(\"Pressão? \"))\nif pressao > 60:\n    print(\"Alta\")\nelif pressao >= 20:\n    print(\"Normal\")\nelse:\n    print(\"Baixa\")\n",
+    "solucao": "pressao = int(input(\"Pressão? \"))\nif pressao >= 60:\n    print(\"Alta\")\nelif pressao >= 20:\n    print(\"Normal\")\nelse:\n    print(\"Baixa\")"
    }
   },
   {
@@ -3724,6 +3774,53 @@
      "`if dia == \"sábado\" or dia == \"domingo\" or feriado == \"s\":`"
     ],
     "solucao": "dia = input(\"Dia da semana? \")\nferiado = input(\"Feriado (s/n)? \")\nif dia == \"sábado\" or dia == \"domingo\" or feriado == \"s\":\n    print(\"Plantão\")\nelse:\n    print(\"Expediente normal\")"
+   },
+   "revisar": {
+    "pedido": "Mostre `Alerta: bomba a seco` só quando o nível estiver abaixo de 20 **e** a bomba estiver ligada (`s`). Senão, `Tudo certo`.",
+    "codigo": "nivel = int(input(\"Nível? \"))\nbomba = input(\"Bomba ligada (s/n)? \")\nif nivel < 20 or bomba == \"s\":\n    print(\"Alerta: bomba a seco\")\nelse:\n    print(\"Tudo certo\")",
+    "linhas": [
+     3
+    ],
+    "explicacao": "Com `or`, basta ==uma== das condições para o alerta tocar: a bomba ligada com o tanque cheio já dispara. O pedido quer as duas juntas: `and`.",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "s"
+      ],
+      "esperado": "Alerta: bomba a seco"
+     },
+     {
+      "entradas": [
+       "50",
+       "s"
+      ],
+      "esperado": "Tudo certo"
+     },
+     {
+      "entradas": [
+       "10",
+       "n"
+      ],
+      "esperado": "Tudo certo"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com nível 50 e bomba s: o alerta deveria tocar?",
+     "Troque só a palavra que junta as duas condições."
+    ],
+    "motivos": [
+     "Com or basta uma condição; o pedido quer as duas, com and",
+     "Falta o int() na bomba",
+     "O sinal certo seria <=",
+     "O else deveria vir antes do if"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "nivel = int(input(\"Nível? \"))\nbomba = input(\"Bomba ligada (s/n)? \")\nif nivel < 20 or bomba == \"s\":\n    print(\"Alerta: bomba a seco\")\nelse:\n    print(\"Tudo certo\")\n",
+    "solucao": "nivel = int(input(\"Nível? \"))\nbomba = input(\"Bomba ligada (s/n)? \")\nif nivel < 20 and bomba == \"s\":\n    print(\"Alerta: bomba a seco\")\nelse:\n    print(\"Tudo certo\")"
    }
   },
   {
@@ -3839,6 +3936,50 @@
      "if 18 <= t <= 26:"
     ],
     "solucao": "t = float(input(\"Temperatura? \"))\nif 18 <= t <= 26:\n    print(\"Dentro da faixa\")\nelse:\n    print(\"Fora da faixa\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte o código do pedido e mostre `País atendido` se ele tiver `BR` ou `AR`; senão, `País não atendido`.",
+    "codigo": "codigo = input(\"Código? \")\nif \"BR\" or \"AR\" in codigo:\n    print(\"País atendido\")\nelse:\n    print(\"País não atendido\")",
+    "linhas": [
+     2
+    ],
+    "explicacao": "O Python lê `\"BR\" or (\"AR\" in codigo)`. Texto não vazio é verdade, então ==o if sempre passa==. Cada lado precisa do seu `in`: `\"BR\" in codigo or \"AR\" in codigo`.",
+    "casos": [
+     {
+      "entradas": [
+       "BR-1020"
+      ],
+      "esperado": "País atendido"
+     },
+     {
+      "entradas": [
+       "AR-77"
+      ],
+      "esperado": "País atendido"
+     },
+     {
+      "entradas": [
+       "CL-500"
+      ],
+      "esperado": "País não atendido"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com CL-500: qual mensagem aparece?",
+     "Escreva o `in codigo` também depois do BR."
+    ],
+    "motivos": [
+     "O \"BR\" sozinho é sempre verdade: cada lado precisa do seu in",
+     "O certo seria and no lugar de or",
+     "in não funciona com texto",
+     "Faltam parênteses no print"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "codigo = input(\"Código? \")\nif \"BR\" or \"AR\" in codigo:\n    print(\"País atendido\")\nelse:\n    print(\"País não atendido\")\n",
+    "solucao": "codigo = input(\"Código? \")\nif \"BR\" in codigo or \"AR\" in codigo:\n    print(\"País atendido\")\nelse:\n    print(\"País não atendido\")"
    }
   },
   {
@@ -4059,6 +4200,40 @@
      "if chamados:  print(...)  else:  print(...)"
     ],
     "solucao": "chamados = int(input(\"Chamados abertos? \"))\nif chamados:\n    print(\"Tem chamados abertos\")\nelse:\n    print(\"Tudo resolvido\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte uma observação. Se a pessoa deixar em branco (ou só espaços), mostre `Sem observação`; senão, `Observação salva`.",
+    "codigo": "obs = input(\"Observação? \").strip()\nif obs:\n    print(\"Observação salva\")\nelse:\n    print(\"Sem observação\")",
+    "linhas": [],
+    "explicacao": "Está certo: depois do `strip()`, ==texto vazio é falso== e o if cai no else. Usar o próprio texto como condição é o jeito pythônico.",
+    "casos": [
+     {
+      "entradas": [
+       "vazou no setor 2"
+      ],
+      "esperado": "Observação salva"
+     },
+     {
+      "entradas": [
+       ""
+      ],
+      "esperado": "Sem observação"
+     },
+     {
+      "entradas": [
+       "   "
+      ],
+      "esperado": "Sem observação"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "obs = input(\"Observação? \").strip()\nif obs:\n    print(\"Observação salva\")\nelse:\n    print(\"Sem observação\")\n",
+    "solucao": "obs = input(\"Observação? \").strip()\nif obs:\n    print(\"Observação salva\")\nelse:\n    print(\"Sem observação\")"
    }
   },
   {
@@ -4387,6 +4562,44 @@
      "while litros >= 150:  litros -= 150, hora += 1 e o print. O Reabastecer! fica fora do laço."
     ],
     "solucao": "litros = int(input(\"Litros? \"))\nhora = 0\nwhile litros >= 150:\n    litros -= 150\n    hora += 1\n    print(f\"Hora {hora}: {litros} litros\")\nprint(\"Reabastecer!\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte quantos sensores e mostre `Sensor 1`, `Sensor 2`… até o último, um por linha, com while.",
+    "codigo": "n = int(input(\"Quantos sensores? \"))\ni = 1\nwhile i < n:\n    print(\"Sensor\", i)\n    i += 1",
+    "linhas": [
+     3
+    ],
+    "explicacao": "Com `<`, o laço para ==um antes do último==: para 3 sensores, mostra só 2. Começando em 1 e indo até n, a condição é `i <= n`.",
+    "casos": [
+     {
+      "entradas": [
+       "3"
+      ],
+      "esperado": "Sensor 1\nSensor 2\nSensor 3"
+     },
+     {
+      "entradas": [
+       "1"
+      ],
+      "esperado": "Sensor 1"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 3: quantos sensores aparecem?",
+     "Troque o sinal da condição do while."
+    ],
+    "motivos": [
+     "Com < o último sensor fica de fora",
+     "O i precisa começar em 0",
+     "Falta o break",
+     "O i += 1 deveria vir antes do print"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "n = int(input(\"Quantos sensores? \"))\ni = 1\nwhile i < n:\n    print(\"Sensor\", i)\n    i += 1\n",
+    "solucao": "n = int(input(\"Quantos sensores? \"))\ni = 1\nwhile i <= n:\n    print(\"Sensor\", i)\n    i += 1"
    }
   },
   {
@@ -4503,6 +4716,49 @@
      "Dentro do laço, um if leitura > 100: acima += 1."
     ],
     "solucao": "voltas = 0\nacima = 0\nwhile voltas < 5:\n    leitura = int(input(\"Leitura? \"))\n    if leitura > 100:\n        acima += 1\n    voltas += 1\nprint(\"Acima de 100:\", acima)"
+   },
+   "revisar": {
+    "pedido": "Pergunte quantas leituras e depois cada uma (inteiros). Mostre a soma: `Soma: 60` para 10, 20 e 30.",
+    "codigo": "quantidade = int(input(\"Quantas leituras? \"))\ncontador = 0\nwhile contador < quantidade:\n    total = 0\n    leitura = int(input(\"Leitura? \"))\n    total += leitura\n    contador += 1\nprint(\"Soma:\", total)",
+    "linhas": [
+     4
+    ],
+    "explicacao": "O `total = 0` está ==dentro do laço==: a cada volta o total zera e só a última leitura sobra. O acumulador começa uma vez, antes do laço.",
+    "casos": [
+     {
+      "entradas": [
+       "3",
+       "10",
+       "20",
+       "30"
+      ],
+      "esperado": "Soma: 60"
+     },
+     {
+      "entradas": [
+       "2",
+       "5",
+       "6"
+      ],
+      "esperado": "Soma: 11"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 10, 20 e 30: a soma deu qual leitura?",
+     "Mude a linha do total = 0 de lugar, para antes do while."
+    ],
+    "motivos": [
+     "O total zera a cada volta porque começa dentro do laço",
+     "O contador deveria começar em 1",
+     "Falta converter a leitura com int()",
+     "O print deveria ficar dentro do laço"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "quantidade = int(input(\"Quantas leituras? \"))\ncontador = 0\nwhile contador < quantidade:\n    total = 0\n    leitura = int(input(\"Leitura? \"))\n    total += leitura\n    contador += 1\nprint(\"Soma:\", total)\n",
+    "solucao": "quantidade = int(input(\"Quantas leituras? \"))\ncontador = 0\ntotal = 0\nwhile contador < quantidade:\n    leitura = int(input(\"Leitura? \"))\n    total += leitura\n    contador += 1\nprint(\"Soma:\", total)"
    }
   },
   {
@@ -4925,6 +5181,36 @@
      "Acertou: mostra e break. Errou: tentativas += 1 e, se chegou a 3, mostra Bloqueado e break."
     ],
     "solucao": "tentativas = 0\nwhile True:\n    senha = input(\"Senha? \")\n    if senha == \"agua123\":\n        print(\"Acesso liberado\")\n        break\n    tentativas += 1\n    if tentativas == 3:\n        print(\"Bloqueado\")\n        break"
+   },
+   "revisar": {
+    "pedido": "Pergunte a senha até a pessoa acertar `agua123`. No fim, mostre quantas tentativas foram: `Tentativas: 3`.",
+    "codigo": "tentativas = 0\nwhile True:\n    senha = input(\"Senha? \")\n    tentativas += 1\n    if senha == \"agua123\":\n        break\nprint(\"Tentativas:\", tentativas)",
+    "linhas": [],
+    "explicacao": "Está certo: a tentativa ==conta antes do teste==, então o acerto também entra na conta. O `while True` com `break` é o padrão para repetir até dar certo.",
+    "casos": [
+     {
+      "entradas": [
+       "123",
+       "agua",
+       "agua123"
+      ],
+      "esperado": "Tentativas: 3"
+     },
+     {
+      "entradas": [
+       "agua123"
+      ],
+      "esperado": "Tentativas: 1"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "tentativas = 0\nwhile True:\n    senha = input(\"Senha? \")\n    tentativas += 1\n    if senha == \"agua123\":\n        break\nprint(\"Tentativas:\", tentativas)\n",
+    "solucao": "tentativas = 0\nwhile True:\n    senha = input(\"Senha? \")\n    tentativas += 1\n    if senha == \"agua123\":\n        break\nprint(\"Tentativas:\", tentativas)"
    }
   },
   {
@@ -5240,6 +5526,51 @@
      "Use uma flag (primo = True, que vira False) ou o else do for com break."
     ],
     "solucao": "n = int(input(\"N? \"))\nprimo = True\nfor d in range(2, n):\n    if n % d == 0:\n        primo = False\n        break\nif primo:\n    print(\"Primo\")\nelse:\n    print(\"Não é primo\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte um código e mostre `Tem número` se ele tiver pelo menos um dígito; senão, `Sem número`.",
+    "codigo": "codigo = input(\"Código? \")\ntem_numero = False\nfor c in codigo:\n    if c in \"0123456789\":\n        tem_numero = True\n    else:\n        tem_numero = False\nif tem_numero:\n    print(\"Tem número\")\nelse:\n    print(\"Sem número\")",
+    "linhas": [
+     6,
+     7
+    ],
+    "explicacao": "O `else` ==desliga a flag de novo== a cada letra: só vale o último caractere. Uma flag de busca só liga; quem começa desligada é a linha antes do laço.",
+    "casos": [
+     {
+      "entradas": [
+       "BR2026X"
+      ],
+      "esperado": "Tem número"
+     },
+     {
+      "entradas": [
+       "S7"
+      ],
+      "esperado": "Tem número"
+     },
+     {
+      "entradas": [
+       "ABC"
+      ],
+      "esperado": "Sem número"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com BR2026X: o último caractere é número?",
+     "Apague o else e a linha dentro dele."
+    ],
+    "motivos": [
+     "O else desliga a flag a cada letra; só vale o último caractere",
+     "A flag deveria começar True",
+     "in não funciona com texto",
+     "Falta um break no else"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "codigo = input(\"Código? \")\ntem_numero = False\nfor c in codigo:\n    if c in \"0123456789\":\n        tem_numero = True\n    else:\n        tem_numero = False\nif tem_numero:\n    print(\"Tem número\")\nelse:\n    print(\"Sem número\")\n",
+    "solucao": "codigo = input(\"Código? \")\ntem_numero = False\nfor c in codigo:\n    if c in \"0123456789\":\n        tem_numero = True\nif tem_numero:\n    print(\"Tem número\")\nelse:\n    print(\"Sem número\")"
    }
   },
   {
@@ -5327,6 +5658,38 @@
      "clientes = [a, b, c]; o do meio é clientes[1]."
     ],
     "solucao": "a = input(\"Cliente 1? \")\nb = input(\"Cliente 2? \")\nc = input(\"Cliente 3? \")\nclientes = [a, b, c]\nprint(clientes)\nprint(\"O do meio é:\", clientes[1])"
+   },
+   "revisar": {
+    "pedido": "Mostre a última cidade da lista sem escrever o nome: `Última: Itu`.",
+    "codigo": "cidades = [\"Sorocaba\", \"Votorantim\", \"Salto\", \"Itu\"]\nprint(\"Última:\", cidades[len(cidades)])",
+    "linhas": [
+     2
+    ],
+    "explicacao": "A lista tem 4 itens, nos índices ==de 0 a 3==: o índice 4 não existe e dá IndexError. O último é `cidades[-1]`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Última: Itu"
+     }
+    ],
+    "deve": [
+     "cidades\\["
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o tipo do erro.",
+     "O índice -1 pega o último, seja qual for o tamanho."
+    ],
+    "motivos": [
+     "Os índices vão de 0 a 3; o 4 não existe",
+     "len não funciona com listas",
+     "Falta o append",
+     "A lista precisa estar em ordem"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "cidades = [\"Sorocaba\", \"Votorantim\", \"Salto\", \"Itu\"]\nprint(\"Última:\", cidades[len(cidades)])\n",
+    "solucao": "cidades = [\"Sorocaba\", \"Votorantim\", \"Salto\", \"Itu\"]\nprint(\"Última:\", cidades[-1])"
    }
   },
   {
@@ -5728,6 +6091,49 @@
      "Mostre os índices 0, 1 e 2 dessa lista ordenada (for i in range(3))."
     ],
     "solucao": "consumos = []\nfor i in range(5):\n    consumos.append(int(input(\"Consumo? \")))\nordem = sorted(consumos, reverse=True)\nfor i in range(3):\n    print(ordem[i])"
+   },
+   "revisar": {
+    "pedido": "Pergunte quantas leituras e cada uma (inteiros) e mostre a lista em ordem: `Ordenadas: [10, 20, 30]`.",
+    "codigo": "n = int(input(\"Quantas? \"))\nleituras = []\nfor i in range(n):\n    leituras.append(int(input(\"Leitura? \")))\nordenadas = leituras.sort()\nprint(\"Ordenadas:\", ordenadas)",
+    "linhas": [
+     5
+    ],
+    "explicacao": "`.sort()` ordena a própria lista e ==devolve None==. Por isso aparece `Ordenadas: None`. Para receber uma lista nova, use `sorted(leituras)`.",
+    "casos": [
+     {
+      "entradas": [
+       "3",
+       "30",
+       "10",
+       "20"
+      ],
+      "esperado": "Ordenadas: [10, 20, 30]"
+     },
+     {
+      "entradas": [
+       "2",
+       "8",
+       "7"
+      ],
+      "esperado": "Ordenadas: [7, 8]"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode: o que aparece depois de Ordenadas?",
+     "Troque o .sort() pela função que devolve uma lista nova."
+    ],
+    "motivos": [
+     ".sort() ordena a lista e devolve None; o certo é sorted()",
+     "Falta o int() no append",
+     "range(n) pula a última leitura",
+     "Listas não podem ser ordenadas"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "n = int(input(\"Quantas? \"))\nleituras = []\nfor i in range(n):\n    leituras.append(int(input(\"Leitura? \")))\nordenadas = leituras.sort()\nprint(\"Ordenadas:\", ordenadas)\n",
+    "solucao": "n = int(input(\"Quantas? \"))\nleituras = []\nfor i in range(n):\n    leituras.append(int(input(\"Leitura? \")))\nordenadas = sorted(leituras)\nprint(\"Ordenadas:\", ordenadas)"
    }
   },
   {
@@ -5832,6 +6238,44 @@
      "\" | \".join(campos) monta a última linha."
     ],
     "solucao": "linha = input(\"Linha? \")\ncampos = linha.split(\",\")\nprint(\"Cliente:\", campos[0])\nprint(\"Cidade:\", campos[1])\nprint(\"Sensores:\", campos[2])\nprint(\" | \".join(campos))"
+   },
+   "revisar": {
+    "pedido": "Pergunte leituras separadas por espaço e mostre quantas passam de 100: `Acima de 100: 2` para `90 150 120`.",
+    "codigo": "linha = input(\"Leituras? \")\nacima = 0\nfor p in linha.split():\n    if p > 100:\n        acima += 1\nprint(\"Acima de 100:\", acima)",
+    "linhas": [
+     4
+    ],
+    "explicacao": "O `split()` ==devolve textos==, e comparar texto com número dá TypeError. Converta cada pedaço: `int(p) > 100`.",
+    "casos": [
+     {
+      "entradas": [
+       "90 150 120"
+      ],
+      "esperado": "Acima de 100: 2"
+     },
+     {
+      "entradas": [
+       "50"
+      ],
+      "esperado": "Acima de 100: 0"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o tipo do erro.",
+     "Embrulhe o p com int( ... ) na comparação."
+    ],
+    "motivos": [
+     "Cada pedaço do split é texto; falta int() antes de comparar",
+     "O split precisa de vírgula",
+     "O acima deveria começar em 1",
+     "O for não percorre listas"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "linha = input(\"Leituras? \")\nacima = 0\nfor p in linha.split():\n    if p > 100:\n        acima += 1\nprint(\"Acima de 100:\", acima)\n",
+    "solucao": "linha = input(\"Leituras? \")\nacima = 0\nfor p in linha.split():\n    if int(p) > 100:\n        acima += 1\nprint(\"Acima de 100:\", acima)"
    }
   },
   {
@@ -5913,6 +6357,26 @@
      "A palavra pode vir de uma expressão condicional dentro da f-string."
     ],
     "solucao": "sensores = [\"S1\", \"S2\", \"S3\"]\nleituras = [95, 130, 101]\nfor s, v in zip(sensores, leituras):\n    print(f\"{s}: {v} {'ALERTA' if v > 100 else 'ok'}\")"
+   },
+   "revisar": {
+    "pedido": "Mostre cada sensor com a sua leitura, na ordem das listas: `S1: 95 L/h`.",
+    "codigo": "sensores = [\"S1\", \"S2\", \"S3\"]\nleituras = [95, 130, 88]\nfor s, l in zip(sensores, leituras):\n    print(f\"{s}: {l} L/h\")",
+    "linhas": [],
+    "explicacao": "Está certo: o `zip` ==junta as duas listas par a par==, e o for desempacota cada par em `s` e `l`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S1: 95 L/h\nS2: 130 L/h\nS3: 88 L/h"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "sensores = [\"S1\", \"S2\", \"S3\"]\nleituras = [95, 130, 88]\nfor s, l in zip(sensores, leituras):\n    print(f\"{s}: {l} L/h\")\n",
+    "solucao": "sensores = [\"S1\", \"S2\", \"S3\"]\nleituras = [95, 130, 88]\nfor s, l in zip(sensores, leituras):\n    print(f\"{s}: {l} L/h\")"
    }
   },
   {
@@ -5997,6 +6461,39 @@
      "for i in range(len(estoque)): if estoque[i] > 0: estoque[i] -= 1"
     ],
     "solucao": "estoque = [5, 0, 12]\nbackup = estoque.copy()\nfor i in range(len(estoque)):\n    if estoque[i] > 0:\n        estoque[i] -= 1\nprint(\"Antes:\", backup)\nprint(\"Depois:\", estoque)"
+   },
+   "revisar": {
+    "pedido": "Ordene uma cópia da lista e mostre as duas: `Original: [30, 10, 20]` e `Ordenada: [10, 20, 30]`.",
+    "codigo": "original = [30, 10, 20]\ncopia = original\ncopia.sort()\nprint(\"Original:\", original)\nprint(\"Ordenada:\", copia)",
+    "linhas": [
+     2
+    ],
+    "explicacao": "`copia = original` ==não copia==: cria um apelido para a mesma lista, e ordenar um ordena os dois. Para copiar de verdade, `original.copy()`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Original: [30, 10, 20]\nOrdenada: [10, 20, 30]"
+     }
+    ],
+    "deve": [
+     "original\\.copy\\(\\)",
+     "copia\\.sort\\(\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode: a lista original continuou como era?",
+     "Use o método de lista que faz uma cópia."
+    ],
+    "motivos": [
+     "copia = original é um apelido, não uma cópia: as duas mudam",
+     "O sort() deveria ser sorted()",
+     "A lista original precisa estar em ordem",
+     "O print não mostra listas"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "original = [30, 10, 20]\ncopia = original\ncopia.sort()\nprint(\"Original:\", original)\nprint(\"Ordenada:\", copia)\n",
+    "solucao": "original = [30, 10, 20]\ncopia = original.copy()\ncopia.sort()\nprint(\"Original:\", original)\nprint(\"Ordenada:\", copia)"
    }
   },
   {
@@ -6370,6 +6867,44 @@
      "print(f\"Total: R$ {tarifa(a) + tarifa(b):.2f}\")"
     ],
     "solucao": "def tarifa(consumo):\n    if consumo <= 10:\n        return consumo * 3.00\n    return consumo * 4.50\n\na = int(input(\"Consumo 1? \"))\nb = int(input(\"Consumo 2? \"))\nprint(f\"Total: R$ {tarifa(a) + tarifa(b):.2f}\")"
+   },
+   "revisar": {
+    "pedido": "Crie `com_taxa(valor)`, que devolve o valor com 10% de taxa. Pergunte a conta e mostre `Com taxa: 110.00`.",
+    "codigo": "def com_taxa(valor):\n    total = valor * 1.1\n    return\n\nconta = float(input(\"Conta? \"))\nprint(f\"Com taxa: {com_taxa(conta):.2f}\")",
+    "linhas": [
+     3
+    ],
+    "explicacao": "Um `return` vazio ==devolve None==, e None não tem formato de 2 casas: dá TypeError. A conta foi feita, mas não saiu da função: `return total`.",
+    "casos": [
+     {
+      "entradas": [
+       "100"
+      ],
+      "esperado": "Com taxa: 110.00"
+     },
+     {
+      "entradas": [
+       "50"
+      ],
+      "esperado": "Com taxa: 55.00"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia a mensagem: de onde vem o None?",
+     "Diga ao return o que ele deve devolver."
+    ],
+    "motivos": [
+     "O return está vazio: a função devolve None, não o total",
+     "A taxa de 10% é * 0.1",
+     "Falta o int() na conta",
+     "A função precisa de print"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def com_taxa(valor):\n    total = valor * 1.1\n    return\n\nconta = float(input(\"Conta? \"))\nprint(f\"Com taxa: {com_taxa(conta):.2f}\")\n",
+    "solucao": "def com_taxa(valor):\n    total = valor * 1.1\n    return total\n\nconta = float(input(\"Conta? \"))\nprint(f\"Com taxa: {com_taxa(conta):.2f}\")"
    }
   },
   {
@@ -6539,6 +7074,44 @@
      "aviso(cliente, dias) e aviso(cliente, dias, urgente=True)."
     ],
     "solucao": "def aviso(cliente, dias=7, urgente=False):\n    texto = f\"Aviso para {cliente}: vence em {dias} dias\"\n    if urgente:\n        texto += \" (URGENTE)\"\n    return texto\n\ncliente = input(\"Cliente? \")\ndias = int(input(\"Dias? \"))\nprint(aviso(cliente, dias))\nprint(aviso(cliente, dias, urgente=True))"
+   },
+   "revisar": {
+    "pedido": "Use `formatar(valor, moeda=\"R$\")` para mostrar um preço em dólar: `US$ 5.50` para 5.5.",
+    "codigo": "def formatar(valor, moeda=\"R$\"):\n    return f\"{moeda} {valor:.2f}\"\n\npreco = float(input(\"Preço em dólar? \"))\nprint(formatar(\"US$\", preco))",
+    "linhas": [
+     5
+    ],
+    "explicacao": "Os argumentos ==vão na ordem dos parâmetros==: o primeiro vira `valor`. Aqui o texto `US$` caiu no valor e quebrou o formato. Use `formatar(preco, \"US$\")` ou `moeda=\"US$\"`.",
+    "casos": [
+     {
+      "entradas": [
+       "5.5"
+      ],
+      "esperado": "US$ 5.50"
+     },
+     {
+      "entradas": [
+       "10"
+      ],
+      "esperado": "US$ 10.00"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Olhe a ordem dos parâmetros no def.",
+     "Troque a ordem dos dois argumentos na chamada (ou nomeie a moeda)."
+    ],
+    "motivos": [
+     "Os argumentos estão trocados: o primeiro vira o valor",
+     "O valor padrão R$ não deixa mudar a moeda",
+     "Falta o return",
+     "O float não aceita 2 casas"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def formatar(valor, moeda=\"R$\"):\n    return f\"{moeda} {valor:.2f}\"\n\npreco = float(input(\"Preço em dólar? \"))\nprint(formatar(\"US$\", preco))\n",
+    "solucao": "def formatar(valor, moeda=\"R$\"):\n    return f\"{moeda} {valor:.2f}\"\n\npreco = float(input(\"Preço em dólar? \"))\nprint(formatar(preco, \"US$\"))"
    }
   },
   {
@@ -6724,6 +7297,45 @@
      "Devolva a lista nova; a original não é tocada."
     ],
     "solucao": "def aplicar_reajuste(precos, pct):\n    nova = []\n    for p in precos:\n        nova.append(round(p * (1 + pct / 100), 2))\n    return nova\n\nprecos = [10.0, 20.0]\nnovos = aplicar_reajuste(precos, 10)\nprint(precos)\nprint(novos)"
+   },
+   "revisar": {
+    "pedido": "Crie `adicionar(estoque, litros)` que devolve o estoque novo. Comece com 100, pergunte os litros que entraram e mostre `Estoque: 150`.",
+    "codigo": "def adicionar(estoque, litros):\n    estoque = estoque + litros\n\nestoque = 100\nlitros = int(input(\"Litros que entraram? \"))\nadicionar(estoque, litros)\nprint(\"Estoque:\", estoque)",
+    "linhas": [
+     2,
+     6
+    ],
+    "explicacao": "O `estoque` de dentro da função ==é outra variável==: mudar ele não muda o de fora. O jeito profissional: a função devolve com `return` e quem chama guarda o resultado.",
+    "casos": [
+     {
+      "entradas": [
+       "50"
+      ],
+      "esperado": "Estoque: 150"
+     },
+     {
+      "entradas": [
+       "0"
+      ],
+      "esperado": "Estoque: 100"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 50: o estoque mudou?",
+     "Linha 2: devolva a conta. Linha 6: guarde o que a função devolveu."
+    ],
+    "motivos": [
+     "A função muda só a variável dela; precisa devolver e guardar o resultado",
+     "Falta o global",
+     "O estoque deveria começar em 0",
+     "Os parâmetros estão na ordem errada"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def adicionar(estoque, litros):\n    estoque = estoque + litros\n\nestoque = 100\nlitros = int(input(\"Litros que entraram? \"))\nadicionar(estoque, litros)\nprint(\"Estoque:\", estoque)\n",
+    "solucao": "def adicionar(estoque, litros):\n    return estoque + litros\n\nestoque = 100\nlitros = int(input(\"Litros que entraram? \"))\nestoque = adicionar(estoque, litros)\nprint(\"Estoque:\", estoque)"
    }
   },
   {
@@ -6818,6 +7430,34 @@
      "\", \".join(resultados)"
     ],
     "solucao": "def classificar(nivel: int) -> str:\n    \"\"\"Classifica o nível do reservatório, em %.\"\"\"\n    if nivel >= 70:\n        return \"Normal\"\n    if nivel >= 30:\n        return \"Atenção\"\n    return \"Crítico\"\n\nresultados = []\nfor p in input(\"Níveis? \").split():\n    resultados.append(classificar(int(p)))\nprint(\", \".join(resultados))"
+   },
+   "revisar": {
+    "pedido": "Crie uma função documentada que converte litros em m³. Pergunte os litros e mostre `2.5 m³` para 2500.",
+    "codigo": "def litros_para_m3(litros: float) -> float:\n    \"\"\"Converte litros em metros cúbicos.\"\"\"\n    return litros / 1000\n\nvalor = float(input(\"Litros? \"))\nprint(f\"{litros_para_m3(valor):.1f} m³\")",
+    "linhas": [],
+    "explicacao": "Está certo: docstring, tipos e ==um return com a conta==. Os tipos só documentam; quem garante o resultado são os testes.",
+    "casos": [
+     {
+      "entradas": [
+       "2500"
+      ],
+      "esperado": "2.5 m³"
+     },
+     {
+      "entradas": [
+       "800"
+      ],
+      "esperado": "0.8 m³"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def litros_para_m3(litros: float) -> float:\n    \"\"\"Converte litros em metros cúbicos.\"\"\"\n    return litros / 1000\n\nvalor = float(input(\"Litros? \"))\nprint(f\"{litros_para_m3(valor):.1f} m³\")\n",
+    "solucao": "def litros_para_m3(litros: float) -> float:\n    \"\"\"Converte litros em metros cúbicos.\"\"\"\n    return litros / 1000\n\nvalor = float(input(\"Litros? \"))\nprint(f\"{litros_para_m3(valor):.1f} m³\")"
    }
   },
   {
@@ -7012,6 +7652,38 @@
      "print(f\"Plano de {cliente['nome']}: {cliente['plano']}\")"
     ],
     "solucao": "nome = input(\"Nome? \")\ncidade = input(\"Cidade? \")\nplano = input(\"Plano? \")\ncliente = {\"nome\": nome, \"cidade\": cidade, \"plano\": plano}\nprint(cliente)\nprint(f\"Plano de {cliente['nome']}: {cliente['plano']}\")"
+   },
+   "revisar": {
+    "pedido": "Mostre `S7 está em Itu`, pegando cada valor do dicionário pela chave.",
+    "codigo": "sensor = {\"id\": \"S7\", \"cidade\": \"Itu\", \"leitura\": 130}\nprint(f\"{sensor['id']} está em {sensor['Cidade']}\")",
+    "linhas": [
+     2
+    ],
+    "explicacao": "Chave de dicionário ==diferencia maiúscula de minúscula==: `Cidade` não existe, só `cidade`. O KeyError mostra a chave que faltou.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S7 está em Itu"
+     }
+    ],
+    "deve": [
+     "sensor\\[\\s*['\\\"]cidade['\\\"]\\s*\\]"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode e leia qual chave o KeyError aponta.",
+     "Compare a chave do print com as do dicionário."
+    ],
+    "motivos": [
+     "A chave é cidade, com minúscula; Cidade não existe",
+     "f-string não aceita dicionário",
+     "Falta o .get()",
+     "A leitura também precisa aparecer"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "sensor = {\"id\": \"S7\", \"cidade\": \"Itu\", \"leitura\": 130}\nprint(f\"{sensor['id']} está em {sensor['Cidade']}\")\n",
+    "solucao": "sensor = {\"id\": \"S7\", \"cidade\": \"Itu\", \"leitura\": 130}\nprint(f\"{sensor['id']} está em {sensor['cidade']}\")"
    }
   },
   {
@@ -7201,6 +7873,50 @@
      "No fim: print(\"Itens restantes:\", len(estoque))."
     ],
     "solucao": "estoque = {\"sensor\": 5, \"cabo\": 12, \"luva\": 30}\nitem = input(\"Item? \")\nif item in estoque:\n    qtd = estoque.pop(item)\n    print(f\"Baixa: {item} ({qtd} unidades)\")\nelse:\n    print(\"Item não existe\")\nprint(\"Itens restantes:\", len(estoque))"
+   },
+   "revisar": {
+    "pedido": "Pergunte um cliente e mostre o consumo, `AgroVale: 320 m³`, ou `Cliente não encontrado`.",
+    "codigo": "consumo = {\"AgroVale\": 320, \"Sítio Sol\": 150, \"Rio Azul\": 480}\ncliente = input(\"Cliente? \")\nif cliente in consumo.values():\n    print(f\"{cliente}: {consumo[cliente]} m³\")\nelse:\n    print(\"Cliente não encontrado\")",
+    "linhas": [
+     3
+    ],
+    "explicacao": "`in consumo.values()` procura ==nos números==, não nos nomes: nenhum cliente é achado. O `in` direto no dicionário já procura nas chaves.",
+    "casos": [
+     {
+      "entradas": [
+       "AgroVale"
+      ],
+      "esperado": "AgroVale: 320 m³"
+     },
+     {
+      "entradas": [
+       "Rio Azul"
+      ],
+      "esperado": "Rio Azul: 480 m³"
+     },
+     {
+      "entradas": [
+       "Lago Verde"
+      ],
+      "esperado": "Cliente não encontrado"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com AgroVale: ele foi achado?",
+     "Tire o .values() e procure direto no dicionário."
+    ],
+    "motivos": [
+     "values() tem os consumos; o nome é chave, e in consumo procura nas chaves",
+     "Falta o int() no input",
+     "Dicionário não aceita in",
+     "O else nunca roda"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "consumo = {\"AgroVale\": 320, \"Sítio Sol\": 150, \"Rio Azul\": 480}\ncliente = input(\"Cliente? \")\nif cliente in consumo.values():\n    print(f\"{cliente}: {consumo[cliente]} m³\")\nelse:\n    print(\"Cliente não encontrado\")\n",
+    "solucao": "consumo = {\"AgroVale\": 320, \"Sítio Sol\": 150, \"Rio Azul\": 480}\ncliente = input(\"Cliente? \")\nif cliente in consumo:\n    print(f\"{cliente}: {consumo[cliente]} m³\")\nelse:\n    print(\"Cliente não encontrado\")"
    }
   },
   {
@@ -7291,6 +8007,44 @@
      "Depois percorra os items() guardando o maior n e o tipo dele."
     ],
     "solucao": "erros = [\"timeout\", \"senha\", \"timeout\", \"sensor\", \"timeout\", \"senha\"]\ncontagem = {}\nfor e in erros:\n    contagem[e] = contagem.get(e, 0) + 1\nmais = \"\"\nmaior = 0\nfor tipo, n in contagem.items():\n    if n > maior:\n        maior = n\n        mais = tipo\nprint(f\"Mais comum: {mais} ({maior}x)\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte uma frase e mostre quantas vezes cada palavra aparece, na ordem em que aparecem: `água: 2`.",
+    "codigo": "frase = input(\"Frase? \")\ncontagem = {}\nfor palavra in frase.split():\n    if palavra in contagem:\n        contagem[palavra] = 1\n    else:\n        contagem[palavra] = 1\nfor palavra, n in contagem.items():\n    print(f\"{palavra}: {n}\")",
+    "linhas": [
+     5
+    ],
+    "explicacao": "Quando a palavra já está no dicionário, ==ela precisa somar 1==, não voltar a 1. Os dois caminhos fazem a mesma coisa: sinal de bug.",
+    "casos": [
+     {
+      "entradas": [
+       "água limpa água boa"
+      ],
+      "esperado": "água: 2\nlimpa: 1\nboa: 1"
+     },
+     {
+      "entradas": [
+       "ok"
+      ],
+      "esperado": "ok: 1"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com água limpa água boa: quanto deu água?",
+     "No caminho de quem já existe, some em vez de trocar."
+    ],
+    "motivos": [
+     "Palavra repetida volta a 1 em vez de somar 1",
+     "O split corta as palavras ao meio",
+     "O dicionário deveria começar com as palavras",
+     "items() não mostra os números"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "frase = input(\"Frase? \")\ncontagem = {}\nfor palavra in frase.split():\n    if palavra in contagem:\n        contagem[palavra] = 1\n    else:\n        contagem[palavra] = 1\nfor palavra, n in contagem.items():\n    print(f\"{palavra}: {n}\")\n",
+    "solucao": "frase = input(\"Frase? \")\ncontagem = {}\nfor palavra in frase.split():\n    if palavra in contagem:\n        contagem[palavra] += 1\n    else:\n        contagem[palavra] = 1\nfor palavra, n in contagem.items():\n    print(f\"{palavra}: {n}\")"
    }
   },
   {
@@ -7377,6 +8131,26 @@
      "Ache o maior percorrendo a lista e guardando o dicionário de maior consumo."
     ],
     "solucao": "clientes = []\nfor i in range(2):\n    nome = input(\"Cliente? \")\n    consumo = int(input(\"Consumo? \"))\n    clientes.append({\"nome\": nome, \"consumo\": consumo})\nprint(clientes)\nmaior = clientes[0]\nfor c in clientes:\n    if c[\"consumo\"] > maior[\"consumo\"]:\n        maior = c\nprint(\"Maior:\", maior[\"nome\"])"
+   },
+   "revisar": {
+    "pedido": "Mostre quantos clientes estão no plano pro: `Clientes no plano pro: 2`.",
+    "codigo": "clientes = [{\"nome\": \"AgroVale\", \"plano\": \"pro\"}, {\"nome\": \"Sítio Sol\", \"plano\": \"básico\"}, {\"nome\": \"Rio Azul\", \"plano\": \"pro\"}]\npro = 0\nfor c in clientes:\n    if c[\"plano\"] == \"pro\":\n        pro += 1\nprint(\"Clientes no plano pro:\", pro)",
+    "linhas": [],
+    "explicacao": "Está certo: cada `c` é ==um dicionário da lista==, e `c[\"plano\"]` lê o plano daquele cliente.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Clientes no plano pro: 2"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "clientes = [{\"nome\": \"AgroVale\", \"plano\": \"pro\"}, {\"nome\": \"Sítio Sol\", \"plano\": \"básico\"}, {\"nome\": \"Rio Azul\", \"plano\": \"pro\"}]\npro = 0\nfor c in clientes:\n    if c[\"plano\"] == \"pro\":\n        pro += 1\nprint(\"Clientes no plano pro:\", pro)\n",
+    "solucao": "clientes = [{\"nome\": \"AgroVale\", \"plano\": \"pro\"}, {\"nome\": \"Sítio Sol\", \"plano\": \"básico\"}, {\"nome\": \"Rio Azul\", \"plano\": \"pro\"}]\npro = 0\nfor c in clientes:\n    if c[\"plano\"] == \"pro\":\n        pro += 1\nprint(\"Clientes no plano pro:\", pro)"
    }
   },
   {
@@ -7555,6 +8329,49 @@
      "Guarde a tupla inteira do maior: maior = (sensor, valor), comparando com maior[1]."
     ],
     "solucao": "leituras = [(\"S1\", 95), (\"S2\", 130), (\"S3\", 101)]\nmaior = leituras[0]\nfor sensor, valor in leituras:\n    if valor > 100:\n        print(f\"{sensor} → {valor}\")\n    if valor > maior[1]:\n        maior = (sensor, valor)\nprint(\"Maior:\", maior)"
+   },
+   "revisar": {
+    "pedido": "Pergunte o sensor principal e o reserva e troque os dois numa linha só: `Principal: S2 | Reserva: S1` para S1 e S2.",
+    "codigo": "principal = input(\"Principal? \")\nreserva = input(\"Reserva? \")\nprincipal = reserva\nreserva = principal\nprint(f\"Principal: {principal} | Reserva: {reserva}\")",
+    "linhas": [
+     3,
+     4
+    ],
+    "explicacao": "Depois da linha 3, o valor antigo do principal ==já se perdeu==, e os dois ficam iguais. A troca com tupla faz tudo de uma vez: `principal, reserva = reserva, principal`.",
+    "casos": [
+     {
+      "entradas": [
+       "S1",
+       "S2"
+      ],
+      "esperado": "Principal: S2 | Reserva: S1"
+     },
+     {
+      "entradas": [
+       "A",
+       "B"
+      ],
+      "esperado": "Principal: B | Reserva: A"
+     }
+    ],
+    "deve": [
+     "principal\\s*,\\s*reserva\\s*=\\s*reserva\\s*,\\s*principal"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode com S1 e S2: o que aparece nos dois?",
+     "Troque as linhas 3 e 4 por uma troca com tupla."
+    ],
+    "motivos": [
+     "A linha 3 apaga o valor antigo antes de ele ser usado: os dois ficam iguais",
+     "Falta o int() nos inputs",
+     "As linhas 3 e 4 estão na ordem errada",
+     "A f-string não mostra a barra"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "principal = input(\"Principal? \")\nreserva = input(\"Reserva? \")\nprincipal = reserva\nreserva = principal\nprint(f\"Principal: {principal} | Reserva: {reserva}\")\n",
+    "solucao": "principal = input(\"Principal? \")\nreserva = input(\"Reserva? \")\nprincipal, reserva = reserva, principal\nprint(f\"Principal: {principal} | Reserva: {reserva}\")"
    }
   },
   {
@@ -7638,6 +8455,44 @@
      "Mostre com \", \".join(sorted(...))."
     ],
     "solucao": "contrato = {\"S1\", \"S2\", \"S3\", \"S4\"}\ninstalados = {\"S1\", \"S2\", \"S9\"}\nprint(\"Faltam instalar:\", \", \".join(sorted(contrato - instalados)))\nprint(\"Fora do contrato:\", \", \".join(sorted(instalados - contrato)))"
+   },
+   "revisar": {
+    "pedido": "Pergunte os códigos de sensores separados por espaço e mostre quantos são diferentes: `Únicos: 3`.",
+    "codigo": "codigos = input(\"Códigos? \").split()\nunicos = set(codigos)\nprint(\"Únicos:\", len(codigos))",
+    "linhas": [
+     3
+    ],
+    "explicacao": "O set foi criado, mas ==o len conta a lista== com as repetições. Revise se cada variável criada está sendo usada.",
+    "casos": [
+     {
+      "entradas": [
+       "S2 S1 S2 S3 S1"
+      ],
+      "esperado": "Únicos: 3"
+     },
+     {
+      "entradas": [
+       "S9 S9"
+      ],
+      "esperado": "Únicos: 1"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com S2 S1 S2 S3 S1: deu quanto?",
+     "Qual variável guarda os códigos sem repetir?"
+    ],
+    "motivos": [
+     "O len conta a lista com repetições, não o set",
+     "set não tira repetições",
+     "O split precisa de vírgula",
+     "len não funciona com set"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "codigos = input(\"Códigos? \").split()\nunicos = set(codigos)\nprint(\"Únicos:\", len(codigos))\n",
+    "solucao": "codigos = input(\"Códigos? \").split()\nunicos = set(codigos)\nprint(\"Únicos:\", len(unicos))"
    }
   },
   {
