@@ -1166,3 +1166,10 @@ for _mod in sorted(m.name for m in pkgutil.iter_modules(blocos.__path__) if m.na
     TESTES[_b.BLOCO["id"]] = _b.TESTE
     PROJETOS.append(_b.PROJETO)
     MINI.extend(_b.MINI)
+
+# "Revise a IA": revisões presas a degraus (veja revisoes.py)
+from revisoes import REVISOES  # noqa: E402
+
+for _d in DEGRAUS:
+    if _d["id"] in REVISOES:
+        _d["revisar"] = REVISOES[_d["id"]]

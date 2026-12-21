@@ -335,6 +335,38 @@
      "print(\"Total:\") e depois print(150 + 275)."
     ],
     "solucao": "print(\"Total:\")\nprint(150 + 275)"
+   },
+   "revisar": {
+    "pedido": "Mostre `Total: 30`, fazendo a conta 10 + 20 no Python.",
+    "codigo": "print(\"Total:\", \"10 + 20\")",
+    "linhas": [
+     1
+    ],
+    "explicacao": "Com aspas, `10 + 20` é só texto e aparece do jeito que está. ==Sem aspas, o Python faz a conta==.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Total: 30"
+     }
+    ],
+    "deve": [
+     "10\\s*\\+\\s*20"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode o código da IA: o que aparece no lugar do 30?",
+     "Tire as aspas só da conta. O texto `Total:` continua com aspas."
+    ],
+    "motivos": [
+     "A conta está entre aspas, então vira texto e não é calculada",
+     "Falta um sinal de igual",
+     "O print não aceita vírgula",
+     "O 30 precisa vir escrito no código"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "print(\"Total:\", \"10 + 20\")\n",
+    "solucao": "print(\"Total:\", 10 + 20)"
    }
   },
   {
@@ -416,6 +448,36 @@
      "# gera o título do relatório, e embaixo print(\"Relatório diário\")."
     ],
     "solucao": "# mostra o título do relatório\nprint(\"Relatório diário\")"
+   },
+   "revisar": {
+    "pedido": "Mostre o status dos 3 sensores, um por linha: S1, S2 e S3 online.",
+    "codigo": "# Status dos sensores\nprint(\"S1 online\")\n# print(\"S2 online\")\nprint(\"S3 online\")",
+    "linhas": [
+     3
+    ],
+    "explicacao": "IAs às vezes ==deixam uma linha comentada== de algum teste. O `#` desliga a linha e o S2 nunca aparece. O comentário da linha 1 está certo e fica.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S1 online\nS2 online\nS3 online"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Compare a saída com o pedido: qual sensor sumiu?",
+     "Apague só o # (e o espaço) do começo da linha do S2."
+    ],
+    "motivos": [
+     "A linha do S2 virou comentário e o Python ignora",
+     "O comentário da linha 1 quebra o programa",
+     "Faltam aspas no S2",
+     "Os prints estão fora de ordem"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "# Status dos sensores\nprint(\"S1 online\")\n# print(\"S2 online\")\nprint(\"S3 online\")\n",
+    "solucao": "# Status dos sensores\nprint(\"S1 online\")\nprint(\"S2 online\")\nprint(\"S3 online\")"
    }
   },
   {
@@ -497,6 +559,36 @@
      "print é tudo minúsculo e sempre usa parênteses."
     ],
     "solucao": "print(\"Olá\")\nprint(\"Tchau\")"
+   },
+   "revisar": {
+    "pedido": "Mostre `Alerta: vazamento no setor 2`.",
+    "codigo": "echo(\"Alerta: vazamento no setor 2\")",
+    "linhas": [
+     1
+    ],
+    "explicacao": "`echo` existe em outras linguagens, não no Python. ==IA às vezes mistura linguagens==, e o NameError avisa. A função certa é `print`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Alerta: vazamento no setor 2"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode o código da IA e leia o tipo do erro.",
+     "Troque só o nome da função pela que mostra texto na tela."
+    ],
+    "motivos": [
+     "A função echo não existe no Python: a IA inventou (NameError)",
+     "Faltam aspas no texto",
+     "O texto é longo demais para uma linha",
+     "Falta fechar o parêntese"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "echo(\"Alerta: vazamento no setor 2\")\n",
+    "solucao": "print(\"Alerta: vazamento no setor 2\")"
    }
   },
   {
@@ -672,6 +764,26 @@
      "status = \"pendente\", print(status), status = \"resolvido\", print(status)."
     ],
     "solucao": "status = \"pendente\"\nprint(status)\nstatus = \"resolvido\"\nprint(status)"
+   },
+   "revisar": {
+    "pedido": "A leitura começa em 100 L e depois muda para 130 L. Mostre as duas, na ordem: `Leitura: 100` e `Leitura: 130`.",
+    "codigo": "litros = 100\nprint(\"Leitura:\", litros)\nlitros = 130\nprint(\"Leitura:\", litros)",
+    "linhas": [],
+    "explicacao": "Está certo: cada print usa ==o valor que a variável tinha naquele momento==. Achar erro onde não tem também é um erro de revisor.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Leitura: 100\nLeitura: 130"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "litros = 100\nprint(\"Leitura:\", litros)\nlitros = 130\nprint(\"Leitura:\", litros)\n",
+    "solucao": "litros = 100\nprint(\"Leitura:\", litros)\nlitros = 130\nprint(\"Leitura:\", litros)"
    }
   },
   {
@@ -1032,6 +1144,44 @@
      "print(\"Chamado\", numero, \"aberto para\", nome)."
     ],
     "solucao": "nome = input(\"Nome? \")\nnumero = input(\"Chamado? \")\nprint(\"Chamado\", numero, \"aberto para\", nome)"
+   },
+   "revisar": {
+    "pedido": "Pergunte o nome do cliente e mostre `Olá, AgroVale` (com o nome que foi digitado).",
+    "codigo": "nome = input(\"Cliente? \")\nprint(\"Olá,\", \"nome\")",
+    "linhas": [
+     2
+    ],
+    "explicacao": "Entre aspas, `nome` é só a palavra nome. ==Sem aspas, é a variável== com o que foi digitado.",
+    "casos": [
+     {
+      "entradas": [
+       "AgroVale"
+      ],
+      "esperado": "Olá, AgroVale"
+     },
+     {
+      "entradas": [
+       "Rio Azul"
+      ],
+      "esperado": "Olá, Rio Azul"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com o nome AgroVale: o que aparece depois do Olá?",
+     "Tire as aspas de volta da variável."
+    ],
+    "motivos": [
+     "nome está entre aspas: aparece a palavra, não o valor digitado",
+     "Falta converter com int()",
+     "O input precisa vir depois do print",
+     "A vírgula do print cola os textos"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "nome = input(\"Cliente? \")\nprint(\"Olá,\", \"nome\")\n",
+    "solucao": "nome = input(\"Cliente? \")\nprint(\"Olá,\", nome)"
    }
   },
   {
@@ -1145,6 +1295,45 @@
      "Converta com float() e mostre com print(\"Total:\", soma)."
     ],
     "solucao": "ontem = float(input(\"Ontem? \"))\nhoje = float(input(\"Hoje? \"))\nprint(\"Total:\", ontem + hoje)"
+   },
+   "revisar": {
+    "pedido": "Pergunte quantos sensores o cliente tem e mostre quantos terá com 1 a mais: `Com o novo: 5`.",
+    "codigo": "sensores = input(\"Quantos sensores? \")\nprint(\"Com o novo:\", sensores + 1)",
+    "linhas": [
+     1,
+     2
+    ],
+    "explicacao": "`input()` ==sempre devolve texto==, e texto + número dá TypeError. Converta com `int()`, na linha 1 ou na conta.",
+    "casos": [
+     {
+      "entradas": [
+       "4"
+      ],
+      "esperado": "Com o novo: 5"
+     },
+     {
+      "entradas": [
+       "10"
+      ],
+      "esperado": "Com o novo: 11"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode o código da IA e leia o tipo do erro.",
+     "Embrulhe o input com int( ... )."
+    ],
+    "motivos": [
+     "input devolve texto; precisa de int() antes de somar",
+     "O + não funciona com números",
+     "Faltam aspas no 1",
+     "O print não aceita conta"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "sensores = input(\"Quantos sensores? \")\nprint(\"Com o novo:\", sensores + 1)\n",
+    "solucao": "sensores = int(input(\"Quantos sensores? \"))\nprint(\"Com o novo:\", sensores + 1)"
    }
   },
   {
@@ -1404,6 +1593,39 @@
      "nome = input() e print(f\"Olá, {nome}! Seu chamado foi aberto.\")."
     ],
     "solucao": "nome = input(\"Nome? \")\nprint(f\"Olá, {nome}! Seu chamado foi aberto.\")"
+   },
+   "revisar": {
+    "pedido": "Mostre `Cliente: AgroVale, 3 sensores` usando as variáveis.",
+    "codigo": "cliente = \"AgroVale\"\nsensores = 3\nprint(\"Cliente: {cliente}, {sensores} sensores\")",
+    "linhas": [
+     3
+    ],
+    "explicacao": "Sem o `f`, é um texto comum e ==as chaves aparecem do jeito que estão==. Erro clássico, de IA e de gente.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Cliente: AgroVale, 3 sensores"
+     }
+    ],
+    "deve": [
+     "\\{cliente\\}",
+     "\\{sensores\\}"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode e veja: as chaves aparecem na tela?",
+     "Uma letra só, antes das aspas, resolve."
+    ],
+    "motivos": [
+     "Falta o f antes das aspas: as chaves aparecem como texto",
+     "Chaves não funcionam com números",
+     "Falta str() no 3",
+     "Variáveis não podem ir dentro do print"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "cliente = \"AgroVale\"\nsensores = 3\nprint(\"Cliente: {cliente}, {sensores} sensores\")\n",
+    "solucao": "cliente = \"AgroVale\"\nsensores = 3\nprint(f\"Cliente: {cliente}, {sensores} sensores\")"
    }
   },
   {
@@ -1594,6 +1816,45 @@
      "print(email.strip().lower())."
     ],
     "solucao": "email = input(\"E-mail? \")\nprint(email.strip().lower())"
+   },
+   "revisar": {
+    "pedido": "Pergunte o código do sensor e mostre em maiúsculas: `Código: S12A`.",
+    "codigo": "codigo = input(\"Código? \")\ncodigo.upper()\nprint(\"Código:\", codigo)",
+    "linhas": [
+     2,
+     3
+    ],
+    "explicacao": "!!O texto original não muda!!: `codigo.upper()` cria um texto novo, e ele se perde. Guarde o resultado: `codigo = codigo.upper()`.",
+    "casos": [
+     {
+      "entradas": [
+       "s12a"
+      ],
+      "esperado": "Código: S12A"
+     },
+     {
+      "entradas": [
+       "br-7"
+      ],
+      "esperado": "Código: BR-7"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com s12a: o código saiu em maiúsculas?",
+     "Guarde o que o método devolve na própria variável."
+    ],
+    "motivos": [
+     "upper() devolve um texto novo, mas ninguém guardou o resultado",
+     "upper não existe no Python",
+     "Falta o f no print",
+     "O input já vem em maiúsculas"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "codigo = input(\"Código? \")\ncodigo.upper()\nprint(\"Código:\", codigo)\n",
+    "solucao": "codigo = input(\"Código? \")\ncodigo = codigo.upper()\nprint(\"Código:\", codigo)"
    }
   },
   {
@@ -1686,6 +1947,26 @@
      "print(msg.startswith(\"URGENTE\"))."
     ],
     "solucao": "msg = input(\"Mensagem? \")\nprint(msg.startswith(\"URGENTE\"))"
+   },
+   "revisar": {
+    "pedido": "Troque os hífens do código por espaços e conte quantos havia: `BR 2026 SOR` e `Hífens: 2`.",
+    "codigo": "codigo = \"BR-2026-SOR\"\nprint(codigo.replace(\"-\", \" \"))\nprint(\"Hífens:\", codigo.count(\"-\"))",
+    "linhas": [],
+    "explicacao": "Está certo. Parece que o replace estragou o count, mas ==replace devolve um texto novo==: o `codigo` original ainda tem os hífens.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "BR 2026 SOR\nHífens: 2"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "codigo = \"BR-2026-SOR\"\nprint(codigo.replace(\"-\", \" \"))\nprint(\"Hífens:\", codigo.count(\"-\"))\n",
+    "solucao": "codigo = \"BR-2026-SOR\"\nprint(codigo.replace(\"-\", \" \"))\nprint(\"Hífens:\", codigo.count(\"-\"))"
    }
   },
   {
@@ -1777,6 +2058,44 @@
      "uf = input() e depois print(uf[0]) e print(uf[1])."
     ],
     "solucao": "uf = input(\"UF? \")\nprint(uf[0])\nprint(uf[1])"
+   },
+   "revisar": {
+    "pedido": "Pergunte um código de país e mostre a primeira letra: `Primeira letra: B` para BR.",
+    "codigo": "codigo = input(\"Código? \")\nprint(\"Primeira letra:\", codigo[1])",
+    "linhas": [
+     2
+    ],
+    "explicacao": "==O índice começa em 0==: `codigo[1]` é a segunda letra. Errar por um (off-by-one) é o bug mais comum que existe.",
+    "casos": [
+     {
+      "entradas": [
+       "BR"
+      ],
+      "esperado": "Primeira letra: B"
+     },
+     {
+      "entradas": [
+       "AR"
+      ],
+      "esperado": "Primeira letra: A"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com BR: que letra apareceu?",
+     "Troque só o número dentro dos colchetes."
+    ],
+    "motivos": [
+     "O índice começa em 0: [1] é a segunda letra",
+     "Falta converter para int",
+     "O certo seria [-1]",
+     "Índice só funciona com números"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "codigo = input(\"Código? \")\nprint(\"Primeira letra:\", codigo[1])\n",
+    "solucao": "codigo = input(\"Código? \")\nprint(\"Primeira letra:\", codigo[0])"
    }
   },
   {
@@ -2061,6 +2380,44 @@
      "Numa f-string: f\"{s // 60} min e {s % 60} s\"."
     ],
     "solucao": "s = int(input(\"Segundos? \"))\nprint(f\"{s // 60} min e {s % 60} s\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte quantas garrafas foram produzidas e mostre quantas caixas de 12 ficam completas: `Caixas: 4` para 50 garrafas.",
+    "codigo": "garrafas = int(input(\"Garrafas? \"))\ncaixas = garrafas / 12\nprint(\"Caixas:\", caixas)",
+    "linhas": [
+     2
+    ],
+    "explicacao": "`50 / 12` dá 4.1666… ==Caixa completa é divisão inteira==: `//`. O código roda sem erro na tela, por isso esse bug passa batido.",
+    "casos": [
+     {
+      "entradas": [
+       "50"
+      ],
+      "esperado": "Caixas: 4"
+     },
+     {
+      "entradas": [
+       "24"
+      ],
+      "esperado": "Caixas: 2"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 24: deu 2 ou 2.0?",
+     "Troque um operador por outro que você viu no 3.2."
+    ],
+    "motivos": [
+     "A barra simples dá decimais; caixa completa pede a divisão inteira",
+     "Falta o int() no input",
+     "O certo seria o resto da divisão",
+     "O print está errado"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "garrafas = int(input(\"Garrafas? \"))\ncaixas = garrafas / 12\nprint(\"Caixas:\", caixas)\n",
+    "solucao": "garrafas = int(input(\"Garrafas? \"))\ncaixas = garrafas // 12\nprint(\"Caixas:\", caixas)"
    }
   },
   {
@@ -2162,6 +2519,46 @@
      "`3.14 * raio ** 2` (a potência acontece primeiro)."
     ],
     "solucao": "raio = float(input(\"Raio em metros? \"))\nprint(f\"Área: {3.14 * raio ** 2:.2f} m²\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte duas leituras e mostre a média: `Média: 15.0` para 10 e 20.",
+    "codigo": "a = float(input(\"Leitura 1? \"))\nb = float(input(\"Leitura 2? \"))\nmedia = a + b / 2\nprint(\"Média:\", media)",
+    "linhas": [
+     3
+    ],
+    "explicacao": "Pela ordem da matemática, `a + b / 2` ==divide só o b==: com 10 e 20 dá 20.0. O certo é `(a + b) / 2`.",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "20"
+      ],
+      "esperado": "Média: 15.0"
+     },
+     {
+      "entradas": [
+       "7",
+       "8"
+      ],
+      "esperado": "Média: 7.5"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Faça a conta à mão com 10 e 20, na ordem da matemática.",
+     "Parênteses vêm antes de tudo."
+    ],
+    "motivos": [
+     "A divisão acontece antes da soma: faltam parênteses",
+     "Precisa da divisão inteira",
+     "float não serve para média",
+     "A média precisa de round()"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "a = float(input(\"Leitura 1? \"))\nb = float(input(\"Leitura 2? \"))\nmedia = a + b / 2\nprint(\"Média:\", media)\n",
+    "solucao": "a = float(input(\"Leitura 1? \"))\nb = float(input(\"Leitura 2? \"))\nmedia = (a + b) / 2\nprint(\"Média:\", media)"
    }
   },
   {
@@ -2256,6 +2653,42 @@
      "tarifa *= 1.1, depois tarifa -= 5, e mostre com :.2f."
     ],
     "solucao": "tarifa = 80.00\ntarifa *= 1.1\ntarifa -= 5\nprint(f\"Tarifa: R$ {tarifa:.2f}\")"
+   },
+   "revisar": {
+    "pedido": "Some as três leituras do dia (120, 95 e 300) aos poucos e mostre `Total: 515 L`.",
+    "codigo": "total = 0\ntotal =+ 120\ntotal =+ 95\ntotal =+ 300\nprint(f\"Total: {total} L\")",
+    "linhas": [
+     2,
+     3,
+     4
+    ],
+    "explicacao": "`total =+ 120` é lido como `total = +120`: ==troca o valor em vez de somar==. Nada de erro na tela, só o total errado (300). O certo é `+=`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Total: 515 L"
+     }
+    ],
+    "deve": [
+     "\\+=\\s*120",
+     "\\+=\\s*95",
+     "\\+=\\s*300"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode: o total deu 300. De onde veio esse número?",
+     "Olhe a ordem dos dois sinais nas linhas 2, 3 e 4."
+    ],
+    "motivos": [
+     "Os sinais estão invertidos: cada linha troca o total em vez de somar",
+     "total precisa começar em 1",
+     "Falta o int()",
+     "A f-string está errada"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "total = 0\ntotal =+ 120\ntotal =+ 95\ntotal =+ 300\nprint(f\"Total: {total} L\")\n",
+    "solucao": "total = 0\ntotal += 120\ntotal += 95\ntotal += 300\nprint(f\"Total: {total} L\")"
    }
   },
   {
@@ -2358,6 +2791,34 @@
      "print(\"US$\", round(reais / cotacao, 2))"
     ],
     "solucao": "reais = float(input(\"Reais? \"))\ncotacao = float(input(\"Cotação do dólar? \"))\nprint(\"US$\", round(reais / cotacao, 2))"
+   },
+   "revisar": {
+    "pedido": "Pergunte o valor de uma conta e mostre arredondado em 2 casas: `Conta: R$ 10.46` para 10.456.",
+    "codigo": "valor = float(input(\"Valor? \"))\nprint(\"Conta: R$\", round(valor, 2))",
+    "linhas": [],
+    "explicacao": "Está certo: `round(valor, 2)` ==arredonda de verdade== para 2 casas. Saber dizer \"pode seguir\" também é revisar.",
+    "casos": [
+     {
+      "entradas": [
+       "10.456"
+      ],
+      "esperado": "Conta: R$ 10.46"
+     },
+     {
+      "entradas": [
+       "3.14159"
+      ],
+      "esperado": "Conta: R$ 3.14"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "valor = float(input(\"Valor? \"))\nprint(\"Conta: R$\", round(valor, 2))\n",
+    "solucao": "valor = float(input(\"Valor? \"))\nprint(\"Conta: R$\", round(valor, 2))"
    }
   },
   {
@@ -2665,6 +3126,38 @@
      "cada = centavos // pessoas; mostre cada / 100 com :.2f e centavos % pessoas."
     ],
     "solucao": "valor = float(input(\"Valor da conta? \"))\npessoas = int(input(\"Pessoas? \"))\ncentavos = round(valor * 100)\nprint(f\"Cada um: R$ {centavos // pessoas / 100:.2f}\")\nprint(f\"Centavos que sobram: {centavos % pessoas}\")"
+   },
+   "revisar": {
+    "pedido": "Some 0.1 L e 0.2 L de duas leituras e mostre `Total: 0.30 L`.",
+    "codigo": "total = 0.1 + 0.2\nprint(f\"Total: {total} L\")",
+    "linhas": [
+     2
+    ],
+    "explicacao": "`0.1 + 0.2` dá 0.30000000000000004: ==o float erra na última casa==. Para mostrar, formate com `{total:.2f}`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Total: 0.30 L"
+     }
+    ],
+    "deve": [
+     "0\\.1\\s*\\+\\s*0\\.2"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode e veja quantas casas aparecem.",
+     "O formato de 2 casas do degrau 2.4 resolve dentro das chaves."
+    ],
+    "motivos": [
+     "O float erra na última casa; falta formatar com 2 casas",
+     "0.1 + 0.2 dá 0.3 certinho; o erro é outro",
+     "Precisa de int()",
+     "Não dá para somar decimais"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "total = 0.1 + 0.2\nprint(f\"Total: {total} L\")\n",
+    "solucao": "total = 0.1 + 0.2\nprint(f\"Total: {total:.2f} L\")"
    }
   },
   {

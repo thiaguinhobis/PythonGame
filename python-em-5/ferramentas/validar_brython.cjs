@@ -32,6 +32,7 @@ function exercicio(onde, ex) {
     r.erro ? `a solução deu ${r.erro.texto}` : norm(saida(r)) === norm(c.esperado) ? null : `a solução mostrou ${JSON.stringify(saida(r))}`));
 }
 
+const falhasIA = {};
 for (const d of D.degraus) {
   const onde = `degrau ${d.id}`;
   job(onde + ' exemplo', d.exemplo, d.exemplo_entradas, d.exemplo_arquivos, r => r.erro && !d.exemplo_erro ? `exemplo deu ${r.erro.texto}` : null);
@@ -39,6 +40,12 @@ for (const d of D.degraus) {
   pergunta(onde + ' investigar', d.investigar);
   exercicio(onde + ' exercício', d.exercicio);
   exercicio(onde + ' desafio', d.desafio);
+  if (d.revisar) {
+    // a correção (ou o próprio código, quando está certo) passa; com erro, o código da IA falha em algum caso
+    exercicio(onde + ' revisar', d.revisar);
+    if (d.revisar.linhas.length) d.revisar.casos.forEach((c, i) => job(`${onde} revisar código da IA caso ${i + 1}`, d.revisar.codigo, c.entradas, d.revisar.arquivos,
+      r => { falhasIA[d.id] = (falhasIA[d.id] || 0) + (r.erro || norm(saida(r)) !== norm(c.esperado) ? 1 : 0); return null; }));
+  }
 }
 for (const [b, qs] of Object.entries(D.testes)) qs.forEach((q, i) => pergunta(`teste ${b} q${i + 1}`, q));
 for (const m of D.mini) exercicio(`mini ${m.id}`, m);
@@ -75,6 +82,8 @@ self.onmessage = async (e) => { const m = e.data;
   }, { harness: D.harness, jobs: jobs.map(({ conferir, ...j }) => j) });
   await browser.close();
   const erros = jobs.map((j, i) => [j.onde, j.conferir(resultados[i])]).filter(([, e]) => e);
+  D.degraus.filter(d => d.revisar && d.revisar.linhas.length && !falhasIA[d.id])
+    .forEach(d => erros.push([`degrau ${d.id} revisar`, 'o código da IA passa em todos os casos no Brython']));
   if (erros.length) {
     console.log(`[FALHOU NO BRYTHON] ${erros.length} problema(s):`);
     erros.forEach(([onde, e]) => console.log(` - ${onde}: ${e}`));

@@ -165,6 +165,48 @@ def conferir_exercicio(onde, ex):
         falha(onde, "o código inicial já passa sozinho")
 
 
+def linhas_mudadas(a, b):
+    """Quantas linhas mudam de a para b, e quais linhas de a (contando de 1) não ficam iguais."""
+    import difflib
+    x = [l.rstrip() for l in a.strip("\n").split("\n")]
+    y = [l.rstrip() for l in b.strip("\n").split("\n")]
+    iguais = set()
+    for bloco in difflib.SequenceMatcher(None, x, y, autojunk=False).get_matching_blocks():
+        iguais.update(range(bloco.a, bloco.a + bloco.size))
+    mexidas = {i + 1 for i in range(len(x)) if i not in iguais}
+    return max(len(x), len(y)) - len(iguais), mexidas
+
+
+def conferir_revisao(onde, r):
+    """Revise a IA: o código da IA falha (ou passa, se está certo) e a correção mínima passa."""
+    for texto in [r["pedido"], r["explicacao"], r["enunciado"], *r["dicas"]]:
+        conferir_marcas(onde, texto)
+    n = len(r["codigo"].split("\n"))
+    if any(not (1 <= l <= n) for l in r["linhas"]):
+        falha(onde, f"linhas {r['linhas']} fora do código de {n} linhas")
+    probs_ia = passa(r, r["codigo"])
+    if not r["linhas"]:
+        if probs_ia:
+            falha(onde, "marcada como sem erro, mas o código da IA não passa: " + "; ".join(probs_ia))
+        if r["motivos"] or r["dicas"] or r["solucao"] != r["codigo"]:
+            falha(onde, "revisão sem erro não leva motivos, dicas nem solução")
+        return
+    if not probs_ia:
+        falha(onde, "o código da IA passa em todos os casos: o erro não aparece nos testes")
+    probs = passa(r, r["solucao"])
+    if probs:
+        falha(onde, "a correção não passa: " + "; ".join(probs))
+    mudam, mexidas = linhas_mudadas(r["codigo"], r["solucao"])
+    if not 1 <= mudam <= 3:
+        falha(onde, f"a correção mínima muda {mudam} linhas (de 1 a 3)")
+    if not set(r["linhas"]) & mexidas:
+        falha(onde, f"nenhuma das linhas {r['linhas']} muda na correção (mudam {sorted(mexidas)})")
+    if len(r["dicas"]) != 2:
+        falha(onde, "precisa de exatamente 2 dicas")
+    if not 3 <= len(r["motivos"]) <= 4 or not 0 <= r["certo"] < len(r["motivos"]) or len(set(r["motivos"])) != len(r["motivos"]):
+        falha(onde, "motivos: 3 ou 4 opções diferentes, com a certa dentro da lista")
+
+
 def recursos(codigo):
     """Nomes e operadores usados no código, sem contar textos e comentários."""
     import io
@@ -215,6 +257,8 @@ def conferir_ordem():
         qs = [d["prever"], d["investigar"]]
         checar(f"degrau {d['id']}", d["id"], d["exemplo"], *(q["codigo"] for q in qs),
                d["exercicio"]["solucao"], d["desafio"]["solucao"])
+        if "revisar" in d:
+            checar(f"degrau {d['id']} revisar", d["id"], d["revisar"]["codigo"], d["revisar"]["solucao"])
     for b, qs in conteudo.TESTES.items():
         for i, q in enumerate(qs, 1):
             checar(f"teste {b} q{i}", ultimo[b], q["codigo"])
@@ -247,6 +291,8 @@ def main():
         conferir_pergunta(onde + " investigar", d["investigar"])
         conferir_exercicio(onde + " exercício", d["exercicio"])
         conferir_exercicio(onde + " desafio", d["desafio"])
+        if "revisar" in d:
+            conferir_revisao(onde + " revisar", d["revisar"])
     for b, qs in conteudo.TESTES.items():
         if len(qs) != 5:
             falha(f"teste {b}", "precisa de 5 perguntas")
@@ -312,8 +358,10 @@ def main():
     embutido = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     (AQUI / "index.html").write_text(pagina[:ini] + embutido + pagina[fim:], encoding="utf-8")
     n = len(conteudo.DEGRAUS)
+    revs = [d["revisar"] for d in conteudo.DEGRAUS if "revisar" in d]
     print(f"[OK] {n} degraus, {sum(len(q) for q in conteudo.TESTES.values())} perguntas de teste, "
-          f"{len(conteudo.PROJETOS)} projetos, {len(conteudo.MINI)} mini-projetos. degraus.json gerado.")
+          f"{len(conteudo.PROJETOS)} projetos, {len(conteudo.MINI)} mini-projetos, "
+          f"{len(revs)} revisões de IA ({sum(1 for r in revs if not r['linhas'])} sem erro). degraus.json gerado.")
 
 
 main()

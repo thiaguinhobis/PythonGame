@@ -39,3 +39,20 @@ def E(enunciado, casos, dicas, solucao, inicial="", deve=None, nao=None, arquivo
 def M(id, bloco, nivel, titulo, resumo, requer, ex):
     """Mini-projeto: abre quando o degrau "requer" estiver feito."""
     return {"id": id, "bloco": bloco, "nivel": nivel, "titulo": titulo, "resumo": resumo, "requer": requer, **ex}
+
+
+def R(pedido, codigo, linhas, explicacao, casos, solucao=None, motivos=None, certo=0, dicas=None,
+      deve=None, nao=None, arquivos=None):
+    """Revise a IA: o código que "a IA" entregou para um pedido.
+    linhas = as linhas onde está o erro (contando de 1); [] quando o código está certo.
+    motivos = as opções de "por que está errado" (a certa é a de índice certo).
+    Com erro, o aluno corrige no editor e os casos conferem; solucao é a correção mínima."""
+    r = {"pedido": pedido, "codigo": C(codigo), "linhas": linhas, "explicacao": explicacao,
+         "casos": [{"entradas": c[0], "esperado": c[1]} for c in casos],
+         "deve": deve or [], "nao": nao or [], "dicas": dicas or [], "motivos": motivos or [], "certo": certo,
+         "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem."}
+    r["inicial"] = r["codigo"] + "\n"
+    r["solucao"] = C(solucao) if solucao else r["codigo"]
+    if arquivos:
+        r["arquivos"] = arquivos
+    return r
