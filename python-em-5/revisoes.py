@@ -1001,4 +1001,524 @@ print(padrao)
               "O padrao precisa ser uma tupla", "Falta o import do copy"],
         dicas=["Rode: o padrão ganhou o alerta também?", "Troque copy.copy pela cópia funda."],
         deve=[r"copy\.deepcopy\("]),
+    # ---------- bloco 13 ----------
+    "13.2": R("O arquivo `clientes.txt` tem um cliente por linha e algumas linhas em branco. Mostre quantos clientes são: `Clientes: 3`.", """
+f = open("clientes.txt", encoding="utf-8")
+n = 0
+for linha in f:
+    n += 1
+f.close()
+print("Clientes:", n)
+""", [4], "Linha em branco também é linha: ==o laço conta tudo==. Antes de contar, teste se sobra texto depois do `strip()`.",
+        [([], "Clientes: 3")], solucao="""
+f = open("clientes.txt", encoding="utf-8")
+n = 0
+for linha in f:
+    if linha.strip():
+        n += 1
+f.close()
+print("Clientes:", n)
+""", motivos=["As linhas em branco também entram na conta", "O arquivo precisa do with",
+              "Falta o read() antes do for", "O close() apaga o arquivo"],
+        dicas=["Abra o arquivo (o 📄 do exercício) e conte as linhas vazias.", "Ponha um if com strip() antes do n += 1."],
+        deve=[r"strip\(\)"], arquivos={"clientes.txt": "AgroVale\n\nRio Azul\nSítio Sol\n\n"}),
+
+    "13.3": R("Pergunte 3 tarefas, grave uma por linha em `tarefas.txt` e depois mostre o arquivo.", """
+with open("tarefas.txt", "w", encoding="utf-8") as f:
+    for i in range(3):
+        f.write(input("Tarefa? "))
+with open("tarefas.txt", encoding="utf-8") as f:
+    print(f.read().strip())
+""", [3], "Diferente do print, o `write` ==não pula linha sozinho==: as três tarefas grudam numa só. Acrescente o `\"\\n\"`.",
+        [(["ligar", "trocar sensor", "relatório"], "ligar\ntrocar sensor\nrelatório")], solucao="""
+with open("tarefas.txt", "w", encoding="utf-8") as f:
+    for i in range(3):
+        f.write(input("Tarefa? ") + "\\n")
+with open("tarefas.txt", encoding="utf-8") as f:
+    print(f.read().strip())
+""", motivos=["write não pula linha: falta o \\n no fim de cada tarefa", "O modo w não grava texto",
+              "Precisa de dois with para escrever", "O strip apaga as tarefas"],
+        dicas=["Rode: as tarefas saíram em linhas separadas?", "Some uma quebra de linha ao que o write grava."]),
+
+    "13.4": R("O `log.txt` já tem um evento. Pergunte um evento novo, **acrescente** no fim do log e mostre o log inteiro.", """
+with open("log.txt", "w", encoding="utf-8") as f:
+    print("- " + input("Evento? "), file=f)
+with open("log.txt", encoding="utf-8") as f:
+    print(f.read().strip())
+""", [1], "O modo `\"w\"` ==apaga o arquivo antes de escrever==: o evento antigo sumiu. Para acrescentar no fim, é `\"a\"`. Esse bug em log de cliente é dor de cabeça real.",
+        [(["S7 sem sinal"], "- sistema ligado\n- S7 sem sinal")], solucao="""
+with open("log.txt", "a", encoding="utf-8") as f:
+    print("- " + input("Evento? "), file=f)
+with open("log.txt", encoding="utf-8") as f:
+    print(f.read().strip())
+""", motivos=["O modo w apaga o que já existia; para acrescentar é a", "print não escreve em arquivo",
+              "Falta o close()", "O encoding está errado"],
+        dicas=["Rode: o evento sistema ligado continua lá?", "Troque uma letra no primeiro open."],
+        deve=[r"open\(\s*\"log\.txt\"\s*,\s*\"a\""], arquivos={"log.txt": "- sistema ligado\n"}),
+
+    "13.5": R("Pergunte o nome de um arquivo e mostre quantas palavras ele tem (`Palavras: 4`), ou `Arquivo não existe`.", """
+try:
+    with open(input("Arquivo? "), encoding="utf-8") as f:
+        print("Palavras:", len(f.read().split()))
+except FileNotFoundError:
+    print("Arquivo não existe")
+""", [], "Está certo: o try ==pega só o erro esperado==, o de arquivo que falta, e o `with` fecha o arquivo sozinho.",
+        [(["nota.txt"], "Palavras: 4"), (["x.txt"], "Arquivo não existe")], arquivos={"nota.txt": "vazamento no setor 2\n"}),
+
+    "13.6": R("O `consumo.csv` usa `;` como separador e tem cabeçalho. Mostre `Total: 950 m³`.", """
+import csv
+
+with open("consumo.csv", newline="", encoding="utf-8") as f:
+    leitor = csv.reader(f)
+    next(leitor)
+    total = 0
+    for cliente, m3 in leitor:
+        total += int(m3)
+print(f"Total: {total} m³")
+""", [4], "Sem `delimiter=\";\"`, o leitor ==procura vírgulas== e cada linha vira um pedaço só. Aí não dá para separar em cliente e m3. CSV brasileiro usa muito o `;`.",
+        [([], "Total: 950 m³")], solucao="""
+import csv
+
+with open("consumo.csv", newline="", encoding="utf-8") as f:
+    leitor = csv.reader(f, delimiter=";")
+    next(leitor)
+    total = 0
+    for cliente, m3 in leitor:
+        total += int(m3)
+print(f"Total: {total} m³")
+""", motivos=["O leitor procura vírgulas; falta delimiter=\";\"", "O next() apaga a primeira leitura",
+              "csv não lê números", "Falta o strip()"],
+        dicas=["Rode e leia o erro: quantos valores vieram em cada linha?", "Diga ao csv.reader qual é o separador."],
+        deve=[r"delimiter"], arquivos={"consumo.csv": "cliente;consumo\nAgroVale;320\nRio Azul;480\nSítio Sol;150\n"}),
+
+    "13.7": R("O `equipe.csv` tem `atendente,chamados,nota`. Mostre `Total de chamados: 96`.", """
+import csv
+
+with open("equipe.csv", newline="", encoding="utf-8") as f:
+    equipe = list(csv.DictReader(f))
+print("Total de chamados:", sum(a["chamados"] for a in equipe))
+""", [5], "Do CSV ==tudo chega como texto==, até os números. `sum` de textos dá TypeError: converta cada valor com `int()`.",
+        [([], "Total de chamados: 96")], solucao="""
+import csv
+
+with open("equipe.csv", newline="", encoding="utf-8") as f:
+    equipe = list(csv.DictReader(f))
+print("Total de chamados:", sum(int(a["chamados"]) for a in equipe))
+""", motivos=["Os valores do CSV são texto; falta int() antes de somar", "DictReader não lê cabeçalho",
+              "Falta o delimiter", "sum não funciona com dicionários"],
+        dicas=["Rode e leia o tipo do erro.", "Embrulhe o a[\"chamados\"] com int( ... )."],
+        deve=[r"int\("], arquivos={"equipe.csv": "atendente,chamados,nota\nAna,25,4.6\nBia,30,4.8\nCaio,41,4.6\n"}),
+
+    "13.8": R("O `resposta.json` veio de uma API de teste. Mostre `AgroVale - 2 leituras`.", """
+import json
+
+with open("resposta.json", encoding="utf-8") as f:
+    dados = json.loads(f)
+print(dados["cliente"], "-", len(dados["leituras"]), "leituras")
+""", [4], "`json.loads` lê ==um texto==; para ler direto do arquivo aberto é `json.load` (sem o s). Dica para lembrar: o s é de string.",
+        [([], "AgroVale - 2 leituras")], solucao="""
+import json
+
+with open("resposta.json", encoding="utf-8") as f:
+    dados = json.load(f)
+print(dados["cliente"], "-", len(dados["leituras"]), "leituras")
+""", motivos=["loads lê texto; para o arquivo aberto é load", "JSON não tem listas",
+              "Falta o encoding", "O with fecha o arquivo cedo demais"],
+        dicas=["Rode e leia o erro: o que o loads esperava receber?", "Tire uma letra do nome da função."],
+        deve=[r"json\.load\(\s*f\s*\)"], arquivos={"resposta.json": '{"cliente": "AgroVale", "leituras": [{"sensor": "S1", "valor": 120}, {"sensor": "S2", "valor": 95}]}\n'}),
+
+    # ---------- bloco 14 ----------
+    "14.1": R("Pergunte palavras numa linha e mostre-as separadas por ` > `: `ler > pensar > fazer`.", """
+palavras = input("Palavras? ").split()
+print(palavras, sep=" > ")
+""", [2], "Sem o `*`, o print recebe ==uma coisa só, a lista==, e o `sep` não tem o que separar. O `*` espalha os itens como argumentos.",
+        [(["ler pensar fazer"], "ler > pensar > fazer"), (["ok"], "ok")], solucao="""
+palavras = input("Palavras? ").split()
+print(*palavras, sep=" > ")
+""", motivos=["Sem * o print recebe a lista inteira como um valor só", "O sep só funciona com números",
+              "Falta o end", "O split precisa de \" > \""],
+        dicas=["Rode: apareceram colchetes?", "Ponha um símbolo antes de palavras no print."]),
+
+    "14.3": R("Pergunte um inteiro e mostre em binário e hexadecimal, **sem o prefixo**: `Binário: 1010` e `Hexa: a`.", """
+n = int(input("Número? "))
+print("Binário:", bin(n))
+print("Hexa:", hex(n)[2:])
+""", [2], "`bin(10)` devolve `0b1010`: ==vem com o prefixo==. A linha do hexa corta com `[2:]`, a do binário esqueceu. Revise linhas parecidas lado a lado.",
+        [(["10"], "Binário: 1010\nHexa: a"), (["255"], "Binário: 11111111\nHexa: ff")], solucao="""
+n = int(input("Número? "))
+print("Binário:", bin(n)[2:])
+print("Hexa:", hex(n)[2:])
+""", motivos=["bin() devolve com o prefixo 0b; falta cortar com [2:]", "O certo seria oct()",
+              "hex não aceita inteiros", "Falta o int() no print"],
+        dicas=["Rode com 10: o que vem antes do 1010?", "Copie o corte da linha do hexa."]),
+
+    "14.8": R("Pergunte uma leitura com casas decimais e mostre só a parte inteira: `Cortado: 12` para 12.7.", """
+texto = input("Leitura? ")
+print("Cortado:", int(texto))
+""", [2], "`int(\"12.7\")` dá ==ValueError==: o int só converte texto de número inteiro. Converta para float antes: `int(float(texto))`. Pegadinha clássica da PCEP.",
+        [(["12.7"], "Cortado: 12"), (["8.2"], "Cortado: 8")], solucao="""
+texto = input("Leitura? ")
+print("Cortado:", int(float(texto)))
+""", motivos=["int() não aceita texto com ponto; precisa passar por float antes", "int() arredonda para cima",
+              "O input já devolve número", "Falta o round()"],
+        dicas=["Rode com 12.7 e leia o tipo do erro.", "Embrulhe o texto com float( ... ) dentro do int."]),
+
+    "14.9": R("Pergunte um código e conte os dígitos: `Dígitos: 4` para `BR-2026`.", """
+texto = input("Código? ")
+digitos = 0
+for c in texto:
+    if c.isalnum():
+        digitos += 1
+print("Dígitos:", digitos)
+""", [4], "`isalnum()` é ==letra ou número==, então o B e o R também contam. Para só dígitos, `isdigit()`. Nomes parecidos, comportamentos diferentes.",
+        [(["BR-2026"], "Dígitos: 4"), (["abc"], "Dígitos: 0")], solucao="""
+texto = input("Código? ")
+digitos = 0
+for c in texto:
+    if c.isdigit():
+        digitos += 1
+print("Dígitos:", digitos)
+""", motivos=["isalnum conta letras também; para dígitos é isdigit", "O for não percorre texto",
+              "Falta o strip()", "isalnum conta o hífen"],
+        dicas=["Rode com BR-2026: quanto deu e por quê?", "Troque o teste por um que aceita só números."]),
+
+    "14.10": R("Pergunte um código e mostre ele invertido e os 3 últimos caracteres: `Invertido: 6202RB` e `Últimos 3: 026`.", """
+codigo = input("Código? ")
+print("Invertido:", codigo[::-1])
+print("Últimos 3:", codigo[-3:])
+""", [], "Está certo: `[::-1]` ==anda de trás para frente== e `[-3:]` começa 3 antes do fim e vai até o final.",
+        [(["BR2026"], "Invertido: 6202RB\nÚltimos 3: 026"), (["S7X"], "Invertido: X7S\nÚltimos 3: S7X")]),
+
+    # ---------- bloco 15 ----------
+    "15.1": R("Regra: abaixo de 100 é `baixo`; 100 ou mais é `normal`. A IA escreveu a função **e** o teste, e o teste falha.", """
+def faixa(litros):
+    if litros < 100:
+        return "baixo"
+    return "normal"
+
+def test_faixa():
+    assert faixa(50) == "baixo"
+    assert faixa(100) == "baixo"
+
+test_faixa()
+print("Testes ok")
+""", [8], "Aqui a função está certa e ==o erro está no teste==: pela regra, 100 é normal. Teste que falha nem sempre é código quebrado; confira o teste contra a regra.",
+        [([], "Testes ok")], solucao="""
+def faixa(litros):
+    if litros < 100:
+        return "baixo"
+    return "normal"
+
+def test_faixa():
+    assert faixa(50) == "baixo"
+    assert faixa(100) == "normal"
+
+test_faixa()
+print("Testes ok")
+""", motivos=["O teste espera baixo para 100, mas a regra diz normal", "A função deveria usar <=",
+              "assert não funciona dentro de função", "Falta chamar a função faixa"],
+        dicas=["Releia a regra: 100 é baixo ou normal?", "Mude o que o segundo assert espera, não a função."],
+        deve=[r"faixa\(100\)\s*==\s*\"normal\"", r"<\s*100"]),
+
+    "15.4": R("Escreva `buscar(lista, alvo)`, que devolve a posição do alvo ou -1. Pergunte o alvo e mostre `Posição: 3` para 140.", """
+def buscar(lista, alvo):
+    for i, v in enumerate(lista):
+        if v == alvo:
+            return i
+        else:
+            return -1
+
+leituras = [120, 95, 130, 140]
+print("Posição:", buscar(leituras, int(input("Alvo? "))))
+""", [5, 6], "O `else` devolve -1 ==já no primeiro item diferente==: a busca nunca passa do começo. O -1 só vale depois de olhar todos, fora do laço.",
+        [(["140"], "Posição: 3"), (["120"], "Posição: 0"), (["77"], "Posição: -1")], solucao="""
+def buscar(lista, alvo):
+    for i, v in enumerate(lista):
+        if v == alvo:
+            return i
+    return -1
+
+leituras = [120, 95, 130, 140]
+print("Posição:", buscar(leituras, int(input("Alvo? "))))
+""", motivos=["O return -1 dentro do laço para a busca no primeiro item", "enumerate começa em 1",
+              "Falta o break", "A lista precisa estar em ordem"],
+        dicas=["Rode com 140: quantos itens a busca olhou?", "Tire o else e deixe o return -1 depois do for."]),
+
+    "15.5": R("Escreva o selection sort em `ordenar(lista)`, sem sorted. Pergunte números e mostre a lista em ordem: `[1, 3, 5, 9]`.", """
+def ordenar(lista):
+    itens = lista[:]
+    for i in range(len(itens)):
+        menor = i
+        for j in range(i + 1, len(itens) - 1):
+            if itens[j] < itens[menor]:
+                menor = j
+        itens[i], itens[menor] = itens[menor], itens[i]
+    return itens
+
+print(ordenar([int(t) for t in input("Números? ").split()]))
+""", [5], "O `range` já para antes do fim; com `- 1`, ==o último item nunca é comparado==. Erro de um a menos, o mais comum em laços.",
+        [(["5 3 9 1"], "[1, 3, 5, 9]"), (["4 2 8 6"], "[2, 4, 6, 8]")], solucao="""
+def ordenar(lista):
+    itens = lista[:]
+    for i in range(len(itens)):
+        menor = i
+        for j in range(i + 1, len(itens)):
+            if itens[j] < itens[menor]:
+                menor = j
+        itens[i], itens[menor] = itens[menor], itens[i]
+    return itens
+
+print(ordenar([int(t) for t in input("Números? ").split()]))
+""", motivos=["O - 1 deixa o último item fora das comparações", "A troca da linha 8 está invertida",
+              "O menor deveria começar em 0", "lista[:] não copia"],
+        dicas=["Rode com 5 3 9 1: onde ficou o 1?", "O range já exclui o fim. Precisa do - 1?"]),
+
+    "15.6": R("Crie `fazer_multiplicador(fator)`, que devolve uma função. Pergunte n e mostre o dobro e o triplo: `10 15` para 5.", """
+def fazer_multiplicador(fator):
+    def multiplicar(x):
+        return x * fator
+    return multiplicar
+
+dobro = fazer_multiplicador(2)
+triplo = fazer_multiplicador(3)
+n = int(input("n? "))
+print(dobro(n), triplo(n))
+""", [], "Está certo: cada função devolvida ==lembra o seu fator==. É uma closure, e o `return multiplicar` vai sem parênteses, porque devolve a função.",
+        [(["5"], "10 15"), (["0"], "0 0")]),
+
+    "15.7": R("O decorator `registrar` avisa qual função foi chamada. Mostre `Chamando area` e depois o resultado, `12`.", """
+def registrar(func):
+    def embrulho(*args):
+        print("Chamando", func.__name__)
+        func(*args)
+    return embrulho
+
+@registrar
+def area(largura, altura):
+    return largura * altura
+
+print(area(3, 4))
+""", [4], "O embrulho chama a função mas ==joga o resultado fora==: sem `return`, ele devolve None. Decorator precisa devolver o que a função original devolveu.",
+        [([], "Chamando area\n12")], solucao="""
+def registrar(func):
+    def embrulho(*args):
+        print("Chamando", func.__name__)
+        return func(*args)
+    return embrulho
+
+@registrar
+def area(largura, altura):
+    return largura * altura
+
+print(area(3, 4))
+""", motivos=["O embrulho não devolve o resultado da função: sai None", "O @ precisa vir depois do def",
+              "__name__ não existe em funções", "*args não aceita dois valores"],
+        dicas=["Rode: o que apareceu no lugar do 12?", "O embrulho precisa devolver o que func(*args) calcula."],
+        deve=[r"return\s+func\("]),
+
+    "15.9": R("A API de teste devolve `(status, corpo em JSON)`. Pergunte o sensor e mostre `S1: 120 L/h` ou `Sensor não encontrado`.", """
+import json
+
+def api_get(caminho):
+    if caminho == "/sensores/S1":
+        return 200, json.dumps({"codigo": "S1", "vazao": 120})
+    return 404, json.dumps({"erro": "não encontrado"})
+
+status, corpo = api_get("/sensores/" + input("Sensor? "))
+if status == 200:
+    dados = corpo
+    print(f"{dados['codigo']}: {dados['vazao']} L/h")
+else:
+    print("Sensor não encontrado")
+""", [10], "O corpo de uma API ==chega como texto==, não como dicionário. Pedir `['codigo']` a um texto dá TypeError. Converta com `json.loads(corpo)`.",
+        [(["S1"], "S1: 120 L/h"), (["S9"], "Sensor não encontrado")], solucao="""
+import json
+
+def api_get(caminho):
+    if caminho == "/sensores/S1":
+        return 200, json.dumps({"codigo": "S1", "vazao": 120})
+    return 404, json.dumps({"erro": "não encontrado"})
+
+status, corpo = api_get("/sensores/" + input("Sensor? "))
+if status == 200:
+    dados = json.loads(corpo)
+    print(f"{dados['codigo']}: {dados['vazao']} L/h")
+else:
+    print("Sensor não encontrado")
+""", motivos=["O corpo é texto JSON; falta json.loads antes de ler as chaves", "O status 200 é erro",
+              "dumps deveria ser load", "Falta o try"],
+        dicas=["Rode com S1 e leia o erro: o que é o corpo?", "Converta o texto em dicionário na linha 10."]),
+
+    # ---------- bloco 16 ----------
+    "16.1": R("Crie a tabela `cidades`, grave Itu e Salto e mostre quantas cidades há: `2 cidades`.", """
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE cidades (nome TEXT)")
+con.execute("INSERT INTO cidades VALUES ('Itu')")
+con.execute("INSERT INTO cidades VALUES ('Salto')")
+print(len(con.execute("SELECT * FROM cidades").fetchall()), "cidades")
+""", [], "Está certo: o `fetchall()` devolve ==uma lista com as linhas==, e o `len` conta quantas vieram.",
+        [([], "2 cidades")]),
+
+    "16.2": R("Pergunte o nome do cliente, grave na tabela e mostre `AgroVale cadastrado`. Tem que funcionar com qualquer nome.", """
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE clientes (nome TEXT)")
+nome = input("Cliente? ")
+con.execute(f"INSERT INTO clientes VALUES ('{nome}')")
+for linha in con.execute("SELECT nome FROM clientes").fetchall():
+    print(linha[0], "cadastrado")
+""", [6], "Com f-string, ==o texto digitado vira parte do SQL==: o apóstrofo de D'Água fecha a aspa e quebra o comando. É a porta da injeção de SQL. Use `?`.",
+        [(["AgroVale"], "AgroVale cadastrado"), (["Sítio D'Água"], "Sítio D'Água cadastrado")], solucao="""
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE clientes (nome TEXT)")
+nome = input("Cliente? ")
+con.execute("INSERT INTO clientes VALUES (?)", (nome,))
+for linha in con.execute("SELECT nome FROM clientes").fetchall():
+    print(linha[0], "cadastrado")
+""", motivos=["A f-string mistura o texto digitado no SQL; o apóstrofo quebra o comando", "TEXT não aceita acentos",
+              "Falta o commit", "O SELECT deveria vir antes do INSERT"],
+        dicas=["Rode com Sítio D'Água e leia o erro.", "Troque a f-string por ? e passe o nome numa tupla."],
+        deve=[r"\?"]),
+
+    "16.3": R("Pergunte um cliente e mostre os sensores dele, um por linha.", """
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?, ?)", [("S1", "AgroVale", 120), ("S2", "Rio Azul", 95), ("S3", "Rio Azul", 300), ("S4", "AgroVale", 80)])
+cliente = input("Cliente? ")
+linhas = con.execute("SELECT sensor FROM leituras WHERE cliente = ?", (cliente)).fetchall()
+for linha in linhas:
+    print(linha[0])
+""", [7], "`(cliente)` ==não é tupla==, só parênteses: o texto vai sozinho, e cada letra conta como um valor. Tupla de um item precisa da vírgula: `(cliente,)`.",
+        [(["Rio Azul"], "S2\nS3"), (["AgroVale"], "S1\nS4")], solucao="""
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?, ?)", [("S1", "AgroVale", 120), ("S2", "Rio Azul", 95), ("S3", "Rio Azul", 300), ("S4", "AgroVale", 80)])
+cliente = input("Cliente? ")
+linhas = con.execute("SELECT sensor FROM leituras WHERE cliente = ?", (cliente,)).fetchall()
+for linha in linhas:
+    print(linha[0])
+""", motivos=["(cliente) não é tupla; falta a vírgula: (cliente,)", "O WHERE não aceita ?",
+              "Falta o AND", "fetchall só devolve uma linha"],
+        dicas=["Rode e leia: quantos valores foram passados?", "Acrescente um caractere dentro dos parênteses."]),
+
+    "16.4": R("Mostre os 3 **maiores** consumos da tabela, do maior para o menor: `S3: 300 L`.", """
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE leituras (sensor TEXT, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?)", [("S1", 120), ("S2", 95), ("S3", 300), ("S4", 80), ("S5", 235)])
+for sensor, litros in con.execute("SELECT sensor, litros FROM leituras ORDER BY litros LIMIT 3").fetchall():
+    print(f"{sensor}: {litros} L")
+""", [6], "Sem `DESC`, o `ORDER BY` ==vai do menor para o maior==, e o LIMIT pega os 3 menores. Ranking de maiores pede `ORDER BY litros DESC`.",
+        [([], "S3: 300 L\nS5: 235 L\nS1: 120 L")], solucao="""
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE leituras (sensor TEXT, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?)", [("S1", 120), ("S2", 95), ("S3", 300), ("S4", 80), ("S5", 235)])
+for sensor, litros in con.execute("SELECT sensor, litros FROM leituras ORDER BY litros DESC LIMIT 3").fetchall():
+    print(f"{sensor}: {litros} L")
+""", motivos=["Sem DESC a ordem é do menor para o maior", "LIMIT 3 pega só 2 linhas",
+              "ORDER BY não funciona com números", "Falta o WHERE"],
+        dicas=["Rode: saíram os maiores ou os menores?", "Acrescente uma palavra depois de ORDER BY litros."],
+        deve=[r"ORDER BY litros DESC"]),
+
+    "16.5": R("Mostre quantas leituras há e a média: `5 leituras, média 166.0 L`.", """
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE leituras (sensor TEXT, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?)", [("S1", 120), ("S2", 95), ("S3", 300), ("S4", 80), ("S5", 235)])
+n, media = con.execute("SELECT COUNT(*), AVG(litros) FROM leituras").fetchone()
+print(f"{n} leituras, média {media:.1f} L")
+""", [], "Está certo: uma consulta só ==faz as duas contas no banco==, e o `fetchone` devolve a única linha do resultado.",
+        [([], "5 leituras, média 166.0 L")]),
+
+    "16.6": R("Mostre, em ordem alfabética, os clientes com total **acima de 200 L**: `Fazenda Sol: 235 L`.", """
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?, ?)", [("S1", "AgroVale", 120), ("S2", "Rio Azul", 95), ("S3", "Rio Azul", 300), ("S4", "AgroVale", 80), ("S5", "Fazenda Sol", 235)])
+consulta = "SELECT cliente, SUM(litros) FROM leituras WHERE SUM(litros) > 200 GROUP BY cliente ORDER BY cliente"
+for cliente, total in con.execute(consulta).fetchall():
+    print(f"{cliente}: {total} L")
+""", [6], "O `WHERE` filtra ==linha por linha, antes de agrupar==: ainda não existe SUM. Filtro sobre o total do grupo é `HAVING`, depois do GROUP BY.",
+        [([], "Fazenda Sol: 235 L\nRio Azul: 395 L")], solucao="""
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?, ?)", [("S1", "AgroVale", 120), ("S2", "Rio Azul", 95), ("S3", "Rio Azul", 300), ("S4", "AgroVale", 80), ("S5", "Fazenda Sol", 235)])
+consulta = "SELECT cliente, SUM(litros) FROM leituras GROUP BY cliente HAVING SUM(litros) > 200 ORDER BY cliente"
+for cliente, total in con.execute(consulta).fetchall():
+    print(f"{cliente}: {total} L")
+""", motivos=["WHERE não filtra totais de grupo; o certo é HAVING depois do GROUP BY", "SUM não funciona com INTEGER",
+              "O ORDER BY precisa vir antes do GROUP BY", "Falta o COUNT(*)"],
+        dicas=["Rode e leia o erro do SQL.", "Troque o WHERE por HAVING e leve o filtro para depois do GROUP BY."],
+        deve=[r"HAVING"]),
+
+    "16.7": R("Mostre cada sensor com o nome do cliente, juntando as duas tabelas: `S1: AgroVale`.", """
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE clientes (id INTEGER, nome TEXT)")
+con.executemany("INSERT INTO clientes VALUES (?, ?)", [(1, "AgroVale"), (2, "Rio Azul")])
+con.execute("CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?, ?)", [("S1", 1, 120), ("S2", 2, 95), ("S3", 2, 300)])
+consulta = "SELECT leituras.sensor, clientes.nome FROM leituras JOIN clientes ON leituras.sensor = clientes.id ORDER BY leituras.sensor"
+for sensor, nome in con.execute(consulta).fetchall():
+    print(f"{sensor}: {nome}")
+""", [8], "O JOIN liga ==pela coluna que guarda o id do cliente==, a `cliente_id`. Comparando o sensor com o id, nada combina e o resultado vem vazio, sem erro nenhum.",
+        [([], "S1: AgroVale\nS2: Rio Azul\nS3: Rio Azul")], solucao="""
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE clientes (id INTEGER, nome TEXT)")
+con.executemany("INSERT INTO clientes VALUES (?, ?)", [(1, "AgroVale"), (2, "Rio Azul")])
+con.execute("CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?, ?)", [("S1", 1, 120), ("S2", 2, 95), ("S3", 2, 300)])
+consulta = "SELECT leituras.sensor, clientes.nome FROM leituras JOIN clientes ON leituras.cliente_id = clientes.id ORDER BY leituras.sensor"
+for sensor, nome in con.execute(consulta).fetchall():
+    print(f"{sensor}: {nome}")
+""", motivos=["O ON liga a coluna errada; o certo é leituras.cliente_id = clientes.id", "JOIN precisa de WHERE",
+              "O ORDER BY apaga as linhas", "Falta o GROUP BY"],
+        dicas=["Rode: veio alguma linha?", "Qual coluna de leituras guarda o id do cliente?"],
+        deve=[r"cliente_id\s*=\s*clientes\.id|clientes\.id\s*=\s*leituras\.cliente_id"]),
+
+    "16.8": R("O sensor S2 foi lido errado. Pergunte o valor certo, corrija **só o S2** e mostre a tabela.", """
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE leituras (sensor TEXT, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?)", [("S1", 120), ("S2", 9999), ("S3", 80)])
+novo = int(input("Valor certo do S2? "))
+con.execute("UPDATE leituras SET litros = ?", (novo,))
+con.commit()
+for sensor, litros in con.execute("SELECT * FROM leituras").fetchall():
+    print(f"{sensor}: {litros} L")
+""", [7], "`UPDATE` sem `WHERE` ==muda todas as linhas==: os três sensores viraram 95. É um dos bugs mais perigosos de IA em banco de produção. Sempre leia o WHERE antes de rodar.",
+        [(["95"], "S1: 120 L\nS2: 95 L\nS3: 80 L"), (["110"], "S1: 120 L\nS2: 110 L\nS3: 80 L")], solucao="""
+import sqlite3
+
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE leituras (sensor TEXT, litros INTEGER)")
+con.executemany("INSERT INTO leituras VALUES (?, ?)", [("S1", 120), ("S2", 9999), ("S3", 80)])
+novo = int(input("Valor certo do S2? "))
+con.execute("UPDATE leituras SET litros = ? WHERE sensor = ?", (novo, "S2"))
+con.commit()
+for sensor, litros in con.execute("SELECT * FROM leituras").fetchall():
+    print(f"{sensor}: {litros} L")
+""", motivos=["Sem WHERE o UPDATE muda todas as linhas", "Falta o rollback",
+              "O commit desfaz a mudança", "UPDATE não aceita ?"],
+        dicas=["Rode com 95: quantos sensores mudaram?", "Acrescente um WHERE para o sensor S2 (com ?)."]),
 }

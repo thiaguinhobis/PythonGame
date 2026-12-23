@@ -12758,6 +12758,41 @@
     "arquivos": {
      "leituras.txt": "sensor;valor\nS1;120\nS2;95\nS3;130\n"
     }
+   },
+   "revisar": {
+    "pedido": "O arquivo `clientes.txt` tem um cliente por linha e algumas linhas em branco. Mostre quantos clientes são: `Clientes: 3`.",
+    "codigo": "f = open(\"clientes.txt\", encoding=\"utf-8\")\nn = 0\nfor linha in f:\n    n += 1\nf.close()\nprint(\"Clientes:\", n)",
+    "linhas": [
+     4
+    ],
+    "explicacao": "Linha em branco também é linha: ==o laço conta tudo==. Antes de contar, teste se sobra texto depois do `strip()`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Clientes: 3"
+     }
+    ],
+    "deve": [
+     "strip\\(\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Abra o arquivo (o 📄 do exercício) e conte as linhas vazias.",
+     "Ponha um if com strip() antes do n += 1."
+    ],
+    "motivos": [
+     "As linhas em branco também entram na conta",
+     "O arquivo precisa do with",
+     "Falta o read() antes do for",
+     "O close() apaga o arquivo"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "f = open(\"clientes.txt\", encoding=\"utf-8\")\nn = 0\nfor linha in f:\n    n += 1\nf.close()\nprint(\"Clientes:\", n)\n",
+    "solucao": "f = open(\"clientes.txt\", encoding=\"utf-8\")\nn = 0\nfor linha in f:\n    if linha.strip():\n        n += 1\nf.close()\nprint(\"Clientes:\", n)",
+    "arquivos": {
+     "clientes.txt": "AgroVale\n\nRio Azul\nSítio Sol\n\n"
+    }
    }
   },
   {
@@ -12845,6 +12880,40 @@
     "arquivos": {
      "leituras.txt": "120\n95\n130\n"
     }
+   },
+   "revisar": {
+    "pedido": "Pergunte 3 tarefas, grave uma por linha em `tarefas.txt` e depois mostre o arquivo.",
+    "codigo": "with open(\"tarefas.txt\", \"w\", encoding=\"utf-8\") as f:\n    for i in range(3):\n        f.write(input(\"Tarefa? \"))\nwith open(\"tarefas.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())",
+    "linhas": [
+     3
+    ],
+    "explicacao": "Diferente do print, o `write` ==não pula linha sozinho==: as três tarefas grudam numa só. Acrescente o `\"\\n\"`.",
+    "casos": [
+     {
+      "entradas": [
+       "ligar",
+       "trocar sensor",
+       "relatório"
+      ],
+      "esperado": "ligar\ntrocar sensor\nrelatório"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode: as tarefas saíram em linhas separadas?",
+     "Some uma quebra de linha ao que o write grava."
+    ],
+    "motivos": [
+     "write não pula linha: falta o \\n no fim de cada tarefa",
+     "O modo w não grava texto",
+     "Precisa de dois with para escrever",
+     "O strip apaga as tarefas"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "with open(\"tarefas.txt\", \"w\", encoding=\"utf-8\") as f:\n    for i in range(3):\n        f.write(input(\"Tarefa? \"))\nwith open(\"tarefas.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())\n",
+    "solucao": "with open(\"tarefas.txt\", \"w\", encoding=\"utf-8\") as f:\n    for i in range(3):\n        f.write(input(\"Tarefa? \") + \"\\n\")\nwith open(\"tarefas.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())"
    }
   },
   {
@@ -12937,6 +13006,43 @@
     "arquivos": {
      "execucoes.txt": "3\n"
     }
+   },
+   "revisar": {
+    "pedido": "O `log.txt` já tem um evento. Pergunte um evento novo, **acrescente** no fim do log e mostre o log inteiro.",
+    "codigo": "with open(\"log.txt\", \"w\", encoding=\"utf-8\") as f:\n    print(\"- \" + input(\"Evento? \"), file=f)\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())",
+    "linhas": [
+     1
+    ],
+    "explicacao": "O modo `\"w\"` ==apaga o arquivo antes de escrever==: o evento antigo sumiu. Para acrescentar no fim, é `\"a\"`. Esse bug em log de cliente é dor de cabeça real.",
+    "casos": [
+     {
+      "entradas": [
+       "S7 sem sinal"
+      ],
+      "esperado": "- sistema ligado\n- S7 sem sinal"
+     }
+    ],
+    "deve": [
+     "open\\(\\s*\\\"log\\.txt\\\"\\s*,\\s*\\\"a\\\""
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode: o evento sistema ligado continua lá?",
+     "Troque uma letra no primeiro open."
+    ],
+    "motivos": [
+     "O modo w apaga o que já existia; para acrescentar é a",
+     "print não escreve em arquivo",
+     "Falta o close()",
+     "O encoding está errado"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "with open(\"log.txt\", \"w\", encoding=\"utf-8\") as f:\n    print(\"- \" + input(\"Evento? \"), file=f)\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())\n",
+    "solucao": "with open(\"log.txt\", \"a\", encoding=\"utf-8\") as f:\n    print(\"- \" + input(\"Evento? \"), file=f)\nwith open(\"log.txt\", encoding=\"utf-8\") as f:\n    print(f.read().strip())",
+    "arquivos": {
+     "log.txt": "- sistema ligado\n"
+    }
    }
   },
   {
@@ -13028,6 +13134,37 @@
     "solucao": "soma = 0\nwith open(\"leituras.txt\", encoding=\"utf-8\") as f:\n    for n, linha in enumerate(f, 1):\n        try:\n            soma += int(linha)\n        except ValueError:\n            print(f\"Linha {n} ignorada: {linha.strip()}\")\nprint(\"Soma:\", soma)",
     "arquivos": {
      "leituras.txt": "120\nabc\n95\n12,5\n130\n"
+    }
+   },
+   "revisar": {
+    "pedido": "Pergunte o nome de um arquivo e mostre quantas palavras ele tem (`Palavras: 4`), ou `Arquivo não existe`.",
+    "codigo": "try:\n    with open(input(\"Arquivo? \"), encoding=\"utf-8\") as f:\n        print(\"Palavras:\", len(f.read().split()))\nexcept FileNotFoundError:\n    print(\"Arquivo não existe\")",
+    "linhas": [],
+    "explicacao": "Está certo: o try ==pega só o erro esperado==, o de arquivo que falta, e o `with` fecha o arquivo sozinho.",
+    "casos": [
+     {
+      "entradas": [
+       "nota.txt"
+      ],
+      "esperado": "Palavras: 4"
+     },
+     {
+      "entradas": [
+       "x.txt"
+      ],
+      "esperado": "Arquivo não existe"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "try:\n    with open(input(\"Arquivo? \"), encoding=\"utf-8\") as f:\n        print(\"Palavras:\", len(f.read().split()))\nexcept FileNotFoundError:\n    print(\"Arquivo não existe\")\n",
+    "solucao": "try:\n    with open(input(\"Arquivo? \"), encoding=\"utf-8\") as f:\n        print(\"Palavras:\", len(f.read().split()))\nexcept FileNotFoundError:\n    print(\"Arquivo não existe\")",
+    "arquivos": {
+     "nota.txt": "vazamento no setor 2\n"
     }
    }
   },
@@ -13124,6 +13261,41 @@
     "arquivos": {
      "clientes.csv": "nome,cidade,consumo\nAgroVale,Sorocaba,320\n\"Sítio Sol, Ltda\",Itu,150\nRio Azul,Itu,480\n"
     }
+   },
+   "revisar": {
+    "pedido": "O `consumo.csv` usa `;` como separador e tem cabeçalho. Mostre `Total: 950 m³`.",
+    "codigo": "import csv\n\nwith open(\"consumo.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    leitor = csv.reader(f)\n    next(leitor)\n    total = 0\n    for cliente, m3 in leitor:\n        total += int(m3)\nprint(f\"Total: {total} m³\")",
+    "linhas": [
+     4
+    ],
+    "explicacao": "Sem `delimiter=\";\"`, o leitor ==procura vírgulas== e cada linha vira um pedaço só. Aí não dá para separar em cliente e m3. CSV brasileiro usa muito o `;`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Total: 950 m³"
+     }
+    ],
+    "deve": [
+     "delimiter"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o erro: quantos valores vieram em cada linha?",
+     "Diga ao csv.reader qual é o separador."
+    ],
+    "motivos": [
+     "O leitor procura vírgulas; falta delimiter=\";\"",
+     "O next() apaga a primeira leitura",
+     "csv não lê números",
+     "Falta o strip()"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import csv\n\nwith open(\"consumo.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    leitor = csv.reader(f)\n    next(leitor)\n    total = 0\n    for cliente, m3 in leitor:\n        total += int(m3)\nprint(f\"Total: {total} m³\")\n",
+    "solucao": "import csv\n\nwith open(\"consumo.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    leitor = csv.reader(f, delimiter=\";\")\n    next(leitor)\n    total = 0\n    for cliente, m3 in leitor:\n        total += int(m3)\nprint(f\"Total: {total} m³\")",
+    "arquivos": {
+     "consumo.csv": "cliente;consumo\nAgroVale;320\nRio Azul;480\nSítio Sol;150\n"
+    }
    }
   },
   {
@@ -13212,6 +13384,41 @@
     "arquivos": {
      "clientes.csv": "nome,cidade,consumo\nAgroVale,Sorocaba,320\n\"Sítio Sol, Ltda\",Itu,150\nRio Azul,Itu,480\n"
     }
+   },
+   "revisar": {
+    "pedido": "O `equipe.csv` tem `atendente,chamados,nota`. Mostre `Total de chamados: 96`.",
+    "codigo": "import csv\n\nwith open(\"equipe.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    equipe = list(csv.DictReader(f))\nprint(\"Total de chamados:\", sum(a[\"chamados\"] for a in equipe))",
+    "linhas": [
+     5
+    ],
+    "explicacao": "Do CSV ==tudo chega como texto==, até os números. `sum` de textos dá TypeError: converta cada valor com `int()`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Total de chamados: 96"
+     }
+    ],
+    "deve": [
+     "int\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o tipo do erro.",
+     "Embrulhe o a[\"chamados\"] com int( ... )."
+    ],
+    "motivos": [
+     "Os valores do CSV são texto; falta int() antes de somar",
+     "DictReader não lê cabeçalho",
+     "Falta o delimiter",
+     "sum não funciona com dicionários"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import csv\n\nwith open(\"equipe.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    equipe = list(csv.DictReader(f))\nprint(\"Total de chamados:\", sum(a[\"chamados\"] for a in equipe))\n",
+    "solucao": "import csv\n\nwith open(\"equipe.csv\", newline=\"\", encoding=\"utf-8\") as f:\n    equipe = list(csv.DictReader(f))\nprint(\"Total de chamados:\", sum(int(a[\"chamados\"]) for a in equipe))",
+    "arquivos": {
+     "equipe.csv": "atendente,chamados,nota\nAna,25,4.6\nBia,30,4.8\nCaio,41,4.6\n"
+    }
    }
   },
   {
@@ -13298,6 +13505,41 @@
     "solucao": "import json\n\nwith open(\"config.json\", encoding=\"utf-8\") as f:\n    config = json.load(f)\nconfig[\"limite\"] = int(input(\"Novo limite? \"))\nwith open(\"config.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(config, f, indent=2, ensure_ascii=False)\nwith open(\"config.json\", encoding=\"utf-8\") as f:\n    salvo = json.load(f)\nprint(\"Limite salvo:\", salvo[\"limite\"])\nprint(salvo)",
     "arquivos": {
      "config.json": "{\"empresa\": \"Demo\", \"limite\": 500, \"alertas\": true, \"sensores\": [\"S1\", \"S2\"]}"
+    }
+   },
+   "revisar": {
+    "pedido": "O `resposta.json` veio de uma API de teste. Mostre `AgroVale - 2 leituras`.",
+    "codigo": "import json\n\nwith open(\"resposta.json\", encoding=\"utf-8\") as f:\n    dados = json.loads(f)\nprint(dados[\"cliente\"], \"-\", len(dados[\"leituras\"]), \"leituras\")",
+    "linhas": [
+     4
+    ],
+    "explicacao": "`json.loads` lê ==um texto==; para ler direto do arquivo aberto é `json.load` (sem o s). Dica para lembrar: o s é de string.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "AgroVale - 2 leituras"
+     }
+    ],
+    "deve": [
+     "json\\.load\\(\\s*f\\s*\\)"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o erro: o que o loads esperava receber?",
+     "Tire uma letra do nome da função."
+    ],
+    "motivos": [
+     "loads lê texto; para o arquivo aberto é load",
+     "JSON não tem listas",
+     "Falta o encoding",
+     "O with fecha o arquivo cedo demais"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import json\n\nwith open(\"resposta.json\", encoding=\"utf-8\") as f:\n    dados = json.loads(f)\nprint(dados[\"cliente\"], \"-\", len(dados[\"leituras\"]), \"leituras\")\n",
+    "solucao": "import json\n\nwith open(\"resposta.json\", encoding=\"utf-8\") as f:\n    dados = json.load(f)\nprint(dados[\"cliente\"], \"-\", len(dados[\"leituras\"]), \"leituras\")",
+    "arquivos": {
+     "resposta.json": "{\"cliente\": \"AgroVale\", \"leituras\": [{\"sensor\": \"S1\", \"valor\": 120}, {\"sensor\": \"S2\", \"valor\": 95}]}\n"
     }
    }
   },
@@ -13482,6 +13724,44 @@
      "Depois do for de dentro, um print() vazio quebra a linha."
     ],
     "solucao": "n = int(input(\"n? \"))\nfor i in range(1, n + 1):\n    for j in range(i):\n        print(\"*\", end=\"\")\n    print()"
+   },
+   "revisar": {
+    "pedido": "Pergunte palavras numa linha e mostre-as separadas por ` > `: `ler > pensar > fazer`.",
+    "codigo": "palavras = input(\"Palavras? \").split()\nprint(palavras, sep=\" > \")",
+    "linhas": [
+     2
+    ],
+    "explicacao": "Sem o `*`, o print recebe ==uma coisa só, a lista==, e o `sep` não tem o que separar. O `*` espalha os itens como argumentos.",
+    "casos": [
+     {
+      "entradas": [
+       "ler pensar fazer"
+      ],
+      "esperado": "ler > pensar > fazer"
+     },
+     {
+      "entradas": [
+       "ok"
+      ],
+      "esperado": "ok"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode: apareceram colchetes?",
+     "Ponha um símbolo antes de palavras no print."
+    ],
+    "motivos": [
+     "Sem * o print recebe a lista inteira como um valor só",
+     "O sep só funciona com números",
+     "Falta o end",
+     "O split precisa de \" > \""
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "palavras = input(\"Palavras? \").split()\nprint(palavras, sep=\" > \")\n",
+    "solucao": "palavras = input(\"Palavras? \").split()\nprint(*palavras, sep=\" > \")"
    }
   },
   {
@@ -13655,6 +13935,44 @@
      "int(pedaco, 16) lê o pedaço em hexa."
     ],
     "solucao": "cor = input(\"Cor? \")\nr = int(cor[1:3], 16)\ng = int(cor[3:5], 16)\nb = int(cor[5:7], 16)\nprint(f\"R={r} G={g} B={b}\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte um inteiro e mostre em binário e hexadecimal, **sem o prefixo**: `Binário: 1010` e `Hexa: a`.",
+    "codigo": "n = int(input(\"Número? \"))\nprint(\"Binário:\", bin(n))\nprint(\"Hexa:\", hex(n)[2:])",
+    "linhas": [
+     2
+    ],
+    "explicacao": "`bin(10)` devolve `0b1010`: ==vem com o prefixo==. A linha do hexa corta com `[2:]`, a do binário esqueceu. Revise linhas parecidas lado a lado.",
+    "casos": [
+     {
+      "entradas": [
+       "10"
+      ],
+      "esperado": "Binário: 1010\nHexa: a"
+     },
+     {
+      "entradas": [
+       "255"
+      ],
+      "esperado": "Binário: 11111111\nHexa: ff"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 10: o que vem antes do 1010?",
+     "Copie o corte da linha do hexa."
+    ],
+    "motivos": [
+     "bin() devolve com o prefixo 0b; falta cortar com [2:]",
+     "O certo seria oct()",
+     "hex não aceita inteiros",
+     "Falta o int() no print"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "n = int(input(\"Número? \"))\nprint(\"Binário:\", bin(n))\nprint(\"Hexa:\", hex(n)[2:])\n",
+    "solucao": "n = int(input(\"Número? \"))\nprint(\"Binário:\", bin(n)[2:])\nprint(\"Hexa:\", hex(n)[2:])"
    }
   },
   {
@@ -14084,6 +14402,44 @@
      "Guarde as expressões numa lista e percorra."
     ],
     "solucao": "for x in [7 // 2, 7 / 7, True + True, \"3\" * 2, 3 * 1.0]:\n    print(type(x).__name__, x)"
+   },
+   "revisar": {
+    "pedido": "Pergunte uma leitura com casas decimais e mostre só a parte inteira: `Cortado: 12` para 12.7.",
+    "codigo": "texto = input(\"Leitura? \")\nprint(\"Cortado:\", int(texto))",
+    "linhas": [
+     2
+    ],
+    "explicacao": "`int(\"12.7\")` dá ==ValueError==: o int só converte texto de número inteiro. Converta para float antes: `int(float(texto))`. Pegadinha clássica da PCEP.",
+    "casos": [
+     {
+      "entradas": [
+       "12.7"
+      ],
+      "esperado": "Cortado: 12"
+     },
+     {
+      "entradas": [
+       "8.2"
+      ],
+      "esperado": "Cortado: 8"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 12.7 e leia o tipo do erro.",
+     "Embrulhe o texto com float( ... ) dentro do int."
+    ],
+    "motivos": [
+     "int() não aceita texto com ponto; precisa passar por float antes",
+     "int() arredonda para cima",
+     "O input já devolve número",
+     "Falta o round()"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "texto = input(\"Leitura? \")\nprint(\"Cortado:\", int(texto))\n",
+    "solucao": "texto = input(\"Leitura? \")\nprint(\"Cortado:\", int(float(texto)))"
    }
   },
   {
@@ -14177,6 +14533,44 @@
      "Seguinte: chr((pos % 26) + ord(\"A\"))."
     ],
     "solucao": "letra = input(\"Letra? \")\npos = ord(letra) - ord(\"A\") + 1\nseguinte = chr(pos % 26 + ord(\"A\"))\nprint(f\"{letra} é a letra {pos}, depois vem {seguinte}\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte um código e conte os dígitos: `Dígitos: 4` para `BR-2026`.",
+    "codigo": "texto = input(\"Código? \")\ndigitos = 0\nfor c in texto:\n    if c.isalnum():\n        digitos += 1\nprint(\"Dígitos:\", digitos)",
+    "linhas": [
+     4
+    ],
+    "explicacao": "`isalnum()` é ==letra ou número==, então o B e o R também contam. Para só dígitos, `isdigit()`. Nomes parecidos, comportamentos diferentes.",
+    "casos": [
+     {
+      "entradas": [
+       "BR-2026"
+      ],
+      "esperado": "Dígitos: 4"
+     },
+     {
+      "entradas": [
+       "abc"
+      ],
+      "esperado": "Dígitos: 0"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com BR-2026: quanto deu e por quê?",
+     "Troque o teste por um que aceita só números."
+    ],
+    "motivos": [
+     "isalnum conta letras também; para dígitos é isdigit",
+     "O for não percorre texto",
+     "Falta o strip()",
+     "isalnum conta o hífen"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "texto = input(\"Código? \")\ndigitos = 0\nfor c in texto:\n    if c.isalnum():\n        digitos += 1\nprint(\"Dígitos:\", digitos)\n",
+    "solucao": "texto = input(\"Código? \")\ndigitos = 0\nfor c in texto:\n    if c.isdigit():\n        digitos += 1\nprint(\"Dígitos:\", digitos)"
    }
   },
   {
@@ -14270,6 +14664,34 @@
      "Fatias nunca mudam a lista original."
     ],
     "solucao": "leituras = [120, 95, 130, 140, 101, 88]\nprint(leituras[:3])\nprint(leituras[-2:])\nprint(leituras[::2])\nprint(leituras[::-1])"
+   },
+   "revisar": {
+    "pedido": "Pergunte um código e mostre ele invertido e os 3 últimos caracteres: `Invertido: 6202RB` e `Últimos 3: 026`.",
+    "codigo": "codigo = input(\"Código? \")\nprint(\"Invertido:\", codigo[::-1])\nprint(\"Últimos 3:\", codigo[-3:])",
+    "linhas": [],
+    "explicacao": "Está certo: `[::-1]` ==anda de trás para frente== e `[-3:]` começa 3 antes do fim e vai até o final.",
+    "casos": [
+     {
+      "entradas": [
+       "BR2026"
+      ],
+      "esperado": "Invertido: 6202RB\nÚltimos 3: 026"
+     },
+     {
+      "entradas": [
+       "S7X"
+      ],
+      "esperado": "Invertido: X7S\nÚltimos 3: S7X"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "codigo = input(\"Código? \")\nprint(\"Invertido:\", codigo[::-1])\nprint(\"Últimos 3:\", codigo[-3:])\n",
+    "solucao": "codigo = input(\"Código? \")\nprint(\"Invertido:\", codigo[::-1])\nprint(\"Últimos 3:\", codigo[-3:])"
    }
   },
   {
@@ -14353,6 +14775,39 @@
      "except ValueError: pass. Se o erro vier, o teste passa."
     ],
     "solucao": "def sacar(saldo, valor):\n    if valor > saldo:\n        raise ValueError(\"saldo insuficiente\")\n    return saldo - valor\n\ndef test_saque_normal():\n    assert sacar(100, 30) == 70\n\ndef test_saque_maior_que_saldo():\n    try:\n        sacar(10, 50)\n        assert False, \"devia dar ValueError\"\n    except ValueError:\n        pass\n\ntest_saque_normal()\ntest_saque_maior_que_saldo()\nprint(\"Testes ok\")"
+   },
+   "revisar": {
+    "pedido": "Regra: abaixo de 100 é `baixo`; 100 ou mais é `normal`. A IA escreveu a função **e** o teste, e o teste falha.",
+    "codigo": "def faixa(litros):\n    if litros < 100:\n        return \"baixo\"\n    return \"normal\"\n\ndef test_faixa():\n    assert faixa(50) == \"baixo\"\n    assert faixa(100) == \"baixo\"\n\ntest_faixa()\nprint(\"Testes ok\")",
+    "linhas": [
+     8
+    ],
+    "explicacao": "Aqui a função está certa e ==o erro está no teste==: pela regra, 100 é normal. Teste que falha nem sempre é código quebrado; confira o teste contra a regra.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Testes ok"
+     }
+    ],
+    "deve": [
+     "faixa\\(100\\)\\s*==\\s*\\\"normal\\\"",
+     "<\\s*100"
+    ],
+    "nao": [],
+    "dicas": [
+     "Releia a regra: 100 é baixo ou normal?",
+     "Mude o que o segundo assert espera, não a função."
+    ],
+    "motivos": [
+     "O teste espera baixo para 100, mas a regra diz normal",
+     "A função deveria usar <=",
+     "assert não funciona dentro de função",
+     "Falta chamar a função faixa"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def faixa(litros):\n    if litros < 100:\n        return \"baixo\"\n    return \"normal\"\n\ndef test_faixa():\n    assert faixa(50) == \"baixo\"\n    assert faixa(100) == \"baixo\"\n\ntest_faixa()\nprint(\"Testes ok\")\n",
+    "solucao": "def faixa(litros):\n    if litros < 100:\n        return \"baixo\"\n    return \"normal\"\n\ndef test_faixa():\n    assert faixa(50) == \"baixo\"\n    assert faixa(100) == \"normal\"\n\ntest_faixa()\nprint(\"Testes ok\")"
    }
   },
   {
@@ -14639,6 +15094,51 @@
      "Se lista[meio] < alvo: ini = meio + 1; senão: fim = meio - 1."
     ],
     "solucao": "def busca_binaria(lista, alvo):\n    ini, fim, passos = 0, len(lista) - 1, 0\n    while ini <= fim:\n        passos += 1\n        meio = (ini + fim) // 2\n        if lista[meio] == alvo:\n            return meio, passos\n        if lista[meio] < alvo:\n            ini = meio + 1\n        else:\n            fim = meio - 1\n    return -1, passos\n\nnumeros = list(range(1, 1001))\npos, passos = busca_binaria(numeros, int(input(\"Alvo? \")))\nprint(f\"Posição {pos}, {passos} passos\")"
+   },
+   "revisar": {
+    "pedido": "Escreva `buscar(lista, alvo)`, que devolve a posição do alvo ou -1. Pergunte o alvo e mostre `Posição: 3` para 140.",
+    "codigo": "def buscar(lista, alvo):\n    for i, v in enumerate(lista):\n        if v == alvo:\n            return i\n        else:\n            return -1\n\nleituras = [120, 95, 130, 140]\nprint(\"Posição:\", buscar(leituras, int(input(\"Alvo? \"))))",
+    "linhas": [
+     5,
+     6
+    ],
+    "explicacao": "O `else` devolve -1 ==já no primeiro item diferente==: a busca nunca passa do começo. O -1 só vale depois de olhar todos, fora do laço.",
+    "casos": [
+     {
+      "entradas": [
+       "140"
+      ],
+      "esperado": "Posição: 3"
+     },
+     {
+      "entradas": [
+       "120"
+      ],
+      "esperado": "Posição: 0"
+     },
+     {
+      "entradas": [
+       "77"
+      ],
+      "esperado": "Posição: -1"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 140: quantos itens a busca olhou?",
+     "Tire o else e deixe o return -1 depois do for."
+    ],
+    "motivos": [
+     "O return -1 dentro do laço para a busca no primeiro item",
+     "enumerate começa em 1",
+     "Falta o break",
+     "A lista precisa estar em ordem"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def buscar(lista, alvo):\n    for i, v in enumerate(lista):\n        if v == alvo:\n            return i\n        else:\n            return -1\n\nleituras = [120, 95, 130, 140]\nprint(\"Posição:\", buscar(leituras, int(input(\"Alvo? \"))))\n",
+    "solucao": "def buscar(lista, alvo):\n    for i, v in enumerate(lista):\n        if v == alvo:\n            return i\n    return -1\n\nleituras = [120, 95, 130, 140]\nprint(\"Posição:\", buscar(leituras, int(input(\"Alvo? \"))))"
    }
   },
   {
@@ -14746,6 +15246,44 @@
      "Cada troca: l[j], l[j + 1] = l[j + 1], l[j] e trocas += 1."
     ],
     "solucao": "l = [int(t) for t in input(\"Números? \").split()]\ntrocas = 0\nwhile True:\n    trocou = False\n    for j in range(len(l) - 1):\n        if l[j] > l[j + 1]:\n            l[j], l[j + 1] = l[j + 1], l[j]\n            trocas += 1\n            trocou = True\n    if not trocou:\n        break\nprint(\"Ordenada:\", l)\nprint(\"Trocas:\", trocas)"
+   },
+   "revisar": {
+    "pedido": "Escreva o selection sort em `ordenar(lista)`, sem sorted. Pergunte números e mostre a lista em ordem: `[1, 3, 5, 9]`.",
+    "codigo": "def ordenar(lista):\n    itens = lista[:]\n    for i in range(len(itens)):\n        menor = i\n        for j in range(i + 1, len(itens) - 1):\n            if itens[j] < itens[menor]:\n                menor = j\n        itens[i], itens[menor] = itens[menor], itens[i]\n    return itens\n\nprint(ordenar([int(t) for t in input(\"Números? \").split()]))",
+    "linhas": [
+     5
+    ],
+    "explicacao": "O `range` já para antes do fim; com `- 1`, ==o último item nunca é comparado==. Erro de um a menos, o mais comum em laços.",
+    "casos": [
+     {
+      "entradas": [
+       "5 3 9 1"
+      ],
+      "esperado": "[1, 3, 5, 9]"
+     },
+     {
+      "entradas": [
+       "4 2 8 6"
+      ],
+      "esperado": "[2, 4, 6, 8]"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 5 3 9 1: onde ficou o 1?",
+     "O range já exclui o fim. Precisa do - 1?"
+    ],
+    "motivos": [
+     "O - 1 deixa o último item fora das comparações",
+     "A troca da linha 8 está invertida",
+     "O menor deveria começar em 0",
+     "lista[:] não copia"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def ordenar(lista):\n    itens = lista[:]\n    for i in range(len(itens)):\n        menor = i\n        for j in range(i + 1, len(itens) - 1):\n            if itens[j] < itens[menor]:\n                menor = j\n        itens[i], itens[menor] = itens[menor], itens[i]\n    return itens\n\nprint(ordenar([int(t) for t in input(\"Números? \").split()]))\n",
+    "solucao": "def ordenar(lista):\n    itens = lista[:]\n    for i in range(len(itens)):\n        menor = i\n        for j in range(i + 1, len(itens)):\n            if itens[j] < itens[menor]:\n                menor = j\n        itens[i], itens[menor] = itens[menor], itens[i]\n    return itens\n\nprint(ordenar([int(t) for t in input(\"Números? \").split()]))"
    }
   },
   {
@@ -14836,6 +15374,34 @@
      "acumular = fazer_acumulador() antes do laço."
     ],
     "solucao": "def fazer_acumulador():\n    total = 0\n    def somar(valor):\n        nonlocal total\n        total += valor\n        return total\n    return somar\n\nacumular = fazer_acumulador()\nwhile True:\n    t = input(\"Valor (ou fim)? \")\n    if t == \"fim\":\n        break\n    print(\"Total até agora:\", acumular(float(t)))"
+   },
+   "revisar": {
+    "pedido": "Crie `fazer_multiplicador(fator)`, que devolve uma função. Pergunte n e mostre o dobro e o triplo: `10 15` para 5.",
+    "codigo": "def fazer_multiplicador(fator):\n    def multiplicar(x):\n        return x * fator\n    return multiplicar\n\ndobro = fazer_multiplicador(2)\ntriplo = fazer_multiplicador(3)\nn = int(input(\"n? \"))\nprint(dobro(n), triplo(n))",
+    "linhas": [],
+    "explicacao": "Está certo: cada função devolvida ==lembra o seu fator==. É uma closure, e o `return multiplicar` vai sem parênteses, porque devolve a função.",
+    "casos": [
+     {
+      "entradas": [
+       "5"
+      ],
+      "esperado": "10 15"
+     },
+     {
+      "entradas": [
+       "0"
+      ],
+      "esperado": "0 0"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def fazer_multiplicador(fator):\n    def multiplicar(x):\n        return x * fator\n    return multiplicar\n\ndobro = fazer_multiplicador(2)\ntriplo = fazer_multiplicador(3)\nn = int(input(\"n? \"))\nprint(dobro(n), triplo(n))\n",
+    "solucao": "def fazer_multiplicador(fator):\n    def multiplicar(x):\n        return x * fator\n    return multiplicar\n\ndobro = fazer_multiplicador(2)\ntriplo = fazer_multiplicador(3)\nn = int(input(\"n? \"))\nprint(dobro(n), triplo(n))"
    }
   },
   {
@@ -14912,6 +15478,38 @@
      "Sem o cache, fib(30) faria mais de 1 milhão de chamadas: o navegador travaria."
     ],
     "solucao": "calculos = [0]\n\ndef com_cache(func):\n    cache = {}\n    def embrulho(n):\n        if n not in cache:\n            calculos[0] += 1\n            cache[n] = func(n)\n        return cache[n]\n    return embrulho\n\n@com_cache\ndef fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(\"fib(30) =\", fib(30))\nprint(\"Cálculos feitos:\", calculos[0])"
+   },
+   "revisar": {
+    "pedido": "O decorator `registrar` avisa qual função foi chamada. Mostre `Chamando area` e depois o resultado, `12`.",
+    "codigo": "def registrar(func):\n    def embrulho(*args):\n        print(\"Chamando\", func.__name__)\n        func(*args)\n    return embrulho\n\n@registrar\ndef area(largura, altura):\n    return largura * altura\n\nprint(area(3, 4))",
+    "linhas": [
+     4
+    ],
+    "explicacao": "O embrulho chama a função mas ==joga o resultado fora==: sem `return`, ele devolve None. Decorator precisa devolver o que a função original devolveu.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Chamando area\n12"
+     }
+    ],
+    "deve": [
+     "return\\s+func\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode: o que apareceu no lugar do 12?",
+     "O embrulho precisa devolver o que func(*args) calcula."
+    ],
+    "motivos": [
+     "O embrulho não devolve o resultado da função: sai None",
+     "O @ precisa vir depois do def",
+     "__name__ não existe em funções",
+     "*args não aceita dois valores"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def registrar(func):\n    def embrulho(*args):\n        print(\"Chamando\", func.__name__)\n        func(*args)\n    return embrulho\n\n@registrar\ndef area(largura, altura):\n    return largura * altura\n\nprint(area(3, 4))\n",
+    "solucao": "def registrar(func):\n    def embrulho(*args):\n        print(\"Chamando\", func.__name__)\n        return func(*args)\n    return embrulho\n\n@registrar\ndef area(largura, altura):\n    return largura * altura\n\nprint(area(3, 4))"
    }
   },
   {
@@ -15082,6 +15680,44 @@
      "Se `status == 200`, `return json.loads(corpo)`. Depois do for: `return None`."
     ],
     "solucao": "import json\n\nrespostas = [(503, \"\"), (503, \"\"), (200, '{\"ok\": true}')]\n\ndef api_instavel():\n    return respostas.pop(0)\n\ndef buscar_com_retry(func, tentativas=3):\n    for i in range(1, tentativas + 1):\n        status, corpo = func()\n        print(f\"Tentativa {i}: {status}\")\n        if status == 200:\n            return json.loads(corpo)\n    return None\n\nprint(\"Dados:\", buscar_com_retry(api_instavel))"
+   },
+   "revisar": {
+    "pedido": "A API de teste devolve `(status, corpo em JSON)`. Pergunte o sensor e mostre `S1: 120 L/h` ou `Sensor não encontrado`.",
+    "codigo": "import json\n\ndef api_get(caminho):\n    if caminho == \"/sensores/S1\":\n        return 200, json.dumps({\"codigo\": \"S1\", \"vazao\": 120})\n    return 404, json.dumps({\"erro\": \"não encontrado\"})\n\nstatus, corpo = api_get(\"/sensores/\" + input(\"Sensor? \"))\nif status == 200:\n    dados = corpo\n    print(f\"{dados['codigo']}: {dados['vazao']} L/h\")\nelse:\n    print(\"Sensor não encontrado\")",
+    "linhas": [
+     10
+    ],
+    "explicacao": "O corpo de uma API ==chega como texto==, não como dicionário. Pedir `['codigo']` a um texto dá TypeError. Converta com `json.loads(corpo)`.",
+    "casos": [
+     {
+      "entradas": [
+       "S1"
+      ],
+      "esperado": "S1: 120 L/h"
+     },
+     {
+      "entradas": [
+       "S9"
+      ],
+      "esperado": "Sensor não encontrado"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com S1 e leia o erro: o que é o corpo?",
+     "Converta o texto em dicionário na linha 10."
+    ],
+    "motivos": [
+     "O corpo é texto JSON; falta json.loads antes de ler as chaves",
+     "O status 200 é erro",
+     "dumps deveria ser load",
+     "Falta o try"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import json\n\ndef api_get(caminho):\n    if caminho == \"/sensores/S1\":\n        return 200, json.dumps({\"codigo\": \"S1\", \"vazao\": 120})\n    return 404, json.dumps({\"erro\": \"não encontrado\"})\n\nstatus, corpo = api_get(\"/sensores/\" + input(\"Sensor? \"))\nif status == 200:\n    dados = corpo\n    print(f\"{dados['codigo']}: {dados['vazao']} L/h\")\nelse:\n    print(\"Sensor não encontrado\")\n",
+    "solucao": "import json\n\ndef api_get(caminho):\n    if caminho == \"/sensores/S1\":\n        return 200, json.dumps({\"codigo\": \"S1\", \"vazao\": 120})\n    return 404, json.dumps({\"erro\": \"não encontrado\"})\n\nstatus, corpo = api_get(\"/sensores/\" + input(\"Sensor? \"))\nif status == 200:\n    dados = json.loads(corpo)\n    print(f\"{dados['codigo']}: {dados['vazao']} L/h\")\nelse:\n    print(\"Sensor não encontrado\")"
    }
   },
   {
@@ -15163,6 +15799,26 @@
      "Comece total = 0 e some litros dentro do for que mostra as linhas."
     ],
     "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE metas (cliente TEXT, litros INTEGER)\")\ncon.execute(\"INSERT INTO metas VALUES ('AgroVale', 200)\")\ncon.execute(\"INSERT INTO metas VALUES ('Rio Azul', 350)\")\ncon.execute(\"INSERT INTO metas VALUES ('Fazenda Sol', 50)\")\ntotal = 0\nfor cliente, litros in con.execute(\"SELECT * FROM metas\").fetchall():\n    print(f\"{cliente}: {litros} L\")\n    total += litros\nprint(f\"Total: {total} L\")"
+   },
+   "revisar": {
+    "pedido": "Crie a tabela `cidades`, grave Itu e Salto e mostre quantas cidades há: `2 cidades`.",
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE cidades (nome TEXT)\")\ncon.execute(\"INSERT INTO cidades VALUES ('Itu')\")\ncon.execute(\"INSERT INTO cidades VALUES ('Salto')\")\nprint(len(con.execute(\"SELECT * FROM cidades\").fetchall()), \"cidades\")",
+    "linhas": [],
+    "explicacao": "Está certo: o `fetchall()` devolve ==uma lista com as linhas==, e o `len` conta quantas vieram.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "2 cidades"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE cidades (nome TEXT)\")\ncon.execute(\"INSERT INTO cidades VALUES ('Itu')\")\ncon.execute(\"INSERT INTO cidades VALUES ('Salto')\")\nprint(len(con.execute(\"SELECT * FROM cidades\").fetchall()), \"cidades\")\n",
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE cidades (nome TEXT)\")\ncon.execute(\"INSERT INTO cidades VALUES ('Itu')\")\ncon.execute(\"INSERT INTO cidades VALUES ('Salto')\")\nprint(len(con.execute(\"SELECT * FROM cidades\").fetchall()), \"cidades\")"
    }
   },
   {
@@ -15261,6 +15917,46 @@
      "Para numerar, enumerate(linhas, 1) no for."
     ],
     "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\nCLIENTES = [(\"AgroVale\", \"Sorocaba\"), (\"Rio Azul\", \"Itu\")]\ncon.execute(\"CREATE TABLE clientes (nome TEXT, cidade TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?)\", CLIENTES)\nnome = input(\"Nome? \")\ncidade = input(\"Cidade? \")\ncon.execute(\"INSERT INTO clientes VALUES (?, ?)\", (nome, cidade))\nfor n, (nome, cidade) in enumerate(con.execute(\"SELECT * FROM clientes\").fetchall(), 1):\n    print(f\"{n}. {nome} ({cidade})\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte o nome do cliente, grave na tabela e mostre `AgroVale cadastrado`. Tem que funcionar com qualquer nome.",
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (nome TEXT)\")\nnome = input(\"Cliente? \")\ncon.execute(f\"INSERT INTO clientes VALUES ('{nome}')\")\nfor linha in con.execute(\"SELECT nome FROM clientes\").fetchall():\n    print(linha[0], \"cadastrado\")",
+    "linhas": [
+     6
+    ],
+    "explicacao": "Com f-string, ==o texto digitado vira parte do SQL==: o apóstrofo de D'Água fecha a aspa e quebra o comando. É a porta da injeção de SQL. Use `?`.",
+    "casos": [
+     {
+      "entradas": [
+       "AgroVale"
+      ],
+      "esperado": "AgroVale cadastrado"
+     },
+     {
+      "entradas": [
+       "Sítio D'Água"
+      ],
+      "esperado": "Sítio D'Água cadastrado"
+     }
+    ],
+    "deve": [
+     "\\?"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode com Sítio D'Água e leia o erro.",
+     "Troque a f-string por ? e passe o nome numa tupla."
+    ],
+    "motivos": [
+     "A f-string mistura o texto digitado no SQL; o apóstrofo quebra o comando",
+     "TEXT não aceita acentos",
+     "Falta o commit",
+     "O SELECT deveria vir antes do INSERT"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (nome TEXT)\")\nnome = input(\"Cliente? \")\ncon.execute(f\"INSERT INTO clientes VALUES ('{nome}')\")\nfor linha in con.execute(\"SELECT nome FROM clientes\").fetchall():\n    print(linha[0], \"cadastrado\")\n",
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (nome TEXT)\")\nnome = input(\"Cliente? \")\ncon.execute(\"INSERT INTO clientes VALUES (?)\", (nome,))\nfor linha in con.execute(\"SELECT nome FROM clientes\").fetchall():\n    print(linha[0], \"cadastrado\")"
    }
   },
   {
@@ -15370,6 +16066,44 @@
      "SELECT sensor, cliente, litros traz as três colunas na ordem que você vai mostrar."
     ],
     "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nminimo = int(input(\"Mínimo? \"))\nmaximo = int(input(\"Máximo? \"))\nlinhas = con.execute(\"SELECT sensor, cliente, litros FROM leituras WHERE litros >= ? AND litros <= ?\", (minimo, maximo)).fetchall()\nfor sensor, cliente, litros in linhas:\n    print(f\"{sensor} ({cliente}): {litros} L\")\nprint(\"Na faixa:\", len(linhas))"
+   },
+   "revisar": {
+    "pedido": "Pergunte um cliente e mostre os sensores dele, um por linha.",
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [(\"S1\", \"AgroVale\", 120), (\"S2\", \"Rio Azul\", 95), (\"S3\", \"Rio Azul\", 300), (\"S4\", \"AgroVale\", 80)])\ncliente = input(\"Cliente? \")\nlinhas = con.execute(\"SELECT sensor FROM leituras WHERE cliente = ?\", (cliente)).fetchall()\nfor linha in linhas:\n    print(linha[0])",
+    "linhas": [
+     7
+    ],
+    "explicacao": "`(cliente)` ==não é tupla==, só parênteses: o texto vai sozinho, e cada letra conta como um valor. Tupla de um item precisa da vírgula: `(cliente,)`.",
+    "casos": [
+     {
+      "entradas": [
+       "Rio Azul"
+      ],
+      "esperado": "S2\nS3"
+     },
+     {
+      "entradas": [
+       "AgroVale"
+      ],
+      "esperado": "S1\nS4"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia: quantos valores foram passados?",
+     "Acrescente um caractere dentro dos parênteses."
+    ],
+    "motivos": [
+     "(cliente) não é tupla; falta a vírgula: (cliente,)",
+     "O WHERE não aceita ?",
+     "Falta o AND",
+     "fetchall só devolve uma linha"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [(\"S1\", \"AgroVale\", 120), (\"S2\", \"Rio Azul\", 95), (\"S3\", \"Rio Azul\", 300), (\"S4\", \"AgroVale\", 80)])\ncliente = input(\"Cliente? \")\nlinhas = con.execute(\"SELECT sensor FROM leituras WHERE cliente = ?\", (cliente)).fetchall()\nfor linha in linhas:\n    print(linha[0])\n",
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [(\"S1\", \"AgroVale\", 120), (\"S2\", \"Rio Azul\", 95), (\"S3\", \"Rio Azul\", 300), (\"S4\", \"AgroVale\", 80)])\ncliente = input(\"Cliente? \")\nlinhas = con.execute(\"SELECT sensor FROM leituras WHERE cliente = ?\", (cliente,)).fetchall()\nfor linha in linhas:\n    print(linha[0])"
    }
   },
   {
@@ -15452,6 +16186,38 @@
      "if linha is None: avisa; senão, cliente, litros = linha."
     ],
     "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nwhile True:\n    codigo = input(\"Sensor (ou fim)? \")\n    if codigo == \"fim\":\n        break\n    linha = con.execute(\"SELECT cliente, litros FROM leituras WHERE sensor = ?\", (codigo,)).fetchone()\n    if linha is None:\n        print(f\"{codigo}: não encontrado\")\n    else:\n        cliente, litros = linha\n        print(f\"{codigo}: {cliente}, {litros} L\")"
+   },
+   "revisar": {
+    "pedido": "Mostre os 3 **maiores** consumos da tabela, do maior para o menor: `S3: 300 L`.",
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 95), (\"S3\", 300), (\"S4\", 80), (\"S5\", 235)])\nfor sensor, litros in con.execute(\"SELECT sensor, litros FROM leituras ORDER BY litros LIMIT 3\").fetchall():\n    print(f\"{sensor}: {litros} L\")",
+    "linhas": [
+     6
+    ],
+    "explicacao": "Sem `DESC`, o `ORDER BY` ==vai do menor para o maior==, e o LIMIT pega os 3 menores. Ranking de maiores pede `ORDER BY litros DESC`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S3: 300 L\nS5: 235 L\nS1: 120 L"
+     }
+    ],
+    "deve": [
+     "ORDER BY litros DESC"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode: saíram os maiores ou os menores?",
+     "Acrescente uma palavra depois de ORDER BY litros."
+    ],
+    "motivos": [
+     "Sem DESC a ordem é do menor para o maior",
+     "LIMIT 3 pega só 2 linhas",
+     "ORDER BY não funciona com números",
+     "Falta o WHERE"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 95), (\"S3\", 300), (\"S4\", 80), (\"S5\", 235)])\nfor sensor, litros in con.execute(\"SELECT sensor, litros FROM leituras ORDER BY litros LIMIT 3\").fetchall():\n    print(f\"{sensor}: {litros} L\")\n",
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 95), (\"S3\", 300), (\"S4\", 80), (\"S5\", 235)])\nfor sensor, litros in con.execute(\"SELECT sensor, litros FROM leituras ORDER BY litros DESC LIMIT 3\").fetchall():\n    print(f\"{sensor}: {litros} L\")"
    }
   },
   {
@@ -15540,6 +16306,26 @@
      "total = total or 0 troca o None por 0."
     ],
     "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\ncliente = input(\"Cliente? \")\nn, total = con.execute(\"SELECT COUNT(*), SUM(litros) FROM leituras WHERE cliente = ?\", (cliente,)).fetchone()\ntotal = total or 0\nprint(f\"{cliente}: {n} leitura(s), {total} L no total\")"
+   },
+   "revisar": {
+    "pedido": "Mostre quantas leituras há e a média: `5 leituras, média 166.0 L`.",
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 95), (\"S3\", 300), (\"S4\", 80), (\"S5\", 235)])\nn, media = con.execute(\"SELECT COUNT(*), AVG(litros) FROM leituras\").fetchone()\nprint(f\"{n} leituras, média {media:.1f} L\")",
+    "linhas": [],
+    "explicacao": "Está certo: uma consulta só ==faz as duas contas no banco==, e o `fetchone` devolve a única linha do resultado.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "5 leituras, média 166.0 L"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 95), (\"S3\", 300), (\"S4\", 80), (\"S5\", 235)])\nn, media = con.execute(\"SELECT COUNT(*), AVG(litros) FROM leituras\").fetchone()\nprint(f\"{n} leituras, média {media:.1f} L\")\n",
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 95), (\"S3\", 300), (\"S4\", 80), (\"S5\", 235)])\nn, media = con.execute(\"SELECT COUNT(*), AVG(litros) FROM leituras\").fetchone()\nprint(f\"{n} leituras, média {media:.1f} L\")"
    }
   },
   {
@@ -15631,6 +16417,38 @@
      "A média sai com f\"{media:.1f}\"; o valor digitado vira número com float()."
     ],
     "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nlimite = float(input(\"Média mínima? \"))\nlinhas = con.execute(\n    \"SELECT cliente, AVG(litros) FROM leituras GROUP BY cliente HAVING AVG(litros) > ? ORDER BY AVG(litros) DESC\",\n    (limite,)).fetchall()\nif not linhas:\n    print(f\"Nenhum cliente acima de {limite:.0f} L\")\nfor cliente, media in linhas:\n    print(f\"{cliente}: média {media:.1f} L\")"
+   },
+   "revisar": {
+    "pedido": "Mostre, em ordem alfabética, os clientes com total **acima de 200 L**: `Fazenda Sol: 235 L`.",
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [(\"S1\", \"AgroVale\", 120), (\"S2\", \"Rio Azul\", 95), (\"S3\", \"Rio Azul\", 300), (\"S4\", \"AgroVale\", 80), (\"S5\", \"Fazenda Sol\", 235)])\nconsulta = \"SELECT cliente, SUM(litros) FROM leituras WHERE SUM(litros) > 200 GROUP BY cliente ORDER BY cliente\"\nfor cliente, total in con.execute(consulta).fetchall():\n    print(f\"{cliente}: {total} L\")",
+    "linhas": [
+     6
+    ],
+    "explicacao": "O `WHERE` filtra ==linha por linha, antes de agrupar==: ainda não existe SUM. Filtro sobre o total do grupo é `HAVING`, depois do GROUP BY.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Fazenda Sol: 235 L\nRio Azul: 395 L"
+     }
+    ],
+    "deve": [
+     "HAVING"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o erro do SQL.",
+     "Troque o WHERE por HAVING e leve o filtro para depois do GROUP BY."
+    ],
+    "motivos": [
+     "WHERE não filtra totais de grupo; o certo é HAVING depois do GROUP BY",
+     "SUM não funciona com INTEGER",
+     "O ORDER BY precisa vir antes do GROUP BY",
+     "Falta o COUNT(*)"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [(\"S1\", \"AgroVale\", 120), (\"S2\", \"Rio Azul\", 95), (\"S3\", \"Rio Azul\", 300), (\"S4\", \"AgroVale\", 80), (\"S5\", \"Fazenda Sol\", 235)])\nconsulta = \"SELECT cliente, SUM(litros) FROM leituras WHERE SUM(litros) > 200 GROUP BY cliente ORDER BY cliente\"\nfor cliente, total in con.execute(consulta).fetchall():\n    print(f\"{cliente}: {total} L\")\n",
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [(\"S1\", \"AgroVale\", 120), (\"S2\", \"Rio Azul\", 95), (\"S3\", \"Rio Azul\", 300), (\"S4\", \"AgroVale\", 80), (\"S5\", \"Fazenda Sol\", 235)])\nconsulta = \"SELECT cliente, SUM(litros) FROM leituras GROUP BY cliente HAVING SUM(litros) > 200 ORDER BY cliente\"\nfor cliente, total in con.execute(consulta).fetchall():\n    print(f\"{cliente}: {total} L\")"
    }
   },
   {
@@ -15723,6 +16541,38 @@
      "ORDER BY leituras.sensor no fim da consulta."
     ],
     "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (id INTEGER, nome TEXT, cidade TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?, ?)\", [\n    (1, \"AgroVale\", \"Sorocaba\"),\n    (2, \"Rio Azul\", \"Itu\"),\n    (3, \"Fazenda Sol\", \"Sorocaba\"),\n])\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", 1, 120),\n    (\"S2\", 2, 95),\n    (\"S3\", 2, 300),\n    (\"S4\", 1, 80),\n    (\"S5\", 3, 235),\n    (\"S6\", 9, 50),\n])\ncidade = input(\"Cidade? \")\nconsulta = \"\"\"\nSELECT clientes.nome, leituras.sensor, leituras.litros\nFROM leituras JOIN clientes ON leituras.cliente_id = clientes.id\nWHERE clientes.cidade = ?\nORDER BY leituras.sensor\n\"\"\"\nlinhas = con.execute(consulta, (cidade,)).fetchall()\nif not linhas:\n    print(\"Nenhuma leitura em\", cidade)\nfor nome, sensor, litros in linhas:\n    print(f\"{nome} - {sensor}: {litros} L\")"
+   },
+   "revisar": {
+    "pedido": "Mostre cada sensor com o nome do cliente, juntando as duas tabelas: `S1: AgroVale`.",
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (id INTEGER, nome TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?)\", [(1, \"AgroVale\"), (2, \"Rio Azul\")])\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [(\"S1\", 1, 120), (\"S2\", 2, 95), (\"S3\", 2, 300)])\nconsulta = \"SELECT leituras.sensor, clientes.nome FROM leituras JOIN clientes ON leituras.sensor = clientes.id ORDER BY leituras.sensor\"\nfor sensor, nome in con.execute(consulta).fetchall():\n    print(f\"{sensor}: {nome}\")",
+    "linhas": [
+     8
+    ],
+    "explicacao": "O JOIN liga ==pela coluna que guarda o id do cliente==, a `cliente_id`. Comparando o sensor com o id, nada combina e o resultado vem vazio, sem erro nenhum.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "S1: AgroVale\nS2: Rio Azul\nS3: Rio Azul"
+     }
+    ],
+    "deve": [
+     "cliente_id\\s*=\\s*clientes\\.id|clientes\\.id\\s*=\\s*leituras\\.cliente_id"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode: veio alguma linha?",
+     "Qual coluna de leituras guarda o id do cliente?"
+    ],
+    "motivos": [
+     "O ON liga a coluna errada; o certo é leituras.cliente_id = clientes.id",
+     "JOIN precisa de WHERE",
+     "O ORDER BY apaga as linhas",
+     "Falta o GROUP BY"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (id INTEGER, nome TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?)\", [(1, \"AgroVale\"), (2, \"Rio Azul\")])\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [(\"S1\", 1, 120), (\"S2\", 2, 95), (\"S3\", 2, 300)])\nconsulta = \"SELECT leituras.sensor, clientes.nome FROM leituras JOIN clientes ON leituras.sensor = clientes.id ORDER BY leituras.sensor\"\nfor sensor, nome in con.execute(consulta).fetchall():\n    print(f\"{sensor}: {nome}\")\n",
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE clientes (id INTEGER, nome TEXT)\")\ncon.executemany(\"INSERT INTO clientes VALUES (?, ?)\", [(1, \"AgroVale\"), (2, \"Rio Azul\")])\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente_id INTEGER, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [(\"S1\", 1, 120), (\"S2\", 2, 95), (\"S3\", 2, 300)])\nconsulta = \"SELECT leituras.sensor, clientes.nome FROM leituras JOIN clientes ON leituras.cliente_id = clientes.id ORDER BY leituras.sensor\"\nfor sensor, nome in con.execute(consulta).fetchall():\n    print(f\"{sensor}: {nome}\")"
    }
   },
   {
@@ -15811,6 +16661,44 @@
      "SELECT SUM(litros) no fim, com fetchone()[0]."
     ],
     "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, cliente TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?, ?)\", [\n    (\"S1\", \"AgroVale\", 120),\n    (\"S2\", \"Rio Azul\", 95),\n    (\"S3\", \"Rio Azul\", 300),\n    (\"S4\", \"AgroVale\", 80),\n    (\"S5\", \"Fazenda Sol\", 235),\n])\nwhile True:\n    comando = input(\"Comando (ou fim)? \")\n    if comando == \"fim\":\n        break\n    acao, sensor = comando.split()\n    if acao == \"zerar\":\n        cur = con.execute(\"UPDATE leituras SET litros = 0 WHERE sensor = ?\", (sensor,))\n    else:\n        cur = con.execute(\"DELETE FROM leituras WHERE sensor = ?\", (sensor,))\n    print(f\"{comando}: {cur.rowcount} linha(s)\")\ncon.commit()\ntotal = con.execute(\"SELECT SUM(litros) FROM leituras\").fetchone()[0]\nprint(f\"Total final: {total} L\")"
+   },
+   "revisar": {
+    "pedido": "O sensor S2 foi lido errado. Pergunte o valor certo, corrija **só o S2** e mostre a tabela.",
+    "codigo": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 9999), (\"S3\", 80)])\nnovo = int(input(\"Valor certo do S2? \"))\ncon.execute(\"UPDATE leituras SET litros = ?\", (novo,))\ncon.commit()\nfor sensor, litros in con.execute(\"SELECT * FROM leituras\").fetchall():\n    print(f\"{sensor}: {litros} L\")",
+    "linhas": [
+     7
+    ],
+    "explicacao": "`UPDATE` sem `WHERE` ==muda todas as linhas==: os três sensores viraram 95. É um dos bugs mais perigosos de IA em banco de produção. Sempre leia o WHERE antes de rodar.",
+    "casos": [
+     {
+      "entradas": [
+       "95"
+      ],
+      "esperado": "S1: 120 L\nS2: 95 L\nS3: 80 L"
+     },
+     {
+      "entradas": [
+       "110"
+      ],
+      "esperado": "S1: 120 L\nS2: 110 L\nS3: 80 L"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 95: quantos sensores mudaram?",
+     "Acrescente um WHERE para o sensor S2 (com ?)."
+    ],
+    "motivos": [
+     "Sem WHERE o UPDATE muda todas as linhas",
+     "Falta o rollback",
+     "O commit desfaz a mudança",
+     "UPDATE não aceita ?"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 9999), (\"S3\", 80)])\nnovo = int(input(\"Valor certo do S2? \"))\ncon.execute(\"UPDATE leituras SET litros = ?\", (novo,))\ncon.commit()\nfor sensor, litros in con.execute(\"SELECT * FROM leituras\").fetchall():\n    print(f\"{sensor}: {litros} L\")\n",
+    "solucao": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE leituras (sensor TEXT, litros INTEGER)\")\ncon.executemany(\"INSERT INTO leituras VALUES (?, ?)\", [(\"S1\", 120), (\"S2\", 9999), (\"S3\", 80)])\nnovo = int(input(\"Valor certo do S2? \"))\ncon.execute(\"UPDATE leituras SET litros = ? WHERE sensor = ?\", (novo, \"S2\"))\ncon.commit()\nfor sensor, litros in con.execute(\"SELECT * FROM leituras\").fetchall():\n    print(f\"{sensor}: {litros} L\")"
    }
   },
   {
