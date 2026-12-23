@@ -113,6 +113,28 @@ mark{background:var(--accent-soft);color:inherit;padding:1px 4px;border-radius:4
 @media(max-width:999px){.tutor{left:0;right:0;bottom:0;height:72vh;border-radius:18px 18px 0 0;box-shadow:0 -20px 50px -30px #000}}
 .tutor header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .tutor header b{flex:1}
+/* console: um Python livre ao lado, para testar qualquer comando das perguntas */
+.top .btn-con{min-height:34px;padding:0 12px;font-size:14px;white-space:nowrap}
+.marca{white-space:nowrap}
+@media(max-width:600px){.top .sync{font-size:0;gap:0}}
+.top .btn-con[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.console{position:fixed;z-index:9;background:var(--surface);border:1px solid var(--line);display:none;flex-direction:column}
+.console.aberto{display:flex}
+.tutor.aberto ~ .console{display:none}
+@media(min-width:1000px){.console{top:58px;right:16px;bottom:16px;width:380px;border-radius:16px;box-shadow:0 20px 50px -30px #000}
+  body.com-console{padding-right:400px}}
+@media(max-width:999px){.console{left:0;right:0;bottom:0;height:50vh;border-radius:18px 18px 0 0;box-shadow:0 -20px 50px -30px #000}
+  body.com-console main{padding-bottom:53vh}}
+.console header{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.console header b{flex:1}
+.console header .btn{min-height:36px;padding:0 10px;font-size:14px}
+.console header .btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.con-corpo{flex:1;overflow:auto;padding:12px}
+.con-corpo .editor{min-height:110px;margin-top:0}
+.con-corpo .acoes{margin-top:8px}
+.con-corpo details{margin-top:8px;font-size:14px}
+.con-corpo textarea.entradas{display:block;width:100%;min-height:54px;margin-top:6px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--code);font:14px/1.5 "JetBrains Mono",monospace;color:var(--ink)}
+.con-dica{font-size:13px;color:var(--muted);margin:8px 0 0}
 .msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
 .msg{max-width:92%;font-size:15px}
 .msg p{margin:0 0 8px}.msg p:last-child{margin:0}
@@ -175,6 +197,7 @@ mark{background:var(--accent-soft);color:inherit;padding:1px 4px;border-radius:4
 <header class="top">
   <button class="marca" id="marca" aria-label="Voltar para a trilha"><i>5</i>Python em 5</button>
   <span class="sync" id="sync">Salvo neste aparelho</span>
+  <button class="btn btn-con" id="btnConsole" aria-pressed="false" aria-controls="console" title="Abrir ou fechar o console (Ctrl+Enter roda)">▶ Console</button>
 </header>
 <main id="app"><p class="vazio">Carregando os degraus…</p></main>
 <aside class="tutor" id="tutor" aria-label="Tutor">
@@ -186,6 +209,16 @@ mark{background:var(--accent-soft);color:inherit;padding:1px 4px;border-radius:4
     <button class="pill">Me dê um exemplo parecido</button>
   </div>
   <form class="envio" id="envio"><textarea id="pergunta" rows="1" placeholder="Pergunte sobre este degrau…" aria-label="Sua pergunta"></textarea><button class="btn pri" id="enviar">Enviar</button></form>
+</aside>
+<aside class="console" id="console" aria-label="Console Python">
+  <header><b>Console Python</b><button class="btn" id="conFixar" aria-pressed="false" title="Fixado: fica aberto em todas as telas. Solto: fecha quando você muda de tela.">📌 Fixar</button><button class="btn ghost" id="conFechar" aria-label="Fechar o console">Fechar</button></header>
+  <div class="con-corpo">
+    <textarea class="editor" id="conCodigo" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código para testar" placeholder='print("teste")'></textarea>
+    <details id="conEnt"><summary>Digitado no input() (um por linha)</summary><textarea class="entradas" id="conEntradas" spellcheck="false" aria-label="Valores digitados, um por linha"></textarea></details>
+    <div class="acoes"><button class="btn pri" id="conRodar">▶ Rodar</button><button class="btn" id="conTrazer">Trazer da tela</button><button class="btn ghost" id="conLimpar">Limpar</button></div>
+    <p class="con-dica">No prever, responda antes de rodar: errar a previsão é o que mais ensina. No PC, Ctrl+Enter roda.</p>
+    <div id="conSaida" aria-live="polite"></div>
+  </div>
 </aside>
 <!-- Os degraus ficam dentro da página: o app do iPhone não baixa arquivos separados.
      Gerado pelo validar.py; não edite à mão. -->
@@ -747,7 +780,7 @@ function pergunta(q, chave, titulo) {
   const usaCodigo = !!q.codigo;
   const entradas = (q.entradas ? `<p class="vazio">Digitado: ${q.entradas.map(esc).join(" · ")}</p>` : "") + arquivosHtml(q.arquivos);
   const opcs = q.opcoes.map((o, i) => `<button class="opc ${usaCodigo && !/^(Dá|Mostra|Não|Depende)/.test(o) ? "" : "txt"}" data-q="${chave}" data-i="${i}">${esc(o)}</button>`).join("");
-  return `<div class="card"><p class="rotulo">${titulo}</p><p>${fmt(q.pergunta || "O que aparece na tela?")}</p>${usaCodigo ? `<pre>${esc(q.codigo)}</pre>` : ""}${entradas}<div class="opcs">${opcs}</div><div data-fb="${chave}"></div></div>`;
+  return `<div class="card"><p class="rotulo">${titulo}</p><p>${fmt(q.pergunta || "O que aparece na tela?")}</p>${usaCodigo ? `<pre data-entradas="${esc(JSON.stringify(q.entradas || []))}">${esc(q.codigo)}</pre>` : ""}${entradas}<div class="opcs">${opcs}</div><div data-fb="${chave}"></div></div>`;
 }
 const arquivosHtml = arqs => Object.entries(arqs || {}).map(([n, c]) => `<details class="arq"><summary>📄 ${esc(n)} (arquivo que já existe)</summary><pre>${esc(c)}</pre></details>`).join("");
 function editor(ex, chave) {
@@ -799,7 +832,7 @@ function marcarLinha(n) {
 }
 function passoHtml(d, p) {
   const lista = degrausDo(d.bloco);
-  if (p === "cartao") return `<div class="card"><p class="rotulo">Conceito</p><p>${fmt(d.cartao)}</p><pre>${esc(d.exemplo)}</pre>${d.exemplo_entradas ? `<p class="vazio">Digitado: ${d.exemplo_entradas.map(esc).join(" · ")}</p>` : ""}${arquivosHtml(d.exemplo_arquivos)}<div class="acoes"><button class="btn" data-exemplo>▶ Rodar exemplo</button><button class="btn pri" data-avancar>Entendi, continuar</button></div><div id="res-exemplo"></div><div>${videos(d)}</div><div class="legenda"><span><strong>negrito</strong>: importante</span><span><mark>destaque</mark>: regra para guardar</span><span><span class="alerta">vermelho</span>: cuidado</span></div></div>`;
+  if (p === "cartao") return `<div class="card"><p class="rotulo">Conceito</p><p>${fmt(d.cartao)}</p><pre data-entradas="${esc(JSON.stringify(d.exemplo_entradas || []))}">${esc(d.exemplo)}</pre>${d.exemplo_entradas ? `<p class="vazio">Digitado: ${d.exemplo_entradas.map(esc).join(" · ")}</p>` : ""}${arquivosHtml(d.exemplo_arquivos)}<div class="acoes"><button class="btn" data-exemplo>▶ Rodar exemplo</button><button class="btn pri" data-avancar>Entendi, continuar</button></div><div id="res-exemplo"></div><div>${videos(d)}</div><div class="legenda"><span><strong>negrito</strong>: importante</span><span><mark>destaque</mark>: regra para guardar</span><span><span class="alerta">vermelho</span>: cuidado</span></div></div>`;
   if (p === "aquecer") return pergunta(V.aq.q, "aquecer", `Aquecimento · relembre o degrau ${V.aq.d.id} (${esc(V.aq.d.titulo)})`);
   if (p === "prever") return pergunta(d.prever, "prever", "Prever");
   if (p === "investigar") return pergunta(d.investigar, "investigar", "Investigar");
@@ -1341,7 +1374,12 @@ Não reescreva o programa inteiro e use só conceitos que ele já viu.`;
 }
 
 /* ---------- navegação e eventos ---------- */
+let telaAnterior = null;
 function render() {
+  // console solto fecha quando a tela muda (outro degrau, teste, projeto…); fixado, fica
+  const tela = [V.tela, V.id, V.b, V.mini && V.mini.id].join("|");
+  if (telaAnterior !== null && tela !== telaAnterior && AP.console && AP.console.aberto && !AP.console.fixo) mostrarConsole(false);
+  telaAnterior = tela;
   if (V.tela === "degrau") telaDegrau();
   else if (V.tela === "revisao") telaRevisao();
   else if (V.tela === "teste") telaTeste();
@@ -1352,6 +1390,48 @@ function render() {
   else telaInicio();
 }
 function irPara(v) { V = v; render(); scrollTo(0, 0); }
+/* ---------- console ----------
+   Python livre ao lado da lição. Fixado, fica aberto em todas as telas e ao reabrir o app;
+   solto, fecha quando você muda de tela. O estado fica só neste aparelho. */
+function mostrarConsole(abrir) {
+  AP.console = {...(AP.console || {}), aberto: abrir};
+  salvarAparelho();
+  $("#console").classList.toggle("aberto", abrir);
+  document.body.classList.toggle("com-console", abrir);
+  $("#btnConsole").setAttribute("aria-pressed", abrir);
+  $("#conFixar").setAttribute("aria-pressed", !!AP.console.fixo);
+  $("#conFixar").textContent = AP.console.fixo ? "📌 Fixado" : "📌 Fixar";
+  if (abrir && innerWidth >= 1000) $("#conCodigo").focus();
+}
+function arquivosDaTela() {
+  if (V.tela === "mini") return V.mini.arquivos || null;
+  const d = V.tela === "degrau" && D.degraus.find(x => x.id === V.id);
+  return d ? (d.exercicio.arquivos || (d.revisar && d.revisar.arquivos) || null) : null;
+}
+async function rodarConsole() {
+  const codigo = $("#conCodigo").value;
+  if (!codigo.trim()) return;
+  AP.console.codigo = codigo; salvarAparelho();
+  const ent = $("#conEntradas").value.split("\n").filter((x, i, a) => x !== "" || i < a.length - 1);
+  $("#conRodar").disabled = true;
+  $("#conSaida").innerHTML = '<p class="status-py">Rodando…</p>';
+  const r = await rodar(codigo, ent, arquivosDaTela());
+  $("#conSaida").innerHTML = terminal(r) + (r.erro ? traduzir(r.erro) : "");
+  $("#conRodar").disabled = false;
+}
+function trazerDaTela() {
+  // o bloco de código mais perto do meio da tela
+  const meio = innerHeight / 2, blocos = [...document.querySelectorAll("main pre:not(.term)")].filter(el => el.offsetParent);
+  if (!blocos.length) { $("#conSaida").innerHTML = '<p class="con-dica">Não há código nesta tela. Escreva o seu e rode.</p>'; return; }
+  const dist = el => { const b = el.getBoundingClientRect(); return b.bottom < 0 || b.top > innerHeight ? 1e6 + Math.abs(b.top) : Math.abs((b.top + b.bottom) / 2 - meio); };
+  const el = blocos.sort((a, b) => dist(a) - dist(b))[0];
+  $("#conCodigo").value = el.textContent;
+  let ent = [];
+  try { ent = JSON.parse(el.dataset.entradas || "[]"); } catch (e) {}
+  $("#conEntradas").value = ent.join("\n");
+  $("#conEnt").open = ent.length > 0;
+  $("#conSaida").innerHTML = "";
+}
 app.addEventListener("click", async ev => {
   const b = ev.target.closest("button");
   if (!b || b.disabled) return;
@@ -1469,6 +1549,18 @@ app.addEventListener("keydown", ev => {
 });
 $("#marca").addEventListener("click", () => irPara({tela: "inicio"}));
 $("#fecharTutor").addEventListener("click", () => $("#tutor").classList.remove("aberto"));
+$("#btnConsole").addEventListener("click", () => mostrarConsole(!$("#console").classList.contains("aberto")));
+$("#conFechar").addEventListener("click", () => mostrarConsole(false));
+$("#conFixar").addEventListener("click", () => { AP.console.fixo = !AP.console.fixo; mostrarConsole(true); });
+$("#conRodar").addEventListener("click", rodarConsole);
+$("#conTrazer").addEventListener("click", trazerDaTela);
+$("#conLimpar").addEventListener("click", () => { $("#conCodigo").value = ""; $("#conEntradas").value = ""; $("#conSaida").innerHTML = ""; AP.console.codigo = ""; salvarAparelho(); $("#conCodigo").focus(); });
+$("#conCodigo").addEventListener("keydown", ev => {
+  if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); rodarConsole(); }
+  else if (ev.key === "Tab" && !ev.shiftKey) { ev.preventDefault(); const t = ev.target, i = t.selectionStart; t.setRangeText("    ", i, t.selectionEnd, "end"); }
+});
+$("#conCodigo").value = (AP.console && AP.console.codigo) || "";
+if (AP.console && AP.console.fixo && AP.console.aberto) mostrarConsole(true);
 $("#atalhos").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) perguntar(b.textContent); });
 $("#envio").addEventListener("submit", ev => { ev.preventDefault(); const t = $("#pergunta"); perguntar(t.value); t.value = ""; });
 $("#pergunta").addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("#envio").requestSubmit(); } });
