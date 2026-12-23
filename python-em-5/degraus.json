@@ -8762,6 +8762,44 @@
      "No except, mostre o item e some 1 num contador de ignorados."
     ],
     "solucao": "leituras = [\"120\", \"12a\", \"95\", \"erro\", \"10\"]\nsoma = 0\nignorados = 0\nfor texto in leituras:\n    try:\n        soma += int(texto)\n    except ValueError:\n        print(\"Ignorado:\", texto)\n        ignorados += 1\nprint(f\"Soma: {soma} ({ignorados} ignorados)\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte quantos sensores o cliente tem. Se não for um número inteiro, mostre `Digite um número`, sem o programa quebrar.",
+    "codigo": "try:\n    sensores = int(input(\"Quantos sensores? \"))\n    print(\"Sensores:\", sensores)\nexcept TypeError:\n    print(\"Digite um número\")",
+    "linhas": [
+     4
+    ],
+    "explicacao": "`int(\"doze\")` dá ==ValueError==, não TypeError. O except só pega o tipo que ele nomeia, e o programa quebra do mesmo jeito. Leia o tipo no erro antes de escrever o except.",
+    "casos": [
+     {
+      "entradas": [
+       "12"
+      ],
+      "esperado": "Sensores: 12"
+     },
+     {
+      "entradas": [
+       "doze"
+      ],
+      "esperado": "Digite um número"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com doze e leia o tipo do erro.",
+     "Troque só o nome do erro no except."
+    ],
+    "motivos": [
+     "int() com texto dá ValueError; o except pega o tipo errado",
+     "Falta o finally",
+     "O print deveria ficar fora do try",
+     "try não funciona com input"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "try:\n    sensores = int(input(\"Quantos sensores? \"))\n    print(\"Sensores:\", sensores)\nexcept TypeError:\n    print(\"Digite um número\")\n",
+    "solucao": "try:\n    sensores = int(input(\"Quantos sensores? \"))\n    print(\"Sensores:\", sensores)\nexcept ValueError:\n    print(\"Digite um número\")"
    }
   },
   {
@@ -8878,6 +8916,44 @@
      "Um try com os três passos e três except, um para cada tipo."
     ],
     "solucao": "estoque = {\"sensor\": 5, \"cabo\": 12}\npartes = input(\"Item e quantidade? \").split()\ntry:\n    item = partes[0]\n    qtd = int(partes[1])\n    print(f\"Sobram {estoque[item] - qtd} {item}\")\nexcept IndexError:\n    print(\"Use: item quantidade\")\nexcept KeyError:\n    print(\"Item não existe\")\nexcept ValueError:\n    print(\"Quantidade inválida\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte o cliente e mostre o plano, `Plano: Pro`, ou `Cliente não cadastrado` se ele não existir.",
+    "codigo": "planos = {\"AgroVale\": \"Pro\", \"Rio Azul\": \"Básico\"}\ncliente = input(\"Cliente? \")\ntry:\n    print(\"Plano:\", planos[cliente])\nexcept IndexError:\n    print(\"Cliente não cadastrado\")",
+    "linhas": [
+     5
+    ],
+    "explicacao": "Chave que não existe no dicionário dá ==KeyError==. IndexError é de posição em lista. Com o tipo errado, o except não pega nada.",
+    "casos": [
+     {
+      "entradas": [
+       "AgroVale"
+      ],
+      "esperado": "Plano: Pro"
+     },
+     {
+      "entradas": [
+       "Sítio Sol"
+      ],
+      "esperado": "Cliente não cadastrado"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com Sítio Sol e leia o tipo do erro.",
+     "Troque o nome do erro no except."
+    ],
+    "motivos": [
+     "Chave que falta dá KeyError; IndexError é de lista",
+     "Dicionário não aceita try",
+     "Falta o as e",
+     "O input deveria ficar dentro do try"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "planos = {\"AgroVale\": \"Pro\", \"Rio Azul\": \"Básico\"}\ncliente = input(\"Cliente? \")\ntry:\n    print(\"Plano:\", planos[cliente])\nexcept IndexError:\n    print(\"Cliente não cadastrado\")\n",
+    "solucao": "planos = {\"AgroVale\": \"Pro\", \"Rio Azul\": \"Básico\"}\ncliente = input(\"Cliente? \")\ntry:\n    print(\"Plano:\", planos[cliente])\nexcept KeyError:\n    print(\"Cliente não cadastrado\")"
    }
   },
   {
@@ -8980,6 +9056,34 @@
      "else mostra a vazão; finally mostra o log."
     ],
     "solucao": "try:\n    litros = float(input(\"Litros? \"))\n    horas = float(input(\"Horas? \"))\n    vazao = litros / horas\nexcept ValueError:\n    print(\"Erro: digite números\")\nexcept ZeroDivisionError:\n    print(\"Erro: horas não pode ser zero\")\nelse:\n    print(f\"Vazão: {vazao} L/h\")\nfinally:\n    print(\"Registro salvo no log\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte os litros (decimal). Se não for número, `Valor inválido`; se for, mostre em m³: `m³: 2.5` para 2500.",
+    "codigo": "try:\n    litros = float(input(\"Litros? \"))\nexcept ValueError:\n    print(\"Valor inválido\")\nelse:\n    print(f\"m³: {litros / 1000}\")",
+    "linhas": [],
+    "explicacao": "Está certo: o `else` do try ==só roda quando não houve erro==, então a conta usa um número de verdade. O try protege só a linha que pode falhar.",
+    "casos": [
+     {
+      "entradas": [
+       "2500"
+      ],
+      "esperado": "m³: 2.5"
+     },
+     {
+      "entradas": [
+       "muito"
+      ],
+      "esperado": "Valor inválido"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "try:\n    litros = float(input(\"Litros? \"))\nexcept ValueError:\n    print(\"Valor inválido\")\nelse:\n    print(f\"m³: {litros / 1000}\")\n",
+    "solucao": "try:\n    litros = float(input(\"Litros? \"))\nexcept ValueError:\n    print(\"Valor inválido\")\nelse:\n    print(f\"m³: {litros / 1000}\")"
    }
   },
   {
@@ -9091,6 +9195,45 @@
      "Some cada leitura válida e divida por 3 no fim."
     ],
     "solucao": "soma = 0\nfor i in range(3):\n    while True:\n        try:\n            soma += float(input(f\"Leitura {i + 1}? \"))\n            break\n        except ValueError:\n            print(\"Inválido, digite de novo\")\nprint(f\"Média: {soma / 3:.2f}\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte a leitura até vir um número inteiro. A cada erro, `Digite um número inteiro`. No fim, `Leitura aceita: 250`.",
+    "codigo": "while True:\n    texto = input(\"Leitura? \")\n    try:\n        leitura = int(texto)\n    except ValueError:\n        print(\"Digite um número inteiro\")\n    break\nprint(\"Leitura aceita:\", leitura)",
+    "linhas": [
+     7
+    ],
+    "explicacao": "O `break` está ==fora do try==: o laço sai na primeira volta, mesmo com erro, e a `leitura` nem existe. Ele só deve rodar quando a conversão deu certo.",
+    "casos": [
+     {
+      "entradas": [
+       "abc",
+       "250"
+      ],
+      "esperado": "Digite um número inteiro\nLeitura aceita: 250"
+     },
+     {
+      "entradas": [
+       "250"
+      ],
+      "esperado": "Leitura aceita: 250"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com abc e depois 250: ele pergunta de novo?",
+     "Leve o break para dentro do try, logo depois da conversão."
+    ],
+    "motivos": [
+     "O break sai do laço mesmo quando a leitura deu erro",
+     "O while True nunca para",
+     "Falta converter com float",
+     "O print final deveria estar no except"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "while True:\n    texto = input(\"Leitura? \")\n    try:\n        leitura = int(texto)\n    except ValueError:\n        print(\"Digite um número inteiro\")\n    break\nprint(\"Leitura aceita:\", leitura)\n",
+    "solucao": "while True:\n    texto = input(\"Leitura? \")\n    try:\n        leitura = int(texto)\n        break\n    except ValueError:\n        print(\"Digite um número inteiro\")\nprint(\"Leitura aceita:\", leitura)"
    }
   },
   {
@@ -9193,6 +9336,44 @@
      "Chame a função dentro do try e mostre o erro com as e."
     ],
     "solucao": "def usar_creditos(saldo, valor):\n    if valor <= 0:\n        raise ValueError(\"valor precisa ser positivo\")\n    if valor > saldo:\n        raise ValueError(\"saldo insuficiente\")\n    return saldo - valor\n\nsaldo = int(input(\"Saldo? \"))\nvalor = int(input(\"Valor? \"))\ntry:\n    print(\"Novo saldo:\", usar_creditos(saldo, valor))\nexcept ValueError as e:\n    print(\"Erro:\", e)"
+   },
+   "revisar": {
+    "pedido": "Escreva `validar_cep(cep)`: se não tiver 8 caracteres, recuse com `ValueError(\"CEP precisa ter 8 dígitos\")`. Mostre `CEP: 13087000` ou `Erro: …`.",
+    "codigo": "def validar_cep(cep):\n    if len(cep) != 8:\n        return ValueError(\"CEP precisa ter 8 dígitos\")\n    return cep\n\ntry:\n    print(\"CEP:\", validar_cep(input(\"CEP? \")))\nexcept ValueError as e:\n    print(\"Erro:\", e)",
+    "linhas": [
+     3
+    ],
+    "explicacao": "`return ValueError(...)` só ==devolve o erro como um valor comum==: nada é lançado e o except nunca roda. Para recusar, é `raise`.",
+    "casos": [
+     {
+      "entradas": [
+       "13087000"
+      ],
+      "esperado": "CEP: 13087000"
+     },
+     {
+      "entradas": [
+       "123"
+      ],
+      "esperado": "Erro: CEP precisa ter 8 dígitos"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 123: apareceu CEP ou Erro?",
+     "Troque uma palavra na linha 3."
+    ],
+    "motivos": [
+     "return devolve o erro como valor; para lançar é raise",
+     "len não funciona com texto",
+     "O except precisa vir antes do try",
+     "Falta o int() no CEP"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def validar_cep(cep):\n    if len(cep) != 8:\n        return ValueError(\"CEP precisa ter 8 dígitos\")\n    return cep\n\ntry:\n    print(\"CEP:\", validar_cep(input(\"CEP? \")))\nexcept ValueError as e:\n    print(\"Erro:\", e)\n",
+    "solucao": "def validar_cep(cep):\n    if len(cep) != 8:\n        raise ValueError(\"CEP precisa ter 8 dígitos\")\n    return cep\n\ntry:\n    print(\"CEP:\", validar_cep(input(\"CEP? \")))\nexcept ValueError as e:\n    print(\"Erro:\", e)"
    }
   },
   {
@@ -9446,6 +9627,46 @@
      "c1.saldo += 30"
     ],
     "solucao": "class Conta:\n    def __init__(self, titular, saldo=0):\n        self.titular = titular\n        self.saldo = saldo\n\nc1 = Conta(\"Ana\")\nc2 = Conta(\"Bia\", 50)\nc1.saldo += 30\nprint(f\"{c1.titular}: {c1.saldo}\")\nprint(f\"{c2.titular}: {c2.saldo}\")"
+   },
+   "revisar": {
+    "pedido": "Crie a classe `Sensor` com `codigo` e `cidade`. Pergunte os dois e mostre `S7 em Itu`.",
+    "codigo": "class Sensor:\n    def __init__(self, codigo, cidade):\n        self.codigo = codigo\n        cidade = cidade\n\ns = Sensor(input(\"Código? \"), input(\"Cidade? \"))\nprint(f\"{s.codigo} em {s.cidade}\")",
+    "linhas": [
+     4
+    ],
+    "explicacao": "Sem o `self.`, `cidade = cidade` só ==mexe numa variável local== e some no fim do `__init__`. O objeto fica sem o atributo e dá AttributeError.",
+    "casos": [
+     {
+      "entradas": [
+       "S7",
+       "Itu"
+      ],
+      "esperado": "S7 em Itu"
+     },
+     {
+      "entradas": [
+       "S2",
+       "Salto"
+      ],
+      "esperado": "S2 em Salto"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia qual atributo falta.",
+     "Compare a linha 3 com a linha 4."
+    ],
+    "motivos": [
+     "Falta o self. na cidade: ela não vira atributo do objeto",
+     "A classe precisa de return",
+     "Os inputs estão na ordem errada",
+     "f-string não lê atributos"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "class Sensor:\n    def __init__(self, codigo, cidade):\n        self.codigo = codigo\n        cidade = cidade\n\ns = Sensor(input(\"Código? \"), input(\"Cidade? \"))\nprint(f\"{s.codigo} em {s.cidade}\")\n",
+    "solucao": "class Sensor:\n    def __init__(self, codigo, cidade):\n        self.codigo = codigo\n        self.cidade = cidade\n\ns = Sensor(input(\"Código? \"), input(\"Cidade? \"))\nprint(f\"{s.codigo} em {s.cidade}\")"
    }
   },
   {
@@ -9530,6 +9751,44 @@
      "saida: se self.itens.get(item, 0) < qtd, return False; senão, desconte e return True."
     ],
     "solucao": "class Estoque:\n    def __init__(self):\n        self.itens = {}\n\n    def entrada(self, item, qtd):\n        self.itens[item] = self.itens.get(item, 0) + qtd\n\n    def saida(self, item, qtd):\n        if self.itens.get(item, 0) < qtd:\n            return False\n        self.itens[item] -= qtd\n        return True\n\n    def relatorio(self):\n        for item in sorted(self.itens):\n            print(f\"{item}: {self.itens[item]}\")\n\ne = Estoque()\ne.entrada(\"cabo\", 10)\ne.entrada(\"sensor\", 5)\ne.entrada(\"cabo\", 2)\nprint(e.saida(\"sensor\", 7))\nprint(e.saida(\"cabo\", 4))\ne.relatorio()"
+   },
+   "revisar": {
+    "pedido": "Complete `Reservatorio` com `encher(litros)`, que soma aos litros. Pergunte quanto entrou e mostre `Nível: 300`.",
+    "codigo": "class Reservatorio:\n    def __init__(self):\n        self.litros = 0\n\n    def encher(litros):\n        self.litros += litros\n\nr = Reservatorio()\nr.encher(int(input(\"Litros? \")))\nprint(\"Nível:\", r.litros)",
+    "linhas": [
+     5
+    ],
+    "explicacao": "Todo método recebe ==o próprio objeto primeiro==, no `self`. Sem ele, o Python passa o objeto no lugar de `litros` e reclama de argumentos a mais.",
+    "casos": [
+     {
+      "entradas": [
+       "300"
+      ],
+      "esperado": "Nível: 300"
+     },
+     {
+      "entradas": [
+       "0"
+      ],
+      "esperado": "Nível: 0"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia a mensagem: quantos argumentos ele esperava?",
+     "Olhe os parâmetros do __init__ e copie o primeiro."
+    ],
+    "motivos": [
+     "O método esqueceu o self como primeiro parâmetro",
+     "O __init__ precisa receber os litros",
+     "+= não funciona em atributo",
+     "Falta o return no encher"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "class Reservatorio:\n    def __init__(self):\n        self.litros = 0\n\n    def encher(litros):\n        self.litros += litros\n\nr = Reservatorio()\nr.encher(int(input(\"Litros? \")))\nprint(\"Nível:\", r.litros)\n",
+    "solucao": "class Reservatorio:\n    def __init__(self):\n        self.litros = 0\n\n    def encher(self, litros):\n        self.litros += litros\n\nr = Reservatorio()\nr.encher(int(input(\"Litros? \")))\nprint(\"Nível:\", r.litros)"
    }
   },
   {
@@ -9610,6 +9869,46 @@
      "Num segundo for, junte numa lista nova as que têm l.valor > 100."
     ],
     "solucao": "class Leitura:\n    def __init__(self, sensor, valor):\n        self.sensor = sensor\n        self.valor = valor\n\n    def __repr__(self):\n        return f\"Leitura('{self.sensor}', {self.valor})\"\n\ndados = [(\"S1\", 120), (\"S2\", 95), (\"S3\", 101)]\nleituras = []\nfor sensor, valor in dados:\n    leituras.append(Leitura(sensor, valor))\nprint(leituras)\naltas = []\nfor l in leituras:\n    if l.valor > 100:\n        altas.append(l)\nprint(altas)"
+   },
+   "revisar": {
+    "pedido": "Acrescente o `__str__` para `print(s)` mostrar `S7: 130 L/h`.",
+    "codigo": "class Sensor:\n    def __init__(self, codigo, leitura):\n        self.codigo = codigo\n        self.leitura = leitura\n\n    def __str__(self):\n        print(f\"{self.codigo}: {self.leitura} L/h\")\n\ns = Sensor(input(\"Código? \"), int(input(\"Leitura? \")))\nprint(s)",
+    "linhas": [
+     7
+    ],
+    "explicacao": "O `__str__` ==devolve o texto==; quem mostra é o print de fora. Com print dentro, ele devolve None e o Python reclama que não recebeu um texto.",
+    "casos": [
+     {
+      "entradas": [
+       "S7",
+       "130"
+      ],
+      "esperado": "S7: 130 L/h"
+     },
+     {
+      "entradas": [
+       "S1",
+       "95"
+      ],
+      "esperado": "S1: 95 L/h"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o erro: o que o __str__ devolveu?",
+     "Troque o print da linha 7 por return (sem parênteses em volta)."
+    ],
+    "motivos": [
+     "O __str__ precisa devolver o texto com return, não mostrar com print",
+     "Falta o self no print de fora",
+     "O __str__ precisa de parâmetro extra",
+     "f-string não funciona em classe"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "class Sensor:\n    def __init__(self, codigo, leitura):\n        self.codigo = codigo\n        self.leitura = leitura\n\n    def __str__(self):\n        print(f\"{self.codigo}: {self.leitura} L/h\")\n\ns = Sensor(input(\"Código? \"), int(input(\"Leitura? \")))\nprint(s)\n",
+    "solucao": "class Sensor:\n    def __init__(self, codigo, leitura):\n        self.codigo = codigo\n        self.leitura = leitura\n\n    def __str__(self):\n        return f\"{self.codigo}: {self.leitura} L/h\"\n\ns = Sensor(input(\"Código? \"), int(input(\"Leitura? \")))\nprint(s)"
    }
   },
   {
@@ -9693,6 +9992,44 @@
      "Sensor.limite = 100 muda para todos os sensores de uma vez."
     ],
     "solucao": "class Sensor:\n    limite = 500\n\n    def status(self, vazao):\n        if vazao > Sensor.limite:\n            return \"ALERTA\"\n        return \"normal\"\n\ns = Sensor()\nvazao = int(input(\"Vazão? \"))\nprint(f\"Com limite {Sensor.limite}: {s.status(vazao)}\")\nSensor.limite = 100\nprint(f\"Com limite {Sensor.limite}: {s.status(vazao)}\")"
+   },
+   "revisar": {
+    "pedido": "Cada `Chamado` recebe um número em sequência. Pergunte os clientes numa linha e mostre `Chamado 1: AgroVale`, `Chamado 2: …`.",
+    "codigo": "class Chamado:\n    proximo = 1\n\n    def __init__(self, cliente):\n        self.cliente = cliente\n        self.numero = self.proximo\n        self.proximo += 1\n\nfor nome in input(\"Clientes? \").split():\n    c = Chamado(nome)\n    print(f\"Chamado {c.numero}: {c.cliente}\")",
+    "linhas": [
+     7
+    ],
+    "explicacao": "`self.proximo += 1` cria ==um atributo só daquele objeto==; o da classe continua 1 e todo chamado sai com o número 1. O contador compartilhado é `Chamado.proximo`.",
+    "casos": [
+     {
+      "entradas": [
+       "AgroVale RioAzul"
+      ],
+      "esperado": "Chamado 1: AgroVale\nChamado 2: RioAzul"
+     },
+     {
+      "entradas": [
+       "Sol"
+      ],
+      "esperado": "Chamado 1: Sol"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com dois clientes: quais números saíram?",
+     "Na linha 7, aumente o contador pela classe, não pelo objeto."
+    ],
+    "motivos": [
+     "self.proximo += 1 muda só o objeto; o contador da classe não sobe",
+     "O proximo deveria começar em 0",
+     "O split precisa de vírgula",
+     "Falta o __str__"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "class Chamado:\n    proximo = 1\n\n    def __init__(self, cliente):\n        self.cliente = cliente\n        self.numero = self.proximo\n        self.proximo += 1\n\nfor nome in input(\"Clientes? \").split():\n    c = Chamado(nome)\n    print(f\"Chamado {c.numero}: {c.cliente}\")\n",
+    "solucao": "class Chamado:\n    proximo = 1\n\n    def __init__(self, cliente):\n        self.cliente = cliente\n        self.numero = self.proximo\n        Chamado.proximo += 1\n\nfor nome in input(\"Clientes? \").split():\n    c = Chamado(nome)\n    print(f\"Chamado {c.numero}: {c.cliente}\")"
    }
   },
   {
@@ -9861,6 +10198,48 @@
      "if self.bateria < 20: texto += \" BAIXA\""
     ],
     "solucao": "class Sensor:\n    def __init__(self, codigo, cliente):\n        self.codigo = codigo\n        self.cliente = cliente\n\n    def descrever(self):\n        return f\"{self.codigo} ({self.cliente})\"\n\nclass SensorBateria(Sensor):\n    def __init__(self, codigo, cliente, bateria):\n        super().__init__(codigo, cliente)\n        self.bateria = bateria\n\n    def descrever(self):\n        texto = super().descrever() + f\" - bateria {self.bateria}%\"\n        if self.bateria < 20:\n            texto += \" BAIXA\"\n        return texto\n\nprint(SensorBateria(\"S1\", \"AgroVale\", 80).descrever())\nprint(SensorBateria(\"S2\", \"Rio Azul\", 15).descrever())"
+   },
+   "revisar": {
+    "pedido": "Crie `SensorPressao(Sensor)` com o dado extra `limite`, aproveitando o `__init__` da mãe. Mostre `S7 (Itu) - limite 40`.",
+    "codigo": "class Sensor:\n    def __init__(self, codigo, cidade):\n        self.codigo = codigo\n        self.cidade = cidade\n\nclass SensorPressao(Sensor):\n    def __init__(self, codigo, cidade, limite):\n        super().__init__(self, codigo, cidade)\n        self.limite = limite\n\ns = SensorPressao(input(\"Código? \"), input(\"Cidade? \"), int(input(\"Limite? \")))\nprint(f\"{s.codigo} ({s.cidade}) - limite {s.limite}\")",
+    "linhas": [
+     8
+    ],
+    "explicacao": "O `super()` ==já passa o self sozinho==. Escrever `self` de novo manda um argumento a mais, e dá TypeError. Erro muito comum de IA.",
+    "casos": [
+     {
+      "entradas": [
+       "S7",
+       "Itu",
+       "40"
+      ],
+      "esperado": "S7 (Itu) - limite 40"
+     },
+     {
+      "entradas": [
+       "P2",
+       "Salto",
+       "25"
+      ],
+      "esperado": "P2 (Salto) - limite 25"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia: quantos argumentos foram passados?",
+     "Tire um argumento da chamada do super()."
+    ],
+    "motivos": [
+     "super() já passa o self; o self extra vira argumento a mais",
+     "Falta o self.limite na mãe",
+     "A filha não pode ter __init__",
+     "O int() do limite está errado"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "class Sensor:\n    def __init__(self, codigo, cidade):\n        self.codigo = codigo\n        self.cidade = cidade\n\nclass SensorPressao(Sensor):\n    def __init__(self, codigo, cidade, limite):\n        super().__init__(self, codigo, cidade)\n        self.limite = limite\n\ns = SensorPressao(input(\"Código? \"), input(\"Cidade? \"), int(input(\"Limite? \")))\nprint(f\"{s.codigo} ({s.cidade}) - limite {s.limite}\")\n",
+    "solucao": "class Sensor:\n    def __init__(self, codigo, cidade):\n        self.codigo = codigo\n        self.cidade = cidade\n\nclass SensorPressao(Sensor):\n    def __init__(self, codigo, cidade, limite):\n        super().__init__(codigo, cidade)\n        self.limite = limite\n\ns = SensorPressao(input(\"Código? \"), input(\"Cidade? \"), int(input(\"Limite? \")))\nprint(f\"{s.codigo} ({s.cidade}) - limite {s.limite}\")"
    }
   },
   {
@@ -9937,6 +10316,26 @@
      "total() soma item.preco * item.qtd de cada item."
     ],
     "solucao": "class Item:\n    def __init__(self, nome, preco, qtd):\n        self.nome = nome\n        self.preco = preco\n        self.qtd = qtd\n\nclass Pedido:\n    def __init__(self):\n        self.itens = []\n\n    def adicionar(self, item):\n        self.itens.append(item)\n\n    def total(self):\n        soma = 0\n        for item in self.itens:\n            soma += item.preco * item.qtd\n        return soma\n\np = Pedido()\np.adicionar(Item(\"sensor\", 49.9, 2))\np.adicionar(Item(\"cabo\", 12.5, 4))\np.adicionar(Item(\"luva\", 7.8, 3))\nprint(f\"{len(p.itens)} itens, total R$ {p.total():.2f}\")"
+   },
+   "revisar": {
+    "pedido": "Escreva `contar_textos(itens)`, que conta só os itens que são texto. Mostre `Textos: 2` para a lista do código.",
+    "codigo": "def contar_textos(itens):\n    n = 0\n    for x in itens:\n        if isinstance(x, str):\n            n += 1\n    return n\n\nprint(\"Textos:\", contar_textos([10, \"S1\", 2.5, \"S2\", 7]))",
+    "linhas": [],
+    "explicacao": "Está certo: `isinstance(x, str)` ==pergunta o tipo== de cada item, e só os dois textos contam.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Textos: 2"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def contar_textos(itens):\n    n = 0\n    for x in itens:\n        if isinstance(x, str):\n            n += 1\n    return n\n\nprint(\"Textos:\", contar_textos([10, \"S1\", 2.5, \"S2\", 7]))\n",
+    "solucao": "def contar_textos(itens):\n    n = 0\n    for x in itens:\n        if isinstance(x, str):\n            n += 1\n    return n\n\nprint(\"Textos:\", contar_textos([10, \"S1\", 2.5, \"S2\", 7]))"
    }
   },
   {
@@ -10022,6 +10421,46 @@
      "print(f\"{t.celsius} °C = {t.fahrenheit} °F\")"
     ],
     "solucao": "class Termometro:\n    def __init__(self, celsius):\n        self._celsius = celsius\n\n    @property\n    def celsius(self):\n        return self._celsius\n\n    @property\n    def fahrenheit(self):\n        return self._celsius * 9 / 5 + 32\n\n    def ajustar(self, delta):\n        self._celsius += delta\n\nt = Termometro(float(input(\"Temperatura? \")))\nprint(f\"{t.celsius} °C = {t.fahrenheit} °F\")\nt.ajustar(-5)\nprint(f\"{t.celsius} °C = {t.fahrenheit} °F\")"
+   },
+   "revisar": {
+    "pedido": "A classe `Tanque` tem a property `percentual`. Pergunte capacidade e litros e mostre `Nível: 25.0%`.",
+    "codigo": "class Tanque:\n    def __init__(self, capacidade, litros):\n        self.capacidade = capacidade\n        self.litros = litros\n\n    @property\n    def percentual(self):\n        return self.litros / self.capacidade * 100\n\nt = Tanque(int(input(\"Capacidade? \")), int(input(\"Litros? \")))\nprint(f\"Nível: {t.percentual():.1f}%\")",
+    "linhas": [
+     11
+    ],
+    "explicacao": "Uma property ==se lê como atributo==, sem parênteses: `t.percentual`. Com `()`, o Python tenta chamar o número que ela devolveu e dá TypeError.",
+    "casos": [
+     {
+      "entradas": [
+       "1000",
+       "250"
+      ],
+      "esperado": "Nível: 25.0%"
+     },
+     {
+      "entradas": [
+       "500",
+       "500"
+      ],
+      "esperado": "Nível: 100.0%"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia: o que não pode ser chamado?",
+     "Tire os parênteses depois de percentual."
+    ],
+    "motivos": [
+     "Property se usa sem parênteses; com () ele tenta chamar um número",
+     "Falta o return na property",
+     "A conta precisa de //",
+     "O @property está no lugar errado"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "class Tanque:\n    def __init__(self, capacidade, litros):\n        self.capacidade = capacidade\n        self.litros = litros\n\n    @property\n    def percentual(self):\n        return self.litros / self.capacidade * 100\n\nt = Tanque(int(input(\"Capacidade? \")), int(input(\"Litros? \")))\nprint(f\"Nível: {t.percentual():.1f}%\")\n",
+    "solucao": "class Tanque:\n    def __init__(self, capacidade, litros):\n        self.capacidade = capacidade\n        self.litros = litros\n\n    @property\n    def percentual(self):\n        return self.litros / self.capacidade * 100\n\nt = Tanque(int(input(\"Capacidade? \")), int(input(\"Litros? \")))\nprint(f\"Nível: {t.percentual:.1f}%\")"
    }
   },
   {
@@ -10206,6 +10645,44 @@
      "\", \".join(lista)"
     ],
     "solucao": "precos = [49.9, 12.5, 8.0]\ncotacao = 5.0\ntextos = [f\"US$ {p / cotacao:.2f}\" for p in precos]\nprint(\", \".join(textos))"
+   },
+   "revisar": {
+    "pedido": "Pergunte leituras separadas por espaço e, com uma compreensão, mostre a soma: `Soma: 60`.",
+    "codigo": "nums = [t for t in input(\"Leituras? \").split()]\nprint(\"Soma:\", sum(nums))",
+    "linhas": [
+     1
+    ],
+    "explicacao": "A compreensão ==copiou os textos== sem converter: `sum` de textos dá TypeError. A conversão vai na expressão da compreensão: `int(t)`.",
+    "casos": [
+     {
+      "entradas": [
+       "10 20 30"
+      ],
+      "esperado": "Soma: 60"
+     },
+     {
+      "entradas": [
+       "5"
+      ],
+      "esperado": "Soma: 5"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o tipo do erro.",
+     "Mude só o começo da compreensão, antes do for."
+    ],
+    "motivos": [
+     "A compreensão guarda textos; falta int(t)",
+     "sum não funciona com listas",
+     "O split precisa de vírgula",
+     "A compreensão precisa de if"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "nums = [t for t in input(\"Leituras? \").split()]\nprint(\"Soma:\", sum(nums))\n",
+    "solucao": "nums = [int(t) for t in input(\"Leituras? \").split()]\nprint(\"Soma:\", sum(nums))"
    }
   },
   {
@@ -10451,6 +10928,38 @@
      "sorted(palavras, key=lambda p: (len(p), p))"
     ],
     "solucao": "palavras = input(\"Palavras? \").split()\nprint(\" \".join(sorted(palavras, key=lambda p: (len(p), p))))"
+   },
+   "revisar": {
+    "pedido": "Mostre os produtos do mais barato ao mais caro: `Cabo: R$ 12.50`.",
+    "codigo": "produtos = [{\"nome\": \"Cabo\", \"preco\": 12.5}, {\"nome\": \"Antena\", \"preco\": 89.9}, {\"nome\": \"Bateria\", \"preco\": 45.0}]\nfor p in sorted(produtos, key=lambda p: p[\"nome\"]):\n    print(f\"{p['nome']}: R$ {p['preco']:.2f}\")",
+    "linhas": [
+     2
+    ],
+    "explicacao": "A lambda ==ordena pelo nome==, então sai em ordem alfabética. O pedido é pelo preço: `key=lambda p: p[\"preco\"]`. Sem erro na tela, só a ordem errada.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "Cabo: R$ 12.50\nBateria: R$ 45.00\nAntena: R$ 89.90"
+     }
+    ],
+    "deve": [
+     "lambda\\s+\\w+\\s*:\\s*\\w+\\[\\s*['\\\"]preco['\\\"]\\s*\\]"
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode: a ordem é de preço ou alfabética?",
+     "Mude a chave que a lambda devolve."
+    ],
+    "motivos": [
+     "A lambda ordena pelo nome; o pedido é pelo preço",
+     "Falta reverse=True",
+     "sorted não aceita dicionários",
+     "O :.2f muda a ordem"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "produtos = [{\"nome\": \"Cabo\", \"preco\": 12.5}, {\"nome\": \"Antena\", \"preco\": 89.9}, {\"nome\": \"Bateria\", \"preco\": 45.0}]\nfor p in sorted(produtos, key=lambda p: p[\"nome\"]):\n    print(f\"{p['nome']}: R$ {p['preco']:.2f}\")\n",
+    "solucao": "produtos = [{\"nome\": \"Cabo\", \"preco\": 12.5}, {\"nome\": \"Antena\", \"preco\": 89.9}, {\"nome\": \"Bateria\", \"preco\": 45.0}]\nfor p in sorted(produtos, key=lambda p: p[\"preco\"]):\n    print(f\"{p['nome']}: R$ {p['preco']:.2f}\")"
    }
   },
   {
@@ -10543,6 +11052,44 @@
      "list(filter(lambda c: c.startswith(\"S\"), maiusculos))"
     ],
     "solucao": "codigos = input(\"Códigos? \").split()\nmaiusculos = map(lambda c: c.upper(), codigos)\nprint(list(filter(lambda c: c.startswith(\"S\"), maiusculos)))"
+   },
+   "revisar": {
+    "pedido": "Pergunte leituras decimais numa linha e, com `map`, mostre `Soma: 6.5` e `Maior: 3.5`.",
+    "codigo": "nums = map(float, input(\"Leituras? \").split())\nprint(\"Soma:\", sum(nums))\nprint(\"Maior:\", max(nums))",
+    "linhas": [
+     1
+    ],
+    "explicacao": "O `map` entrega ==um valor por vez, uma vez só==. O `sum` gasta tudo, e o `max` recebe nada: ValueError. Guarde numa lista: `list(map(...))`.",
+    "casos": [
+     {
+      "entradas": [
+       "1.5 1.5 3.5"
+      ],
+      "esperado": "Soma: 6.5\nMaior: 3.5"
+     },
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "Soma: 2.0\nMaior: 2.0"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e veja qual linha quebra: a do sum ou a do max?",
+     "Embrulhe o map com list( ... )."
+    ],
+    "motivos": [
+     "O map só pode ser percorrido uma vez; o max recebe ele vazio",
+     "float não funciona com map",
+     "max não aceita decimais",
+     "Falta o int()"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "nums = map(float, input(\"Leituras? \").split())\nprint(\"Soma:\", sum(nums))\nprint(\"Maior:\", max(nums))\n",
+    "solucao": "nums = list(map(float, input(\"Leituras? \").split()))\nprint(\"Soma:\", sum(nums))\nprint(\"Maior:\", max(nums))"
    }
   },
   {
@@ -10647,6 +11194,34 @@
      "Alguma maiúscula: any(c in \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\" for c in senha)."
     ],
     "solucao": "senha = input(\"Senha? \")\ntem_numero = any(c in \"0123456789\" for c in senha)\ntem_maiuscula = any(c in \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\" for c in senha)\nif len(senha) >= 8 and tem_numero and tem_maiuscula:\n    print(\"Senha forte\")\nelse:\n    print(\"Senha fraca\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte pressões numa linha e mostre `Alguma baixa: True` (alguma abaixo de 20) e `Todas abaixo de 80: True`.",
+    "codigo": "nums = [int(t) for t in input(\"Pressões? \").split()]\nprint(\"Alguma baixa:\", any(x < 20 for x in nums))\nprint(\"Todas abaixo de 80:\", all(x < 80 for x in nums))",
+    "linhas": [],
+    "explicacao": "Está certo: `any` ==basta um==, `all` ==precisa de todos==. Cada um recebe a condição item por item.",
+    "casos": [
+     {
+      "entradas": [
+       "30 15 50"
+      ],
+      "esperado": "Alguma baixa: True\nTodas abaixo de 80: True"
+     },
+     {
+      "entradas": [
+       "40 90"
+      ],
+      "esperado": "Alguma baixa: False\nTodas abaixo de 80: False"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "nums = [int(t) for t in input(\"Pressões? \").split()]\nprint(\"Alguma baixa:\", any(x < 20 for x in nums))\nprint(\"Todas abaixo de 80:\", all(x < 80 for x in nums))\n",
+    "solucao": "nums = [int(t) for t in input(\"Pressões? \").split()]\nprint(\"Alguma baixa:\", any(x < 20 for x in nums))\nprint(\"Todas abaixo de 80:\", all(x < 80 for x in nums))"
    }
   },
   {
@@ -10820,6 +11395,44 @@
      "Passo: total = 0; for x in item: total += somar_tudo(x)."
     ],
     "solucao": "def somar_tudo(item):\n    if not isinstance(item, list):\n        return item\n    total = 0\n    for x in item:\n        total += somar_tudo(x)\n    return total\n\ndados = [1, [2, 3], [4, [5]]]\nprint(somar_tudo(dados))"
+   },
+   "revisar": {
+    "pedido": "Escreva `fatorial(n)` recursivo (5! = 5 × 4 × 3 × 2 × 1 = 120). Pergunte n e mostre o resultado.",
+    "codigo": "def fatorial(n):\n    if n == 0:\n        return 0\n    return n * fatorial(n - 1)\n\nprint(fatorial(int(input(\"n? \"))))",
+    "linhas": [
+     3
+    ],
+    "explicacao": "O caso base devolve 0, e ==qualquer conta vezes 0 dá 0==: todo fatorial sai zero. Por definição, 0! é 1.",
+    "casos": [
+     {
+      "entradas": [
+       "5"
+      ],
+      "esperado": "120"
+     },
+     {
+      "entradas": [
+       "0"
+      ],
+      "esperado": "1"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode com 5: por que deu 0?",
+     "Quanto vale 0! (fatorial de zero)?"
+    ],
+    "motivos": [
+     "O caso base devolve 0, e a multiplicação inteira vira 0",
+     "Falta o caso base",
+     "A função não pode chamar ela mesma",
+     "O n - 1 deveria ser n + 1"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def fatorial(n):\n    if n == 0:\n        return 0\n    return n * fatorial(n - 1)\n\nprint(fatorial(int(input(\"n? \"))))\n",
+    "solucao": "def fatorial(n):\n    if n == 0:\n        return 1\n    return n * fatorial(n - 1)\n\nprint(fatorial(int(input(\"n? \"))))"
    }
   },
   {
@@ -10915,6 +11528,44 @@
      "Fora: g = ids() e um for com print(next(g))."
     ],
     "solucao": "def ids():\n    n = 1\n    while True:\n        yield f\"CH-{n}\"\n        n += 1\n\ng = ids()\nfor i in range(int(input(\"Quantos? \"))):\n    print(next(g))"
+   },
+   "revisar": {
+    "pedido": "Escreva o gerador `multiplos(n, ate)`, que entrega os múltiplos de n até `ate`. Mostre os de n até 20: `5 10 15 20`.",
+    "codigo": "def multiplos(n, ate):\n    for i in range(n, ate + 1, n):\n        return i\n\nprint(*multiplos(int(input(\"n? \")), 20))",
+    "linhas": [
+     3
+    ],
+    "explicacao": "`return` ==encerra a função no primeiro valor==. Gerador entrega um de cada vez e continua: é `yield`.",
+    "casos": [
+     {
+      "entradas": [
+       "5"
+      ],
+      "esperado": "5 10 15 20"
+     },
+     {
+      "entradas": [
+       "7"
+      ],
+      "esperado": "7 14"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o erro: o que a função devolveu?",
+     "Troque uma palavra na linha 3."
+    ],
+    "motivos": [
+     "return para no primeiro valor; gerador usa yield",
+     "O range precisa começar em 0",
+     "O * do print está errado",
+     "Falta uma lista para guardar"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "def multiplos(n, ate):\n    for i in range(n, ate + 1, n):\n        return i\n\nprint(*multiplos(int(input(\"n? \")), 20))\n",
+    "solucao": "def multiplos(n, ate):\n    for i in range(n, ate + 1, n):\n        yield i\n\nprint(*multiplos(int(input(\"n? \")), 20))"
    }
   },
   {
@@ -11016,6 +11667,45 @@
      "`m.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)`"
     ],
     "solucao": "import math as m\n\nx1, y1, x2, y2 = [float(t) for t in input(\"x1 y1 x2 y2? \").split()]\nprint(f\"Distância: {m.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2):.2f} m\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte a área de um terreno quadrado (m²) e mostre o lado com 2 casas: `Lado: 12.00 m`.",
+    "codigo": "import math\n\narea = float(input(\"Área do terreno (m²)? \"))\nprint(f\"Lado: {sqrt(area):.2f} m\")",
+    "linhas": [
+     1,
+     4
+    ],
+    "explicacao": "Com `import math`, as funções ficam ==dentro do módulo==: `math.sqrt`. `sqrt` sozinho só existe com `from math import sqrt`.",
+    "casos": [
+     {
+      "entradas": [
+       "144"
+      ],
+      "esperado": "Lado: 12.00 m"
+     },
+     {
+      "entradas": [
+       "2"
+      ],
+      "esperado": "Lado: 1.41 m"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia o tipo do erro.",
+     "Ponha o nome do módulo antes de sqrt (ou mude o import)."
+    ],
+    "motivos": [
+     "Com import math, a função se chama math.sqrt",
+     "sqrt não aceita decimais",
+     "Falta o int() na área",
+     "O :.2f precisa vir antes"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import math\n\narea = float(input(\"Área do terreno (m²)? \"))\nprint(f\"Lado: {sqrt(area):.2f} m\")\n",
+    "solucao": "import math\n\narea = float(input(\"Área do terreno (m²)? \"))\nprint(f\"Lado: {math.sqrt(area):.2f} m\")"
    }
   },
   {
@@ -11197,6 +11887,48 @@
      "abs((d2 - d1).days)"
     ],
     "solucao": "from datetime import date\n\ndef ler_data(texto):\n    dia, mes, ano = texto.split(\"/\")\n    return date(int(ano), int(mes), int(dia))\n\nd1 = ler_data(input(\"Data 1? \"))\nd2 = ler_data(input(\"Data 2? \"))\nprint(\"Dias entre as datas:\", abs((d2 - d1).days))"
+   },
+   "revisar": {
+    "pedido": "Pergunte dia, mês e ano da fatura e mostre o vencimento, 15 dias depois: `Vencimento: 25/03/2026`.",
+    "codigo": "from datetime import date, timedelta\n\ndia = int(input(\"Dia? \"))\nmes = int(input(\"Mês? \"))\nano = int(input(\"Ano? \"))\nvencimento = date(dia, mes, ano) + timedelta(days=15)\nprint(\"Vencimento:\", vencimento.strftime(\"%d/%m/%Y\"))",
+    "linhas": [
+     6
+    ],
+    "explicacao": "O `date` recebe ==ano, mês e dia==, nessa ordem. Com o dia primeiro, o 2026 vira o dia e dá ValueError. Confira a ordem dos parâmetros em todo módulo novo.",
+    "casos": [
+     {
+      "entradas": [
+       "10",
+       "3",
+       "2026"
+      ],
+      "esperado": "Vencimento: 25/03/2026"
+     },
+     {
+      "entradas": [
+       "20",
+       "12",
+       "2026"
+      ],
+      "esperado": "Vencimento: 04/01/2027"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode e leia a mensagem: qual valor está fora da faixa?",
+     "Troque a ordem dos argumentos do date."
+    ],
+    "motivos": [
+     "date recebe ano, mês e dia; a ordem está trocada",
+     "timedelta não soma dias",
+     "O strftime está com o formato errado",
+     "Falta importar o datetime inteiro"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "from datetime import date, timedelta\n\ndia = int(input(\"Dia? \"))\nmes = int(input(\"Mês? \"))\nano = int(input(\"Ano? \"))\nvencimento = date(dia, mes, ano) + timedelta(days=15)\nprint(\"Vencimento:\", vencimento.strftime(\"%d/%m/%Y\"))\n",
+    "solucao": "from datetime import date, timedelta\n\ndia = int(input(\"Dia? \"))\nmes = int(input(\"Mês? \"))\nano = int(input(\"Ano? \"))\nvencimento = date(ano, mes, dia) + timedelta(days=15)\nprint(\"Vencimento:\", vencimento.strftime(\"%d/%m/%Y\"))"
    }
   },
   {
@@ -11282,6 +12014,34 @@
      "most_common() sem número devolve todos, em ordem."
     ],
     "solucao": "from collections import Counter\n\nerros = [\"timeout\", \"senha\", \"timeout\", \"sensor\", \"timeout\", \"senha\"]\nc = Counter(erros)\nprint(\"Tipos:\", len(c))\nfor tipo, n in c.most_common():\n    print(f\"{tipo}: {n}\")\nprint(\"disco:\", c[\"disco\"])"
+   },
+   "revisar": {
+    "pedido": "Pergunte os sensores que deram alerta numa linha e mostre o campeão: `Mais alertas: S2 (3)`.",
+    "codigo": "from collections import Counter\n\nc = Counter(input(\"Sensores com alerta? \").split())\nsensor, n = c.most_common(1)[0]\nprint(f\"Mais alertas: {sensor} ({n})\")",
+    "linhas": [],
+    "explicacao": "Está certo: `most_common(1)` devolve ==uma lista com o par mais comum==, e o `[0]` pega esse par para desempacotar.",
+    "casos": [
+     {
+      "entradas": [
+       "S2 S1 S2 S3 S2"
+      ],
+      "esperado": "Mais alertas: S2 (3)"
+     },
+     {
+      "entradas": [
+       "S9"
+      ],
+      "esperado": "Mais alertas: S9 (1)"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [],
+    "motivos": [],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "from collections import Counter\n\nc = Counter(input(\"Sensores com alerta? \").split())\nsensor, n = c.most_common(1)[0]\nprint(f\"Mais alertas: {sensor} ({n})\")\n",
+    "solucao": "from collections import Counter\n\nc = Counter(input(\"Sensores com alerta? \").split())\nsensor, n = c.most_common(1)[0]\nprint(f\"Mais alertas: {sensor} ({n})\")"
    }
   },
   {
@@ -11475,6 +12235,44 @@
      "if re.fullmatch(r\"S\\d{1,3}\", codigo):"
     ],
     "solucao": "import re\n\ncodigo = input(\"Código? \")\nif re.fullmatch(r\"S\\d{1,3}\", codigo):\n    print(\"Código válido\")\nelse:\n    print(\"Código inválido\")"
+   },
+   "revisar": {
+    "pedido": "Pergunte uma mensagem e mostre a lista dos números que aparecem nela: `['120', '95']`.",
+    "codigo": "import re\n\nmsg = input(\"Mensagem? \")\nprint(re.findall(r\"\\d\", msg))",
+    "linhas": [
+     4
+    ],
+    "explicacao": "`\\d` acha ==um dígito por vez==, e o 120 vira três pedaços. Para pegar o número inteiro, um ou mais dígitos seguidos: `\\d+`.",
+    "casos": [
+     {
+      "entradas": [
+       "Leituras de hoje: 120 e 95"
+      ],
+      "esperado": "['120', '95']"
+     },
+     {
+      "entradas": [
+       "sem leituras"
+      ],
+      "esperado": "[]"
+     }
+    ],
+    "deve": [],
+    "nao": [],
+    "dicas": [
+     "Rode: o 120 saiu inteiro?",
+     "Acrescente um símbolo depois do \\d."
+    ],
+    "motivos": [
+     "\\d pega um dígito só; falta o + para pegar o número inteiro",
+     "findall só acha o primeiro",
+     "Falta o int() na mensagem",
+     "O r antes do padrão está errado"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import re\n\nmsg = input(\"Mensagem? \")\nprint(re.findall(r\"\\d\", msg))\n",
+    "solucao": "import re\n\nmsg = input(\"Mensagem? \")\nprint(re.findall(r\"\\d+\", msg))"
    }
   },
   {
@@ -11645,6 +12443,38 @@
      "cenario[cidade] = [round(v * (1 + p / 100), 2) for v in cenario[cidade]]"
     ],
     "solucao": "import copy\n\ntarifas = {\"Itu\": [4.0, 6.0], \"Sorocaba\": [3.5, 5.5]}\np = int(input(\"Aumento %? \"))\ncenario = copy.deepcopy(tarifas)\nfor cidade in cenario:\n    faixas = cenario[cidade]\n    for i in range(len(faixas)):\n        faixas[i] = round(faixas[i] * (1 + p / 100), 2)\nprint(\"Original:\", tarifas)\nprint(\"Cenário:\", cenario)"
+   },
+   "revisar": {
+    "pedido": "Monte o cadastro da AgroVale a partir do `padrao`, sem estragar o padrão: o padrão continua sem alertas.",
+    "codigo": "import copy\n\npadrao = {\"plano\": \"Pro\", \"alertas\": []}\nagro = copy.copy(padrao)\nagro[\"alertas\"].append(\"vazamento\")\nprint(agro)\nprint(padrao)",
+    "linhas": [
+     4
+    ],
+    "explicacao": "`copy.copy` faz ==cópia rasa==: o dicionário é novo, mas a lista de dentro é a mesma. Para copiar o que está dentro também, `copy.deepcopy`.",
+    "casos": [
+     {
+      "entradas": [],
+      "esperado": "{'plano': 'Pro', 'alertas': ['vazamento']}\n{'plano': 'Pro', 'alertas': []}"
+     }
+    ],
+    "deve": [
+     "copy\\.deepcopy\\("
+    ],
+    "nao": [],
+    "dicas": [
+     "Rode: o padrão ganhou o alerta também?",
+     "Troque copy.copy pela cópia funda."
+    ],
+    "motivos": [
+     "Cópia rasa divide a lista de dentro; precisa de deepcopy",
+     "append não funciona em dicionário",
+     "O padrao precisa ser uma tupla",
+     "Falta o import do copy"
+    ],
+    "certo": 0,
+    "enunciado": "Corrija o código da IA **mexendo só no necessário**. Os testes conferem.",
+    "inicial": "import copy\n\npadrao = {\"plano\": \"Pro\", \"alertas\": []}\nagro = copy.copy(padrao)\nagro[\"alertas\"].append(\"vazamento\")\nprint(agro)\nprint(padrao)\n",
+    "solucao": "import copy\n\npadrao = {\"plano\": \"Pro\", \"alertas\": []}\nagro = copy.deepcopy(padrao)\nagro[\"alertas\"].append(\"vazamento\")\nprint(agro)\nprint(padrao)"
    }
   },
   {

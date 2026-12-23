@@ -565,4 +565,440 @@ print("Únicos:", len(unicos))
 """, motivos=["O len conta a lista com repetições, não o set", "set não tira repetições",
               "O split precisa de vírgula", "len não funciona com set"],
         dicas=["Rode com S2 S1 S2 S3 S1: deu quanto?", "Qual variável guarda os códigos sem repetir?"]),
+    # ---------- bloco 9 ----------
+    "9.2": R("Pergunte quantos sensores o cliente tem. Se não for um número inteiro, mostre `Digite um número`, sem o programa quebrar.", """
+try:
+    sensores = int(input("Quantos sensores? "))
+    print("Sensores:", sensores)
+except TypeError:
+    print("Digite um número")
+""", [4], "`int(\"doze\")` dá ==ValueError==, não TypeError. O except só pega o tipo que ele nomeia, e o programa quebra do mesmo jeito. Leia o tipo no erro antes de escrever o except.",
+        [(["12"], "Sensores: 12"), (["doze"], "Digite um número")], solucao="""
+try:
+    sensores = int(input("Quantos sensores? "))
+    print("Sensores:", sensores)
+except ValueError:
+    print("Digite um número")
+""", motivos=["int() com texto dá ValueError; o except pega o tipo errado", "Falta o finally",
+              "O print deveria ficar fora do try", "try não funciona com input"],
+        dicas=["Rode com doze e leia o tipo do erro.", "Troque só o nome do erro no except."]),
+
+    "9.3": R("Pergunte o cliente e mostre o plano, `Plano: Pro`, ou `Cliente não cadastrado` se ele não existir.", """
+planos = {"AgroVale": "Pro", "Rio Azul": "Básico"}
+cliente = input("Cliente? ")
+try:
+    print("Plano:", planos[cliente])
+except IndexError:
+    print("Cliente não cadastrado")
+""", [5], "Chave que não existe no dicionário dá ==KeyError==. IndexError é de posição em lista. Com o tipo errado, o except não pega nada.",
+        [(["AgroVale"], "Plano: Pro"), (["Sítio Sol"], "Cliente não cadastrado")], solucao="""
+planos = {"AgroVale": "Pro", "Rio Azul": "Básico"}
+cliente = input("Cliente? ")
+try:
+    print("Plano:", planos[cliente])
+except KeyError:
+    print("Cliente não cadastrado")
+""", motivos=["Chave que falta dá KeyError; IndexError é de lista", "Dicionário não aceita try",
+              "Falta o as e", "O input deveria ficar dentro do try"],
+        dicas=["Rode com Sítio Sol e leia o tipo do erro.", "Troque o nome do erro no except."]),
+
+    "9.4": R("Pergunte os litros (decimal). Se não for número, `Valor inválido`; se for, mostre em m³: `m³: 2.5` para 2500.", """
+try:
+    litros = float(input("Litros? "))
+except ValueError:
+    print("Valor inválido")
+else:
+    print(f"m³: {litros / 1000}")
+""", [], "Está certo: o `else` do try ==só roda quando não houve erro==, então a conta usa um número de verdade. O try protege só a linha que pode falhar.",
+        [(["2500"], "m³: 2.5"), (["muito"], "Valor inválido")]),
+
+    "9.5": R("Pergunte a leitura até vir um número inteiro. A cada erro, `Digite um número inteiro`. No fim, `Leitura aceita: 250`.", """
+while True:
+    texto = input("Leitura? ")
+    try:
+        leitura = int(texto)
+    except ValueError:
+        print("Digite um número inteiro")
+    break
+print("Leitura aceita:", leitura)
+""", [7], "O `break` está ==fora do try==: o laço sai na primeira volta, mesmo com erro, e a `leitura` nem existe. Ele só deve rodar quando a conversão deu certo.",
+        [(["abc", "250"], "Digite um número inteiro\nLeitura aceita: 250"), (["250"], "Leitura aceita: 250")], solucao="""
+while True:
+    texto = input("Leitura? ")
+    try:
+        leitura = int(texto)
+        break
+    except ValueError:
+        print("Digite um número inteiro")
+print("Leitura aceita:", leitura)
+""", motivos=["O break sai do laço mesmo quando a leitura deu erro", "O while True nunca para",
+              "Falta converter com float", "O print final deveria estar no except"],
+        dicas=["Rode com abc e depois 250: ele pergunta de novo?", "Leve o break para dentro do try, logo depois da conversão."]),
+
+    "9.6": R("Escreva `validar_cep(cep)`: se não tiver 8 caracteres, recuse com `ValueError(\"CEP precisa ter 8 dígitos\")`. Mostre `CEP: 13087000` ou `Erro: …`.", """
+def validar_cep(cep):
+    if len(cep) != 8:
+        return ValueError("CEP precisa ter 8 dígitos")
+    return cep
+
+try:
+    print("CEP:", validar_cep(input("CEP? ")))
+except ValueError as e:
+    print("Erro:", e)
+""", [3], "`return ValueError(...)` só ==devolve o erro como um valor comum==: nada é lançado e o except nunca roda. Para recusar, é `raise`.",
+        [(["13087000"], "CEP: 13087000"), (["123"], "Erro: CEP precisa ter 8 dígitos")], solucao="""
+def validar_cep(cep):
+    if len(cep) != 8:
+        raise ValueError("CEP precisa ter 8 dígitos")
+    return cep
+
+try:
+    print("CEP:", validar_cep(input("CEP? ")))
+except ValueError as e:
+    print("Erro:", e)
+""", motivos=["return devolve o erro como valor; para lançar é raise", "len não funciona com texto",
+              "O except precisa vir antes do try", "Falta o int() no CEP"],
+        dicas=["Rode com 123: apareceu CEP ou Erro?", "Troque uma palavra na linha 3."]),
+
+    # ---------- bloco 10 ----------
+    "10.1": R("Crie a classe `Sensor` com `codigo` e `cidade`. Pergunte os dois e mostre `S7 em Itu`.", """
+class Sensor:
+    def __init__(self, codigo, cidade):
+        self.codigo = codigo
+        cidade = cidade
+
+s = Sensor(input("Código? "), input("Cidade? "))
+print(f"{s.codigo} em {s.cidade}")
+""", [4], "Sem o `self.`, `cidade = cidade` só ==mexe numa variável local== e some no fim do `__init__`. O objeto fica sem o atributo e dá AttributeError.",
+        [(["S7", "Itu"], "S7 em Itu"), (["S2", "Salto"], "S2 em Salto")], solucao="""
+class Sensor:
+    def __init__(self, codigo, cidade):
+        self.codigo = codigo
+        self.cidade = cidade
+
+s = Sensor(input("Código? "), input("Cidade? "))
+print(f"{s.codigo} em {s.cidade}")
+""", motivos=["Falta o self. na cidade: ela não vira atributo do objeto", "A classe precisa de return",
+              "Os inputs estão na ordem errada", "f-string não lê atributos"],
+        dicas=["Rode e leia qual atributo falta.", "Compare a linha 3 com a linha 4."]),
+
+    "10.2": R("Complete `Reservatorio` com `encher(litros)`, que soma aos litros. Pergunte quanto entrou e mostre `Nível: 300`.", """
+class Reservatorio:
+    def __init__(self):
+        self.litros = 0
+
+    def encher(litros):
+        self.litros += litros
+
+r = Reservatorio()
+r.encher(int(input("Litros? ")))
+print("Nível:", r.litros)
+""", [5], "Todo método recebe ==o próprio objeto primeiro==, no `self`. Sem ele, o Python passa o objeto no lugar de `litros` e reclama de argumentos a mais.",
+        [(["300"], "Nível: 300"), (["0"], "Nível: 0")], solucao="""
+class Reservatorio:
+    def __init__(self):
+        self.litros = 0
+
+    def encher(self, litros):
+        self.litros += litros
+
+r = Reservatorio()
+r.encher(int(input("Litros? ")))
+print("Nível:", r.litros)
+""", motivos=["O método esqueceu o self como primeiro parâmetro", "O __init__ precisa receber os litros",
+              "+= não funciona em atributo", "Falta o return no encher"],
+        dicas=["Rode e leia a mensagem: quantos argumentos ele esperava?", "Olhe os parâmetros do __init__ e copie o primeiro."]),
+
+    "10.3": R("Acrescente o `__str__` para `print(s)` mostrar `S7: 130 L/h`.", """
+class Sensor:
+    def __init__(self, codigo, leitura):
+        self.codigo = codigo
+        self.leitura = leitura
+
+    def __str__(self):
+        print(f"{self.codigo}: {self.leitura} L/h")
+
+s = Sensor(input("Código? "), int(input("Leitura? ")))
+print(s)
+""", [7], "O `__str__` ==devolve o texto==; quem mostra é o print de fora. Com print dentro, ele devolve None e o Python reclama que não recebeu um texto.",
+        [(["S7", "130"], "S7: 130 L/h"), (["S1", "95"], "S1: 95 L/h")], solucao="""
+class Sensor:
+    def __init__(self, codigo, leitura):
+        self.codigo = codigo
+        self.leitura = leitura
+
+    def __str__(self):
+        return f"{self.codigo}: {self.leitura} L/h"
+
+s = Sensor(input("Código? "), int(input("Leitura? ")))
+print(s)
+""", motivos=["O __str__ precisa devolver o texto com return, não mostrar com print", "Falta o self no print de fora",
+              "O __str__ precisa de parâmetro extra", "f-string não funciona em classe"],
+        dicas=["Rode e leia o erro: o que o __str__ devolveu?", "Troque o print da linha 7 por return (sem parênteses em volta)."]),
+
+    "10.4": R("Cada `Chamado` recebe um número em sequência. Pergunte os clientes numa linha e mostre `Chamado 1: AgroVale`, `Chamado 2: …`.", """
+class Chamado:
+    proximo = 1
+
+    def __init__(self, cliente):
+        self.cliente = cliente
+        self.numero = self.proximo
+        self.proximo += 1
+
+for nome in input("Clientes? ").split():
+    c = Chamado(nome)
+    print(f"Chamado {c.numero}: {c.cliente}")
+""", [7], "`self.proximo += 1` cria ==um atributo só daquele objeto==; o da classe continua 1 e todo chamado sai com o número 1. O contador compartilhado é `Chamado.proximo`.",
+        [(["AgroVale RioAzul"], "Chamado 1: AgroVale\nChamado 2: RioAzul"), (["Sol"], "Chamado 1: Sol")], solucao="""
+class Chamado:
+    proximo = 1
+
+    def __init__(self, cliente):
+        self.cliente = cliente
+        self.numero = self.proximo
+        Chamado.proximo += 1
+
+for nome in input("Clientes? ").split():
+    c = Chamado(nome)
+    print(f"Chamado {c.numero}: {c.cliente}")
+""", motivos=["self.proximo += 1 muda só o objeto; o contador da classe não sobe", "O proximo deveria começar em 0",
+              "O split precisa de vírgula", "Falta o __str__"],
+        dicas=["Rode com dois clientes: quais números saíram?", "Na linha 7, aumente o contador pela classe, não pelo objeto."]),
+
+    "10.6": R("Crie `SensorPressao(Sensor)` com o dado extra `limite`, aproveitando o `__init__` da mãe. Mostre `S7 (Itu) - limite 40`.", """
+class Sensor:
+    def __init__(self, codigo, cidade):
+        self.codigo = codigo
+        self.cidade = cidade
+
+class SensorPressao(Sensor):
+    def __init__(self, codigo, cidade, limite):
+        super().__init__(self, codigo, cidade)
+        self.limite = limite
+
+s = SensorPressao(input("Código? "), input("Cidade? "), int(input("Limite? ")))
+print(f"{s.codigo} ({s.cidade}) - limite {s.limite}")
+""", [8], "O `super()` ==já passa o self sozinho==. Escrever `self` de novo manda um argumento a mais, e dá TypeError. Erro muito comum de IA.",
+        [(["S7", "Itu", "40"], "S7 (Itu) - limite 40"), (["P2", "Salto", "25"], "P2 (Salto) - limite 25")], solucao="""
+class Sensor:
+    def __init__(self, codigo, cidade):
+        self.codigo = codigo
+        self.cidade = cidade
+
+class SensorPressao(Sensor):
+    def __init__(self, codigo, cidade, limite):
+        super().__init__(codigo, cidade)
+        self.limite = limite
+
+s = SensorPressao(input("Código? "), input("Cidade? "), int(input("Limite? ")))
+print(f"{s.codigo} ({s.cidade}) - limite {s.limite}")
+""", motivos=["super() já passa o self; o self extra vira argumento a mais", "Falta o self.limite na mãe",
+              "A filha não pode ter __init__", "O int() do limite está errado"],
+        dicas=["Rode e leia: quantos argumentos foram passados?", "Tire um argumento da chamada do super()."]),
+
+    "10.7": R("Escreva `contar_textos(itens)`, que conta só os itens que são texto. Mostre `Textos: 2` para a lista do código.", """
+def contar_textos(itens):
+    n = 0
+    for x in itens:
+        if isinstance(x, str):
+            n += 1
+    return n
+
+print("Textos:", contar_textos([10, "S1", 2.5, "S2", 7]))
+""", [], "Está certo: `isinstance(x, str)` ==pergunta o tipo== de cada item, e só os dois textos contam.",
+        [([], "Textos: 2")]),
+
+    "10.8": R("A classe `Tanque` tem a property `percentual`. Pergunte capacidade e litros e mostre `Nível: 25.0%`.", """
+class Tanque:
+    def __init__(self, capacidade, litros):
+        self.capacidade = capacidade
+        self.litros = litros
+
+    @property
+    def percentual(self):
+        return self.litros / self.capacidade * 100
+
+t = Tanque(int(input("Capacidade? ")), int(input("Litros? ")))
+print(f"Nível: {t.percentual():.1f}%")
+""", [11], "Uma property ==se lê como atributo==, sem parênteses: `t.percentual`. Com `()`, o Python tenta chamar o número que ela devolveu e dá TypeError.",
+        [(["1000", "250"], "Nível: 25.0%"), (["500", "500"], "Nível: 100.0%")], solucao="""
+class Tanque:
+    def __init__(self, capacidade, litros):
+        self.capacidade = capacidade
+        self.litros = litros
+
+    @property
+    def percentual(self):
+        return self.litros / self.capacidade * 100
+
+t = Tanque(int(input("Capacidade? ")), int(input("Litros? ")))
+print(f"Nível: {t.percentual:.1f}%")
+""", motivos=["Property se usa sem parênteses; com () ele tenta chamar um número", "Falta o return na property",
+              "A conta precisa de //", "O @property está no lugar errado"],
+        dicas=["Rode e leia: o que não pode ser chamado?", "Tire os parênteses depois de percentual."]),
+
+    # ---------- bloco 11 ----------
+    "11.1": R("Pergunte leituras separadas por espaço e, com uma compreensão, mostre a soma: `Soma: 60`.", """
+nums = [t for t in input("Leituras? ").split()]
+print("Soma:", sum(nums))
+""", [1], "A compreensão ==copiou os textos== sem converter: `sum` de textos dá TypeError. A conversão vai na expressão da compreensão: `int(t)`.",
+        [(["10 20 30"], "Soma: 60"), (["5"], "Soma: 5")], solucao="""
+nums = [int(t) for t in input("Leituras? ").split()]
+print("Soma:", sum(nums))
+""", motivos=["A compreensão guarda textos; falta int(t)", "sum não funciona com listas",
+              "O split precisa de vírgula", "A compreensão precisa de if"],
+        dicas=["Rode e leia o tipo do erro.", "Mude só o começo da compreensão, antes do for."]),
+
+    "11.4": R("Mostre os produtos do mais barato ao mais caro: `Cabo: R$ 12.50`.", """
+produtos = [{"nome": "Cabo", "preco": 12.5}, {"nome": "Antena", "preco": 89.9}, {"nome": "Bateria", "preco": 45.0}]
+for p in sorted(produtos, key=lambda p: p["nome"]):
+    print(f"{p['nome']}: R$ {p['preco']:.2f}")
+""", [2], "A lambda ==ordena pelo nome==, então sai em ordem alfabética. O pedido é pelo preço: `key=lambda p: p[\"preco\"]`. Sem erro na tela, só a ordem errada.",
+        [([], "Cabo: R$ 12.50\nBateria: R$ 45.00\nAntena: R$ 89.90")], solucao="""
+produtos = [{"nome": "Cabo", "preco": 12.5}, {"nome": "Antena", "preco": 89.9}, {"nome": "Bateria", "preco": 45.0}]
+for p in sorted(produtos, key=lambda p: p["preco"]):
+    print(f"{p['nome']}: R$ {p['preco']:.2f}")
+""", motivos=["A lambda ordena pelo nome; o pedido é pelo preço", "Falta reverse=True",
+              "sorted não aceita dicionários", "O :.2f muda a ordem"],
+        dicas=["Rode: a ordem é de preço ou alfabética?", "Mude a chave que a lambda devolve."],
+        deve=[r"lambda\s+\w+\s*:\s*\w+\[\s*['\"]preco['\"]\s*\]"]),
+
+    "11.5": R("Pergunte leituras decimais numa linha e, com `map`, mostre `Soma: 6.5` e `Maior: 3.5`.", """
+nums = map(float, input("Leituras? ").split())
+print("Soma:", sum(nums))
+print("Maior:", max(nums))
+""", [1], "O `map` entrega ==um valor por vez, uma vez só==. O `sum` gasta tudo, e o `max` recebe nada: ValueError. Guarde numa lista: `list(map(...))`.",
+        [(["1.5 1.5 3.5"], "Soma: 6.5\nMaior: 3.5"), (["2"], "Soma: 2.0\nMaior: 2.0")], solucao="""
+nums = list(map(float, input("Leituras? ").split()))
+print("Soma:", sum(nums))
+print("Maior:", max(nums))
+""", motivos=["O map só pode ser percorrido uma vez; o max recebe ele vazio", "float não funciona com map",
+              "max não aceita decimais", "Falta o int()"],
+        dicas=["Rode e veja qual linha quebra: a do sum ou a do max?", "Embrulhe o map com list( ... )."]),
+
+    "11.6": R("Pergunte pressões numa linha e mostre `Alguma baixa: True` (alguma abaixo de 20) e `Todas abaixo de 80: True`.", """
+nums = [int(t) for t in input("Pressões? ").split()]
+print("Alguma baixa:", any(x < 20 for x in nums))
+print("Todas abaixo de 80:", all(x < 80 for x in nums))
+""", [], "Está certo: `any` ==basta um==, `all` ==precisa de todos==. Cada um recebe a condição item por item.",
+        [(["30 15 50"], "Alguma baixa: True\nTodas abaixo de 80: True"), (["40 90"], "Alguma baixa: False\nTodas abaixo de 80: False")]),
+
+    "11.8": R("Escreva `fatorial(n)` recursivo (5! = 5 × 4 × 3 × 2 × 1 = 120). Pergunte n e mostre o resultado.", """
+def fatorial(n):
+    if n == 0:
+        return 0
+    return n * fatorial(n - 1)
+
+print(fatorial(int(input("n? "))))
+""", [3], "O caso base devolve 0, e ==qualquer conta vezes 0 dá 0==: todo fatorial sai zero. Por definição, 0! é 1.",
+        [(["5"], "120"), (["0"], "1")], solucao="""
+def fatorial(n):
+    if n == 0:
+        return 1
+    return n * fatorial(n - 1)
+
+print(fatorial(int(input("n? "))))
+""", motivos=["O caso base devolve 0, e a multiplicação inteira vira 0", "Falta o caso base",
+              "A função não pode chamar ela mesma", "O n - 1 deveria ser n + 1"],
+        dicas=["Rode com 5: por que deu 0?", "Quanto vale 0! (fatorial de zero)?"]),
+
+    "11.9": R("Escreva o gerador `multiplos(n, ate)`, que entrega os múltiplos de n até `ate`. Mostre os de n até 20: `5 10 15 20`.", """
+def multiplos(n, ate):
+    for i in range(n, ate + 1, n):
+        return i
+
+print(*multiplos(int(input("n? ")), 20))
+""", [3], "`return` ==encerra a função no primeiro valor==. Gerador entrega um de cada vez e continua: é `yield`.",
+        [(["5"], "5 10 15 20"), (["7"], "7 14")], solucao="""
+def multiplos(n, ate):
+    for i in range(n, ate + 1, n):
+        yield i
+
+print(*multiplos(int(input("n? ")), 20))
+""", motivos=["return para no primeiro valor; gerador usa yield", "O range precisa começar em 0",
+              "O * do print está errado", "Falta uma lista para guardar"],
+        dicas=["Rode e leia o erro: o que a função devolveu?", "Troque uma palavra na linha 3."]),
+
+    # ---------- bloco 12 ----------
+    "12.1": R("Pergunte a área de um terreno quadrado (m²) e mostre o lado com 2 casas: `Lado: 12.00 m`.", """
+import math
+
+area = float(input("Área do terreno (m²)? "))
+print(f"Lado: {sqrt(area):.2f} m")
+""", [1, 4], "Com `import math`, as funções ficam ==dentro do módulo==: `math.sqrt`. `sqrt` sozinho só existe com `from math import sqrt`.",
+        [(["144"], "Lado: 12.00 m"), (["2"], "Lado: 1.41 m")], solucao="""
+import math
+
+area = float(input("Área do terreno (m²)? "))
+print(f"Lado: {math.sqrt(area):.2f} m")
+""", motivos=["Com import math, a função se chama math.sqrt", "sqrt não aceita decimais",
+              "Falta o int() na área", "O :.2f precisa vir antes"],
+        dicas=["Rode e leia o tipo do erro.", "Ponha o nome do módulo antes de sqrt (ou mude o import)."]),
+
+    "12.3": R("Pergunte dia, mês e ano da fatura e mostre o vencimento, 15 dias depois: `Vencimento: 25/03/2026`.", """
+from datetime import date, timedelta
+
+dia = int(input("Dia? "))
+mes = int(input("Mês? "))
+ano = int(input("Ano? "))
+vencimento = date(dia, mes, ano) + timedelta(days=15)
+print("Vencimento:", vencimento.strftime("%d/%m/%Y"))
+""", [6], "O `date` recebe ==ano, mês e dia==, nessa ordem. Com o dia primeiro, o 2026 vira o dia e dá ValueError. Confira a ordem dos parâmetros em todo módulo novo.",
+        [(["10", "3", "2026"], "Vencimento: 25/03/2026"), (["20", "12", "2026"], "Vencimento: 04/01/2027")], solucao="""
+from datetime import date, timedelta
+
+dia = int(input("Dia? "))
+mes = int(input("Mês? "))
+ano = int(input("Ano? "))
+vencimento = date(ano, mes, dia) + timedelta(days=15)
+print("Vencimento:", vencimento.strftime("%d/%m/%Y"))
+""", motivos=["date recebe ano, mês e dia; a ordem está trocada", "timedelta não soma dias",
+              "O strftime está com o formato errado", "Falta importar o datetime inteiro"],
+        dicas=["Rode e leia a mensagem: qual valor está fora da faixa?", "Troque a ordem dos argumentos do date."]),
+
+    "12.4": R("Pergunte os sensores que deram alerta numa linha e mostre o campeão: `Mais alertas: S2 (3)`.", """
+from collections import Counter
+
+c = Counter(input("Sensores com alerta? ").split())
+sensor, n = c.most_common(1)[0]
+print(f"Mais alertas: {sensor} ({n})")
+""", [], "Está certo: `most_common(1)` devolve ==uma lista com o par mais comum==, e o `[0]` pega esse par para desempacotar.",
+        [(["S2 S1 S2 S3 S2"], "Mais alertas: S2 (3)"), (["S9"], "Mais alertas: S9 (1)")]),
+
+    "12.6": R("Pergunte uma mensagem e mostre a lista dos números que aparecem nela: `['120', '95']`.", """
+import re
+
+msg = input("Mensagem? ")
+print(re.findall(r"\\d", msg))
+""", [4], "`\\d` acha ==um dígito por vez==, e o 120 vira três pedaços. Para pegar o número inteiro, um ou mais dígitos seguidos: `\\d+`.",
+        [(["Leituras de hoje: 120 e 95"], "['120', '95']"), (["sem leituras"], "[]")], solucao="""
+import re
+
+msg = input("Mensagem? ")
+print(re.findall(r"\\d+", msg))
+""", motivos=["\\d pega um dígito só; falta o + para pegar o número inteiro", "findall só acha o primeiro",
+              "Falta o int() na mensagem", "O r antes do padrão está errado"],
+        dicas=["Rode: o 120 saiu inteiro?", "Acrescente um símbolo depois do \\d."]),
+
+    "12.8": R("Monte o cadastro da AgroVale a partir do `padrao`, sem estragar o padrão: o padrão continua sem alertas.", """
+import copy
+
+padrao = {"plano": "Pro", "alertas": []}
+agro = copy.copy(padrao)
+agro["alertas"].append("vazamento")
+print(agro)
+print(padrao)
+""", [4], "`copy.copy` faz ==cópia rasa==: o dicionário é novo, mas a lista de dentro é a mesma. Para copiar o que está dentro também, `copy.deepcopy`.",
+        [([], "{'plano': 'Pro', 'alertas': ['vazamento']}\n{'plano': 'Pro', 'alertas': []}")], solucao="""
+import copy
+
+padrao = {"plano": "Pro", "alertas": []}
+agro = copy.deepcopy(padrao)
+agro["alertas"].append("vazamento")
+print(agro)
+print(padrao)
+""", motivos=["Cópia rasa divide a lista de dentro; precisa de deepcopy", "append não funciona em dicionário",
+              "O padrao precisa ser uma tupla", "Falta o import do copy"],
+        dicas=["Rode: o padrão ganhou o alerta também?", "Troque copy.copy pela cópia funda."],
+        deve=[r"copy\.deepcopy\("]),
 }
