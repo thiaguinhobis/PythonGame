@@ -49,6 +49,12 @@ for (const d of D.degraus) {
 }
 for (const [b, qs] of Object.entries(D.testes)) qs.forEach((q, i) => pergunta(`teste ${b} q${i + 1}`, q));
 for (const m of D.mini) exercicio(`mini ${m.id}`, m);
+// contratos: a entrega certa passa; o rascunho da IA do escritório falha em algum caso
+for (const c of D.contratos) for (const f of c.fases) {
+  exercicio(`contrato ${f.id}`, f);
+  if (f.ia) f.casos.forEach((cs, i) => job(`contrato ${f.id} rascunho da IA caso ${i + 1}`, f.inicial, cs.entradas, f.arquivos,
+    r => { falhasIA[f.id] = (falhasIA[f.id] || 0) + (r.erro || norm(saida(r)) !== norm(cs.esperado) ? 1 : 0); return null; }));
+}
 for (const p of D.projetos) p.casos.forEach((c, i) => job(`projeto ${p.id} caso ${i + 1}`, p.solucao, c.entradas, p.arquivos, r => {
   if (r.erro) return `a solução deu ${r.erro.texto}`;
   const linhas = saida(r).split('\n').map(l => l.trimEnd());
@@ -84,6 +90,8 @@ self.onmessage = async (e) => { const m = e.data;
   const erros = jobs.map((j, i) => [j.onde, j.conferir(resultados[i])]).filter(([, e]) => e);
   D.degraus.filter(d => d.revisar && d.revisar.linhas.length && !falhasIA[d.id])
     .forEach(d => erros.push([`degrau ${d.id} revisar`, 'o código da IA passa em todos os casos no Brython']));
+  D.contratos.flatMap(c => c.fases).filter(f => f.ia && !falhasIA[f.id])
+    .forEach(f => erros.push([`contrato ${f.id}`, 'o rascunho da IA passa em todos os casos no Brython']));
   if (erros.length) {
     console.log(`[FALHOU NO BRYTHON] ${erros.length} problema(s):`);
     erros.forEach(([onde, e]) => console.log(` - ${onde}: ${e}`));

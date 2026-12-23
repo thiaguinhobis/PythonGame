@@ -13,6 +13,7 @@ warnings.simplefilter("ignore", SyntaxWarning)  # o aluno pode escrever "C:\dado
 AQUI = Path(__file__).parent
 sys.path.insert(0, str(AQUI))
 import conteudo  # noqa: E402
+from contratos import CONTRATOS, FASES  # noqa: E402
 from harness import _run  # noqa: E402
 
 erros = []
@@ -250,6 +251,8 @@ def conferir_ordem():
                    d["exercicio"]["solucao"], d["exercicio"]["inicial"], d["desafio"]["solucao"], d["desafio"]["inicial"])
     for m in conteudo.MINI:
         so_memoria(f"mini {m['id']}", m["solucao"], m["inicial"])
+    for f in FASES:
+        so_memoria(f"contrato {f['id']}", f["solucao"], f["inicial"])
     for b, qs in conteudo.TESTES.items():
         so_memoria(f"teste {b}", *(q["codigo"] for q in qs))
 
@@ -264,6 +267,8 @@ def conferir_ordem():
             checar(f"teste {b} q{i}", ultimo[b], q["codigo"])
     for m in conteudo.MINI:
         checar(f"mini {m['id']}", m["requer"], m["solucao"])
+    for f in FASES:
+        checar(f"contrato {f['id']}", f["requer"], f["solucao"], f["inicial"])
     for p in conteudo.PROJETOS:
         checar(f"projeto {p['id']}", ultimo[p["bloco"]], p["solucao"])
 
@@ -327,6 +332,23 @@ def main():
         if m["nivel"] not in (1, 2, 3):
             falha(onde, "nível precisa ser 1, 2 ou 3")
         conferir_exercicio(onde, m)
+    ordem_deg = {d["id"]: i for i, d in enumerate(conteudo.DEGRAUS)}.get
+    fids = [f["id"] for f in FASES]
+    if len(fids) != len(set(fids)):
+        falha("contratos", "ids repetidos")
+    for c in CONTRATOS:
+        if [f["fase"] for f in c["fases"]] != [1, 2, 3]:
+            falha(f"contrato {c['id']}", "precisa das fases 1, 2 e 3")
+        if [ordem_deg(f["requer"]) for f in c["fases"]] != sorted(ordem_deg(f["requer"]) for f in c["fases"]):
+            falha(f"contrato {c['id']}", "as fases precisam abrir em ordem")
+    for f in FASES:
+        onde = f"contrato {f['id']}"
+        if f["requer"] not in por_id:
+            falha(onde, f"requer {f['requer']!r} não é um degrau")
+        conferir_marcas(onde, f["pedido"])
+        conferir_exercicio(onde, f)  # já exige que o rascunho da IA (inicial) não passe
+        if f["ia"] and len(f["inicial"].strip().split("\n")) < 3:
+            falha(onde, "rascunho da IA curto demais")
     for b in blocos:
         if not any(p["bloco"] == b for p in conteudo.PROJETOS):
             falha(f"bloco {b}", "precisa de um projeto de VS Code")
@@ -347,6 +369,7 @@ def main():
         "testes": {str(k): v for k, v in conteudo.TESTES.items()},
         "projetos": conteudo.PROJETOS,
         "mini": conteudo.MINI,
+        "contratos": CONTRATOS,
     }
     (AQUI / "degraus.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     # Também embute os dados no index.html (o app do iPhone não baixa arquivos separados).
@@ -360,7 +383,7 @@ def main():
     n = len(conteudo.DEGRAUS)
     revs = [d["revisar"] for d in conteudo.DEGRAUS if "revisar" in d]
     print(f"[OK] {n} degraus, {sum(len(q) for q in conteudo.TESTES.values())} perguntas de teste, "
-          f"{len(conteudo.PROJETOS)} projetos, {len(conteudo.MINI)} mini-projetos, "
+          f"{len(conteudo.PROJETOS)} projetos, {len(conteudo.MINI)} mini-projetos, {len(CONTRATOS)} contratos ({len(FASES)} fases), "
           f"{len(revs)} revisões de IA ({sum(1 for r in revs if not r['linhas'])} sem erro). degraus.json gerado.")
 
 
